@@ -205,6 +205,9 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | AD2 | Hver by får sin egen palet og sit eget lys. | Besluttet | – |
 | AD3 | Rygningen vises realistisk, med synlige, komiske sygdomsfølger som slapstick: skæve ansigter, grøn i hovedet, hosteanfald med røgsky, rystende hænder, rød hævet næse, hæs stemme, tand der falder ud, sved, blod fra øjnene, man bliver mega fed og man skider over det hele. Se `docs/art-direction.md`. | Besluttet | – |
 | – | Hvordan sygdomsfølgerne udløses og eskalerer (AD3). | Åben | Senere |
+| UI-1 | Alle IMGUI-skærme (menu, HUD, telefon, omklædning) bruger ét fælles plakat-tema (`UiTheme`): mørke kort med tobaksgul kant, plakatrøde knapper, Rye til logoet, Alfa Slab One til store overskrifter, Oswald til knapper og IBM Plex Sans til brødtekst, plus Kenneys interface-lyde. Det er stadig IMGUI; rigtig uGUI/UI Toolkit kommer, når UI'et designes. | Besluttet (polish) | Demo |
+| UI-2 | Loadingscreen i plakatstil med en brændende cigaret som fremskridtslinje og et tip, når man hoster, joiner eller skifter scene. Den vises mindst ca. 1 sekund og indtil ens spiller er spawnet, og kan annulleres, mens man forbinder. Lange teleports (fx ind i prep room) og respawn efter fald får en kort fade fra sort. | Besluttet (polish) | Demo |
+| UI-3 | Pungen blinker grønt eller rødt med beløbet, når de fælles penge ændrer sig, og der kommer en lyd ved indtægt. | Besluttet (polish) | Demo |
 | Milepæl 1 | Skelet med 2 spillere over LAN/direkte IP og grå klodser. Netcode for GameObjects installeres her. 4 spillere kommer senere. | Besluttet | Demo |
 
 ### 07 Milepæle

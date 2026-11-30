@@ -60,8 +60,9 @@ namespace CircusGame.UI
                 return;
             }
 
+            UiTheme.Apply();
             m_LabelStyle ??= new GUIStyle(GUI.skin.label) { wordWrap = true };
-            m_SleepStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 22, wordWrap = true };
+            m_SleepStyle ??= new GUIStyle(UiTheme.Center) { fontSize = 22 };
 
             var state = cycle.State;
             var sleepers = $"{cycle.PlayersAsleep}/{cycle.PlayerCount} sover";
@@ -76,13 +77,18 @@ namespace CircusGame.UI
                     $"Zzz… Du sover.\n{sleepers}. Natten springes over, når alle sover.\nTryk Z for at vågne.", m_SleepStyle);
             }
 
-            var height = cycle.CanSleep ? 116f : 60f;
+            var height = cycle.CanSleep ? 124f : 64f;
             var area = new Rect(Screen.width - k_Width - 12f, 12f, k_Width, height);
-            GUI.Box(area, GUIContent.none);
-            GUILayout.BeginArea(new Rect(area.x + 10f, area.y + 6f, area.width - 20f, area.height - 12f));
+            UiTheme.Panel(area);
+            GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 7f, area.width - 24f, area.height - 14f));
 
             var phase = state.IsNight ? "Nat" : "Dag";
-            GUILayout.Label($"Dag {state.DayNumber} · {phase}", m_LabelStyle);
+            var heading = UiTheme.Heading;
+            var previousColor = GUI.contentColor;
+            // Night reads cold blue, day warm yellow (the heading style itself is tobacco yellow).
+            GUI.contentColor = state.IsNight ? new Color(0.70f, 0.80f, 1f) : Color.white;
+            GUILayout.Label($"Dag {state.DayNumber} · {phase}", heading);
+            GUI.contentColor = previousColor;
 
             var until = state.IsNight ? "morgen" : "nat";
             GUILayout.Label($"{DayNightClock.FormatCountdown(state.SecondsLeftInPhase)} til {until}", m_LabelStyle);
@@ -91,7 +97,7 @@ namespace CircusGame.UI
             {
                 GUILayout.Label(sleepers, m_LabelStyle);
                 var label = cycle.IsAsleep ? "Vågn op (Z)" : "Sov (Z)";
-                if (GUILayout.Button(label))
+                if (UiTheme.Button(label))
                 {
                     cycle.SetAsleep(!cycle.IsAsleep);
                 }
