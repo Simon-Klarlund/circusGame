@@ -80,11 +80,25 @@ namespace CircusGame.Night
             }
         }
 
+        /// <summary>True while it is night. Set from the day/night cycle by <see cref="NightDirector"/>.</summary>
+        public bool IsNight { get; private set; } = true;
+
+        /// <summary>A developer switch on the host that keeps the factory open by day, for testing.</summary>
+        public bool ForcedOpen { get; private set; }
+
+        /// <summary>The back room is a factory only at night (#29), unless a developer forced it open.</summary>
+        public bool IsOpen => IsNight || ForcedOpen;
+
         public NightItem GetHeld(ulong player) => m_Hands.TryGetValue(player, out var item) ? item : NightItem.Empty;
 
         /// <summary>What the interact key on <paramref name="target"/> would do for <paramref name="player"/> right now.</summary>
         public FactoryAction Plan(ulong player, FactoryTarget target)
         {
+            if (!IsOpen)
+            {
+                return FactoryAction.None;
+            }
+
             var held = GetHeld(player);
             switch (target)
             {
@@ -247,6 +261,26 @@ namespace CircusGame.Night
             return action;
         }
 
+        /// <summary>Tells the factory whether it is night. Raises <see cref="Changed"/> only when it changes.</summary>
+        public void SetNight(bool isNight)
+        {
+            if (IsNight != isNight)
+            {
+                IsNight = isNight;
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>Sets the developer switch. Server only; clients get it with the state.</summary>
+        public void SetForcedOpen(bool forcedOpen)
+        {
+            if (ForcedOpen != forcedOpen)
+            {
+                ForcedOpen = forcedOpen;
+                Changed?.Invoke();
+            }
+        }
+
         /// <summary>
         /// The result of a player's rolling minigame. Uses one paper and, unless the paper tore, one portion of the
         /// blend on the table. A finished cigarette goes into the pack holder if it fits, otherwise into the
@@ -259,7 +293,7 @@ namespace CircusGame.Night
                 return RollOutcome.Cancelled;
             }
 
-            if (RollingBlend.IsEmpty || PaperStock <= 0 || !GetHeld(player).IsEmpty)
+            if (!IsOpen || RollingBlend.IsEmpty || PaperStock <= 0 || !GetHeld(player).IsEmpty)
             {
                 return RollOutcome.Rejected;
             }
@@ -339,12 +373,12 @@ namespace CircusGame.Night
         }
 
         /// <summary>Replaces everything with a state received from the server. Clients only.</summary>
-        public void LoadState(int tobacco, int papers, IEnumerable<NightItem> workbench,
+        public void LoadState(bool forcedOpen, int tobacco, int papers, IEnumerable<NightItem> workbench,
             IEnumerable<KeyValuePair<ulong, NightItem>> hands, NightItem bowlTobacco = default,
             Additive bowlAdditive = Additive.None, int bowlScoops = 0)
         {
             m_Bowl.Load(bowlTobacco, bowlAdditive, bowlScoops);
-
+            ForcedOpen = forcedOpen;
             TobaccoStock = Math.Max(0, tobacco);
             PaperStock = Math.Max(0, papers);
 
@@ -455,6 +489,11 @@ namespace CircusGame.Night
         /// <summary>Danish reason why nothing happens on <paramref name="target"/>, or an empty string.</summary>
         public string ExplainNoAction(ulong player, FactoryTarget target)
         {
+            if (!IsOpen)
+            {
+                return "Fabrikken åbner, når det bliver nat";
+            }
+
             var held = GetHeld(player);
             switch (target)
             {

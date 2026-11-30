@@ -111,7 +111,7 @@ namespace CircusGame.Tests
             factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
             Assert.AreEqual(0, changes);
 
-            factory.LoadState(1, 0, new List<NightItem>(), new List<KeyValuePair<ulong, NightItem>>());
+            factory.LoadState(false, 1, 0, new List<NightItem>(), new List<KeyValuePair<ulong, NightItem>>());
             Assert.AreEqual(1, changes);
 
             factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
@@ -127,7 +127,7 @@ namespace CircusGame.Tests
             server.Interact(k_Client, FactoryTarget.Workbench);
 
             var mirror = new BackRoomFactory(0, 0);
-            mirror.LoadState(server.TobaccoStock, server.PaperStock, server.Workbench, server.Hands);
+            mirror.LoadState(server.ForcedOpen, server.TobaccoStock, server.PaperStock, server.Workbench, server.Hands);
 
             Assert.AreEqual(2, mirror.TobaccoStock);
             Assert.AreEqual(20, mirror.PaperStock);
@@ -135,6 +135,38 @@ namespace CircusGame.Tests
             Assert.IsTrue(mirror.GetHeld(k_Client).IsEmpty);
             Assert.AreEqual(1, mirror.Workbench.Count);
             Assert.AreEqual(FactoryAction.TakeFromWorkbench, mirror.Plan(k_Client, FactoryTarget.Workbench));
+        }
+
+        [Test]
+        public void TheFactoryIsClosedByDay()
+        {
+            var factory = new BackRoomFactory(2, 0);
+            factory.SetNight(false);
+
+            Assert.IsFalse(factory.IsOpen);
+            Assert.AreEqual(FactoryAction.None, factory.Interact(k_Host, FactoryTarget.TobaccoShelf));
+            Assert.AreEqual("Fabrikken åbner, når det bliver nat", factory.Prompt(k_Host, FactoryTarget.TobaccoShelf));
+
+            factory.SetForcedOpen(true);
+            Assert.AreEqual(FactoryAction.TakeTobacco, factory.Interact(k_Host, FactoryTarget.TobaccoShelf));
+
+            factory.SetForcedOpen(false);
+            factory.SetNight(true);
+            Assert.IsTrue(factory.IsOpen);
+        }
+
+        [Test]
+        public void SetNightOnlyRaisesChangedOnAChange()
+        {
+            var factory = new BackRoomFactory();
+            var changes = 0;
+            factory.Changed += () => changes++;
+
+            factory.SetNight(true);
+            factory.SetNight(false);
+            factory.SetNight(false);
+
+            Assert.AreEqual(1, changes);
         }
 
         [Test]
