@@ -134,6 +134,14 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `TruckController.Levels`; the shop calls `TruckController.TryLevelUp()`. Level 2 grows the crate (12/16),
   raises top speed by 25 % and repaints the truck. Every machine reads `TruckController.Level` and
   `CanLeaveBraila` (Q36).
+- Abilities (#71, #72, EV-1–EV-7, `CircusGame.Abilities`): the engine-free rules are in `Assets/Scripts/Logic/Abilities/`
+  (`AbilityCatalog` with the 9 demo abilities, `AbilityInventory` with 12 slots, cooldowns and the swap-when-full rule,
+  `AbilityInventories` per client, `AbilityEffects` for timed effects, all numbers in `AbilityTuning`; dotnet-tested).
+  `AbilityNetwork` (added by `AbilityInstaller` after the scene loads) keeps the real inventories on the host and syncs each
+  owner's with named messages; the hold-X `AbilityMenu` is the IMGUI grid. Host-side systems hand out abilities with
+  `AbilityNetwork.Current.GrantAbility(clientId, AbilitySource)` (the source picks the rarity, Q40); the drop-off sale in
+  `BackRoomNetwork.OnServerSold` already calls it for rare abilities. Other systems read running effects through the static
+  `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F5/F6/F7 grant abilities on the host in debug builds.
 - Truck, smoking and night factory sounds (#101, LY-1–LY-8, `Assets/Scripts/Runtime/Audio/`, namespace
   `CircusGame.Audio`): all made in code (`SoundSynth` helpers, clips in `TruckSounds`, `SmokingSounds`,
   `FactorySounds`; no audio files). `SoundEffectsInstaller` adds them after the scene loads. `TruckAudio` goes on the truck
