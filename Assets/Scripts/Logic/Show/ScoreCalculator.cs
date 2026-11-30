@@ -50,10 +50,7 @@ namespace CircusGame.Show
 
         public static bool IsSuccess(int score, ShowTuning tuning) => score >= tuning.SuccessScore;
 
-        /// <summary>Ticket sales in lei. Only shown for now; money that can be spent comes in a later milestone.</summary>
-        public static int TicketSalesLei(int score, ShowTuning tuning)
-        {
-            return (int)Math.Round(tuning.AudienceSize * tuning.TicketPriceLei * (0.5f + score / 100f));
-        }
+        // Ticket sales are not worked out from the score: they come from the run's reputation and seats
+        // (CircusGame.Coupling.TicketSales, milestone 4) and are paid when the show ends.
     }
 }

@@ -46,9 +46,6 @@ namespace CircusGame.Show
         /// </summary>
         public float StageDangerHeightMeters = 3f;
 
-        public int AudienceSize = 27;
-        public float TicketPriceLei = 8f;
-
         public float BasePoints(TrickType trick)
         {
             switch (trick)

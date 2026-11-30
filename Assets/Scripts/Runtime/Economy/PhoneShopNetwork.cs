@@ -195,16 +195,36 @@ namespace CircusGame.Economy
             var result = m_Shop.TryBuy(itemId, wallet, m_Items);
             if (result == PurchaseResult.Bought)
             {
-                foreach (var clientId in m_NetworkManager.ConnectedClientsIds)
-                {
-                    if (clientId != NetworkManager.ServerClientId)
-                    {
-                        SendItems(clientId);
-                    }
-                }
+                SendItemsToAll();
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Server only: uses up one of a consumable the crew owns (for example the posters when a show ends) and tells
+        /// every client. Returns false if the crew has none or this machine isn't the server.
+        /// </summary>
+        public bool TryUseServer(string itemId)
+        {
+            if (m_NetworkManager == null || !m_NetworkManager.IsServer || !m_Items.TryUse(itemId))
+            {
+                return false;
+            }
+
+            SendItemsToAll();
+            return true;
+        }
+
+        void SendItemsToAll()
+        {
+            foreach (var clientId in m_NetworkManager.ConnectedClientsIds)
+            {
+                if (clientId != NetworkManager.ServerClientId)
+                {
+                    SendItems(clientId);
+                }
+            }
         }
 
         void ReceiveBuyRequest(ulong senderClientId, FastBufferReader reader)

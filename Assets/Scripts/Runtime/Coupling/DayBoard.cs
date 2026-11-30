@@ -1,0 +1,214 @@
+using CircusGame.Economy;
+using CircusGame.UI;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace CircusGame.Coupling
+{
+    /// <summary>
+    /// The day board after the show (docs/milestone-4.md, sections 3 and 4): ticket sales, Braila's reputation in
+    /// stars and today's laundering cap with a slider in steps of 10 lei. Everyone sees it on the right side of the
+    /// screen, next to the show's result board, until the host has pressed "Vask" or night falls. Only the host can
+    /// take it (V, which frees the mouse), move the slider and press "Vask"; the others see the slider move. Drawn
+    /// with IMGUI in <see cref="UiTheme"/> as a placeholder.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class DayBoard : MonoBehaviour
+    {
+        const float k_Width = 330f;
+        const float k_ResultSeconds = 6f;
+
+        InputAction m_Toggle;
+        bool m_InHand;
+        bool m_UnlockedCursor;
+        bool m_WasOpen;
+        float m_ResultUntil;
+        string m_ResultText;
+
+        void Awake()
+        {
+            m_Toggle = new InputAction("TakeDayBoard", InputActionType.Button);
+            m_Toggle.AddBinding("<Keyboard>/v");
+        }
+
+        void OnEnable()
+        {
+            m_Toggle.Enable();
+        }
+
+        void OnDisable()
+        {
+            m_Toggle.Disable();
+            SetInHand(false);
+        }
+
+        void OnDestroy()
+        {
+            m_Toggle.Dispose();
+        }
+
+        void Update()
+        {
+            var run = RunDirector.Current;
+            var open = run != null && run.IsReady && run.State.LaunderOpen;
+
+            // When the board closes, say for a moment what came of it.
+            if (m_WasOpen && !open && run != null && run.IsReady)
+            {
+                m_ResultText = CouplingTexts.Laundered(run.State.LaunderedToday);
+                m_ResultUntil = Time.unscaledTime + k_ResultSeconds;
+            }
+
+            m_WasOpen = open;
+            if (!open || !run.IsAuthority)
+            {
+                SetInHand(false);
+                return;
+            }
+
+            if (m_Toggle.WasPressedThisFrame() && (m_InHand || UiMenus.CanOpenPanel))
+            {
+                SetInHand(!m_InHand);
+            }
+            else if (m_InHand && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                SetInHand(false);
+            }
+        }
+
+        void SetInHand(bool inHand)
+        {
+            if (inHand == m_InHand)
+            {
+                return;
+            }
+
+            m_InHand = inHand;
+            UiMenus.DayBoardOpen = inHand;
+            if (inHand)
+            {
+                UiTheme.PlayOpen();
+                if (Cursor.lockState == CursorLockMode.Locked)
+                {
+                    UiMenus.FreeCursor();
+                    m_UnlockedCursor = true;
+                }
+            }
+            else
+            {
+                UiTheme.PlayClose();
+                if (m_UnlockedCursor)
+                {
+                    m_UnlockedCursor = false;
+                    UiMenus.RelockCursor();
+                }
+            }
+        }
+
+        void OnGUI()
+        {
+            var run = RunDirector.Current;
+            if (run == null || !run.IsReady)
+            {
+                return;
+            }
+
+            var state = run.State;
+            var showResult = !state.LaunderOpen && Time.unscaledTime < m_ResultUntil && !string.IsNullOrEmpty(m_ResultText);
+            if (!state.LaunderOpen && !showResult)
+            {
+                return;
+            }
+
+            UiTheme.Apply();
+            UiTheme.BeginScaled();
+
+            var height = showResult ? 90f : run.IsAuthority && m_InHand ? 370f : 330f;
+            var area = new Rect(UiTheme.Width - k_Width - 16f, Mathf.Max(12f, (UiTheme.Height - height) * 0.5f - 40f), k_Width, height);
+            UiTheme.Panel(area);
+            GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 8f, area.width - 24f, area.height - 16f));
+
+            GUILayout.Label($"Dagtavle · dag {state.DayNumber}", UiTheme.Heading);
+            if (showResult)
+            {
+                GUILayout.Label(m_ResultText, UiTheme.Body);
+                GUILayout.EndArea();
+                return;
+            }
+
+            GUILayout.Label($"Billetsalg: {state.TicketSalesLei} lei rene penge", UiTheme.Body);
+            GUILayout.Label($"{state.Audience} tilskuere på {state.Seats} pladser", UiTheme.Small);
+
+            GUILayout.Space(4f);
+            GUILayout.Label($"Ry i Braila: {state.Reputation:0.0} stjerner", UiTheme.Body);
+            var stars = GUILayoutUtility.GetRect(area.width - 24f, 24f);
+            UiTheme.Stars(stars.center.x, stars.y + 2f, ReputationModel.WholeStars(state.Reputation), 18f);
+
+            GUILayout.Space(4f);
+            var factor = LaunderingModel.CapFactor(state.ShowSuccess);
+            var why = state.ShowSuccess ? "succesfuldt show" : "mislykket show";
+            GUILayout.Label($"Hvidvask-loft: {state.LaunderCap} lei", UiTheme.Body);
+            GUILayout.Label($"Billetsalg × {factor} ({why}). Ubrugt loft forsvinder, når natten kommer.", UiTheme.Small);
+
+            var wallet = SharedWalletNetwork.Current;
+            var dirty = wallet != null && wallet.HasBalance ? wallet.Balance.Dirty : 0;
+            var max = LaunderingModel.MaxLaunder(state.LaunderCap, dirty);
+            var draft = System.Math.Min(run.LaunderDraft, max);
+            GUILayout.Label($"Sorte penge: {dirty} lei", UiTheme.Small);
+
+            if (max <= 0)
+            {
+                GUILayout.Label("Ingen sorte penge at vaske i dag.", UiTheme.Body);
+            }
+            else
+            {
+                var previous = GUI.enabled;
+                GUI.enabled = run.IsAuthority && m_InHand;
+                var moved = GUILayout.HorizontalSlider(draft, 0f, max);
+                GUI.enabled = previous;
+                if (run.IsAuthority && m_InHand)
+                {
+                    run.SetLaunderDraft((long)Mathf.Round(moved));
+                    draft = System.Math.Min(run.LaunderDraft, max);
+                }
+
+                GUILayout.Label($"Vask {draft} lei af {max} lei mulige", UiTheme.Body);
+            }
+
+            GUILayout.FlexibleSpace();
+            if (!run.IsAuthority)
+            {
+                GUILayout.Label("Værten vælger beløbet og trykker \"Vask\".", UiTheme.Hint);
+            }
+            else if (!m_InHand)
+            {
+                GUILayout.Label("V: tag dagtavlen og vask penge", UiTheme.Hint);
+            }
+            else
+            {
+                GUILayout.BeginHorizontal();
+                if (UiTheme.Button(draft > 0 ? $"Vask {draft} lei" : "Færdig", GUILayout.Height(32f)))
+                {
+                    var laundered = run.RequestLaunder(draft);
+                    if (laundered > 0)
+                    {
+                        UiTheme.PlayConfirm();
+                    }
+
+                    SetInHand(false);
+                }
+
+                if (draft > 0 && UiTheme.Button("Vask intet", GUILayout.Height(32f)))
+                {
+                    run.RequestLaunder(0);
+                    SetInHand(false);
+                }
+
+                GUILayout.EndHorizontal();
+                GUILayout.Label("V eller Esc: læg tavlen fra dig", UiTheme.Hint);
+            }
+
+            GUILayout.EndArea();
+        }
+    }
+}
