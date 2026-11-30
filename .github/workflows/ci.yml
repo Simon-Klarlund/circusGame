@@ -112,7 +112,7 @@ jobs:
             Library-
 
       - name: Build StandaloneWindows64
-        uses: game-ci/unity-builder@v4
+        uses: game-ci/unity-builder@v6
         with:
           targetPlatform: StandaloneWindows64
           buildName: CircusAndCigarettes
