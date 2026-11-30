@@ -27,7 +27,7 @@ namespace CircusGame.Show
         const float k_StefanQuickClimbSeconds = 1.5f;
         const float k_HoldReach = 2.2f;
         const float k_InteractReach = 2.6f;
-        const int k_MaxPerformers = 2;
+        const int k_MaxPerformers = ShowRules.MaxPerformers;
         const int k_TomatoesPerShow = 3;
         const int k_MaxBeers = 8;
         const float k_ThrowCooldown = 3f;
@@ -228,7 +228,7 @@ namespace CircusGame.Show
                     break;
             }
 
-            if (InShow && m_Phase.Value != ShowPhase.Results && CountRole(PerformerRole.Performer) == 0)
+            if (ShowRules.ShouldAbort(m_Phase.Value, CountRole(PerformerRole.Performer)))
             {
                 EndShow("Showet stoppede: der er ingen optrædende tilbage.");
             }
@@ -267,22 +267,20 @@ namespace CircusGame.Show
             ResetShowState();
             LastResults = null;
 
-            var performers = CountRole(PerformerRole.Performer);
-            foreach (var participant in ShowParticipant.All)
+            var all = ShowParticipant.All;
+            var current = new PerformerRole[all.Count];
+            for (var i = 0; i < current.Length; i++)
             {
-                if (participant.Role == PerformerRole.None)
-                {
-                    participant.SetRoleServer(performers < k_MaxPerformers ? PerformerRole.Performer : PerformerRole.Judge);
-                    if (participant.Role == PerformerRole.Performer)
-                    {
-                        performers++;
-                    }
-                }
+                current[i] = all[i].Role;
             }
 
-            if (performers == 0 && ShowParticipant.All.Count > 0)
+            var roles = ShowRules.AssignStartRoles(current, k_MaxPerformers);
+            for (var i = 0; i < roles.Length; i++)
             {
-                ShowParticipant.All[0].SetRoleServer(PerformerRole.Performer);
+                if (all[i].Role != roles[i])
+                {
+                    all[i].SetRoleServer(roles[i]);
+                }
             }
 
             int performerIndex = 0, judgeIndex = 0;
@@ -311,16 +309,17 @@ namespace CircusGame.Show
 
         void UpdatePrepRoom()
         {
-            var allOut = Now - m_PrepStartedAt > 3.0;
+            var anyInside = false;
             foreach (var participant in ShowParticipant.All)
             {
                 if (participant.Role == PerformerRole.Performer && ShowArena.IsInPrepRoom(participant.transform.position))
                 {
-                    allOut = false;
+                    anyInside = true;
+                    break;
                 }
             }
 
-            if (allOut || Now >= m_PhaseEndsAt.Value)
+            if (ShowRules.PrepRoomDone(Now - m_PrepStartedAt, anyInside, Now >= m_PhaseEndsAt.Value))
             {
                 BeginEntre();
             }
@@ -670,10 +669,24 @@ namespace CircusGame.Show
 
         void UpdateLadder(float deltaTime)
         {
-            if (m_LadderMode.Value == LadderMode.Carried && FindParticipant(m_LadderCarrier.Value) == null)
+            if (m_LadderMode.Value == LadderMode.Carried)
             {
-                // The carrier left: drop it where it is.
-                m_LadderMode.Value = LadderMode.Fallen;
+                var carrier = FindParticipant(m_LadderCarrier.Value);
+                if (ShowRules.AfterCarrierLeft(LadderMode.Carried, carrier != null && carrier.Role == PerformerRole.Performer) ==
+                    LadderMode.Fallen)
+                {
+                    // The carrier left the game (or is no longer a performer): drop it where they were.
+                    if (carrier != null)
+                    {
+                        var dropAt = carrier.transform.position;
+                        dropAt.y = 0f;
+                        m_LadderPosition.Value = dropAt;
+                    }
+
+                    m_LadderCarrier.Value = ulong.MaxValue;
+                    m_LadderSway.Value = 0f;
+                    m_LadderMode.Value = LadderMode.Fallen;
+                }
             }
 
             if (m_LadderMode.Value != LadderMode.Standing)
@@ -918,47 +931,36 @@ namespace CircusGame.Show
         {
             var position = sender.transform.position;
             var isHost = sender.OwnerClientId == NetworkManager.ServerClientId;
-            var isPerformer = sender.Role == PerformerRole.Performer;
+            if (!ShowRules.IsAllowed(interaction, m_Phase.Value, isHost, sender.Role))
+            {
+                return;
+            }
 
             switch (interaction)
             {
                 case ShowInteraction.StartShow:
-                    if (isHost && m_Phase.Value == ShowPhase.Lobby)
-                    {
-                        StartShow();
-                    }
-
+                    StartShow();
                     break;
 
                 case ShowInteraction.ChoosePerformer:
-                    if (m_Phase.Value == ShowPhase.Lobby)
-                    {
-                        if (sender.Role == PerformerRole.Performer)
-                        {
-                            sender.SetRoleServer(PerformerRole.None);
-                        }
-                        else if (CountRole(PerformerRole.Performer) < k_MaxPerformers)
-                        {
-                            sender.SetRoleServer(PerformerRole.Performer);
-                        }
-                        else
-                        {
-                            AnnounceRpc($"Der er allerede {k_MaxPerformers} optrædende. {sender.DisplayName} må dømme.");
-                        }
-                    }
-
-                    break;
-
                 case ShowInteraction.ChooseJudge:
-                    if (m_Phase.Value == ShowPhase.Lobby)
+                {
+                    var wanted = interaction == ShowInteraction.ChoosePerformer ? PerformerRole.Performer : PerformerRole.Judge;
+                    var role = ShowRules.ToggleRole(sender.Role, wanted, CountRole(PerformerRole.Performer), out var full, k_MaxPerformers);
+                    if (full)
                     {
-                        sender.SetRoleServer(sender.Role == PerformerRole.Judge ? PerformerRole.None : PerformerRole.Judge);
+                        AnnounceRpc($"Der er allerede {k_MaxPerformers} optrædende. {sender.DisplayName} må dømme.");
+                    }
+                    else if (role != sender.Role)
+                    {
+                        sender.SetRoleServer(role);
                     }
 
                     break;
+                }
 
                 case ShowInteraction.TakeLadder:
-                    if (isPerformer && InShow && m_LadderMode.Value == LadderMode.InRack &&
+                    if (ShowRules.CanTakeLadderFromRack(m_LadderMode.Value) &&
                         Vector3.Distance(position, ShowArena.LadderRack) <= k_InteractReach + 0.5f)
                     {
                         m_LadderMode.Value = LadderMode.Carried;
@@ -968,7 +970,7 @@ namespace CircusGame.Show
                     break;
 
                 case ShowInteraction.TakeCigarettes:
-                    if (isPerformer && InShow && Vector3.Distance(position, ShowArena.CigaretteRack) <= k_InteractReach + 0.5f)
+                    if (Vector3.Distance(position, ShowArena.CigaretteRack) <= k_InteractReach + 0.5f)
                     {
                         sender.GiveCigarettesServer();
                     }
@@ -976,9 +978,7 @@ namespace CircusGame.Show
                     break;
 
                 case ShowInteraction.PickUpLadder:
-                    if (isPerformer && InShow &&
-                        (m_LadderMode.Value == LadderMode.Fallen ||
-                         (m_LadderMode.Value == LadderMode.Standing && CountPlayersOnTop() == 0 && !IsStefanOnLadder())) &&
+                    if (ShowRules.CanPickUpLadder(m_LadderMode.Value, CountPlayersOnTop(), IsStefanOnLadder()) &&
                         LadderGeometry.HorizontalDistance(position, m_LadderPosition.Value) <= k_InteractReach + 0.5f)
                     {
                         m_ReerectAt = -1;
@@ -993,19 +993,11 @@ namespace CircusGame.Show
                     break;
 
                 case ShowInteraction.BackToLobby:
-                    if (isHost && m_Phase.Value == ShowPhase.Results)
-                    {
-                        EndShow(null);
-                    }
-
+                    EndShow(null);
                     break;
 
                 case ShowInteraction.StopShow:
-                    if (isHost && InShow)
-                    {
-                        EndShow("Værten stoppede showet.");
-                    }
-
+                    EndShow("Værten stoppede showet.");
                     break;
             }
         }
