@@ -116,6 +116,15 @@ because the actions' default image version has no Unity 6.6 images. **When the E
 upgraded, update `UNITY_VERSION` in `ci.yml` in the same PR**, and check that
 `unityci/editor:ubuntu-<version>-linux-il2cpp-4` and `-windows-mono-4` exist on Docker Hub.
 
+The game-ci CLI that both GameCI actions download is pinned too (`GAMECI_CLI_VERSION`).
+With the default `latest`, the action looks up the newest release through the GitHub API
+without a token and fails with "GitHub API returned 403" when shared runners hit the rate
+limit. Bump the pin on purpose, not by switching back to `latest`.
+
+A Unity Personal license only allows a couple of activations at once. If several CI runs
+overlap, a Unity job can fail with "Unity did not grant a Personal seat"; re-run it once
+the other runs finish.
+
 Both Unity jobs start with a "Free disk space" step, because the Unity 6 images don't fit
 on a default GitHub runner disk (the job dies with "No space left on device").
 
