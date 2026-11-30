@@ -117,6 +117,10 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   (EditMode tests). `PhoneMenu` (Tab) is the placeholder IMGUI phone. Both are added by
   `PhoneShopInstaller` after the scene loads, not by `GameBootstrap`. Other systems read what the
   crew owns with `PhoneShopNetwork.Current.Items`. Details: `docs/phone-shop.md`.
+- Braila's money balance (#84, `CircusGame.Economy` in Logic): `BrailaEconomy` holds the cross-system money
+  numbers (first debt payment, laundering cap M4-1, target day) and `EconomyProjection` runs a paper Braila with the
+  real ticket, pack-price and shop rules; `BrailaEconomyTests` fail if tuning makes Braila far too fast or slow.
+  Details: `docs/economy.md`.
 - `Truck.prefab` = `NetworkObject` (`DontDestroyWithOwner` on) + `OwnerNetworkTransform` + `TruckController`
   (`Assets/Scripts/Runtime/Vehicles/`). `TruckSpawner` (added by `GameBootstrap`) registers it and spawns one
   truck on the server when a session starts. Hold E by the cab to drive or by the bed to ride (1 driver + 3 on
