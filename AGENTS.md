@@ -142,6 +142,14 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `AbilityNetwork.Current.GrantAbility(clientId, AbilitySource)` (the source picks the rarity, Q40); the drop-off sale in
   `BackRoomNetwork.OnServerSold` already calls it for rare abilities. Other systems read running effects through the static
   `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F5/F6/F7 grant abilities on the host in debug builds.
+- Truck, smoking and night factory sounds (#101, LY-1–LY-8, `Assets/Scripts/Runtime/Audio/`, namespace
+  `CircusGame.Audio`): all made in code (`SoundSynth` helpers, clips in `TruckSounds`, `SmokingSounds`,
+  `FactorySounds`; no audio files). `SoundEffectsInstaller` adds them after the scene loads. `TruckAudio` goes on the truck
+  on every machine and only reads its position and `SeatOf`, so it needs no sync; the engine and skid levels come from
+  the engine-free `EngineSoundModel` (`Logic/Audio`, with every number in `AudioTuning`). The horn (V) is the only synced
+  sound: a named message through `TruckAudioDirector`, checked on the host. `SmokingAudio` watches
+  `ShowParticipant.InhaleProgress` and `ShowDirector.SmokeRingBlown`; `FactoryAudio` diffs the factory state on
+  `BackRoomNetwork.FactoryChanged`. The settings volume (UI-5) is `AudioListener.volume`, so new sources need no code for it.
 - The first-day intro (issue #4, IN-1–IN-8): the engine-free `IntroScript` state machine, `IntroDialogue` (Danish text) and
   `IntroTuning` are in `Assets/Scripts/Logic/Intro/` (dotnet-tested). `IntroNetwork` (`CircusGame.Intro`, added with
   `IntroHud` by `IntroInstaller` after the scene loads) runs it on the host, confirms events (player near Stefan, E near her,
