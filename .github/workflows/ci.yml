@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, staging, dev]
+    branches: [main, dev]
   pull_request:
-    branches: [main, staging, dev]
+    branches: [main, dev]
   workflow_dispatch:
 
 # checks: write lets the test runner post the "Unity test results" check.
@@ -99,7 +99,7 @@ jobs:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Unity test results
 
-      # Only pushes to main/staging/dev save a Library cache. PR caches would fill the
+      # Only pushes to main/dev save a Library cache. PR caches would fill the
       # repo's 10 GB cache limit and evict dev's cache, which every PR into dev restores.
       - name: Save Library cache
         if: success() && github.event_name == 'push'
@@ -115,7 +115,7 @@ jobs:
           path: ${{ steps.tests.outputs.artifactsPath }}
 
   # Runs in parallel with the tests. Skipped on PRs into dev to keep day-to-day PRs
-  # fast; it runs on PRs into staging and main and on every push to the three branches.
+  # fast; it runs on PRs into main and on every push to dev and main.
   build:
     name: Build Windows
     needs: [hygiene, changes]
@@ -157,7 +157,7 @@ jobs:
           buildName: CircusAndCigarettes
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-windows-mono-${{ env.GAMECI_IMAGE_VERSION }}
 
-      # Only pushes to main/staging/dev save a Library cache. PR caches would fill the
+      # Only pushes to main/dev save a Library cache. PR caches would fill the
       # repo's 10 GB cache limit and evict dev's cache, which every PR into dev restores.
       - name: Save Library cache
         if: success() && github.event_name == 'push'
@@ -166,8 +166,8 @@ jobs:
           path: Library
           key: Library-StandaloneWindows64-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
 
-      - name: Upload build (staging and main only)
-        if: github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'staging')
+      - name: Upload build (main only)
+        if: github.event_name == 'push' && github.ref_name == 'main'
         uses: actions/upload-artifact@v4
         with:
           name: CircusAndCigarettes-Windows-${{ github.ref_name }}-${{ github.sha }}

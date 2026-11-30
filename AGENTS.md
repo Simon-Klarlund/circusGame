@@ -79,16 +79,15 @@ When adding content, plan to use folders under `Assets/` like `Scripts/`, `Prefa
 | Branch    | Purpose                                         |
 |-----------|-------------------------------------------------|
 | `main`    | Stable, releasable state.                       |
-| `staging` | Release candidate / integration testing.        |
 | `dev`     | Day-to-day integration of feature work.         |
 
-Intended flow: feature branches → PR into `dev` → PR `dev` → `staging` → PR `staging` → `main`.
-Don't push directly to `main`, `staging` or `dev`; open a pull request.
+Flow: feature branches → PR into `dev` → PR `dev` → `main`. There is no `staging` branch.
+Don't push directly to `main` or `dev`; open a pull request.
 
 ## Checks (CI) and branch protection
 
 All checks live in one workflow, `.github/workflows/ci.yml` ("CI"). It runs on every push
-to `main`, `staging` and `dev`, on every pull request into those branches, and by hand
+to `main` and `dev`, on every pull request into those branches, and by hand
 (`workflow_dispatch`). A newer run on the same branch cancels the older one.
 
 | Job (= status check name) | Runs | Needs | What it does |
@@ -96,7 +95,7 @@ to `main`, `staging` and `dev`, on every pull request into those branches, and b
 | `Repo hygiene` | ubuntu, ~10 s | nothing | Runs `.github/scripts/repo-hygiene.sh`: the Unity project is at the repo root; no `Library/`, `Temp/`, `Logs/`, `UserSettings/`, IDE folders, `*.csproj`/`*.sln`/`*.slnx` are committed; every file and folder under `Assets/` has its `.meta` and no `.meta` is orphaned; every file that `.gitattributes` routes to LFS really is an LFS pointer. |
 | `Detect Unity changes` | ubuntu, ~10 s | nothing | `dorny/paths-filter`: did the push or PR touch `Assets/`, `Packages/`, `ProjectSettings/` or `.github/workflows/`? If not, both Unity jobs are skipped. |
 | `Unity tests` | ubuntu, GameCI `game-ci/unity-test-runner@v4` | `Repo hygiene`, `Detect Unity changes` | Opens the project in the Editor version from `ProjectVersion.txt`, compiles, and runs all EditMode and PlayMode tests. Results are posted as a "Unity test results" check and uploaded as the `test-results` artifact. |
-| `Build Windows` | ubuntu, GameCI `game-ci/unity-builder@v6` | `Repo hygiene`, `Detect Unity changes` | Builds `StandaloneWindows64` (Mono), **in parallel with the tests**. Runs on PRs into `staging` and `main` and on every push to the three branches, but is **skipped on PRs into `dev`**. On pushes to `staging` and `main` the build is uploaded as an artifact, `CircusAndCigarettes-Windows-<branch>-<sha>`, kept 14 days. This is the only "delivery" step so far; there is no Steam or other deploy yet. |
+| `Build Windows` | ubuntu, GameCI `game-ci/unity-builder@v6` | `Repo hygiene`, `Detect Unity changes` | Builds `StandaloneWindows64` (Mono), **in parallel with the tests**. Runs on PRs into `main` and on every push to `dev` and `main`, but is **skipped on PRs into `dev`**. On pushes to `main` the build is uploaded as an artifact, `CircusAndCigarettes-Windows-main-<sha>`, kept 14 days. This is the only "delivery" step so far; there is no Steam or other deploy yet. |
 
 How long a run takes (measured 2026-11-30, warm `Library/` cache):
 
@@ -104,7 +103,7 @@ How long a run takes (measured 2026-11-30, warm `Library/` cache):
 |---|---|---|
 | Docs only (`docs/`, `*.md`, anything outside the Unity folders) | hygiene, changes | under 1 min |
 | Unity change, PR into `dev` | + Unity tests | about 7 min |
-| Unity change, PR into `staging`/`main`, or a push | + Unity tests and Build Windows in parallel | about 11 min |
+| Unity change, PR into `main`, or a push | + Unity tests and Build Windows in parallel | about 11 min |
 
 A skipped job counts as passed for required status checks, so docs-only PRs and the
 skipped build on `dev` PRs never block merging. A merge into `dev` still triggers a push
@@ -122,8 +121,8 @@ on a default GitHub runner disk (the job dies with "No space left on device").
 The `Library/` folder is cached between runs with `actions/cache`, one cache per job
 (`Library-tests-*`, `Library-StandaloneWindows64-*`), keyed on a hash of `Assets/`,
 `Packages/` and `ProjectSettings/`. A changed hash falls back to the newest cache with the
-same prefix, so only changed assets reimport. **Only pushes to `main`, `staging` and
-`dev` save a cache**; PRs only restore, so PR caches don't fill the 10 GB repo limit and
+same prefix, so only changed assets reimport. **Only pushes to `main` and `dev` save a
+cache**; PRs only restore, so PR caches don't fill the 10 GB repo limit and
 evict `dev`'s cache. The first run on a new key is slow (15 to
 30 min); later runs are much faster. Caches made on `dev` are visible to PRs into `dev`.
 Each Unity job spends about 1.5 min freeing disk space and about 2 min pulling the Unity
@@ -151,7 +150,7 @@ Without them `Unity tests` and `Build Windows` fail, and pull requests can't mer
 
 ### Branch protection
 
-`main`, `staging` and `dev` are all protected with the same rules:
+`main` and `dev` are both meant to be protected with the same rules:
 
 - Changes go in through a pull request; direct pushes are rejected. No approving review is
   required (solo project), so the author can merge their own PR once checks pass.
@@ -162,7 +161,7 @@ Without them `Unity tests` and `Build Windows` fail, and pull requests can't mer
 - Admins (the repo owner) are not forced through these rules and can bypass them in an
   emergency. Agents must never bypass them.
 
-Flow: feature branch → PR into `dev` → PR `dev` → `staging` → PR `staging` → `main`.
+Flow: feature branch → PR into `dev` → PR `dev` → `main`.
 
 ### Running the checks locally
 
