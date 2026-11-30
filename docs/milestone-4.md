@@ -349,9 +349,19 @@ koden er merget, og som holdes så små som muligt [gæt]:
   reglerne i en ren C#-model (nok rene penge, sorte tæller ikke, engangsvarer).
 - **Manuelt med 2 spillere:** tjeklisten i afsnit 12.
 
-## 11. Åbne spørgsmål (M4-1 til M4-11)
+## 11. Spørgsmål M4-1 til M4-11 (besvaret)
 
-Svar gerne bare med "ja" for at sige ja til anbefalingen. Indtil der er svar, bygges anbefalingen.
+**Peter svarede 30. nov. 2026:** ja til alle anbefalingerne, med disse tilføjelser:
+
+- **M4-2:** Sorte penge er kontanter. De kan bruges til cash-only-køb, fx mindre ting som gadgets
+  og tobak købt personligt hos lyssky typer (leverandøren). Alt andet kræver rene penge, så de skal
+  hvidvaskes først.
+- **M4-3:** De 6 varer er fine til start. Shoppen skal have mange flere ting senere.
+- **M4-5:** Man kan også ryge på scenen, ikke kun i prep room.
+- **M4-10:** Gebyr eller mistanke-måler skal komme på et tidspunkt, men ikke i milepæl 4.
+- **M4-11:** 6 og 10 pakker er til start. Senere i spillet kan kassen rumme en del mere.
+
+Tabellen herunder er de oprindelige spørgsmål og anbefalinger.
 
 | # | Spørgsmål | Anbefaling |
 |---|---|---|
