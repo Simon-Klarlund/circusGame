@@ -1,0 +1,60 @@
+using CircusGame.Night;
+using UnityEngine;
+
+namespace CircusGame.UI
+{
+    /// <summary>
+    /// Small IMGUI prompt at the bottom centre while the local player looks at a back room station, plus what they
+    /// carry. Placeholder until the real HUD is designed; help text is on by default as in milestone 2 (M2-7).
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class BackRoomHud : MonoBehaviour
+    {
+        const float k_Width = 420f;
+
+        GUIStyle m_Style;
+
+        void OnGUI()
+        {
+            var network = BackRoomNetwork.Current;
+            var interactor = FactoryInteractor.Current;
+            var factory = network != null ? network.Factory : null;
+            if (factory == null || interactor == null)
+            {
+                return;
+            }
+
+            var held = factory.GetHeld(network.LocalClientId);
+            var target = interactor.LookedAt;
+            if (held.IsEmpty && target == FactoryTarget.None)
+            {
+                return;
+            }
+
+            m_Style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
+
+            var lines = 0;
+            var text = string.Empty;
+            if (target != FactoryTarget.None)
+            {
+                var plan = factory.Plan(network.LocalClientId, target);
+                var prompt = factory.Prompt(network.LocalClientId, target);
+                text = plan == FactoryAction.None
+                    ? $"{BackRoomFactory.TargetName(target)}: {prompt}"
+                    : $"{BackRoomFactory.TargetName(target)} · [E] {prompt}";
+                lines++;
+            }
+
+            if (!held.IsEmpty)
+            {
+                text = lines > 0 ? $"{text}\nI hænderne: {held.DisplayName}" : $"I hænderne: {held.DisplayName}";
+                lines++;
+            }
+
+            var height = 14f + 22f * lines;
+            var area = new Rect((Screen.width - k_Width) * 0.5f, Screen.height - height - 90f, k_Width, height);
+            GUI.Box(area, GUIContent.none);
+            GUI.Label(area, text, m_Style);
+        }
+    }
+}

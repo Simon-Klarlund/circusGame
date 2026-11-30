@@ -1,0 +1,98 @@
+using CircusGame.Player;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace CircusGame.Night
+{
+    /// <summary>
+    /// Lets the local player use the back room's stations: looks for a <see cref="FactoryTargetMarker"/> straight ahead
+    /// and sends a request to the host when the interact key ("Player/Interact", E or the gamepad's north button) is
+    /// pressed. Also works out the prompt the HUD shows. Only reads input; every change happens on the host.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class FactoryInteractor : MonoBehaviour
+    {
+        const float k_Reach = 2.6f;
+
+        InputAction m_Interact;
+        bool m_OwnsInteract;
+
+        /// <summary>The interactor in the running scene, for the HUD.</summary>
+        public static FactoryInteractor Current { get; private set; }
+
+        /// <summary>The station the local player looks at, or <see cref="FactoryTarget.None"/>.</summary>
+        public FactoryTarget LookedAt { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Current = null;
+
+        void Awake()
+        {
+            Current = this;
+
+            var asset = InputSystem.actions;
+            m_Interact = asset != null ? asset.FindAction("Player/Interact") : null;
+            if (m_Interact == null)
+            {
+                m_OwnsInteract = true;
+                m_Interact = new InputAction("Interact", InputActionType.Button);
+                m_Interact.AddBinding("<Keyboard>/e");
+                m_Interact.AddBinding("<Gamepad>/buttonNorth");
+            }
+
+            m_Interact.Enable();
+        }
+
+        void OnDestroy()
+        {
+            if (m_OwnsInteract)
+            {
+                m_Interact.Dispose();
+            }
+
+            if (Current == this)
+            {
+                Current = null;
+            }
+        }
+
+        void Update()
+        {
+            LookedAt = FindTarget();
+            if (LookedAt == FactoryTarget.None || !m_Interact.WasPressedThisFrame())
+            {
+                return;
+            }
+
+            var network = BackRoomNetwork.Current;
+            if (network != null && network.Factory != null)
+            {
+                network.RequestInteract(LookedAt);
+            }
+        }
+
+        static FactoryTarget FindTarget()
+        {
+            if (FirstPersonPlayer.Local == null || Cursor.lockState != CursorLockMode.Locked)
+            {
+                return FactoryTarget.None;
+            }
+
+            var camera = Camera.main;
+            if (camera == null)
+            {
+                return FactoryTarget.None;
+            }
+
+            var view = camera.transform;
+            if (!Physics.Raycast(view.position, view.forward, out var hit, k_Reach, Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore))
+            {
+                return FactoryTarget.None;
+            }
+
+            var marker = hit.collider.GetComponentInParent<FactoryTargetMarker>();
+            return marker != null ? marker.Target : FactoryTarget.None;
+        }
+    }
+}
