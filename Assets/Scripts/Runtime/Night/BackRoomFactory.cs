@@ -25,6 +25,7 @@ namespace CircusGame.Night
 
         readonly Dictionary<ulong, NightItem> m_Hands = new Dictionary<ulong, NightItem>();
         readonly List<NightItem> m_Workbench = new List<NightItem>();
+        readonly BlendingBowl m_Bowl = new BlendingBowl();
 
         public BackRoomFactory(int tobacco = StartingTobacco, int papers = StartingPapers)
         {
@@ -46,6 +47,25 @@ namespace CircusGame.Night
 
         /// <summary>Items on the workbench, oldest first. Taking picks the newest.</summary>
         public IReadOnlyList<NightItem> Workbench => m_Workbench;
+
+        /// <summary>The bowl on the blending table.</summary>
+        public BlendingBowl Bowl => m_Bowl;
+
+        /// <summary>The additive in a jar target, or <see cref="Additive.None"/> if the target is not a jar.</summary>
+        public static Additive JarAdditive(FactoryTarget target)
+        {
+            switch (target)
+            {
+                case FactoryTarget.CherryJar:
+                    return Additive.Cherry;
+                case FactoryTarget.ChiliJar:
+                    return Additive.Chili;
+                case FactoryTarget.WizardDustJar:
+                    return Additive.WizardDust;
+                default:
+                    return Additive.None;
+            }
+        }
 
         public NightItem GetHeld(ulong player) => m_Hands.TryGetValue(player, out var item) ? item : NightItem.Empty;
 
@@ -80,6 +100,22 @@ namespace CircusGame.Night
                     return held.Kind == NightItemKind.DriedTobacco || m_Workbench.Count < WorkbenchCapacity
                         ? FactoryAction.Drop
                         : FactoryAction.None;
+
+                case FactoryTarget.BlendBowl:
+                    if (held.IsEmpty)
+                    {
+                        return m_Bowl.HasTobacco ? FactoryAction.TakeBlend : FactoryAction.None;
+                    }
+
+                    return held.Kind == NightItemKind.DriedTobacco && !m_Bowl.HasTobacco
+                        ? FactoryAction.PutTobaccoInBowl
+                        : FactoryAction.None;
+
+                case FactoryTarget.CherryJar:
+                case FactoryTarget.ChiliJar:
+                case FactoryTarget.WizardDustJar:
+                    // Scooping needs a free hand for the spoon.
+                    return held.IsEmpty && m_Bowl.CanScoop(JarAdditive(target)) ? FactoryAction.ScoopAdditive : FactoryAction.None;
 
                 default:
                     return FactoryAction.None;
@@ -131,6 +167,19 @@ namespace CircusGame.Night
                     SetHeld(player, NightItem.Empty);
                     break;
 
+                case FactoryAction.PutTobaccoInBowl:
+                    m_Bowl.PutTobacco(GetHeld(player));
+                    SetHeld(player, NightItem.Empty);
+                    break;
+
+                case FactoryAction.ScoopAdditive:
+                    m_Bowl.Scoop(JarAdditive(target));
+                    break;
+
+                case FactoryAction.TakeBlend:
+                    SetHeld(player, m_Bowl.TakeBlend());
+                    break;
+
                 default:
                     return FactoryAction.None;
             }
@@ -161,8 +210,11 @@ namespace CircusGame.Night
 
         /// <summary>Replaces everything with a state received from the server. Clients only.</summary>
         public void LoadState(int tobacco, int papers, IEnumerable<NightItem> workbench,
-            IEnumerable<KeyValuePair<ulong, NightItem>> hands)
+            IEnumerable<KeyValuePair<ulong, NightItem>> hands, NightItem bowlTobacco = default,
+            Additive bowlAdditive = Additive.None, int bowlScoops = 0)
         {
+            m_Bowl.Load(bowlTobacco, bowlAdditive, bowlScoops);
+
             TobaccoStock = Math.Max(0, tobacco);
             PaperStock = Math.Max(0, papers);
 
@@ -195,6 +247,14 @@ namespace CircusGame.Night
                     return "Arbejdsbordet";
                 case FactoryTarget.Hands:
                     return "Hænderne";
+                case FactoryTarget.BlendBowl:
+                    return "Blandeskålen";
+                case FactoryTarget.CherryJar:
+                    return "Krukke med kirsebær";
+                case FactoryTarget.ChiliJar:
+                    return "Krukke med chili";
+                case FactoryTarget.WizardDustJar:
+                    return "Krukke med troldmandsstøv";
                 default:
                     return string.Empty;
             }
@@ -217,21 +277,29 @@ namespace CircusGame.Night
                     return GetHeld(player).Kind == NightItemKind.DriedTobacco
                         ? "Smid tobakken (tilbage på hylden)"
                         : $"Smid {GetHeld(player).DisplayName.ToLowerInvariant()} (på bordet)";
+                case FactoryAction.PutTobaccoInBowl:
+                    return "Læg tobakken i skålen";
+                case FactoryAction.ScoopAdditive:
+                    return $"Kom en skefuld {NightItem.AdditiveName(JarAdditive(target))} i ({m_Bowl.Scoops} i skålen)";
+                case FactoryAction.TakeBlend:
+                    return $"Tag blandingen ({BlendCalculator.SmokeHint(m_Bowl.Additive, m_Bowl.Scoops).ToLowerInvariant()})";
                 default:
                     return ExplainNoAction(player, target);
             }
         }
 
         /// <summary>
-        /// Danish hint about what to do with <paramref name="item"/> next, or an empty string. The later stations
-        /// (blending, rolling, packing) are not in the back room yet, so for now the hint says so.
+        /// Danish hint about what to do with <paramref name="item"/> next, or an empty string. The rolling table is
+        /// not in the back room yet, so for a blend the hint says so.
         /// </summary>
         public static string NextStepHint(NightItem item)
         {
             switch (item.Kind)
             {
                 case NightItemKind.DriedTobacco:
-                    return "Næste trin (blandeskål og rullebord) er ikke bygget endnu. Læg tobakken på bordet, eller smid den med G.";
+                    return "Læg tobakken i blandeskålen ved sydvæggen, og kom tilsætning i fra en krukke.";
+                case NightItemKind.Blend:
+                    return "Rullebordet er ikke bygget endnu. Læg blandingen på arbejdsbordet, eller smid den med G.";
                 case NightItemKind.None:
                     return string.Empty;
                 default:
@@ -251,6 +319,29 @@ namespace CircusGame.Night
                     return held.IsEmpty ? "Bordet er tomt" : "Bordet er fyldt";
                 case FactoryTarget.Hands:
                     return held.IsEmpty ? string.Empty : "Bordet er fyldt, så du kan ikke smide det";
+                case FactoryTarget.BlendBowl:
+                    if (held.IsEmpty)
+                    {
+                        return "Skålen er tom: læg tørret tobak i";
+                    }
+
+                    return m_Bowl.HasTobacco ? "Der er allerede tobak i skålen" : "Kun tørret tobak kan blandes";
+                case FactoryTarget.CherryJar:
+                case FactoryTarget.ChiliJar:
+                case FactoryTarget.WizardDustJar:
+                    if (!held.IsEmpty)
+                    {
+                        return "Du skal have en hånd fri til skeen";
+                    }
+
+                    if (!m_Bowl.HasTobacco)
+                    {
+                        return "Læg tobak i skålen først";
+                    }
+
+                    return m_Bowl.Scoops >= BlendCalculator.MaxScoops
+                        ? "Skålen er fuld"
+                        : $"Der er allerede {NightItem.AdditiveName(m_Bowl.Additive)} i: én tilsætning pr. blanding";
                 default:
                     return string.Empty;
             }
