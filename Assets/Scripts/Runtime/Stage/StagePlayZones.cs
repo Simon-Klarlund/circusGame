@@ -22,6 +22,9 @@ namespace CircusGame.Stage
         /// <summary>The ring's post is this tall; the hole sits on top of it (matches StagePartVisuals).</summary>
         public const float RingPostHeight = 0.6f;
 
+        /// <summary>A move must cross the ring's plane by at least this much (metres) to count as going through.</summary>
+        const float MinPlaneCrossing = 1e-4f;
+
         /// <summary>How close (metres) a performer must be to a part for the server to believe a trick on it.</summary>
         public const float ServerTrickReach = 4f;
 
@@ -107,7 +110,10 @@ namespace CircusGame.Stage
             var normal = part.WorldRotation * Vector3.forward;
             var d0 = Vector3.Dot(from - center, normal);
             var d1 = Vector3.Dot(to - center, normal);
-            if (d0 * d1 > 0f || Mathf.Approximately(d0, d1))
+            // Moving within the ring's plane (or barely across it) is not a pass. A plain equality check misses this
+            // when the part is rotated, because the rotated normal carries float noise (about 1e-8) that flips the
+            // sign of d0 and d1 and makes a sideways move look like a crossing at the centre.
+            if (d0 * d1 > 0f || Mathf.Abs(d0 - d1) < MinPlaneCrossing)
             {
                 return false;
             }
