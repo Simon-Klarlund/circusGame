@@ -150,7 +150,7 @@ Without them `Unity tests` and `Build Windows` fail, and pull requests can't mer
 
 ### Branch protection
 
-`main` and `dev` are both meant to be protected with the same rules:
+`main` is protected (set 2026-11-30). `dev` is **not** protected yet. Rules on `main`:
 
 - Changes go in through a pull request; direct pushes are rejected. No approving review is
   required (solo project), so the author can merge their own PR once checks pass.
