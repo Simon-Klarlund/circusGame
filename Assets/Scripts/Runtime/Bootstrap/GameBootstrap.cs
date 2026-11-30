@@ -1,3 +1,4 @@
+using CircusGame.DayNight;
 using CircusGame.Networking;
 using CircusGame.UI;
 using CircusGame.Vehicles;
@@ -58,6 +59,9 @@ namespace CircusGame.Bootstrap
 
             m_Menu = gameObject.AddComponent<ConnectionMenu>();
             m_Menu.Initialize(m_Session, m_DefaultPort);
+
+            gameObject.AddComponent<DayNightCycle>().Initialize(m_NetworkManager);
+            gameObject.AddComponent<DayNightHud>();
         }
 
         void Start()
