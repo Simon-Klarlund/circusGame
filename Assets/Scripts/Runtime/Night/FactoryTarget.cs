@@ -13,5 +13,8 @@ namespace CircusGame.Night
 
         /// <summary>Table where anything can be put down and picked up again.</summary>
         Workbench = 2,
+
+        /// <summary>Not a station: drop what you carry, from anywhere (G). Dried tobacco goes back on the shelf.</summary>
+        Hands = 3,
     }
 }

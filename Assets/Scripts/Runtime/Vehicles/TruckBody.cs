@@ -30,8 +30,20 @@ namespace CircusGame.Vehicles
             body.SetParent(root, false);
 
             Box(body, "Chassis", new Vector3(0f, 0.45f, 0f), new Vector3(2.2f, 0.5f, 8.4f), chassis, true);
-            Box(body, "Cab", new Vector3(0f, 1.6f, 3.1f), new Vector3(2.4f, 1.8f, 2.1f), paint, true);
-            Box(body, "Windscreen", new Vector3(0f, 1.95f, 4.16f), new Vector3(2.1f, 0.7f, 0.04f), window, false);
+            // The cab collides as one solid block, but is drawn as a hollow shell: the driver's eyes are inside it, and
+            // the old solid box plus an opaque windscreen filled the whole view while driving (first playtest).
+            ColliderOnly(body, "Cab", new Vector3(0f, 1.6f, 3.1f), new Vector3(2.4f, 1.8f, 2.1f));
+            Box(body, "Cab Roof", new Vector3(0f, 2.45f, 3.1f), new Vector3(2.4f, 0.1f, 2.1f), paint, false);
+            Box(body, "Cab Back", new Vector3(0f, 1.6f, 2.1f), new Vector3(2.4f, 1.8f, 0.1f), paint, false);
+            Box(body, "Cab Door Left", new Vector3(-1.15f, 1.1f, 3.1f), new Vector3(0.1f, 0.8f, 2.1f), paint, false);
+            Box(body, "Cab Door Right", new Vector3(1.15f, 1.1f, 3.1f), new Vector3(0.1f, 0.8f, 2.1f), paint, false);
+            Box(body, "Cab Front", new Vector3(0f, 1.1f, 4.1f), new Vector3(2.4f, 0.8f, 0.1f), paint, false);
+            Box(body, "Pillar Front Left", new Vector3(-1.15f, 1.95f, 4.1f), new Vector3(0.1f, 0.9f, 0.1f), paint, false);
+            Box(body, "Pillar Front Right", new Vector3(1.15f, 1.95f, 4.1f), new Vector3(0.1f, 0.9f, 0.1f), paint, false);
+            Box(body, "Windscreen Frame", new Vector3(0f, 2.37f, 4.1f), new Vector3(2.4f, 0.06f, 0.1f), window, false);
+            Box(body, "Dashboard", new Vector3(0f, 1.45f, 3.85f), new Vector3(2.2f, 0.15f, 0.45f), chassis, false);
+            Box(body, "Driver Seat", new Vector3(-0.5f, 0.95f, 2.5f), new Vector3(0.7f, 0.5f, 0.6f), chassis, false);
+            SteeringWheel(body, new Vector3(-0.5f, 1.65f, 3.55f), tyre);
             Box(body, "Bed", new Vector3(0f, 0.8f, -1.2f), new Vector3(2.4f, 0.2f, 5.6f), paint, true);
             Box(body, "Side Left", new Vector3(-1.15f, 1.2f, -1.2f), new Vector3(0.1f, 0.6f, 5.6f), paint, true);
             Box(body, "Side Right", new Vector3(1.15f, 1.2f, -1.2f), new Vector3(0.1f, 0.6f, 5.6f), paint, true);
@@ -100,6 +112,22 @@ namespace CircusGame.Vehicles
             }
 
             Place(box, parent, name, localPosition, Quaternion.identity, size, material);
+        }
+
+        static void ColliderOnly(Transform parent, string name, Vector3 localPosition, Vector3 size)
+        {
+            var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Object.DestroyImmediate(box.GetComponent<MeshRenderer>());
+            Object.DestroyImmediate(box.GetComponent<MeshFilter>());
+            Place(box, parent, name, localPosition, Quaternion.identity, size, null);
+        }
+
+        static void SteeringWheel(Transform parent, Vector3 localPosition, Material material)
+        {
+            // Tilted towards the driver. Looks only.
+            var wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            Object.DestroyImmediate(wheel.GetComponent<Collider>());
+            Place(wheel, parent, "Steering Wheel", localPosition, Quaternion.Euler(-60f, 0f, 0f), new Vector3(0.4f, 0.02f, 0.4f), material);
         }
 
         static void Wheel(Transform parent, string name, Vector3 localPosition, Material material)

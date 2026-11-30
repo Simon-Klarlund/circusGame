@@ -26,7 +26,7 @@ namespace CircusGame.Vehicles
         [SerializeField] float m_RollingDeceleration = 2.5f;
 
         [Tooltip("Opbremsning med håndbremsen (m/s²).")]
-        [SerializeField] float m_HandbrakeDeceleration = 16f;
+        [SerializeField] float m_HandbrakeDeceleration = 8f;
 
         [Tooltip("Afstand mellem for- og bagaksel (m). Længere = større vendecirkel.")]
         [SerializeField] float m_Wheelbase = 5.4f;

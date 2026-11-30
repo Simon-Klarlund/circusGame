@@ -15,6 +15,7 @@ namespace CircusGame.Night
         const float k_Reach = 2.6f;
 
         InputAction m_Interact;
+        InputAction m_Drop;
         bool m_OwnsInteract;
 
         /// <summary>The interactor in the running scene, for the HUD.</summary>
@@ -41,6 +42,12 @@ namespace CircusGame.Night
             }
 
             m_Interact.Enable();
+
+            // Created in code like the wardrobe key, so the shared .inputactions asset stays untouched.
+            m_Drop = new InputAction("DropHeld", InputActionType.Button);
+            m_Drop.AddBinding("<Keyboard>/g");
+            m_Drop.AddBinding("<Gamepad>/dpad/down");
+            m_Drop.Enable();
         }
 
         void OnDestroy()
@@ -49,6 +56,9 @@ namespace CircusGame.Night
             {
                 m_Interact.Dispose();
             }
+
+            m_Drop?.Dispose();
+            m_Drop = null;
 
             if (Current == this)
             {
@@ -59,6 +69,17 @@ namespace CircusGame.Night
         void Update()
         {
             LookedAt = FindTarget();
+
+            if (m_Drop.WasPressedThisFrame() && FirstPersonPlayer.Local != null && Cursor.lockState == CursorLockMode.Locked)
+            {
+                var dropNetwork = BackRoomNetwork.Current;
+                if (dropNetwork != null && dropNetwork.Factory != null &&
+                    !dropNetwork.Factory.GetHeld(dropNetwork.LocalClientId).IsEmpty)
+                {
+                    dropNetwork.RequestInteract(FactoryTarget.Hands);
+                }
+            }
+
             if (LookedAt == FactoryTarget.None || !m_Interact.WasPressedThisFrame())
             {
                 return;

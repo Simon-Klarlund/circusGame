@@ -97,7 +97,7 @@ MonoBehaviour:
     m_Acceleration: 4.5
     m_BrakeDeceleration: 12
     m_RollingDeceleration: 2.5
-    m_HandbrakeDeceleration: 16
+    m_HandbrakeDeceleration: 8
     m_Wheelbase: 5.4
     m_MaxSteerAngle: 34
     m_SteerAngleAtTopSpeed: 12

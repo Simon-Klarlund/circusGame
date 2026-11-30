@@ -10,7 +10,7 @@ namespace CircusGame.UI
     [DisallowMultipleComponent]
     public sealed class BackRoomHud : MonoBehaviour
     {
-        const float k_Width = 420f;
+        const float k_Width = 460f;
 
         GUIStyle m_Style;
 
@@ -47,8 +47,17 @@ namespace CircusGame.UI
 
             if (!held.IsEmpty)
             {
-                text = lines > 0 ? $"{text}\nI hænderne: {held.DisplayName}" : $"I hænderne: {held.DisplayName}";
+                var holding = $"I hænderne: {held.DisplayName} · [G] smid";
+                text = lines > 0 ? $"{text}\n{holding}" : holding;
                 lines++;
+
+                // Playtest: after picking up tobacco there was no hint what to do next.
+                var hint = BackRoomFactory.NextStepHint(held);
+                if (!string.IsNullOrEmpty(hint))
+                {
+                    text = $"{text}\n{hint}";
+                    lines += 2;
+                }
             }
 
             var height = 14f + 22f * lines;

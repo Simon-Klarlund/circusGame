@@ -241,6 +241,10 @@ Detaljer og begrundelser: `docs/milestone-1.md`, `docs/milestone-2.md` (afsnit 1
 | M3-8 | Kobl på dag/nat-cyklussens hændelser (nat starter, nat slutter, spring til morgen)? Anbefaling: ja. | Åben | Demo |
 | M3-9 | Simpel bil-fysik, én fører og op til 3 på ladet? Anbefaling: ja. | Åben | Demo |
 | M3-10 | Natten bygges som prefabs i `Greybox.unity` for at undgå konflikter med milepæl 2? Anbefaling: ja. | Åben | Demo |
+| PT-1 | Efter første playtest: G smider det, man bærer i baglokalet. Varer ligger aldrig løst på gulvet: tørret tobak ryger tilbage på hylden, alt andet på arbejdsbordet. Ting på bordet vises nu som klodser. | Besluttet (playtest) | Demo |
+| PT-2 | FPS-tæller øverst på midten, slås til og fra med F3 og er tændt fra start. Viser gennemsnit, værste frame i sidste sekund og antal GC. | Besluttet (playtest) | Demo |
+| PT-3 | Spillet kører videre, når vinduet ikke har fokus (vigtigt for værten), og V-sync er slået til. | Besluttet (playtest) | Demo |
+| PT-4 | Førerhuset tegnes hult indefra (tag, døre, instrumentbræt, rat, åben forrude), og håndbremsen bremser blødere (8 m/s² i stedet for 16). | Besluttet (playtest) | Demo |
 | M4 | Spec for milepæl 4 (Koblingen) er skrevet: døgnet hænger sammen over flere dage, hvidvask gennem billetsalget, telefonshoppen, blandinger fra natten på scenen, grå træthed for crewet, grå ry for Braila og lastbilens kapacitet. Ændrer ikke dag/nat-cyklussen. Se `docs/milestone-4.md`. | Besluttet | Demo |
 | M4-1 | Hvidvask-loft = billetsalget × 2 ved succesfuldt show, × 1 ved mislykket; holdet vælger beløbet på dagtavlen. | Besluttet | Demo |
 | M4-2 | Sorte penge er kontanter. De kan bruges til cash-only-køb: mindre ting som gadgets og tobak købt personligt hos lyssky typer (leverandøren). Alt andet kræver rene penge, så de skal hvidvaskes først. | Besluttet | Demo |

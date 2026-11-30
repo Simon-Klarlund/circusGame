@@ -134,6 +134,7 @@ namespace CircusGame.Show
         static void BuildBigTop(GameObject root, GreyboxLevel.Palette palette)
         {
             const int poles = 12;
+            var crown = RingCenter + new Vector3(0f, 9.6f, 0f);
             for (var i = 0; i < poles; i++)
             {
                 var degrees = i * 360f / poles;
@@ -150,10 +151,22 @@ namespace CircusGame.Show
                     palette.Get(k_Pole));
                 GreyboxLevel.Box(root, $"Tent flag {i}", position + Vector3.up * 9.2f, new Vector3(0.05f, 0.5f, 0.8f),
                     palette.Get(i % 2 == 0 ? k_Curb : k_CurbAlt));
+                Rope(root, $"Tent rope {i}", position + Vector3.up * 8.9f, crown, palette.Get(k_Pole));
             }
 
-            GreyboxLevel.Cylinder(root, "Centre mast", RingCenter + new Vector3(0f, 9f, 0f), new Vector3(0.25f, 1f, 0.25f),
-                palette.Get(k_Pole));
+            // The centre mast used to hang alone in mid-air above the ring (playtest: "floating poles"). It can't
+            // reach the ground because the act happens there, so it now hangs from ropes running to every pole.
+            var mast = GreyboxLevel.Cylinder(root, "Centre crown", crown, new Vector3(0.5f, 0.15f, 0.5f), palette.Get(k_Pole));
+            Object.DestroyImmediate(mast.GetComponent<Collider>());
+        }
+
+        static void Rope(GameObject root, string name, Vector3 from, Vector3 to, Material material)
+        {
+            var rope = GreyboxLevel.Box(root, name, (from + to) * 0.5f, new Vector3(0.05f, 0.05f, Vector3.Distance(from, to)), material);
+            rope.transform.localRotation = Quaternion.LookRotation(to - from);
+
+            // Looks only: nobody should be able to stand on a rope 9 m up.
+            Object.DestroyImmediate(rope.GetComponent<Collider>());
         }
 
         static void BuildBenches(GameObject root, GreyboxLevel.Palette palette)

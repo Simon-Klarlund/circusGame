@@ -149,5 +149,36 @@ namespace CircusGame.Tests
             Assert.AreEqual("Læg tobakken tilbage", factory.Prompt(k_Host, FactoryTarget.TobaccoShelf));
             Assert.AreEqual("Læg tørret tobak på bordet", factory.Prompt(k_Host, FactoryTarget.Workbench));
         }
+
+        [Test]
+        public void DroppingTobaccoPutsItBackOnTheShelf()
+        {
+            var factory = new BackRoomFactory(2, 0);
+            factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
+
+            Assert.AreEqual(FactoryAction.Drop, factory.Plan(k_Host, FactoryTarget.Hands));
+            Assert.AreEqual(FactoryAction.Drop, factory.Interact(k_Host, FactoryTarget.Hands));
+            Assert.IsTrue(factory.GetHeld(k_Host).IsEmpty);
+            Assert.AreEqual(2, factory.TobaccoStock);
+            Assert.AreEqual(0, factory.Workbench.Count);
+        }
+
+        [Test]
+        public void DroppingWithEmptyHandsDoesNothing()
+        {
+            var factory = new BackRoomFactory();
+
+            Assert.AreEqual(FactoryAction.None, factory.Interact(k_Client, FactoryTarget.Hands));
+            Assert.AreEqual(BackRoomFactory.StartingTobacco, factory.TobaccoStock);
+        }
+
+        [Test]
+        public void DriedTobaccoHasANextStepHint()
+        {
+            var tobacco = new NightItem(NightItemKind.DriedTobacco, Additive.None, 60);
+
+            Assert.IsNotEmpty(BackRoomFactory.NextStepHint(tobacco));
+            Assert.IsEmpty(BackRoomFactory.NextStepHint(NightItem.Empty));
+        }
     }
 }
