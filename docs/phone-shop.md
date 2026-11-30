@@ -1,0 +1,60 @@
+# Telefonen og shoppen (#81, #83)
+
+Status 30. nov. 2026. Detaljerne for milepæl 4 står i `docs/milestone-4.md` (afsnit 6), og
+beslutningerne i `docs/decision-tree.md`.
+
+## Besluttet
+
+- **Alle spillere har deres egen telefon** (Simon, 30. nov. 2026). Den åbnes og lukkes med **Tab**
+  (Select på controller). Musen frigøres, mens den er åben.
+- **Shoppen tager kun rene penge** (Simon, 30. nov. 2026; M4-2). Sorte penge skal hvidvaskes først.
+- **Shoppen starter med 6 varer** (M4-3), og den skal have mange flere ting senere.
+- Alle kan købe for den fælles pung (#82), og det, man køber, ejes af hele crewet.
+- Værten afgør hvert køb. En klient sender kun en forespørgsel, så ingen kan snyde sig til penge
+  eller ting.
+
+## De første 6 varer (M4-3)
+
+Priserne er gæt og sættes i #84. Effekterne kobles på, når showets og nattens kode har krogene
+(milestone-4.md, afsnit 10). Indtil da registrerer et køb kun, at crewet ejer tingen.
+
+| Vare | Pris (lei) | Type | Højst | Hvad den gør |
+|---|---|---|---|---|
+| Stabil stige | 150 | Udstyr | 1 | Svajer 40 % mindre |
+| Høj stige | 200 | Udstyr | 1 | 2 trin mere, større spring, mere svaj |
+| Plakater i byen | 60 | Engangs | – | +1 stjerne ry til næste show |
+| Ekstra bænk | 250 | Opgradering | 2 | +6 pladser i teltet |
+| Større gemt kasse | 300 | Opgradering | 1 | Lastbilens gemte kasse fra 6 til 10 pakker |
+| Kaffe til crewet | 40 | Engangs | – | Hele crewet bliver mindre trætte |
+
+## Forslag til flere varer senere (venter på svar)
+
+Simon bad om flere sjove ting, der passer til spillets verden. Inspireret af klassisk cirkus og
+freakshow, af spillets egne regler (dommernes tomater og flasker i M2-8, træthed i Q35,
+politibjørnen i K14) og af stilen: slapstick, grubby charm og brugte ting fra skrotpladsen.
+Kun tobak, ingen stoffer (K6). Hvilke tools der findes ud over stigen, er stadig åbent (#109).
+
+| Vare | Idé | Pris (gæt) |
+|---|---|---|
+| Brugt trampolin | Høje hop, men skævt, fordi en fjeder mangler | 180 |
+| Sømseng | Freakshow-klassiker: lig på sømmene, mens Stefan står på dig | 150 |
+| Brændende ring | Tændes med en cigaret, spring igennem | 140 |
+| Ethjulet cykel med punktering | Kører mest i ring, et nummer i sig selv | 90 |
+| Menneskekanon fra skrotpladsen | Skyder dig ud over manegen, sigtet er "cirka" | 600 |
+| Røgmaskine | Dramatisk røg uden hoste | 110 |
+| Brugt harmonika | Stemningsmusik mellem numrene, et par tangenter hænger | 200 |
+| Konfettikanon | Ét brag til finalen (engangs) | 60 |
+| Skægolie til Stefan | Fastere skægreb i ét show (engangs) | 40 |
+| Gummikylling | Piber, når den kastes. Ingen ved hvorfor | 15 |
+| Tomatparaply | Skærmer mod dommernes tomater og flasker | 35 |
+| Rusten megafon | Præsentér nummeret, publikum reagerer stærkere | 50 |
+| Cigaretetui i blik | Cigaretterne knækker ikke, når du falder ned fra stigen | 45 |
+| Falsk overskæg | Politibjørnen genkender dig langsommere (engangs) | 70 |
+| Krukke honning | Distraherer politibjørnen et øjeblik (engangs) | 80 |
+
+## Kode
+
+`Assets/Scripts/Runtime/Economy/`: `ShopCatalog` (varerne), `PhoneShop` (reglerne, EditMode-testet),
+`CrewItems` (crewets ting), `PhoneShopNetwork` (køb over netværket) og `PhoneShopInstaller`.
+Telefonen er `Assets/Scripts/Runtime/UI/PhoneMenu.cs`. Andre systemer slår en vare op med
+`PhoneShopNetwork.Current.Items.Count(ShopCatalog.ExtraBenchId)` osv.
