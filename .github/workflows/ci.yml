@@ -173,10 +173,22 @@ jobs:
           path: Library
           key: Library-StandaloneWindows64-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
 
-      - name: Upload build (main only)
-        if: github.event_name == 'push' && github.ref_name == 'main'
+      # Uploaded on pushes to main, and on manual runs (workflow_dispatch) on any
+      # branch, so a feature branch can be downloaded and play-tested before merge.
+      # Artifact names can't contain "/", so slashes in the branch name become "-".
+      - name: Artifact name
+        id: artifact
+        if: >-
+          (github.event_name == 'push' && github.ref_name == 'main') ||
+          github.event_name == 'workflow_dispatch'
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: echo "name=CircusAndCigarettes-Windows-${REF_NAME//\//-}-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload build (main and manual runs)
+        if: steps.artifact.outputs.name != ''
         uses: actions/upload-artifact@v4
         with:
-          name: CircusAndCigarettes-Windows-${{ github.ref_name }}-${{ github.sha }}
+          name: ${{ steps.artifact.outputs.name }}
           path: build/StandaloneWindows64
           retention-days: 14
