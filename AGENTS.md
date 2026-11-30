@@ -45,7 +45,7 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 │   ├── Prefabs/         NetworkPlayer.prefab (networked first-person player), Truck.prefab (drivable truck)
 │   ├── Scenes/          Greybox.unity (milestone 1, first in build), SampleScene.unity (template)
 │   ├── Scripts/
-│   │   ├── Runtime/     CircusGame.Runtime assembly: Bootstrap/, DayNight/, Networking/, Player/, Vehicles/, World/, UI/
+│   │   ├── Runtime/     CircusGame.Runtime assembly: Bootstrap/, DayNight/, Economy/, Networking/, Player/, Vehicles/, World/, UI/
 │   │   └── Tests/EditMode/  CircusGame.Tests.EditMode assembly
 │   ├── Settings/        URP pipeline assets, renderers, volume profiles
 │   ├── TutorialInfo/    template readme assets; safe to delete later
@@ -85,6 +85,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   each player can sleep (`SetAsleep`, Z or the button in the placeholder `DayNightHud`); when
   every connected player sleeps, the server jumps to the next morning. Other systems can listen to
   `DayNightCycle.Current.PhaseChanged`.
+- `SharedWalletNetwork` (added by `GameBootstrap`, namespace `CircusGame.Economy`) holds the
+  crew's shared wallet (#82): dirty and clean lei. Only the server has a `SharedWallet`; it sends
+  the balance to clients as a named message, and clients have no way to change it. Game systems on
+  the host change money through `SharedWalletNetwork.Current.Wallet`. The rules are in
+  `SharedWallet` (EditMode tests); the placeholder `WalletHud` shows the balance bottom-right.
 - `Truck.prefab` = `NetworkObject` (`DontDestroyWithOwner` on) + `OwnerNetworkTransform` + `TruckController`
   (`Assets/Scripts/Runtime/Vehicles/`). `TruckSpawner` (added by `GameBootstrap`) registers it and spawns one
   truck on the server when a session starts. Hold E by the cab to drive or by the bed to ride (1 driver + 3 on
