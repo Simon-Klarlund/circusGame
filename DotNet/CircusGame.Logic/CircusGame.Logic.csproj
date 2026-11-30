@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Compiles the engine-free game logic in Assets/Scripts/Logic outside Unity, so it can be
+    unit tested with plain `dotnet test` (see AGENTS.md). netstandard2.1 and C# 9 match what
+    Unity 6 accepts, so code that builds here also builds in the Editor.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>CircusGame.Logic</AssemblyName>
+    <RootNamespace>CircusGame</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/Scripts/Logic/**/*.cs" />
+  </ItemGroup>
+</Project>

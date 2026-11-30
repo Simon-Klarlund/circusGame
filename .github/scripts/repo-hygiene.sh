@@ -12,7 +12,7 @@ for d in Assets Packages ProjectSettings; do
 done
 
 # 2. No cache or generated files committed.
-bad=$(git ls-files | grep -Ei '^(Library|Temp|Obj|Logs|UserSettings|Build|Builds|MemoryCaptures|Recordings|\.vs|\.vscode|\.idea)/|\.(csproj|sln|slnx)$' || true)
+bad=$(git ls-files | grep -Ei '^(Library|Temp|Obj|Logs|UserSettings|Build|Builds|MemoryCaptures|Recordings|\.vs|\.vscode|\.idea)/|^[^/]+\.(csproj|sln|slnx)$|^DotNet/.*/(bin|obj)/' || true)
 [ -z "$bad" ] || err "Generated files are committed (remove them and fix .gitignore):"$'\n'"$bad"
 
 # 3. Every asset under Assets/ has a .meta, and every .meta has its asset.

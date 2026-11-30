@@ -53,8 +53,8 @@ namespace CircusGame.Economy
         }
 
         /// <summary>
-        /// The shop's first 6 items, decided in M4-3 (docs/milestone-4.md, section 6). Prices are guesses. More items
-        /// come later; proposals are in docs/phone-shop.md.
+        /// The shop's first 6 items, decided in M4-3 (docs/milestone-4.md, section 6), plus truck level 2 (LB-1, #76).
+        /// Prices are guesses. More items come later; proposals are in docs/phone-shop.md.
         /// </summary>
         public static ShopCatalog CreateBraila() => new ShopCatalog(new[]
         {
@@ -64,6 +64,7 @@ namespace CircusGame.Economy
             new ShopItem(ExtraBenchId, "Ekstra bænk", "+6 pladser i teltet: flere tilskuere og mere billetsalg. Kan købes 2 gange.", 250, ShopItemKind.Upgrade, 2),
             new ShopItem(BiggerStashId, "Større gemt kasse", "Lastbilens gemte kasse går fra 6 til 10 pakker.", 300, ShopItemKind.Upgrade, 1),
             new ShopItem(CrewCoffeeId, "Kaffe til crewet", "Hele crewet bliver mindre trætte.", 40, ShopItemKind.Consumable, 0),
+            new ShopItem(TruckLevelTwoId, "Lastbil niveau 2", "Større gemt kasse (12 pakker, 16 udvidet), hurtigere og ny maling. Skal til for at forlade Braila.", 1200, ShopItemKind.Upgrade, 1),
         });
 
         // Ids other systems look up to apply an item's effect.
@@ -73,5 +74,6 @@ namespace CircusGame.Economy
         public const string ExtraBenchId = "extra_bench";
         public const string BiggerStashId = "bigger_stash";
         public const string CrewCoffeeId = "crew_coffee";
+        public const string TruckLevelTwoId = "truck_level_2";
     }
 }
