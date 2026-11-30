@@ -18,6 +18,9 @@ namespace CircusGame.Player
         const float k_FallLimitY = -25f;
         const float k_TeleportFadeDistance = 8f;
 
+        // How long a climb zone ignores the player after a jump or launch off it.
+        const float k_ClimbLetGoSeconds = 0.35f;
+
         static readonly List<FirstPersonPlayer> s_Players = new List<FirstPersonPlayer>();
 
         [Header("Krop")]
@@ -62,6 +65,8 @@ namespace CircusGame.Player
         float m_CameraHomeNearClip;
 
         bool m_WasGrounded = true;
+        float m_ClimbBlockedUntil;
+        bool m_JumpedOffClimb;
         float m_AirStartY;
         float m_AirMaxY;
         bool m_JumpedThisAir;
@@ -89,6 +94,18 @@ namespace CircusGame.Player
         /// something climbable (the show ladder). Holding forward then climbs up, back climbs down.
         /// </summary>
         public static Func<Vector3, bool> ClimbZoneQuery;
+
+        /// <summary>
+        /// A second climb zone source next to <see cref="ClimbZoneQuery"/> (which Stefan's ladder owns): ladders,
+        /// ropes and swings built in the stage builder. Takes the feet position.
+        /// </summary>
+        public static Func<Vector3, bool> ExtraClimbZoneQuery;
+
+        /// <summary>True while the jump button is held (owner only), for pumping a trampoline bounce.</summary>
+        public bool JumpHeld => m_Input != null && !MovementLocked && m_Input.JumpHeld;
+
+        /// <summary>True while the player hangs in a climb zone (owner only).</summary>
+        public bool IsClimbing { get; private set; }
 
         /// <summary>Owner only: true while standing on something.</summary>
         public bool IsGrounded => m_Controller != null && m_Controller.isGrounded;
@@ -128,6 +145,7 @@ namespace CircusGame.Player
         {
             s_Players.Clear();
             Local = null;
+            ExtraClimbZoneQuery = null;
         }
 
         void Awake()
@@ -346,8 +364,12 @@ namespace CircusGame.Player
             var speed = m_Input.Sprinting ? m_SprintSpeed : m_WalkSpeed;
             var jumped = false;
 
-            var climbing = !MovementLocked && ClimbZoneQuery != null && ClimbZoneQuery(transform.position) &&
+            var inZone = (ClimbZoneQuery != null && ClimbZoneQuery(transform.position)) ||
+                         (ExtraClimbZoneQuery != null && ExtraClimbZoneQuery(transform.position));
+            // Right after a jump or a throw the zone lets go, or it would catch the player again in the next frame.
+            var climbing = !MovementLocked && inZone && Time.time >= m_ClimbBlockedUntil &&
                            (input.y > 0.1f || !m_Controller.isGrounded);
+            IsClimbing = climbing;
 
             if (climbing)
             {
@@ -359,6 +381,9 @@ namespace CircusGame.Player
                     // Jump backwards off the ladder.
                     m_VerticalVelocity = Mathf.Sqrt(2f * m_JumpHeight * -m_Gravity);
                     m_ExternalVelocity = -transform.forward * 3f;
+                    m_ClimbBlockedUntil = Time.time + k_ClimbLetGoSeconds;
+                    // Climbing counts as grounded, so the take-off is only seen next frame; remember it was a jump.
+                    m_JumpedOffClimb = true;
                     jumped = true;
                 }
             }
@@ -402,8 +427,15 @@ namespace CircusGame.Player
             var grounded = m_Controller.isGrounded || climbing;
             var y = transform.position.y;
 
+            if (grounded && !climbing)
+            {
+                m_JumpedOffClimb = false;
+            }
+
             if (m_WasGrounded && !grounded)
             {
+                jumped |= m_JumpedOffClimb;
+                m_JumpedOffClimb = false;
                 m_AirStartY = y;
                 m_AirMaxY = y;
                 AirYawDegrees = 0f;
@@ -455,6 +487,7 @@ namespace CircusGame.Player
 
             m_VerticalVelocity = velocity.y;
             m_ExternalVelocity = new Vector3(velocity.x, 0f, velocity.z);
+            m_ClimbBlockedUntil = Time.time + k_ClimbLetGoSeconds;
             m_AirStartY = transform.position.y;
             m_AirMaxY = m_AirStartY;
             AirYawDegrees = 0f;

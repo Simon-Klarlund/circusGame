@@ -13,7 +13,7 @@ namespace CircusGame.Stage
         {
             var definition = part.Definition;
             var root = new GameObject($"{definition.Name} #{part.Id}");
-            root.transform.SetPositionAndRotation(part.BottomCenterMeters, Quaternion.Euler(0f, part.YawDegrees, 0f));
+            root.transform.SetPositionAndRotation(part.BottomCenterWorld, part.WorldRotation);
 
             var size = (Vector3)part.SizeUnits * StageGrid.MetersPerUnit;
             var color = StagePalette.ColorFor(part.Color);

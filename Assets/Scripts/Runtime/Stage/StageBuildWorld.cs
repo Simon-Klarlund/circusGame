@@ -127,7 +127,7 @@ namespace CircusGame.Stage
                 var wobble = structure.Sway * k_SwayDegrees * Mathf.Sin((Time.time * frequency + structure.Key * 0.37f) * 2f * Mathf.PI);
                 var direction = new Vector3(structure.LeanDirection.x, 0f, structure.LeanDirection.y);
                 var axis = Vector3.Cross(Vector3.up, direction);
-                var pivot = new Vector3(structure.BaseCenter.x, 0f, structure.BaseCenter.y);
+                var pivot = StageGrid.ToWorld(new Vector3(structure.BaseCenter.x, 0f, structure.BaseCenter.y));
 
                 foreach (var id in structure.PartIds)
                 {
