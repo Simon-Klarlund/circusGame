@@ -140,6 +140,37 @@ namespace CircusGame.Night
         }
 
         /// <summary>
+        /// Takes what <paramref name="player"/> carries out of their hands if it is a <paramref name="kind"/>, for a
+        /// place outside the back room that stores goods (the truck's hidden crate). Server only.
+        /// </summary>
+        public bool TryTakeHeld(ulong player, NightItemKind kind, out NightItem item)
+        {
+            item = GetHeld(player);
+            if (item.IsEmpty || item.Kind != kind)
+            {
+                item = NightItem.Empty;
+                return false;
+            }
+
+            SetHeld(player, NightItem.Empty);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Puts <paramref name="item"/> in the player's hands if they are empty. Server only.</summary>
+        public bool TryGiveToHands(ulong player, NightItem item)
+        {
+            if (item.IsEmpty || !GetHeld(player).IsEmpty)
+            {
+                return false;
+            }
+
+            SetHeld(player, item);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>
         /// A player left. What they carried is put on the workbench so the night doesn't lose it, unless the bench is
         /// full (spec, section 10: their goods stay behind).
         /// </summary>

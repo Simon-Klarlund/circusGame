@@ -47,7 +47,8 @@ namespace CircusGame.Vehicles
             Box(body, "Bed", new Vector3(0f, 0.8f, -1.2f), new Vector3(2.4f, 0.2f, 5.6f), paint, true);
             Box(body, "Side Left", new Vector3(-1.15f, 1.2f, -1.2f), new Vector3(0.1f, 0.6f, 5.6f), paint, true);
             Box(body, "Side Right", new Vector3(1.15f, 1.2f, -1.2f), new Vector3(0.1f, 0.6f, 5.6f), paint, true);
-            Box(body, "Tailgate", new Vector3(0f, 1.2f, -3.95f), new Vector3(2.4f, 0.6f, 0.1f), paint, true);
+            Tailgate = Box(body, "Tailgate", new Vector3(0f, 1.2f, -3.95f), new Vector3(2.4f, 0.6f, 0.1f), paint, true)
+                .GetComponent<Collider>();
 
             var axle = TruckLayout.Wheelbase * 0.5f;
             Wheel(body, "Wheel Front Left", new Vector3(-1.1f, 0.45f, axle), tyre);
@@ -65,6 +66,9 @@ namespace CircusGame.Vehicles
                 Seats[seat] = anchor;
             }
         }
+
+        /// <summary>The tailgate. Looking at it and pressing E loads or unloads the hidden crate (#77).</summary>
+        public Collider Tailgate { get; }
 
         /// <summary>Seat anchors, indexed like <see cref="TruckSeats"/>. A rider's feet go at the anchor, facing its forward.</summary>
         public Transform[] Seats { get; }
@@ -103,7 +107,7 @@ namespace CircusGame.Vehicles
             return material;
         }
 
-        static void Box(Transform parent, string name, Vector3 localPosition, Vector3 size, Material material, bool solid)
+        static GameObject Box(Transform parent, string name, Vector3 localPosition, Vector3 size, Material material, bool solid)
         {
             var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
             if (!solid)
@@ -112,6 +116,7 @@ namespace CircusGame.Vehicles
             }
 
             Place(box, parent, name, localPosition, Quaternion.identity, size, material);
+            return box;
         }
 
         static void ColliderOnly(Transform parent, string name, Vector3 localPosition, Vector3 size)

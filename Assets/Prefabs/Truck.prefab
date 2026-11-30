@@ -102,3 +102,5 @@ MonoBehaviour:
     m_MaxSteerAngle: 34
     m_SteerAngleAtTopSpeed: 12
     m_SteerSpeed: 110
+  m_StashCapacity: 6
+  m_UpgradedStashCapacity: 10

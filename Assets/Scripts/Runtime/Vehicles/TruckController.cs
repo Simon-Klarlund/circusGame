@@ -1,3 +1,4 @@
+using CircusGame.Night;
 using CircusGame.Player;
 using Unity.Netcode;
 using UnityEngine;
@@ -9,6 +10,8 @@ namespace CircusGame.Vehicles
     /// (one driver, up to three riders). The server decides who sits where; the driver owns the truck while driving,
     /// so steering has no lag, and <see cref="OwnerNetworkTransform"/> shows it to everyone else.
     /// Riders are pinned to their seat on every machine by <see cref="FirstPersonPlayer.Sit"/>.
+    /// Look at the tailgate and tap E to put a carried pack in the hidden crate (<see cref="TruckStash"/>, #77) or take
+    /// one out; the server keeps the crate and mirrors it to everyone.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(NetworkObject))]
@@ -19,18 +22,32 @@ namespace CircusGame.Vehicles
         const float k_GroundProbeHeight = 2f;
         const float k_GroundProbeDistance = 4f;
         const float k_ExitCheckRadius = 0.35f;
+        const float k_TailgateReach = 2.6f;
+        const float k_TailgateUseDistance = 2.5f;
 
         [Tooltip("URP Lit material that the grey-box truck is tinted from.")]
         [SerializeField] Material m_BodyMaterial;
 
         [SerializeField] TruckDriveSettings m_Drive = new TruckDriveSettings();
 
+        [Header("Gemt kasse (#77)")]
+        [Tooltip("Pakker, den gemte kasse rummer fra start (M4-11).")]
+        [SerializeField] int m_StashCapacity = TruckStash.DefaultCapacity;
+
+        [Tooltip("Pakker efter opgraderingen \"Større gemt kasse\" i telefonshoppen (M4-11).")]
+        [SerializeField] int m_UpgradedStashCapacity = TruckStash.DefaultUpgradedCapacity;
+
         // Client id per seat (TruckSeats.Empty when free), written by the server only.
         readonly NetworkList<ulong> m_SeatOccupants = new NetworkList<ulong>();
+
+        // The hidden crate as seen by every machine: packs encoded with EncodeItem, and the current capacity.
+        readonly NetworkList<int> m_StashedPacks = new NetworkList<int>();
+        readonly NetworkVariable<int> m_StashCapacityValue = new NetworkVariable<int>(TruckStash.DefaultCapacity);
         readonly FirstPersonPlayer[] m_SeatedPlayers = new FirstPersonPlayer[TruckLayout.SeatCount];
         readonly RaycastHit[] m_Hits = new RaycastHit[k_MaxHits];
 
         TruckSeats m_Seats;
+        TruckStash m_Stash;
         TruckDriveModel m_Model;
         TruckBody m_Body;
         TruckInput m_Input;
@@ -38,6 +55,22 @@ namespace CircusGame.Vehicles
 
         /// <summary>The truck in the running session, or null.</summary>
         public static TruckController Current { get; private set; }
+
+        /// <summary>
+        /// The hidden crate. Server only (null on clients): game systems on the host, like drop-off sales (#32) and the
+        /// phone shop (#83), read it and take packs from it. Clients read <see cref="StashCount"/> and
+        /// <see cref="GetStashedPack"/>.
+        /// </summary>
+        public TruckStash Stash => m_Stash;
+
+        /// <summary>Packs in the hidden crate, on every machine.</summary>
+        public int StashCount => IsSpawned ? m_StashedPacks.Count : 0;
+
+        /// <summary>How many packs the hidden crate holds, on every machine.</summary>
+        public int StashCapacity => m_StashCapacityValue.Value;
+
+        /// <summary>A pack in the hidden crate, oldest first, on every machine.</summary>
+        public NightItem GetStashedPack(int index) => DecodeItem(m_StashedPacks[index]);
 
         /// <summary>Current speed in m/s on the machine that drives it (0 elsewhere).</summary>
         public float Speed => m_Model != null ? m_Model.Speed : 0f;
@@ -68,6 +101,10 @@ namespace CircusGame.Vehicles
                 }
 
                 NetworkManager.OnClientDisconnectCallback += OnClientDisconnected;
+
+                m_Stash = new TruckStash(Mathf.Max(1, m_StashCapacity), m_UpgradedStashCapacity);
+                m_Stash.Changed += OnStashChanged;
+                OnStashChanged();
             }
 
             m_Input = new TruckInput();
@@ -79,6 +116,12 @@ namespace CircusGame.Vehicles
             if (IsServer && NetworkManager != null)
             {
                 NetworkManager.OnClientDisconnectCallback -= OnClientDisconnected;
+            }
+
+            if (m_Stash != null)
+            {
+                m_Stash.Changed -= OnStashChanged;
+                m_Stash = null;
             }
 
             ReleaseAllRiders();
@@ -149,9 +192,18 @@ namespace CircusGame.Vehicles
             SyncRiders();
 
             var local = FirstPersonPlayer.Local;
-            if (local != null && m_Input != null && m_Input.InteractPerformed && Cursor.lockState == CursorLockMode.Locked)
+            if (local != null && m_Input != null && Cursor.lockState == CursorLockMode.Locked)
             {
-                OnLocalInteract(local);
+                // At the tailgate a tap of E loads or unloads the crate; holding E there doesn't also climb aboard.
+                var atTailgate = !local.IsSeated && IsLookingAtTailgate();
+                if (atTailgate && m_Input.InteractPressed)
+                {
+                    UseStashRpc();
+                }
+                else if (!atTailgate && m_Input.InteractPerformed)
+                {
+                    OnLocalInteract(local);
+                }
             }
 
             if (IsOwner)
@@ -204,6 +256,83 @@ namespace CircusGame.Vehicles
             {
                 NetworkObject.ChangeOwnership(clientId);
             }
+        }
+
+        /// <summary>
+        /// Server only. The one-time "Større gemt kasse" upgrade (M4-11), for the phone shop to call after the player
+        /// has paid. False if it was already bought.
+        /// </summary>
+        public bool TryUpgradeStash() => m_Stash != null && m_Stash.TryUpgrade();
+
+        [Rpc(SendTo.Server)]
+        void UseStashRpc(RpcParams rpcParams = default)
+        {
+            var clientId = rpcParams.Receive.SenderClientId;
+            var player = FindPlayer(clientId);
+            if (m_Stash == null || player == null || player.IsSeated || m_Body?.Tailgate == null)
+            {
+                return;
+            }
+
+            var range = k_TailgateUseDistance;
+            if (m_Body.Tailgate.bounds.SqrDistance(player.transform.position) > range * range)
+            {
+                return;
+            }
+
+            // What players carry lives in the back room's factory (#29), which the host owns.
+            var backRoom = BackRoomNetwork.Current;
+            var factory = backRoom != null && backRoom.IsAuthority ? backRoom.Factory : null;
+            if (factory == null)
+            {
+                return;
+            }
+
+            var held = factory.GetHeld(clientId);
+            if (held.Kind == NightItemKind.Pack)
+            {
+                if (!m_Stash.IsFull && factory.TryTakeHeld(clientId, NightItemKind.Pack, out var pack))
+                {
+                    m_Stash.TryAdd(pack);
+                }
+            }
+            else if (held.IsEmpty && m_Stash.TryTakeLast(out var taken))
+            {
+                if (!factory.TryGiveToHands(clientId, taken))
+                {
+                    m_Stash.TryAdd(taken);
+                }
+            }
+        }
+
+        void OnStashChanged()
+        {
+            m_StashCapacityValue.Value = m_Stash.Capacity;
+            m_StashedPacks.Clear();
+            foreach (var pack in m_Stash.Packs)
+            {
+                m_StashedPacks.Add(EncodeItem(pack));
+            }
+        }
+
+        static int EncodeItem(NightItem item) =>
+            (byte)item.Kind | ((byte)item.Additive << 8) | ((byte)item.Quality << 16) | ((byte)item.Count << 24);
+
+        static NightItem DecodeItem(int value) =>
+            new NightItem((NightItemKind)(value & 0xFF), (Additive)((value >> 8) & 0xFF), (value >> 16) & 0xFF, (value >> 24) & 0xFF);
+
+        bool IsLookingAtTailgate()
+        {
+            var camera = Camera.main;
+            if (camera == null || m_Body?.Tailgate == null)
+            {
+                return false;
+            }
+
+            var view = camera.transform;
+            return Physics.Raycast(view.position, view.forward, out var hit, k_TailgateReach, Physics.DefaultRaycastLayers,
+                       QueryTriggerInteraction.Ignore)
+                && hit.collider == m_Body.Tailgate;
         }
 
         [Rpc(SendTo.Server)]
@@ -446,7 +575,7 @@ namespace CircusGame.Vehicles
                 wordWrap = true,
             };
 
-            const float width = 560f;
+            const float width = 760f;
             const float height = 40f;
             GUI.Box(new Rect((Screen.width - width) * 0.5f, Screen.height - height - 40f, width, height), prompt, m_PromptStyle);
         }
@@ -461,19 +590,25 @@ namespace CircusGame.Vehicles
             }
 
             var seat = SeatOf(local.OwnerClientId);
+            var crate = $"Gemt kasse: {StashCount}/{StashCapacity} pakker";
             if (seat == TruckSeats.DriverSeat)
             {
-                return "WASD: kør · Mellemrum: håndbremse · Hold E: stig ud";
+                return $"WASD: kør · Mellemrum: håndbremse · Hold E: stig ud · {crate}";
             }
 
             if (seat > 0)
             {
-                return "Du sidder på ladet · Hold E: hop af";
+                return $"Du sidder på ladet · Hold E: hop af · {crate}";
             }
 
             if (local.IsSeated)
             {
                 return null;
+            }
+
+            if (IsLookingAtTailgate())
+            {
+                return StashPrompt(local.OwnerClientId, crate);
             }
 
             var localPosition = transform.InverseTransformPoint(local.transform.position);
@@ -495,6 +630,26 @@ namespace CircusGame.Vehicles
             }
 
             return bedFree ? "Hold E: hop op på ladet" : "Lastbilen er fuld";
+        }
+
+        string StashPrompt(ulong clientId, string crate)
+        {
+            var backRoom = BackRoomNetwork.Current;
+            var held = backRoom != null && backRoom.Factory != null ? backRoom.Factory.GetHeld(clientId) : NightItem.Empty;
+
+            if (held.Kind == NightItemKind.Pack)
+            {
+                return StashCount < StashCapacity
+                    ? $"E: læg pakken i den gemte kasse ({crate})"
+                    : $"Den gemte kasse er fuld ({crate})";
+            }
+
+            if (!held.IsEmpty)
+            {
+                return $"Kun pakker kan ligge i den gemte kasse ({crate})";
+            }
+
+            return StashCount > 0 ? $"E: tag en pakke ({crate})" : $"Den gemte kasse er tom ({crate})";
         }
     }
 }
