@@ -25,8 +25,14 @@ namespace CircusGame.Night
         /// <summary>Seconds worked on the current job. Server only.</summary>
         public float Progress { get; internal set; }
 
-        /// <summary>0 to 100. Always 0 until tiredness (#34) is built (spec section 6).</summary>
-        public int Fatigue { get; internal set; }
+        /// <summary>0 to 100 (#34). Rises at a post at night, falls in the bunk and by day; see <see cref="CrewFatigue"/>.</summary>
+        public int Fatigue => (int)FatigueLevel;
+
+        /// <summary>The exact fatigue, so slow changes add up between whole points.</summary>
+        public float FatigueLevel { get; internal set; }
+
+        /// <summary>Fell asleep at their post from exhaustion; works again only after a player wakes them.</summary>
+        public bool IsAsleep { get; internal set; }
 
         public bool IsFollowing => Following != NoPlayer;
     }

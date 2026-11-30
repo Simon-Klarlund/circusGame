@@ -34,5 +34,12 @@ namespace CircusGame.UI
         public AudioClip Pickup;
         public AudioClip Drop;
         public AudioClip Tick;
+
+        [Header("Icons (Kenney UI Pack)")]
+        [Tooltip("Filled star for audience ratings.")]
+        public Texture2D Star;
+
+        [Tooltip("Empty star for audience ratings.")]
+        public Texture2D StarOutline;
     }
 }

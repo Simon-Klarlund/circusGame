@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using CircusGame.Player;
+using CircusGame.UI;
 using UnityEngine;
 
 namespace CircusGame.Show
@@ -24,6 +25,9 @@ namespace CircusGame.Show
         Texture2D m_Blob;
         float m_SplatUntil;
         float m_ClonkUntil;
+        ShowResults m_SoundedResults;
+        GUIStyle m_ScoreStyle;
+        GUIStyle m_ResultTitle;
         readonly Vector2[] m_SplatSpots = new Vector2[6];
 
         void OnEnable()
@@ -78,6 +82,7 @@ namespace CircusGame.Show
                 return;
             }
 
+            UiTheme.Apply();
             EnsureStyles();
             var scale = Mathf.Max(1f, Screen.height / k_ReferenceHeight);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
@@ -153,12 +158,18 @@ namespace CircusGame.Show
                 lines.AppendLine("Gå til skiltene ved manegen for at vælge rolle.");
             }
 
+            // The first line (phase and timer) is the panel's heading; the rest is body text.
             var text = lines.ToString();
-            var size = m_Small.CalcHeight(new GUIContent(text), 330f);
+            var newline = text.IndexOf('\n');
+            var heading = newline >= 0 ? text.Substring(0, newline) : text;
+            var body = newline >= 0 ? text.Substring(newline + 1).TrimEnd() : string.Empty;
+            var headingStyle = UiTheme.Heading;
+            var size = m_Small.CalcHeight(new GUIContent(body), 316f);
             // Below the connection HUD (top left); the day/night HUD sits top right.
-            var area = new Rect(12f, 172f, 340f, size + 16f);
-            GUI.Box(area, GUIContent.none);
-            GUI.Label(new Rect(area.x + 8f, area.y + 8f, area.width - 16f, area.height - 16f), text, m_Small);
+            var area = new Rect(12f, 84f, 340f, size + 44f);
+            UiTheme.Panel(area);
+            GUI.Label(new Rect(area.x + 12f, area.y + 6f, area.width - 24f, 26f), heading, headingStyle);
+            GUI.Label(new Rect(area.x + 12f, area.y + 32f, area.width - 24f, size + 4f), body, m_Small);
         }
 
         void DrawFeed(float screenWidth)
@@ -181,29 +192,40 @@ namespace CircusGame.Show
 
         void DrawBottom(ShowDirector director, ShowParticipant local, float screenWidth, float screenHeight)
         {
-            var y = screenHeight - 40f;
+            var y = screenHeight - 16f;
             var controls = Controls(director, local);
             if (!string.IsNullOrEmpty(controls))
             {
-                Shadowed(new Rect(20f, y, screenWidth - 40f, 24f), controls, m_Small);
-                y -= 34f;
+                // Key chips instead of one long sentence (playtest: the judge controls were hard to read).
+                // Keep clear of the wallet panel in the bottom-right corner.
+                var used = UiTheme.KeyHints(screenWidth * 0.5f, y, Mathf.Clamp(screenWidth - 600f, 360f, 760f), controls);
+                y -= used + 10f;
             }
 
             if (!string.IsNullOrEmpty(local.Prompt))
             {
-                Shadowed(new Rect(0f, y, screenWidth, 30f), local.Prompt, m_Medium);
-                y -= 36f;
+                // Prompts written as "key: action · ..." (like the judge controls) get chips too.
+                if (local.Prompt.Contains(" · "))
+                {
+                    var used = UiTheme.KeyHints(screenWidth * 0.5f, y, Mathf.Min(720f, screenWidth - 40f), local.Prompt);
+                    y -= used + 12f;
+                }
+                else
+                {
+                    Shadowed(new Rect(0f, y - 30f, screenWidth, 30f), local.Prompt, m_Medium);
+                    y -= 36f;
+                }
             }
 
             if (local.DrinkProgress > 0f)
             {
-                Bar(new Rect(screenWidth * 0.5f - 100f, y, 200f, 12f), local.DrinkProgress, new Color(0.9f, 0.7f, 0.2f));
+                Bar(new Rect(screenWidth * 0.5f - 100f, y - 12f, 200f, 12f), local.DrinkProgress, new Color(0.9f, 0.7f, 0.2f));
                 y -= 22f;
             }
 
             if (local.InhaleProgress > 0f)
             {
-                Bar(new Rect(screenWidth * 0.5f - 100f, y, 200f, 12f), local.InhaleProgress,
+                Bar(new Rect(screenWidth * 0.5f - 100f, y - 12f, 200f, 12f), local.InhaleProgress,
                     local.InhaleProgress > 0.8f ? new Color(0.9f, 0.3f, 0.2f) : new Color(0.85f, 0.85f, 0.85f));
                 y -= 22f;
             }
@@ -262,16 +284,26 @@ namespace CircusGame.Show
 
         void DrawResults(ShowResults results, float screenWidth, float screenHeight)
         {
-            const float width = 460f;
+            if (!ReferenceEquals(m_SoundedResults, results))
+            {
+                m_SoundedResults = results;
+                if (results.Success)
+                {
+                    UiTheme.PlayConfirm();
+                }
+                else
+                {
+                    UiTheme.PlayError();
+                }
+            }
+
+            const float width = 480f;
             var text = new StringBuilder();
-            text.AppendLine(results.Success ? "SUCCESFULDT SHOW!" : "Publikum gik hjem ...");
-            text.AppendLine();
-            text.AppendLine($"Slutscore: {results.Score} (succes ved {Mathf.RoundToInt(ShowDirector.Tuning.SuccessScore)})");
-            text.AppendLine($"Publikum: {new string('★', results.Stars)}{new string('☆', 5 - results.Stars)}  (hype {results.AudienceHype})");
             if (!string.IsNullOrEmpty(results.HypeBreakdown))
             {
                 text.AppendLine($"Hype: {results.HypeBreakdown}");
             }
+
             if (results.HadJudges)
             {
                 text.AppendLine($"Dommerne flyttede scoren {results.JudgeShift:+0.0;-0.0;0}");
@@ -282,21 +314,42 @@ namespace CircusGame.Show
                 text.Append(results.JudgeLines);
             }
 
-            text.AppendLine($"Aftenens trick: {results.BestTrick}");
-            text.AppendLine($"Aftenens fail: {results.FirstFail}");
-            text.AppendLine($"Billetsalg: {results.TicketSalesLei} lei");
+            text.AppendLine($"Aftenens trick: <b>{results.BestTrick}</b>");
+            text.AppendLine($"Aftenens fail: <b>{results.FirstFail}</b>");
+            text.Append($"Billetsalg: <color=#9EE09A><b>{results.TicketSalesLei} lei</b></color>");
 
             var body = text.ToString();
-            var height = m_Medium.CalcHeight(new GUIContent(body), width - 32f) + 40f;
-            var area = new Rect((screenWidth - width) * 0.5f, (screenHeight - height) * 0.5f - 40f, width, height);
-            GUI.Box(area, GUIContent.none);
-            GUI.Box(area, GUIContent.none);
-            GUI.Label(new Rect(area.x + 16f, area.y + 16f, area.width - 32f, area.height - 32f), body, m_Medium);
+            var bodyHeight = m_Medium.CalcHeight(new GUIContent(body), width - 40f);
+            const float headerHeight = 150f;
+            var height = headerHeight + bodyHeight + 30f;
+            var area = new Rect((screenWidth - width) * 0.5f, Mathf.Max(12f, (screenHeight - height) * 0.5f - 30f), width, height);
+
+            // Dim the world behind the board.
+            var previous = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.35f);
+            GUI.DrawTexture(new Rect(0f, 0f, screenWidth, screenHeight), Texture2D.whiteTexture);
+            GUI.color = previous;
+
+            UiTheme.Panel(area);
+            UiTheme.Panel(area);
+
+            var title = results.Success ? "SUCCESFULDT SHOW!" : "Publikum gik hjem ...";
+            m_ResultTitle.normal.textColor = results.Success ? UiTheme.PrintYellow : UiTheme.DirtyMoney;
+            UiTheme.Shadowed(new Rect(area.x, area.y + 14f, area.width, 36f), title, m_ResultTitle);
+
+            var target = Mathf.RoundToInt(ShowDirector.Tuning.SuccessScore);
+            UiTheme.Shadowed(new Rect(area.x, area.y + 52f, area.width, 44f), results.Score.ToString(), m_ScoreStyle);
+            GUI.Label(new Rect(area.x, area.y + 94f, area.width, 18f), $"slutscore · succes ved {target}", UiTheme.Center);
+
+            UiTheme.Stars(area.center.x, area.y + 116f, results.Stars, 22f);
+
+            var bodyStyle = m_Medium;
+            GUI.Label(new Rect(area.x + 20f, area.y + headerHeight, area.width - 40f, bodyHeight + 8f), body, bodyStyle);
         }
 
         void DrawHypeMeter(ShowDirector director, float screenWidth)
         {
-            Bar(new Rect(screenWidth * 0.5f - 120f, 12f, 240f, 14f), director.Hype / 100f, new Color(0.95f, 0.6f, 0.2f));
+            Bar(new Rect(screenWidth * 0.5f - 120f, 12f, 240f, 14f), director.Hype / 100f, UiTheme.Tobacco);
             GUI.Label(new Rect(screenWidth * 0.5f - 120f, 28f, 240f, 20f), $"Hype {Mathf.RoundToInt(director.Hype)}", m_Center);
         }
 
@@ -327,7 +380,13 @@ namespace CircusGame.Show
         {
             if (Cursor.lockState == CursorLockMode.Locked && FirstPersonPlayer.Local != null)
             {
-                GUI.Label(new Rect(screenWidth * 0.5f - 10f, screenHeight * 0.5f - 12f, 20f, 24f), "+", m_Center);
+                // A small dot with a dark rim reads on both bright tent canvas and the night.
+                var previous = GUI.color;
+                GUI.color = new Color(0f, 0f, 0f, 0.6f);
+                GUI.DrawTexture(new Rect(screenWidth * 0.5f - 5f, screenHeight * 0.5f - 5f, 10f, 10f), UiTheme.SoftDot);
+                GUI.color = new Color(1f, 1f, 1f, 0.95f);
+                GUI.DrawTexture(new Rect(screenWidth * 0.5f - 3f, screenHeight * 0.5f - 3f, 6f, 6f), UiTheme.SoftDot);
+                GUI.color = previous;
             }
         }
 
@@ -357,9 +416,13 @@ namespace CircusGame.Show
                 return;
             }
 
-            m_Big = new GUIStyle(GUI.skin.label) { fontSize = 24, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = true };
-            m_Medium = new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.MiddleCenter, wordWrap = true };
-            m_Small = new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = true };
+            m_Big = new GUIStyle(UiTheme.Title) { fontSize = 24 };
+            m_Big.normal.textColor = UiTheme.Paper;
+            m_Medium = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter, wordWrap = true, richText = true };
+            m_Small = new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = true, richText = true };
+            m_ResultTitle = new GUIStyle(UiTheme.Title) { fontSize = 28 };
+            m_ScoreStyle = new GUIStyle(UiTheme.Logo) { fontSize = 42 };
+            m_ScoreStyle.normal.textColor = UiTheme.Paper;
             m_Italic = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Italic, alignment = TextAnchor.MiddleCenter };
             m_Italic.normal.textColor = new Color(0.95f, 0.85f, 0.6f);
             m_Center = new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.MiddleCenter };

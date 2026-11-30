@@ -35,5 +35,8 @@ namespace CircusGame.Night
 
         /// <summary>The crew member following you starts working this station.</summary>
         AssignCrew,
+
+        /// <summary>Wake a crew member who fell asleep at their post.</summary>
+        WakeCrew,
     }
 }

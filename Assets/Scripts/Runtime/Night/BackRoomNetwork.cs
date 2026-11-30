@@ -331,7 +331,7 @@ namespace CircusGame.Night
         {
             var factory = m_Factory;
             var size = sizeof(int) * 7 + sizeof(byte) * (9 + CustomerDefinition.All.Count) + k_ItemSize * 2
-                + CrewDefinition.All.Count * (sizeof(byte) + sizeof(ulong))
+                + CrewDefinition.All.Count * (sizeof(byte) * 3 + sizeof(ulong))
                 + factory.Workbench.Count * k_ItemSize
                 + factory.Hands.Count * (sizeof(ulong) + k_ItemSize);
 
@@ -380,6 +380,8 @@ namespace CircusGame.Night
                 {
                     writer.WriteValueSafe((byte)crew.Post);
                     writer.WriteValueSafe(crew.Following);
+                    writer.WriteValueSafe((byte)crew.Fatigue);
+                    writer.WriteValueSafe(crew.IsAsleep ? (byte)1 : (byte)0);
                 }
 
                 writer.WriteValueSafe((byte)factory.RecipeAdditive);
@@ -440,12 +442,18 @@ namespace CircusGame.Night
 
             var posts = new FactoryTarget[CrewDefinition.All.Count];
             var following = new ulong[CrewDefinition.All.Count];
+            var fatigue = new int[CrewDefinition.All.Count];
+            var asleep = new bool[CrewDefinition.All.Count];
             for (var i = 0; i < posts.Length; i++)
             {
                 reader.ReadValueSafe(out byte post);
                 reader.ReadValueSafe(out ulong follows);
+                reader.ReadValueSafe(out byte tired);
+                reader.ReadValueSafe(out byte sleeping);
                 posts[i] = (FactoryTarget)post;
                 following[i] = follows;
+                fatigue[i] = tired;
+                asleep[i] = sleeping != 0;
             }
 
             reader.ReadValueSafe(out byte recipeAdditive);
@@ -453,7 +461,7 @@ namespace CircusGame.Night
 
             m_Factory ??= new BackRoomFactory(0, 0);
             m_Factory.LoadMarket(demand, packsSold, earned);
-            m_Factory.LoadCrew(posts, following, (Additive)recipeAdditive, recipeScoops);
+            m_Factory.LoadCrew(posts, following, (Additive)recipeAdditive, recipeScoops, fatigue, asleep);
             m_Factory.LoadRolling(rollingBlend, packCount, (Additive)packAdditive, packQualitySum, rolled, fellApart);
             m_Factory.LoadState(forcedOpen != 0, tobacco, papers, workbench, hands, bowlTobacco, (Additive)bowlAdditive,
                 bowlScoops);

@@ -329,7 +329,11 @@ namespace CircusGame.Show
             {
                 if (s_Font == null)
                 {
-                    s_Font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                    // Signs use the poster heading font from the UI theme (UI-1), with Unity's font as fallback.
+                    var theme = CircusGame.UI.UiTheme.Assets;
+                    s_Font = theme != null && theme.HeadingFont != null
+                        ? theme.HeadingFont
+                        : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 }
 
                 return s_Font;
