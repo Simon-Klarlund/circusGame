@@ -77,7 +77,7 @@ namespace CircusGame.Police
 
         public BearMode BearMode => m_PoseMode;
 
-        /// <summary>True while the host's debug switch (F10) keeps the bear on patrol by day.</summary>
+        /// <summary>True while the host's debug switch (F6) keeps the bear on patrol by day.</summary>
         public bool ForceActive => m_ForceActive;
 
         public ulong LocalClientId => m_NetworkManager != null ? m_NetworkManager.LocalClientId : 0;
@@ -112,10 +112,10 @@ namespace CircusGame.Police
 
             // Debug keys, created in code like the factory's F9 so the shared .inputactions asset stays untouched.
             m_ForceActiveAction = new InputAction("ForceBearPatrol", InputActionType.Button);
-            m_ForceActiveAction.AddBinding("<Keyboard>/f10");
+            m_ForceActiveAction.AddBinding("<Keyboard>/f6");
             m_ForceActiveAction.Enable();
             m_JailSelfAction = new InputAction("JailHostPlayer", InputActionType.Button);
-            m_JailSelfAction.AddBinding("<Keyboard>/f11");
+            m_JailSelfAction.AddBinding("<Keyboard>/f7");
             m_JailSelfAction.Enable();
         }
 

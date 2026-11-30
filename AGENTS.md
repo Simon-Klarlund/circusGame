@@ -142,7 +142,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   key B or the button in `PoliceHud`). Clients get the bear's pose, the roster and event messages as named messages;
   a jailed local player is teleported into the grey-box cell (`PoliceCellLevel`) and pinned with
   `FirstPersonPlayer.MovementLocked`. Other systems read `PoliceJail.IsJailed(clientId)`; `ShowDirector` uses it to
-  keep jailed players out of the show. Debug keys (dev builds): F10 bear by day, F11 jail the host.
+  keep jailed players out of the show. Debug keys (dev builds): F6 bear by day, F7 jail the host.
 
 ## Design decisions
 

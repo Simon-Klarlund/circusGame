@@ -87,7 +87,7 @@ namespace CircusGame.Police
             if (Debug.isDebugBuild && network.IsAuthority)
             {
                 GUI.Label(new Rect(12f, UiTheme.Height - 40f, 520f, 24f),
-                    $"Udvikler: F10 bjørnen patruljerer også om dagen ({(network.ForceActive ? "tændt" : "slukket")}), F11 fængsl/løslad værten");
+                    $"Udvikler: F6 bjørnen patruljerer også om dagen ({(network.ForceActive ? "tændt" : "slukket")}), F7 fængsl/løslad værten");
             }
         }
 
