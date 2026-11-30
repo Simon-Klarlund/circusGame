@@ -1,13 +1,12 @@
 using System;
-using UnityEngine;
 
 namespace CircusGame.Character
 {
     /// <summary>
     /// How strong each <see cref="SicknessEffect"/> is on a character, in 16 steps from 0 (none) to 15 (full).
     /// Packed into one <see cref="ulong"/> (4 bits per effect) so it is cheap to compare and send. Only the server
-    /// changes it, through <see cref="CharacterAppearanceNetwork.SetSickness"/>; the rules that decide when a
-    /// smoker gets sick (AD3 trigger and escalation) are not designed yet and will call that.
+    /// changes it, through <c>CharacterAppearanceNetwork.SetSickness</c>, fed by <see cref="SicknessModel"/> (the AD3
+    /// triggers and escalation, SY-1..). Engine-free so the rules can be tested with plain dotnet.
     /// </summary>
     [Serializable]
     public readonly struct SicknessState : IEquatable<SicknessState>
@@ -44,14 +43,15 @@ namespace CircusGame.Character
         public SicknessState WithLevel(SicknessEffect effect, int level)
         {
             var shift = (int)effect * 4;
-            var clamped = (ulong)Mathf.Clamp(level, 0, MaxLevel);
+            var clamped = (ulong)Math.Max(0, Math.Min(MaxLevel, level));
             return new SicknessState((m_Levels & ~(0xFUL << shift)) | (clamped << shift));
         }
 
         /// <summary>A copy with one effect set to a strength from 0 to 1, rounded to the nearest level.</summary>
         public SicknessState With(SicknessEffect effect, float strength)
         {
-            return WithLevel(effect, Mathf.RoundToInt(Mathf.Clamp01(strength) * MaxLevel));
+            var clamped = Math.Max(0f, Math.Min(1f, strength));
+            return WithLevel(effect, (int)Math.Round(clamped * MaxLevel, MidpointRounding.AwayFromZero));
         }
 
         public bool Equals(SicknessState other) => m_Levels == other.m_Levels;
@@ -63,6 +63,23 @@ namespace CircusGame.Character
         public static bool operator ==(SicknessState left, SicknessState right) => left.Equals(right);
 
         public static bool operator !=(SicknessState left, SicknessState right) => !left.Equals(right);
+
+        /// <summary>Per effect, the stronger of the two levels. Used to layer test sliders over the triggered sickness.</summary>
+        public static SicknessState Max(SicknessState a, SicknessState b)
+        {
+            var result = a;
+            for (var i = 0; i < EffectCount; i++)
+            {
+                var effect = (SicknessEffect)i;
+                var level = b.GetLevel(effect);
+                if (level > result.GetLevel(effect))
+                {
+                    result = result.WithLevel(effect, level);
+                }
+            }
+
+            return result;
+        }
 
         public override string ToString() => m_Levels.ToString("X11");
     }

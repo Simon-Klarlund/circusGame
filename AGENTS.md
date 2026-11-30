@@ -100,6 +100,10 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   it and alone sets sickness via `SetSickness`) and adds a `CharacterAvatar` to every spawned player, which hides
   the milestone 1 capsule. `WardrobeMenu` (O key) is the placeholder IMGUI wardrobe. Both are added by
   `CharacterCustomizationInstaller` after the scene loads, not by `GameBootstrap`, to avoid merge conflicts.
+  AD3 sickness triggers (SY-1–SY-7): the engine-free rules are `SicknessModel` + `SicknessTuning` in
+  `Assets/Scripts/Logic/Character/` (with `SicknessState`, dotnet-tested). The host-side `SicknessDirector`
+  (added by the same installer) runs them and feeds `SetSickness`; other systems report through its static
+  `ReportSmoked(clientId, quality)` (quality ≤ 15 = bad batch) and `ReportShowMishap(clientId, FailType)`.
 - `SharedWalletNetwork` (added by `GameBootstrap`, namespace `CircusGame.Economy`) holds the
   crew's shared wallet (#82): dirty and clean lei. Only the server has a `SharedWallet`; it sends
   the balance to clients as a named message, and clients have no way to change it. Game systems on

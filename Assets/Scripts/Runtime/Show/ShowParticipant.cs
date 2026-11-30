@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CircusGame.Character;
 using CircusGame.Player;
 using Unity.Netcode;
 using UnityEngine;
@@ -85,7 +86,7 @@ namespace CircusGame.Show
         public int PendingCard { get; private set; } = 6;
 
         public float DrinkProgress => m_DrinkProgress / k_DrinkSeconds;
-        public float InhaleProgress => m_Inhaling ? m_InhaleSeconds / k_InhaleMax : 0f;
+        public float InhaleProgress => m_Inhaling ? m_InhaleSeconds / InhaleMax : 0f;
         public bool ShowHypeMeter { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -638,7 +639,7 @@ namespace CircusGame.Show
             if (m_Input.UseHeld)
             {
                 m_InhaleSeconds += Time.deltaTime;
-                if (m_InhaleSeconds > k_InhaleMax)
+                if (m_InhaleSeconds > InhaleMax)
                 {
                     m_Inhaling = false;
                     FailRpc(FailType.Coughed);
@@ -650,9 +651,33 @@ namespace CircusGame.Show
                 if (m_InhaleSeconds >= k_InhaleMin && m_Player.ViewCamera != null)
                 {
                     var view = m_Player.ViewCamera.transform;
-                    SmokeRingRpc(view.position + view.forward * 0.4f - view.up * 0.1f, view.forward);
+                    SmokeRingRpc(view.position + view.forward * 0.4f - view.up * 0.1f, ShakyAim(view));
                 }
             }
+        }
+
+        /// <summary>This player's AD3 sickness, as synced by the host.</summary>
+        SicknessState OwnSickness => CharacterAppearanceNetwork.Current != null
+            ? CharacterAppearanceNetwork.Current.GetSickness(OwnerClientId)
+            : SicknessState.Healthy;
+
+        /// <summary>
+        /// How long you can hold the smoke before you cough (SY-6): a smoker's cough cuts it down to about half,
+        /// so a sick performer coughs and ruins the trick more easily.
+        /// </summary>
+        float InhaleMax => Mathf.Max(k_InhaleMin + 0.6f, k_InhaleMax * (1f - 0.45f * OwnSickness.Get(SicknessEffect.CoughCloud)));
+
+        /// <summary>Shaky hands (SY-6) knock the smoke ring up to 12 degrees off where you look, so Stefan is harder to hit.</summary>
+        Vector3 ShakyAim(Transform view)
+        {
+            var shake = OwnSickness.Get(SicknessEffect.ShakyHands);
+            if (shake <= 0f)
+            {
+                return view.forward;
+            }
+
+            var off = UnityEngine.Random.insideUnitCircle * (12f * shake);
+            return Quaternion.AngleAxis(off.x, view.up) * Quaternion.AngleAxis(off.y, view.right) * view.forward;
         }
 
         void UpdateJudge()

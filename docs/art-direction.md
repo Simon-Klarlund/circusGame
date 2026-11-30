@@ -150,5 +150,5 @@ Tallene er gæt og justeres, når vi har en style-test.
   - man bliver mega fed (kroppen vokser, fx med blend shapes),
   - man skider over det hele (slapstick med lyd, pletter og en sky, ikke detaljeret).
 
-  Hvordan de udløses og eskalerer, er ikke besluttet endnu. Blod og afføring kan trække
+  Hvordan de udløses og eskalerer, står i `docs/decision-tree.md` (SY-1 til SY-7). Blod og afføring kan trække
   aldersgrænsen op og skal oplyses i Steams content survey.
