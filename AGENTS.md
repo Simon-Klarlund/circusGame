@@ -5,8 +5,9 @@ repo is laid out, the git rules that keep a Unity project healthy, and how the c
 are set up. Keep it up to date when the layout, branches or checks change.
 
 The game is a first-person co-op travelling circus game for 1 to 4 players, built in
-Unity. **No gameplay or prototype work has started yet.** The project is still the
-stock Unity URP template.
+Unity. **Milestone 1 is in progress:** a grey-box scene where 2 players (designed for up
+to 4) walk around together in first person over LAN or direct IP. See
+[docs/milestone-1.md](docs/milestone-1.md) for scope, how to test it and what comes next.
 
 ## Engine and packages
 
@@ -16,6 +17,11 @@ stock Unity URP template.
   has PC and Mobile quality tiers (`Assets/Settings/PC_*` and `Mobile_*`).
 - Input: the new **Input System** (`com.unity.inputsystem` 1.20.1). The default actions are in
   `Assets/InputSystem_Actions.inputactions`.
+- Networking: **Netcode for GameObjects** (`com.unity.netcode.gameobjects` 2.13.3) on
+  **Unity Transport** (`com.unity.transport` 2.6.0), client-server topology, owner-authoritative
+  player movement. Connections go through `IConnectionMethod` (`Assets/Scripts/Runtime/Networking/`);
+  `DirectIpConnection` is the only one so far, and a Steam lobby method can be added beside it.
+- Tests: `com.unity.test-framework`. EditMode tests live in `Assets/Scripts/Tests/EditMode/`.
 - UI: uGUI 2.6.0. IDE support for Rider and Visual Studio.
 - `com.unity.collab-proxy` (Unity Version Control) came with the template. It isn't used,
   because this repo uses git, and it can be removed.
@@ -34,8 +40,14 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 ├── docs/                design docs (decision-tree.md = beslutningstræ, mirrors the scope page)
 ├── .gitignore           Unity ignore rules (root-anchored)
 ├── .gitattributes       line endings, Unity YAML merge, Git LFS rules
+├── docs/                design and milestone notes (docs/milestone-1.md)
 ├── Assets/              all game content (committed)
-│   ├── Scenes/          SampleScene.unity (template scene)
+│   ├── Art/Materials/   Greybox.mat (URP Lit base material for grey-box geometry)
+│   ├── Prefabs/         NetworkPlayer.prefab (the networked first-person player)
+│   ├── Scenes/          Greybox.unity (milestone 1, first in build), SampleScene.unity (template)
+│   ├── Scripts/
+│   │   ├── Runtime/     CircusGame.Runtime assembly: Bootstrap/, Networking/, Player/, World/, UI/
+│   │   └── Tests/EditMode/  CircusGame.Tests.EditMode assembly
 │   ├── Settings/        URP pipeline assets, renderers, volume profiles
 │   ├── TutorialInfo/    template readme assets; safe to delete later
 │   ├── InputSystem_Actions.inputactions
@@ -50,8 +62,23 @@ These folders are created by Unity or the IDE and **must never be committed**:
 `.gitignore` covers all of these. If `git status` ever shows one, fix `.gitignore`;
 don't commit it.
 
-When adding content, plan to use folders under `Assets/` like `Scripts/`, `Prefabs/`,
-`Art/`, `Audio/` and `Scenes/`. Put runtime code in assembly definitions once there's real code.
+When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
+`Art/`, `Audio/` and `Scenes/`. Runtime code goes in the `CircusGame.Runtime` assembly
+(`Assets/Scripts/Runtime/`, namespaces `CircusGame.*`); tests go in a test assembly under
+`Assets/Scripts/Tests/`. Player-facing text is Danish; code, comments and logs are English.
+
+### Code notes (milestone 1)
+
+- `GameBootstrap` (on the `Bootstrap` object in `Greybox.unity`) builds the grey-box level in
+  code (`GreyboxLevel`), creates the `NetworkManager` + `UnityTransport` in code and adds the
+  IMGUI `ConnectionMenu`. Nothing in the scene is networked, so NGO scene management is off.
+- `SessionService` is the only class that starts, joins or leaves sessions. It approves
+  connections, caps players at `NetworkDefaults.MaxPlayers` (4) via `PlayerSlots` and picks
+  spawn points from `SpawnPoints`.
+- `NetworkPlayer.prefab` = `NetworkObject` + `OwnerNetworkTransform` (owner-authoritative,
+  position + yaw) + `FirstPersonPlayer` (CharacterController movement, camera, body). Input
+  comes from the project-wide actions in `InputSystem_Actions.inputactions`.
+- Command-line switches for testing: `-host`, `-join <ip[:port]>`, `-port <n>`.
 
 ## Git rules for Unity
 
