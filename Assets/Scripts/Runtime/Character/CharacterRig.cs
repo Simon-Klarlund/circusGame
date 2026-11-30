@@ -10,8 +10,9 @@ namespace CircusGame.Character
     /// <summary>
     /// Grey-box character body built from primitives: torso, belly, hands and a head with eyes, brows, nose, mouth,
     /// ears, hair and beard. <see cref="Apply"/> moves and scales the parts from a <see cref="CharacterLook"/>, and
-    /// <see cref="Tick"/> animates the sickness effects (shaking hands, sweat, cough puffs, splats).
-    /// Nothing here collides or is networked; every machine builds its own copy from the synced look.
+    /// <see cref="Tick"/> animates the sickness effects (shaking hands, sweat, cough puffs, splats). The comic particle
+    /// effects come from <see cref="SicknessVfx"/>; the primitive puffs and splats here are its fallback.
+    /// Nothing here collides with players or is networked; every machine builds its own copy from the synced look.
     /// Placeholder until real low-poly models with blend shapes replace it (AD1, M5).
     /// </summary>
     sealed class CharacterRig : IDisposable
@@ -22,6 +23,7 @@ namespace CircusGame.Character
         const int k_MaxSplats = 25;
         const float k_SplatLifetime = 20f;
         const float k_PuffLifetime = 1.5f;
+        const float k_ToothLifetime = 15f;
 
         static readonly int k_BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -44,6 +46,8 @@ namespace CircusGame.Character
         readonly Material m_Hair;
         readonly Material m_Smoke;
         readonly Material m_Splat;
+        readonly Material m_Tooth;
+        readonly SicknessVfx m_Vfx;
 
         readonly Transform m_Torso;
         readonly Transform m_Belly;
@@ -75,6 +79,7 @@ namespace CircusGame.Character
 
         readonly List<(Transform transform, float born)> m_Puffs = new List<(Transform, float)>();
         readonly Queue<(GameObject gameObject, float born)> m_Splats = new Queue<(GameObject, float)>();
+        readonly List<GameObject> m_LostTeeth = new List<GameObject>();
 
         CharacterLook m_Look;
         Vector3 m_HandLeftHome;
@@ -82,6 +87,7 @@ namespace CircusGame.Character
         float m_NextCough = -1f;
         float m_NextSplat = -1f;
         bool m_ShadowsOnly;
+        bool m_HasAppliedLook;
 
         public CharacterRig(Transform owner, Material baseMaterial)
         {
@@ -96,7 +102,8 @@ namespace CircusGame.Character
             m_Hair = CreateMaterial("Hair", CharacterPalette.HairColor(1));
             var eyeWhite = CreateMaterial("Eye", k_EyeWhite);
             var dark = CreateMaterial("Dark", k_Dark);
-            var tooth = CreateMaterial("Tooth", k_Tooth);
+            m_Tooth = CreateMaterial("Tooth", k_Tooth);
+            var tooth = m_Tooth;
             var blood = CreateMaterial("Blood", k_Blood);
             var sweat = CreateMaterial("Sweat", k_SweatColor);
             m_Smoke = CreateMaterial("Smoke", k_Smoke);
@@ -141,11 +148,28 @@ namespace CircusGame.Character
                 m_SweatDrops[i].localScale = Vector3.one * 0.022f;
             }
 
-            Apply(CharacterLook.Resolve(CharacterAppearance.Default, SicknessState.Healthy));
+            m_Vfx = new SicknessVfx(owner, m_Head, m_Face);
+
+            // The placeholder look doesn't count as the first real one, so no tooth pops when the real look arrives.
+            ApplyLook(CharacterLook.Resolve(CharacterAppearance.Default, SicknessState.Healthy));
         }
 
-        /// <summary>Moves, scales and colours every part to match <paramref name="look"/>.</summary>
+        /// <summary>
+        /// Moves, scales and colours every part to match <paramref name="look"/>. A tooth only pops out when it is lost
+        /// after the first look, not when a character joins already missing one.
+        /// </summary>
         public void Apply(CharacterLook look)
+        {
+            var toothLost = m_HasAppliedLook && !m_Look.ToothGap && look.ToothGap;
+            m_HasAppliedLook = true;
+            ApplyLook(look);
+            if (toothLost)
+            {
+                SpawnLostTooth();
+            }
+        }
+
+        void ApplyLook(CharacterLook look)
         {
             m_Look = look;
 
@@ -234,9 +258,14 @@ namespace CircusGame.Character
             var bleeding = look.BleedLength > 0f;
             m_BloodLeft.gameObject.SetActive(bleeding);
             m_BloodRight.gameObject.SetActive(bleeding);
+            var streakTop = eyeY - 0.025f * eye;
+            var dripY = streakTop - look.BleedLength;
+            m_Vfx.SetBleeding(look.BleedStrength, new Vector3(-eyeX, dripY, 0.135f), new Vector3(eyeX, dripY, 0.135f));
+            m_Vfx.SetSweat(look.SweatStrength, head);
+            m_Vfx.SetStink(look.GreenFaceStrength);
             if (bleeding)
             {
-                var top = eyeY - 0.025f * eye;
+                var top = streakTop;
                 var y = top - look.BleedLength * 0.5f;
                 m_BloodLeft.localPosition = new Vector3(-eyeX, y, 0.132f);
                 m_BloodRight.localPosition = new Vector3(eyeX, y, 0.132f);
@@ -268,6 +297,8 @@ namespace CircusGame.Character
                     renderer.shadowCastingMode = mode;
                 }
             }
+
+            m_Vfx.SetHeadEffectsHidden(shadowsOnly);
         }
 
         /// <summary>Animates the sickness effects. Call once per frame.</summary>
@@ -290,10 +321,24 @@ namespace CircusGame.Character
 
             TickCough(time);
             TickSplats(time);
+            m_Vfx.Tick(time);
+            m_LostTeeth.RemoveAll(tooth => tooth == null);
         }
 
         public void Dispose()
         {
+            m_Vfx.Dispose();
+
+            foreach (var tooth in m_LostTeeth)
+            {
+                if (tooth != null)
+                {
+                    Object.Destroy(tooth);
+                }
+            }
+
+            m_LostTeeth.Clear();
+
             foreach (var puff in m_Puffs)
             {
                 if (puff.transform != null)
@@ -339,8 +384,16 @@ namespace CircusGame.Character
                 }
                 else if (time >= m_NextCough)
                 {
-                    SpawnPuff(time, 0.12f);
-                    SpawnPuff(time + 0.15f, 0.09f);
+                    if (m_Vfx.CanCough)
+                    {
+                        m_Vfx.Cough(m_Look.CoughStrength);
+                    }
+                    else
+                    {
+                        SpawnPuff(time, 0.12f);
+                        SpawnPuff(time + 0.15f, 0.09f);
+                    }
+
                     m_NextCough = time + 60f / m_Look.CoughsPerMinute * Random.Range(0.6f, 1.4f);
                 }
             }
@@ -423,6 +476,12 @@ namespace CircusGame.Character
                 ground = hit.point.y + 0.01f;
             }
 
+            m_Vfx.Splat(m_Look.DiarrheaStrength, new Vector3(behind.x, ground - 0.01f, behind.z), time);
+            if (m_Vfx.CanSplat)
+            {
+                return;
+            }
+
             var splat = Part(PrimitiveType.Cylinder, "Splat", null, m_Splat);
             splat.position = new Vector3(behind.x, ground, behind.z);
             var size = Random.Range(0.25f, 0.45f);
@@ -438,6 +497,54 @@ namespace CircusGame.Character
                     Object.Destroy(oldest.gameObject);
                 }
             }
+        }
+
+        /// <summary>
+        /// A small white tooth pops out of the mouth and rolls away on the floor. It is on the Ignore Raycast layer and
+        /// ignores every CharacterController, so it never trips up a player or blocks an interaction ray.
+        /// </summary>
+        void SpawnLostTooth()
+        {
+            var mouth = m_Face.TransformPoint(new Vector3(0.012f * m_Look.MouthWidth, -0.056f, 0.17f));
+            var tooth = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            tooth.name = "Lost tooth";
+            tooth.transform.SetPositionAndRotation(mouth, Random.rotation);
+            tooth.transform.localScale = new Vector3(0.02f, 0.015f, 0.02f);
+            var layer = LayerMask.NameToLayer("Ignore Raycast");
+            if (layer >= 0)
+            {
+                tooth.layer = layer;
+            }
+
+            var renderer = tooth.GetComponent<Renderer>();
+            if (m_Tooth != null)
+            {
+                renderer.sharedMaterial = m_Tooth;
+            }
+
+            var collider = tooth.GetComponent<Collider>();
+            foreach (var controller in Object.FindObjectsByType<CharacterController>(FindObjectsSortMode.None))
+            {
+                Physics.IgnoreCollision(collider, controller, true);
+            }
+
+            foreach (var ownerCollider in m_Owner.GetComponentsInChildren<Collider>())
+            {
+                Physics.IgnoreCollision(collider, ownerCollider, true);
+            }
+
+            var body = tooth.AddComponent<Rigidbody>();
+            body.mass = 0.02f;
+            body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            body.interpolation = RigidbodyInterpolation.Interpolate;
+            body.linearVelocity = m_Head.forward * Random.Range(1.2f, 1.8f)
+                + Vector3.up * Random.Range(1.4f, 2f)
+                + m_Head.right * Random.Range(-0.4f, 0.4f);
+            body.angularVelocity = Random.insideUnitSphere * 20f;
+
+            Object.Destroy(tooth, k_ToothLifetime);
+            m_LostTeeth.Add(tooth);
+            m_Vfx.PlayToothPop(mouth);
         }
 
         static Vector3 Shake(float time, float seed)

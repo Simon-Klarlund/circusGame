@@ -59,6 +59,21 @@ namespace CircusGame.Character
 
         public float SplatsPerMinute { get; private set; }
 
+        /// <summary>0..1, how big each cough's smoke burst is (more and larger puffs).</summary>
+        public float CoughStrength { get; private set; }
+
+        /// <summary>0..1, how big each diarrhea cloud is.</summary>
+        public float DiarrheaStrength { get; private set; }
+
+        /// <summary>0..1, how fast red drops fall from the eyes.</summary>
+        public float BleedStrength { get; private set; }
+
+        /// <summary>0..1, how fast sweat drops fly off the head.</summary>
+        public float SweatStrength { get; private set; }
+
+        /// <summary>0..1, how green the face is; strong enough and green stink rises over the head.</summary>
+        public float GreenFaceStrength { get; private set; }
+
         /// <summary>0..1, for a voice or cough sound to read once there is audio.</summary>
         public float Hoarseness { get; private set; }
 
@@ -84,7 +99,8 @@ namespace CircusGame.Character
             look.EarScale = Mathf.Lerp(0.6f, 1.6f, appearance.Get(AppearanceSlider.EarSize));
 
             var skin = CharacterPalette.SkinTone(appearance.GetChoice(AppearanceChoice.SkinTone));
-            look.Skin = Color.Lerp(skin, CharacterPalette.SickGreen, sickness.Get(SicknessEffect.GreenFace) * 0.8f);
+            look.GreenFaceStrength = sickness.Get(SicknessEffect.GreenFace);
+            look.Skin = Color.Lerp(skin, CharacterPalette.SickGreen, look.GreenFaceStrength * 0.8f);
             look.Nose = Color.Lerp(look.Skin, CharacterPalette.NoseRed, redNose);
             look.HairColor = CharacterPalette.HairColor(appearance.GetChoice(AppearanceChoice.HairColor));
             look.Hair = appearance.Hair;
@@ -92,11 +108,15 @@ namespace CircusGame.Character
 
             look.FaceTilt = sickness.Get(SicknessEffect.CrookedFace) * 15f;
             look.HandShake = sickness.Get(SicknessEffect.ShakyHands) * 0.03f;
-            look.SweatDrops = Mathf.CeilToInt(sickness.Get(SicknessEffect.Sweat) * 4f);
-            look.BleedLength = sickness.Get(SicknessEffect.BleedingEyes) * 0.1f;
+            look.SweatStrength = sickness.Get(SicknessEffect.Sweat);
+            look.SweatDrops = Mathf.CeilToInt(look.SweatStrength * 4f);
+            look.BleedStrength = sickness.Get(SicknessEffect.BleedingEyes);
+            look.BleedLength = look.BleedStrength * 0.1f;
             look.ToothGap = sickness.GetLevel(SicknessEffect.LostTooth) > 0;
-            look.CoughsPerMinute = sickness.Get(SicknessEffect.CoughCloud) * 12f;
-            look.SplatsPerMinute = sickness.Get(SicknessEffect.Diarrhea) * 20f;
+            look.CoughStrength = sickness.Get(SicknessEffect.CoughCloud);
+            look.CoughsPerMinute = look.CoughStrength * 12f;
+            look.DiarrheaStrength = sickness.Get(SicknessEffect.Diarrhea);
+            look.SplatsPerMinute = look.DiarrheaStrength * 20f;
             look.Hoarseness = sickness.Get(SicknessEffect.HoarseVoice);
             return look;
         }

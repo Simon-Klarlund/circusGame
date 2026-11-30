@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9601195f30f446b08a4b79d350115166, type: 3}
+  m_Name: SicknessVfxAssets
+  m_EditorClassIdentifier:
+  ParticleMaterial: {fileID: 2100000, guid: 97039764eaff4971a435e58e8e651466, type: 2}
+  CoughSmoke: {fileID: 2800000, guid: 2bc4afea17ee4f57a3cd886df449bd3e, type: 3}
+  FartCloud: {fileID: 2800000, guid: 11e593bd0d87460e95718c187bf48e5f, type: 3}
+  GroundSplat: {fileID: 2800000, guid: 1deb589f310f473ebfe42b7afee15a16, type: 3}
+  Droplet: {fileID: 2800000, guid: 9a62a4be35f34de3af14a95402f20b28, type: 3}
+  Stink: {fileID: 2800000, guid: 037c57bb8e37464cb93ff3fdceebba65, type: 3}
+  DiarrheaSounds:
+  - {fileID: 8300000, guid: 80bd60fe13554c2f80bd1e8811a6633f, type: 3}
+  - {fileID: 8300000, guid: 26352614d6414a2899eea90eb4b7ec8e, type: 3}
+  CoughSounds: []
+  ToothPop: {fileID: 8300000, guid: 55cbe4fed30a4588a698a76450eb5510, type: 3}
