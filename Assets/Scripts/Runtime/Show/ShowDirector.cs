@@ -925,7 +925,17 @@ namespace CircusGame.Show
                 case ShowInteraction.StartShow:
                     if (isHost && m_Phase.Value == ShowPhase.Lobby)
                     {
-                        StartShow();
+                        var rider = SeatedParticipant();
+                        if (rider != null)
+                        {
+                            // The truck pins seated players to their seat every frame, so the show's teleport into
+                            // the prep room or onto a judge seat would not stick (PT-9).
+                            AnnounceRpc($"{rider.DisplayName} sidder i lastbilen. Stå af først, så kan showet begynde.");
+                        }
+                        else
+                        {
+                            StartShow();
+                        }
                     }
 
                     break;
@@ -1298,6 +1308,19 @@ namespace CircusGame.Show
             }
 
             return count;
+        }
+
+        static ShowParticipant SeatedParticipant()
+        {
+            foreach (var participant in ShowParticipant.All)
+            {
+                if (participant.Player != null && participant.Player.IsSeated)
+                {
+                    return participant;
+                }
+            }
+
+            return null;
         }
 
         static ShowParticipant FindParticipant(ulong clientId)

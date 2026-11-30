@@ -276,6 +276,7 @@ Detaljer og begrundelser: `docs/milestone-1.md`, `docs/milestone-2.md` (afsnit 1
 | PT-6 | Cigaretpakken ses i hånden, og man kan ryge og puste røgringe i hele showet (prep room og entré også). Kun røgringe i selve nummeret giver hype. | Besluttet (playtest) | Demo |
 | PT-7 | Stefan følger stigen, når den svajer, og klatrer hurtigt op (1,5 sek) i stedet for at teleportere op på toppen. At spillerne kan stå oppe på stigen er med vilje (frit nummer på toppen, M2 beat 4). | Besluttet (playtest) | Demo |
 | PT-8 | Resultattavlen viser, hvor hypen kom fra og forsvandt hen: start, tricks, fejl, kedsomhed og andet. | Besluttet (playtest) | Demo |
+| PT-9 | Showet kan ikke startes, mens nogen sidder i lastbilen; værten får en besked om at stå af først. | Besluttet (playtest) | Demo |
 | M4 | Spec for milepæl 4 (Koblingen) er skrevet: døgnet hænger sammen over flere dage, hvidvask gennem billetsalget, telefonshoppen, blandinger fra natten på scenen, grå træthed for crewet, grå ry for Braila og lastbilens kapacitet. Ændrer ikke dag/nat-cyklussen. Se `docs/milestone-4.md`. | Besluttet | Demo |
 | M4-1 | Hvidvask-loft = billetsalget × 2 ved succesfuldt show, × 1 ved mislykket; holdet vælger beløbet på dagtavlen. | Besluttet | Demo |
 | M4-2 | Sorte penge er kontanter. De kan bruges til cash-only-køb: mindre ting som gadgets og tobak købt personligt hos lyssky typer (leverandøren). Alt andet kræver rene penge, så de skal hvidvaskes først. | Besluttet | Demo |
