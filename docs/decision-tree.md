@@ -175,7 +175,7 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | ØK-4 | Hvidvask-loftet (M4-1) begrænser ikke et godt crew: efter et vellykket show kan hele nattens salg vaskes. Loftet mærkes kun efter mislykkede shows. Natten giver 1–2 gange så meget som showets billetsalg (K1). (#84) | Besluttet (gæt) | Demo |
 | ØK-5 | Pengetallene, der ikke hører til ét system (afdraget, hvidvask-loftet, måldagen), står i `BrailaEconomy`, og `EconomyProjection` regner en tur gennem Braila med spillets rigtige regler. Testene fejler, hvis en ændring gør Braila meget hurtigere eller langsommere. (#84) | Besluttet | Demo |
 | ØK-6 | Sjovt at fejle (Søjle): et crew, der kæmper (mislykkede shows, dårlige pakker af forkert blanding, få salg), kan stadig rejse uden opgraderinger, ca. dag 8 og senest dag 10. (#84) | Besluttet (gæt) | Demo |
-| – | Priser for leverandørkassen (M3-6), bjørnens bøde (M3-5), kaution (Q39) og crew-niveauer (#60) sættes, når de bygges, og lægges i `BrailaEconomy` og projektionen. | Åben | Demo |
+| – | Priser for leverandørkassen (M3-6), bjørnens bøde (M3-5) og kaution (Q39) sættes, når de bygges, og lægges i `BrailaEconomy` og projektionen. | Åben | Demo |
 | Q28 · Q37 | Salg fra lastbilen ved drop-off points i byen. Erstatter morgensalget. | Besluttet | Demo |
 | Q38 | Crewet bemander stationerne. Rigtig artist på rigtig plads. | Besluttet | Demo |
 | Q35 | Nattevagter gør crewet træt. Man kan sove og skippe natten. | Besluttet | Demo |
@@ -195,6 +195,12 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | LB-3 | Niveau 2 kræver kun pengene, ikke crew-niveau eller afdrag. Q36 tjekker de tre krav hver for sig. (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
 | LB-4 | Niveau 2 er det højeste i demoen. Koden kan have flere niveauer efter Braila. (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
 | Q35 | En dag er 20 minutter, en nat 20 minutter. | Besluttet | Demo |
+| BR-1 | Crew-niveau (1–3 i Braila) er én fælles erfaring for hele crewet, ikke pr. spiller: 3 XP for et vellykket show, 1 XP for et mislykket (fails er indhold), 2 XP for en nat, hvor crewet solgte mindst én pakke. Niveau 2 ved 8 XP, niveau 3 ved 20 XP. Et godt crew når niveau 3 omkring dag 4, et crew der kæmper omkring dag 7, så crew-niveauet aldrig er det, der holder dem tilbage længst (ØK-1, ØK-6). Tal står i `CrewLevels` og testes i `BrailaProgressTests`. Claudes valg (kan rettes). (#60) | Besluttet (gæt) | Demo |
+| BR-2 | Crew-niveau købes ikke i telefonshoppen og kan ikke tabes. Niveauet vises i telefonens side "Gæld og afrejse". Hvad hvert niveau giver ud over at åbne for afrejsen er ikke bestemt endnu. Claudes valg (kan rettes). (#60) | Besluttet (gæt) | Demo |
+| BR-3 | Hele gælden til baronen er 20.000 lei (`BrailaEconomy.TotalDebtLei`), betalt i afdrag på 800 lei (ØK-2) by for by. Gælden vises altid i telefonen, også solo, som spillets ramme (K11). Claudes valg (kan rettes). (#5) | Besluttet (gæt) | Demo |
+| BR-4 | I Braila kan kun første afdrag betales (af alle spillere, med rene penge fra den fælles pung). Når det er betalt, står knappen på "Betalt". Resten af gælden hører til de næste byer. Claudes valg (kan rettes). (#5) | Besluttet (gæt) | Demo |
+| BR-5 | Kun værten kan trykke "Forlad Braila", og kun når lastbil niveau 2, crew niveau 3 og første afdrag alle er opfyldt (Q36, LB-3). Telefonen viser de tre krav med hver sin statuslinje på dansk. Claudes valg (kan rettes). (#6) | Besluttet (gæt) | Demo |
+| BR-6 | Når værten forlader Braila, ser alle spillere en afslutningsskærm: "Tak for at spille demoen!" med dage, shows, natskift, crew- og lastbil-niveau og betalt gæld. Man kan blive i Braila lidt endnu eller afslutte spillet. Demoen slutter her (K7). Claudes valg (kan rettes). (#6) | Besluttet (gæt) | Demo |
 | K14 · Q32 | Lommetyveri. Fanget af politibjørnen: mist inventory og penge, fængsel natten over. | Besluttet | Demo |
 | Q39 | Vennerne kan betale kaution i co-op. | Besluttet | Demo |
 | Q31 | Afgrænset by med ekstra huse og easter eggs. | Besluttet | Demo |
