@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using CircusGame.Networking;
 using Unity.Netcode;
@@ -35,6 +36,9 @@ namespace CircusGame.Player
         [SerializeField] float m_PitchLimit = 85f;
         [SerializeField] float m_FieldOfView = 75f;
 
+        [Header("Klatring")]
+        [SerializeField] float m_ClimbSpeed = 2.4f;
+
         readonly NetworkVariable<int> m_Slot = new NetworkVariable<int>(-1);
 
         CharacterController m_Controller;
@@ -54,6 +58,11 @@ namespace CircusGame.Player
         float m_CameraHomeFieldOfView;
         float m_CameraHomeNearClip;
 
+        bool m_WasGrounded = true;
+        float m_AirStartY;
+        float m_AirMaxY;
+        bool m_JumpedThisAir;
+        Vector3 m_ExternalVelocity;
         Transform m_Seat;
         bool m_Seated;
         float m_SeatYaw;
@@ -71,6 +80,45 @@ namespace CircusGame.Player
 
         /// <summary>True while pinned to a seat, for example in the truck. Walking and jumping are off.</summary>
         public bool IsSeated => m_Seated;
+
+        /// <summary>
+        /// Asked every frame on the owner with the player's feet position: true when the player is in front of
+        /// something climbable (the show ladder). Holding forward then climbs up, back climbs down.
+        /// </summary>
+        public static Func<Vector3, bool> ClimbZoneQuery;
+
+        /// <summary>Owner only: true while standing on something.</summary>
+        public bool IsGrounded => m_Controller != null && m_Controller.isGrounded;
+
+        /// <summary>Owner only: camera pitch in degrees, negative when looking up.</summary>
+        public float Pitch => m_Pitch;
+
+        /// <summary>Owner only: look input this frame in degrees (also when yaw is locked).</summary>
+        public Vector2 LastLookDegrees { get; private set; }
+
+        /// <summary>Owner only: degrees turned around the vertical axis since leaving the ground.</summary>
+        public float AirYawDegrees { get; private set; }
+
+        /// <summary>Owner only: true when the current time in the air started with a jump.</summary>
+        public bool JumpedThisAir => m_JumpedThisAir;
+
+        /// <summary>Owner only: while true, WASD and jumping do nothing (holding the ladder, being hoisted).</summary>
+        public bool MovementLocked { get; set; }
+
+        /// <summary>Owner only: while true, mouse X does not turn the body (it steadies the ladder instead).</summary>
+        public bool YawLocked { get; set; }
+
+        /// <summary>Owner only: extra camera roll in degrees (drunk judges sway).</summary>
+        public float CameraRoll { get; set; }
+
+        /// <summary>Owner only: the camera this player looks through, or null.</summary>
+        public Camera ViewCamera => m_Camera;
+
+        /// <summary>Owner only: raised when the player jumps off the ground.</summary>
+        public event Action Jumped;
+
+        /// <summary>Owner only: raised on landing with the height fallen from the highest point in the air.</summary>
+        public event Action<float> Landed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -176,6 +224,10 @@ namespace CircusGame.Player
             {
                 Look(m_Input.ReadLookDegrees(m_MouseDegreesPerPixel, m_StickDegreesPerSecond, deltaTime));
             }
+            else
+            {
+                LastLookDegrees = Vector2.zero;
+            }
 
             if (IsSeated)
             {
@@ -192,6 +244,11 @@ namespace CircusGame.Player
 
         void LateUpdate()
         {
+            if (IsSpawned && IsOwner && m_CameraPivot != null)
+            {
+                m_CameraPivot.localRotation = Quaternion.Euler(m_Pitch, 0f, CameraRoll);
+            }
+
             if (!m_Seated)
             {
                 return;
@@ -258,48 +315,138 @@ namespace CircusGame.Player
 
         void Look(Vector2 degrees)
         {
+            LastLookDegrees = degrees;
             if (IsSeated)
             {
                 m_SeatYaw = Mathf.Repeat(m_SeatYaw + degrees.x + 180f, 360f) - 180f;
             }
-            else
+            else if (!YawLocked)
             {
                 transform.Rotate(0f, degrees.x, 0f, Space.Self);
+                if (!m_Controller.isGrounded)
+                {
+                    AirYawDegrees += Mathf.Abs(degrees.x);
+                }
             }
 
             m_Pitch = Mathf.Clamp(m_Pitch - degrees.y, -m_PitchLimit, m_PitchLimit);
-            m_CameraPivot.localRotation = Quaternion.Euler(m_Pitch, 0f, 0f);
         }
 
         void Move(float deltaTime)
         {
-            var input = m_Input.Move;
+            var input = MovementLocked ? Vector2.zero : m_Input.Move;
             var direction = transform.right * input.x + transform.forward * input.y;
             var speed = m_Input.Sprinting ? m_SprintSpeed : m_WalkSpeed;
+            var jumped = false;
 
-            if (m_Controller.isGrounded)
+            var climbing = !MovementLocked && ClimbZoneQuery != null && ClimbZoneQuery(transform.position) &&
+                           (input.y > 0.1f || !m_Controller.isGrounded);
+
+            if (climbing)
             {
-                // Keep a small downward push so isGrounded stays true on slopes and steps.
-                if (m_VerticalVelocity < 0f)
+                // On the ladder: forward climbs up, back climbs down, nothing hangs on.
+                m_VerticalVelocity = input.y > 0.1f ? m_ClimbSpeed : input.y < -0.1f ? -m_ClimbSpeed : 0f;
+                direction *= 0.5f;
+                if (!MovementLocked && m_Input.JumpPressed)
                 {
-                    m_VerticalVelocity = -2f;
-                }
-
-                if (m_Input.JumpPressed)
-                {
+                    // Jump backwards off the ladder.
                     m_VerticalVelocity = Mathf.Sqrt(2f * m_JumpHeight * -m_Gravity);
+                    m_ExternalVelocity = -transform.forward * 3f;
+                    jumped = true;
                 }
             }
+            else
+            {
+                if (m_Controller.isGrounded)
+                {
+                    // Keep a small downward push so isGrounded stays true on slopes and steps.
+                    if (m_VerticalVelocity < 0f)
+                    {
+                        m_VerticalVelocity = -2f;
+                    }
 
-            m_VerticalVelocity += m_Gravity * deltaTime;
+                    if (!MovementLocked && m_Input.JumpPressed)
+                    {
+                        m_VerticalVelocity = Mathf.Sqrt(2f * m_JumpHeight * -m_Gravity);
+                        jumped = true;
+                    }
+                }
 
-            var velocity = direction * speed + Vector3.up * m_VerticalVelocity;
+                m_VerticalVelocity += m_Gravity * deltaTime;
+            }
+
+            var velocity = direction * speed + m_ExternalVelocity + Vector3.up * m_VerticalVelocity;
             var flags = m_Controller.Move(velocity * deltaTime);
 
             if ((flags & CollisionFlags.Above) != 0 && m_VerticalVelocity > 0f)
             {
                 m_VerticalVelocity = 0f;
             }
+
+            // Pushes from outside (a beard throw, a drag across the floor) fade out quickly, faster on the ground.
+            var drag = m_Controller.isGrounded ? 6f : 0.5f;
+            m_ExternalVelocity = Vector3.MoveTowards(m_ExternalVelocity, Vector3.zero, drag * 4f * deltaTime);
+
+            TrackAirTime(jumped, climbing);
+        }
+
+        void TrackAirTime(bool jumped, bool climbing)
+        {
+            var grounded = m_Controller.isGrounded || climbing;
+            var y = transform.position.y;
+
+            if (m_WasGrounded && !grounded)
+            {
+                m_AirStartY = y;
+                m_AirMaxY = y;
+                AirYawDegrees = 0f;
+                m_JumpedThisAir = jumped;
+                if (jumped)
+                {
+                    Jumped?.Invoke();
+                }
+            }
+            else if (!grounded)
+            {
+                m_AirMaxY = Mathf.Max(m_AirMaxY, y);
+            }
+            else if (!m_WasGrounded && m_Controller.isGrounded)
+            {
+                Landed?.Invoke(Mathf.Max(0f, m_AirMaxY - y));
+            }
+
+            m_WasGrounded = grounded;
+        }
+
+        /// <summary>Owner only: moves the player instantly (prep room, hoisted onto the ladder).</summary>
+        public void TeleportTo(Vector3 position, float yawDegrees)
+        {
+            if (!IsOwner)
+            {
+                return;
+            }
+
+            Teleport(position, Quaternion.Euler(0f, yawDegrees, 0f));
+            m_ExternalVelocity = Vector3.zero;
+            m_WasGrounded = true;
+        }
+
+        /// <summary>Owner only: throws the player (Stefan's beard throw, being dragged).</summary>
+        public void Launch(Vector3 velocity)
+        {
+            if (!IsOwner)
+            {
+                return;
+            }
+
+            m_VerticalVelocity = velocity.y;
+            m_ExternalVelocity = new Vector3(velocity.x, 0f, velocity.z);
+            m_AirStartY = transform.position.y;
+            m_AirMaxY = m_AirStartY;
+            AirYawDegrees = 0f;
+            m_JumpedThisAir = true;
+            m_WasGrounded = false;
+            Jumped?.Invoke();
         }
 
         void Teleport(Vector3 position, Quaternion rotation)

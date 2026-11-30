@@ -1,6 +1,6 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. M3-1–M3-10 og M4-1–M4-11 er åbne.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M3-1–M3-10 og M4-1–M4-11 er åbne.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
@@ -89,6 +89,7 @@ flowchart TD
     B7 --> M26["M2-6 Ansigtsmaling og omklædning venter"]:::later
     B7 --> M27["M2-7 Hjælpetekst slået til"]:::demo
     B7 --> M28["M2-8 Dommere drikker øl, kaster tomater og flasker"]:::demo
+    B7 --> M2T["M2-T1–T8 Valg i testshowet, fx ét fælles prep room"]:::demo
     B7 --> M3S["M3 spec: første nat (docs/milestone-3.md)"]:::demo
     B7 --> M3Q["M3-1 til M3-10 åbne"]:::o
     B7 --> M4S["M4 spec: koblingen (docs/milestone-4.md)"]:::demo
@@ -212,6 +213,15 @@ Detaljer og begrundelser: `docs/milestone-1.md`, `docs/milestone-2.md` (afsnit 1
 | M2-7 | Hjælpetekst som "Hold stigen!" er slået til som standard. | Besluttet | Demo |
 | M2-8 | Dommerne kan kaste tomater og tomme ølflasker mod scenen. Slapstick, ingen skade. | Besluttet | Demo |
 | M2-8+ | Dommerne kan drikke øl. En drukket øl giver en tom flaske at kaste. | Besluttet | Demo |
+| M2-T1 | Testshowet har ét fælles prep room til begge optrædende, med én stige og en cigaretbunke. Eget rum pr. optrædende (K5) kommer, når prep room bygges rigtigt. | Besluttet (testshow) | Demo |
+| M2-T2 | Uden stige: Stefan kaster spilleren op i luften med skægget (kort udgave). Uden cigaretter springes røgringen over. | Besluttet (testshow) | Demo |
+| M2-T3 | Vælter stigen, rejser Stefan den surt igen efter 2,5 sek, så nummeret aldrig går i stå. | Besluttet (testshow) | Demo |
+| M2-T4 | Rolle vælges ved to skilte foran manegen. Spillere uden rolle bliver optrædende (op til 2) og ellers dommere, når værten starter. | Besluttet (testshow) | Demo |
+| M2-T5 | Hver dommer har 3 tomater pr. show og højst 8 øl. Højreklik kaster tomater først, så tomme flasker. | Besluttet (testshow) | Demo |
+| M2-T6 | Showets netværkstilstand ligger på værtens spillerobjekt (ingen ekstra netværks-prefab), indtil spillet får rigtige scener. | Besluttet (testshow) | Demo |
+| M2-T7 | Lyd i testshowet er pladsholdere lavet i kode. Rigtige publikumslyde og musik er #100 og #99. | Besluttet (testshow) | Demo |
+| M2-T8 | Alle tal for hype og score ligger samlet i `ShowTuning` og justeres efter playtest. | Besluttet (testshow) | Demo |
+| M2-T9 | Showet dæmper ikke solen (den styres af dag/nat-cyklussen). Entréen markeres med spotlight og trommehvirvel. | Besluttet (testshow) | Demo |
 | – | Tal i milepæl 2 (point, sekunder, antal tomater osv.) er gæt og tunes efter playtest. | Åben | Demo |
 | M3 | Spec for milepæl 3 (Første nat) er skrevet: ét stationsloop (dyrk, tør, bland, rul, pak), crew på stationer, ryg din blanding, salg fra lastbilen og politibjørnen i grå klodser. Dag/nat-cyklussen (#7) bygges af den anden dev, og milepæl 3 kobler sig kun på dens hændelser. Se `docs/milestone-3.md`. | Besluttet | Demo |
 | M3-1 | Grå udgave af crew på stationer (#33), rygning (#40) og politibjørnen (#52) i milepæl 3? Anbefaling: ja. | Åben | Demo |

@@ -75,7 +75,7 @@ namespace CircusGame.UI
             GUILayout.BeginArea(new Rect(area.x + 16f, area.y + 12f, area.width - 32f, area.height - 24f));
 
             GUILayout.Label("Circus and Cigarettes", m_TitleStyle);
-            GUILayout.Label("Milepæl 1: gå rundt sammen (co-op over LAN / direkte IP)", m_WrapStyle);
+            GUILayout.Label("Milepæl 2: testshowet «Skæg og stige» med Stefan Lazar (co-op over LAN / direkte IP)", m_WrapStyle);
             GUILayout.Space(10f);
 
             GUILayout.Label("Port (UDP)");
