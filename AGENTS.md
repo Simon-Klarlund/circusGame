@@ -37,7 +37,7 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 ├── CLAUDE.md            Claude notes: what the game is, code style, how to check work
 ├── .github/             CI workflow (workflows/ci.yml) and scripts/repo-hygiene.sh
 ├── README.md            human setup instructions
-├── docs/                design docs (decision-tree.md = beslutningstræ, mirrors the scope page)
+├── docs/                design docs: decision-tree.md (all design decisions) and milestone-N.md specs
 ├── .gitignore           Unity ignore rules (root-anchored)
 ├── .gitattributes       line endings, Unity YAML merge, Git LFS rules
 ├── docs/                design and milestone notes (docs/milestone-1.md)
@@ -79,6 +79,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   position + yaw) + `FirstPersonPlayer` (CharacterController movement, camera, body). Input
   comes from the project-wide actions in `InputSystem_Actions.inputactions`.
 - Command-line switches for testing: `-host`, `-join <ip[:port]>`, `-port <n>`.
+
+## Design decisions
+
+`docs/decision-tree.md` lists every design decision (decided, open or waiting; demo or later).
+Several devs work at the same time, so **whenever a new design decision is made, update
+`docs/decision-tree.md` in the same PR** that records it (for example a milestone doc). Give it a
+reference (like `M2-3`) and point to where the details are.
 
 ## Git rules for Unity
 
