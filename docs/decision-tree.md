@@ -1,6 +1,6 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. M3-1–M3-10 er åbne.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
@@ -245,6 +245,10 @@ Detaljer og begrundelser: `docs/milestone-1.md`, `docs/milestone-2.md` (afsnit 1
 | M3-8 | Kobl på dag/nat-cyklussens hændelser (nat starter, nat slutter, spring til morgen)? Anbefaling: ja. | Åben | Demo |
 | M3-9 | Simpel bil-fysik, én fører og op til 3 på ladet? Anbefaling: ja. | Åben | Demo |
 | M3-10 | Natten bygges som prefabs i `Greybox.unity` for at undgå konflikter med milepæl 2? Anbefaling: ja. | Åben | Demo |
+| M3-T1 | Bygget (#129): baglokalet bygges i kode bag starterteltet ligesom `GreyboxLevel`, ikke i scenen. En spiller bærer én ting ad gangen. Startforråd: 6 bundter tørret tobak (kvalitet 60) og 20 rullepapir [gæt]. | Besluttet (bygget, tal er gæt) | Demo |
+| M3-T2 | Bygget (#140): én tilsætning pr. blanding. Sødt punkt: kirsebær 3, chili 2, troldmandsstøv 1 skefuld. Ramt +30 kvalitet, én ved siden +10, to ved siden −10, mere end to over = bad batch (kvalitet 15). Én skål giver 10 portioner = én pakke. Tilsætninger er gratis, indtil leverandørkassen (M3-6) bygges [gæt]. | Besluttet (bygget, tal er gæt) | Demo |
+| M3-T3 | Bygget (#143): cigaretkvalitet = blanding × 0,25 + mængde op til 35 + roligt tempo op til 40. Under 30 falder den fra hinanden, 70+ er topkvalitet. Revet papir koster papiret; for meget tobak koster også portionen. Færdige cigaretter går direkte i pakkeholderen, og 10 af samme blanding giver en pakke med gennemsnittets kvalitet [gæt]. | Besluttet (bygget, tal er gæt) | Demo |
+| M3-T4 | Bygget (#145): fabrikken virker kun om natten (`NightDirector` læser dag/nat-cyklussen, M3-8). Det, man bærer, kan altid smides. F9 på værten i udviklerbuilds holder fabrikken åben om dagen til test. | Besluttet (bygget) | Demo |
 | PT-1 | Efter første playtest: G smider det, man bærer i baglokalet. Varer ligger aldrig løst på gulvet: tørret tobak ryger tilbage på hylden, alt andet på arbejdsbordet. Ting på bordet vises nu som klodser. | Besluttet (playtest) | Demo |
 | PT-2 | FPS-tæller øverst på midten, slås til og fra med F3 og er tændt fra start. Viser gennemsnit, værste frame i sidste sekund og antal GC. | Besluttet (playtest) | Demo |
 | PT-3 | Spillet kører videre, når vinduet ikke har fokus (vigtigt for værten), og V-sync er slået til. | Besluttet (playtest) | Demo |
