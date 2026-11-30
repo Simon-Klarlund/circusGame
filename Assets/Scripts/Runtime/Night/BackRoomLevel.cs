@@ -29,6 +29,10 @@ namespace CircusGame.Night
         static readonly Color k_Floor = new Color(0.36f, 0.31f, 0.27f);
         static readonly Color k_Shelf = new Color(0.55f, 0.42f, 0.28f);
         static readonly Color k_Bench = new Color(0.62f, 0.56f, 0.46f);
+        static readonly Color k_Bowl = new Color(0.80f, 0.78f, 0.72f);
+        static readonly Color k_Cherry = new Color(0.95f, 0.55f, 0.65f);
+        static readonly Color k_Chili = new Color(0.85f, 0.18f, 0.12f);
+        static readonly Color k_WizardDust = new Color(0.62f, 0.38f, 0.90f);
         static readonly Color k_Lamp = new Color(1f, 0.78f, 0.52f);
 
         static readonly int k_BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -65,6 +69,17 @@ namespace CircusGame.Night
                 new Vector3(2.4f, 1.5f, 1f), Get(k_Shelf));
             Station(root, FactoryTarget.Workbench, "Workbench", new Vector3(3.5f, 0.45f, 28.5f),
                 new Vector3(4f, 0.9f, 1.4f), Get(k_Bench));
+
+            // Blending table along the south wall (#31): the bowl in the middle, a jar of each additive beside it.
+            Box(root, "Blending table", new Vector3(-4.5f, 0.45f, 20.9f), new Vector3(3.2f, 0.9f, 1.2f), Get(k_Bench));
+            Station(root, FactoryTarget.BlendBowl, "Blending bowl", new Vector3(-4.5f, 1.0f, 20.9f),
+                new Vector3(0.6f, 0.2f, 0.6f), Get(k_Bowl));
+            Station(root, FactoryTarget.CherryJar, "Jar: cherry", new Vector3(-5.7f, 1.07f, 21.0f),
+                new Vector3(0.3f, 0.35f, 0.3f), Get(k_Cherry));
+            Station(root, FactoryTarget.ChiliJar, "Jar: chili", new Vector3(-3.6f, 1.07f, 21.0f),
+                new Vector3(0.3f, 0.35f, 0.3f), Get(k_Chili));
+            Station(root, FactoryTarget.WizardDustJar, "Jar: wizard dust", new Vector3(-3.1f, 1.07f, 21.0f),
+                new Vector3(0.3f, 0.35f, 0.3f), Get(k_WizardDust));
 
             // One warm bulb: the factory should feel cosy and a bit shady (K12).
             var lamp = new GameObject("Lamp");

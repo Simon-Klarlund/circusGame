@@ -1,0 +1,77 @@
+using System;
+using System.Collections.Generic;
+
+namespace CircusGame.Economy
+{
+    /// <summary>
+    /// The items the phone shop sells. What each item does in the show or at night is hooked up by those systems
+    /// (they look the item up by id in <see cref="CrewItems"/>), so for now buying one only records that the crew
+    /// owns it.
+    /// </summary>
+    public sealed class ShopCatalog
+    {
+        readonly List<ShopItem> m_Items;
+        readonly Dictionary<string, ShopItem> m_ById;
+
+        public ShopCatalog(IEnumerable<ShopItem> items)
+        {
+            if (items == null)
+            {
+                throw new ArgumentNullException(nameof(items));
+            }
+
+            m_Items = new List<ShopItem>();
+            m_ById = new Dictionary<string, ShopItem>(StringComparer.Ordinal);
+            foreach (var item in items)
+            {
+                if (item == null)
+                {
+                    throw new ArgumentException("Kataloget indeholder en tom vare.", nameof(items));
+                }
+
+                if (m_ById.ContainsKey(item.Id))
+                {
+                    throw new ArgumentException($"Varen '{item.Id}' står to gange i kataloget.", nameof(items));
+                }
+
+                m_Items.Add(item);
+                m_ById.Add(item.Id, item);
+            }
+        }
+
+        public IReadOnlyList<ShopItem> Items => m_Items;
+
+        public bool TryGet(string id, out ShopItem item)
+        {
+            if (id == null)
+            {
+                item = null;
+                return false;
+            }
+
+            return m_ById.TryGetValue(id, out item);
+        }
+
+        /// <summary>
+        /// The shop's first 6 items, decided in M4-3 (docs/milestone-4.md, section 6). Prices are guesses. More items
+        /// come later; proposals are in docs/phone-shop.md.
+        /// </summary>
+        public static ShopCatalog CreateBraila() => new ShopCatalog(new[]
+        {
+            new ShopItem(StableLadderId, "Stabil stige", "Svajer 40 % mindre, så den er lettere at holde.", 150, ShopItemKind.Tool, 1),
+            new ShopItem(TallLadderId, "Høj stige", "2 trin mere. Springet giver mere, men den svajer mere.", 200, ShopItemKind.Tool, 1),
+            new ShopItem(PostersId, "Plakater i byen", "+1 stjerne ry til næste show.", 60, ShopItemKind.Consumable, 0),
+            new ShopItem(ExtraBenchId, "Ekstra bænk", "+6 pladser i teltet: flere tilskuere og mere billetsalg. Kan købes 2 gange.", 250, ShopItemKind.Upgrade, 2),
+            new ShopItem(BiggerStashId, "Større gemt kasse", "Lastbilens gemte kasse går fra 6 til 10 pakker.", 300, ShopItemKind.Upgrade, 1),
+            new ShopItem(CrewCoffeeId, "Kaffe til crewet", "Hele crewet bliver mindre trætte.", 40, ShopItemKind.Consumable, 0),
+        });
+
+        // Ids other systems look up to apply an item's effect.
+        public const string StableLadderId = "stable_ladder";
+        public const string TallLadderId = "tall_ladder";
+        public const string PostersId = "posters";
+        public const string ExtraBenchId = "extra_bench";
+        public const string BiggerStashId = "bigger_stash";
+        public const string CrewCoffeeId = "crew_coffee";
+    }
+}

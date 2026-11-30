@@ -45,6 +45,7 @@ flowchart TD
 
     B3 --> N1["Bland, rul, sælg, hvidvask"]:::demo
     B3 --> W82["Fælles pung: sorte og rene penge, styret af værten"]:::demo
+    B3 --> W83["Telefonbutik: egen telefon, kun rene penge"]:::demo
     B3 --> Q28["Q28/Q37 Salg fra lastbil ved drop-offs"]:::demo
     B3 --> Q38["Q38 Crewet bemander stationer"]:::demo
     B3 --> Q35b["Q35 Træthed, sov og skip natten"]:::demo
@@ -148,7 +149,10 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 |---|---|---|---|
 | K1 | Bland, rul, sælg og hvidvask i baglokalet. | Besluttet | Demo |
 | #82 | Fælles pung: hele crewet deler én pung med sorte og rene penge (lei). Værten styrer den, så ingen spiller kan snyde. Man starter flad (0 lei), og en ny session starter med en tom pung. | Besluttet | Demo |
-| – | Hvad der skal betales med sorte og hvad med rene penge, om hvidvask koster noget eller har et loft (koden flytter indtil videre lei for lei), og hvad politibjørnen tager af pungen. | Åben | Demo |
+| #83 | Telefonen: alle spillere har deres egen. Butikken på telefonen tager kun rene penge (Simon, 30. nov. 2026). Detaljer: `docs/phone-shop.md`. | Besluttet | Demo |
+| #83 | Telefonen åbnes med Tab (Select på controller), og det man køber, ejes af hele crewet. Shoppen starter med de 6 varer fra M4-3. | Besluttet | Demo |
+| #83 | Flere sjove varer til shoppen senere (sømseng, menneskekanon, tomatparaply, honning til politibjørnen m.fl.): forslag i `docs/phone-shop.md`. | Venter | Senere |
+| – | Hvad der betales med sorte og rene penge, og hvidvaskens loft og gebyr: besvaret i M4-1, M4-2 og M4-10. Hvad politibjørnen tager af pungen er M3-5. | Besluttet | Demo |
 | Q28 · Q37 | Salg fra lastbilen ved drop-off points i byen. Erstatter morgensalget. | Besluttet | Demo |
 | Q38 | Crewet bemander stationerne. Rigtig artist på rigtig plads. | Besluttet | Demo |
 | Q35 | Nattevagter gør crewet træt. Man kan sove og skippe natten. | Besluttet | Demo |
@@ -241,6 +245,10 @@ Detaljer og begrundelser: `docs/milestone-1.md`, `docs/milestone-2.md` (afsnit 1
 | M3-8 | Kobl på dag/nat-cyklussens hændelser (nat starter, nat slutter, spring til morgen)? Anbefaling: ja. | Åben | Demo |
 | M3-9 | Simpel bil-fysik, én fører og op til 3 på ladet? Anbefaling: ja. | Åben | Demo |
 | M3-10 | Natten bygges som prefabs i `Greybox.unity` for at undgå konflikter med milepæl 2? Anbefaling: ja. | Åben | Demo |
+| PT-1 | Efter første playtest: G smider det, man bærer i baglokalet. Varer ligger aldrig løst på gulvet: tørret tobak ryger tilbage på hylden, alt andet på arbejdsbordet. Ting på bordet vises nu som klodser. | Besluttet (playtest) | Demo |
+| PT-2 | FPS-tæller øverst på midten, slås til og fra med F3 og er tændt fra start. Viser gennemsnit, værste frame i sidste sekund og antal GC. | Besluttet (playtest) | Demo |
+| PT-3 | Spillet kører videre, når vinduet ikke har fokus (vigtigt for værten), og V-sync er slået til. | Besluttet (playtest) | Demo |
+| PT-4 | Førerhuset tegnes hult indefra (tag, døre, instrumentbræt, rat, åben forrude), og håndbremsen bremser blødere (8 m/s² i stedet for 16). | Besluttet (playtest) | Demo |
 | M4 | Spec for milepæl 4 (Koblingen) er skrevet: døgnet hænger sammen over flere dage, hvidvask gennem billetsalget, telefonshoppen, blandinger fra natten på scenen, grå træthed for crewet, grå ry for Braila og lastbilens kapacitet. Ændrer ikke dag/nat-cyklussen. Se `docs/milestone-4.md`. | Besluttet | Demo |
 | M4-1 | Hvidvask-loft = billetsalget × 2 ved succesfuldt show, × 1 ved mislykket; holdet vælger beløbet på dagtavlen. | Besluttet | Demo |
 | M4-2 | Sorte penge er kontanter. De kan bruges til cash-only-køb: mindre ting som gadgets og tobak købt personligt hos lyssky typer (leverandøren). Alt andet kræver rene penge, så de skal hvidvaskes først. | Besluttet | Demo |

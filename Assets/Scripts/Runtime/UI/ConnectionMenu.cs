@@ -116,30 +116,35 @@ namespace CircusGame.UI
 
         void DrawHud()
         {
-            var area = new Rect(12f, 12f, 330f, 150f);
+            // Playtest: the in-game panel was big and cluttered. It is now two short lines; the leave button only
+            // shows while the mouse is free (Esc), when the player actually can click it.
+            var cursorFree = Cursor.lockState != CursorLockMode.Locked;
+            var area = new Rect(12f, 12f, 330f, cursorFree ? 96f : 60f);
             GUI.Box(area, GUIContent.none);
-            GUILayout.BeginArea(new Rect(area.x + 10f, area.y + 8f, area.width - 20f, area.height - 16f));
+            GUILayout.BeginArea(new Rect(area.x + 10f, area.y + 6f, area.width - 20f, area.height - 12f));
 
-            GUILayout.Label(m_Session.StatusMessage, m_WrapStyle);
-
-            if (m_Session.State != SessionState.Connecting)
+            if (m_Session.State == SessionState.Connecting)
             {
-                GUILayout.Label($"Spillere: {FirstPersonPlayer.Players.Count}/{m_Session.MaxPlayers}");
+                GUILayout.Label(m_Session.StatusMessage, m_WrapStyle);
+            }
+            else
+            {
+                var role = m_Session.State == SessionState.Hosting ? "Vært" : "Forbundet";
                 var local = FirstPersonPlayer.Local;
-                if (local != null)
-                {
-                    GUILayout.Label($"Du er {local.DisplayName}");
-                }
-
-                GUILayout.Label("WASD: gå · Shift: løb · Mellemrum: hop · Esc: frigør musen", m_WrapStyle);
+                var you = local != null ? $" · Du er {local.DisplayName}" : string.Empty;
+                GUILayout.Label($"{role} · {FirstPersonPlayer.Players.Count}/{m_Session.MaxPlayers} spillere{you}");
+                GUILayout.Label(cursorFree ? m_Session.StatusMessage : "Esc: frigør musen (og vis menuen)", m_WrapStyle);
             }
 
-            GUILayout.FlexibleSpace();
-            var leaveLabel = m_Session.State == SessionState.Connecting ? "Annullér" :
-                m_Session.State == SessionState.Hosting ? "Stop spillet" : "Forlad spillet";
-            if (GUILayout.Button(leaveLabel))
+            if (cursorFree || m_Session.State == SessionState.Connecting)
             {
-                m_Session.Leave();
+                GUILayout.FlexibleSpace();
+                var leaveLabel = m_Session.State == SessionState.Connecting ? "Annullér" :
+                    m_Session.State == SessionState.Hosting ? "Stop spillet" : "Forlad spillet";
+                if (GUILayout.Button(leaveLabel))
+                {
+                    m_Session.Leave();
+                }
             }
 
             GUILayout.EndArea();

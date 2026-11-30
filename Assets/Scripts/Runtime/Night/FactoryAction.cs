@@ -9,5 +9,12 @@ namespace CircusGame.Night
         ReturnTobacco,
         PutOnWorkbench,
         TakeFromWorkbench,
+
+        /// <summary>Let go of what you carry: dried tobacco back on the shelf, anything else onto the workbench.</summary>
+        Drop,
+
+        PutTobaccoInBowl,
+        ScoopAdditive,
+        TakeBlend,
     }
 }
