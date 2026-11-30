@@ -468,6 +468,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CircusGame.Runtime::CircusGame.Bootstrap.GameBootstrap
   m_PlayerPrefab: {fileID: 4518205176201348401, guid: 9b5d83b3609a450db1b632048379ac26, type: 3}
+  m_TruckPrefab: {fileID: 7302859146113920501, guid: a84e9471c5a24e1bb9d1d7694fecea71, type: 3}
   m_GreyboxMaterial: {fileID: 2100000, guid: 686f4c21b74e4b4b91e925d0b64464f3, type: 2}
   m_DefaultPort: 7777
 --- !u!1660057539 &9223372036854775807
