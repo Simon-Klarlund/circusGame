@@ -623,15 +623,19 @@ namespace CircusGame.Vehicles
                 return;
             }
 
+            CircusGame.UI.UiTheme.Apply();
             m_PromptStyle ??= new GUIStyle(GUI.skin.box)
             {
-                fontSize = 18,
+                fontSize = 17,
                 alignment = TextAnchor.MiddleCenter,
                 wordWrap = true,
+                richText = true,
             };
 
-            const float width = 760f;
-            const float height = 40f;
+            // Size the card to the text, so short prompts don't sit in a wide empty bar.
+            const float maxWidth = 760f;
+            const float height = 42f;
+            var width = Mathf.Min(maxWidth, m_PromptStyle.CalcSize(new GUIContent(prompt)).x + 40f);
             GUI.Box(new Rect((Screen.width - width) * 0.5f, Screen.height - height - 40f, width, height), prompt, m_PromptStyle);
         }
 

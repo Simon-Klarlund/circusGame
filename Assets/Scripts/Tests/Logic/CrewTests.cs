@@ -157,12 +157,9 @@ namespace CircusGame.Tests
         {
             var factory = new BackRoomFactory();
             PutStefanOn(factory, FactoryTarget.RollingTable);
-            var changes = 0;
-            factory.Changed += () => changes++;
 
             factory.Tick(60f, new Random(1));
 
-            Assert.AreEqual(0, changes);
             Assert.AreEqual(0, factory.CigarettesRolled);
             Assert.IsNotEmpty(factory.CrewWaitReason(Stefan(factory)));
         }

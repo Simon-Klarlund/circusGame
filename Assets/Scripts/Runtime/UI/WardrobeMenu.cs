@@ -13,6 +13,12 @@ namespace CircusGame.UI
     [DisallowMultipleComponent]
     public sealed class WardrobeMenu : MonoBehaviour
     {
+        /// <summary>True while the local wardrobe is open, so other panels on the left can make room.</summary>
+        public static bool AnyOpen { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetOpenState() => AnyOpen = false;
+
         const float k_Width = 330f;
 
         static readonly string[] k_SliderNames =
@@ -109,6 +115,7 @@ namespace CircusGame.UI
         void Open(CharacterAppearanceNetwork network, FirstPersonPlayer player)
         {
             m_Open = true;
+            AnyOpen = true;
             UiTheme.PlayOpen();
             m_Editing = network.LocalAppearance;
             m_TestSickness = network.GetSickness(player.OwnerClientId);
@@ -125,6 +132,7 @@ namespace CircusGame.UI
         void Close()
         {
             m_Open = false;
+            AnyOpen = false;
             UiTheme.PlayClose();
             var network = CharacterAppearanceNetwork.Current;
             if (network != null)
