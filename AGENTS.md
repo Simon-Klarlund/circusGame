@@ -42,7 +42,7 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 ├── .gitattributes       line endings, Unity YAML merge, Git LFS rules
 ├── Assets/              all game content (committed)
 │   ├── Art/Materials/   Greybox.mat (URP Lit base material for grey-box geometry)
-│   ├── Art/Materials/Sky/  panoramic skybox materials from the Poly Haven HDRIs
+│   ├── Art/Materials/Sky/  cubemap skybox materials from the Poly Haven HDRIs
 │   ├── Resources/       ArtLibrary.asset: the textures, skies and models the Art code dresses the grey-box with
 │   ├── ThirdParty/      free CC0 assets and OFL fonts (Kenney, Quaternius, Poly Haven, ambientCG); see ThirdParty/CREDITS.md
 │   ├── Prefabs/         NetworkPlayer.prefab (networked first-person player), Truck.prefab (drivable truck)
