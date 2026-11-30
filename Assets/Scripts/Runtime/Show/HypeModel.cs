@@ -102,19 +102,25 @@ namespace CircusGame.Show
             m_IdleSeconds = 0f;
             FailCount++;
 
+            float applied;
             if (FailCount == 1)
             {
                 FirstFail = fail;
-                return Add(m_Tuning.FirstFailBonus);
+                applied = Add(m_Tuning.FirstFailBonus);
+            }
+            else
+            {
+                applied = Add(-m_Tuning.LaterFailPenalty);
             }
 
-            return Add(-m_Tuning.LaterFailPenalty);
+            FromFails += applied;
+            return applied;
         }
 
-        public float ApplySmokeInHall() => Add(m_Tuning.SmokeInHallBonus);
+        public float ApplySmokeInHall() => AddOther(m_Tuning.SmokeInHallBonus);
 
         /// <summary>A judge's clap (+1) or boo (−1). Cooldowns are handled by the caller.</summary>
-        public float ApplyJudgeReaction(bool positive) => Add(positive ? m_Tuning.JudgeReactionHype : -m_Tuning.JudgeReactionHype);
+        public float ApplyJudgeReaction(bool positive) => AddOther(positive ? m_Tuning.JudgeReactionHype : -m_Tuning.JudgeReactionHype);
 
         /// <summary>Advances time: danger raises hype, and nothing happening for a while lowers it.</summary>
         public void Tick(float deltaSeconds, bool inDanger)

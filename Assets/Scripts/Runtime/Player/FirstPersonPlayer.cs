@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CircusGame.Networking;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEngine;
 
 namespace CircusGame.Player
@@ -42,6 +43,7 @@ namespace CircusGame.Player
         readonly NetworkVariable<int> m_Slot = new NetworkVariable<int>(-1);
 
         CharacterController m_Controller;
+        NetworkTransform m_NetworkTransform;
         Transform m_CameraPivot;
         PlayerAppearance m_Appearance;
         FirstPersonInput m_Input;
@@ -141,6 +143,8 @@ namespace CircusGame.Player
             m_Controller.slopeLimit = 50f;
             m_Controller.skinWidth = 0.05f;
             m_Controller.minMoveDistance = 0f;
+
+            m_NetworkTransform = GetComponent<NetworkTransform>();
 
             m_CameraPivot = new GameObject("CameraPivot").transform;
             m_CameraPivot.SetParent(transform, false);
@@ -453,7 +457,17 @@ namespace CircusGame.Player
         {
             // A CharacterController overrides transform changes while enabled.
             m_Controller.enabled = false;
-            transform.SetPositionAndRotation(position, rotation);
+            if (IsSpawned && m_NetworkTransform != null && m_NetworkTransform.CanCommitToTransform)
+            {
+                // Tell the others it's a jump, not a walk: otherwise they see the player glide across the map
+                // (into the prep room, up onto the ladder) while their copy interpolates.
+                m_NetworkTransform.Teleport(position, rotation, transform.localScale);
+            }
+            else
+            {
+                transform.SetPositionAndRotation(position, rotation);
+            }
+
             m_Controller.enabled = true;
             m_VerticalVelocity = 0f;
         }
