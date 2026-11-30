@@ -31,6 +31,7 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 ├── CLAUDE.md            points Claude agents at this guide
 ├── .github/             CI workflow (workflows/ci.yml) and scripts/repo-hygiene.sh
 ├── README.md            human setup instructions
+├── docs/                design docs (decision-tree.md = beslutningstræ, mirrors the scope page)
 ├── .gitignore           Unity ignore rules (root-anchored)
 ├── .gitattributes       line endings, Unity YAML merge, Git LFS rules
 ├── Assets/              all game content (committed)
