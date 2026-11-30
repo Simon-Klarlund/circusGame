@@ -42,6 +42,7 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 ├── .gitattributes       line endings, Unity YAML merge, Git LFS rules
 ├── Assets/              all game content (committed)
 │   ├── Art/Materials/   Greybox.mat (URP Lit base material for grey-box geometry)
+│   ├── ThirdParty/      free CC0 assets and OFL fonts (Kenney, Quaternius, Poly Haven, ambientCG); see ThirdParty/CREDITS.md
 │   ├── Prefabs/         NetworkPlayer.prefab (networked first-person player), Truck.prefab (drivable truck)
 │   ├── Scenes/          Greybox.unity (milestone 1, first in build), SampleScene.unity (template)
 │   ├── Scripts/
@@ -200,7 +201,9 @@ evict `dev`'s cache. The first run on a new key is slow (15 to
 30 min); later runs are much faster. Caches made on `dev` are visible to PRs into `dev`.
 Each Unity job spends about 1.5 min freeing disk space and about 2 min pulling the Unity
 Docker image; those can't be cached on GitHub-hosted runners.
-Checkout pulls LFS files, which counts against the GitHub LFS bandwidth quota.
+LFS files are cached in `.git/lfs` (keyed on the list of LFS object ids, saved only on pushes),
+so a run only downloads LFS files that are new since the cached set. Every download counts
+against the GitHub LFS bandwidth quota, so keep large third-party content out of the repo.
 
 ### Secrets
 
