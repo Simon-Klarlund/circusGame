@@ -87,7 +87,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
 - `NetworkPlayer.prefab` = `NetworkObject` + `OwnerNetworkTransform` (owner-authoritative,
   position + yaw) + `FirstPersonPlayer` (CharacterController movement, camera, body). Input
   comes from the project-wide actions in `InputSystem_Actions.inputactions`.
-- Command-line switches for testing: `-host`, `-join <ip[:port]>`, `-port <n>`.
+- Command-line switches for testing: `-host`, `-join <ip[:port]>`, `-port <n>`, `-skipintro`.
 - `DayNightCycle` (added by `GameBootstrap`, namespace `CircusGame.DayNight`) runs the shared
   20 min day / 20 min night (Q35). Time of day = Netcode server time + an offset that only the
   server sets and sends to clients as a named message, so it needs no NetworkObject. The pure
@@ -142,6 +142,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   sound: a named message through `TruckAudioDirector`, checked on the host. `SmokingAudio` watches
   `ShowParticipant.InhaleProgress` and `ShowDirector.SmokeRingBlown`; `FactoryAudio` diffs the factory state on
   `BackRoomNetwork.FactoryChanged`. The settings volume (UI-5) is `AudioListener.volume`, so new sources need no code for it.
+- The first-day intro (issue #4, IN-1–IN-8): the engine-free `IntroScript` state machine, `IntroDialogue` (Danish text) and
+  `IntroTuning` are in `Assets/Scripts/Logic/Intro/` (dotnet-tested). `IntroNetwork` (`CircusGame.Intro`, added with
+  `IntroHud` by `IntroInstaller` after the scene loads) runs it on the host, confirms events (player near Stefan, E near her,
+  tent reached, `DayNightCycle.PhaseChanged` night 1, station reached) and syncs step + line as a named message; clients
+  only send "talk" and late joiners get the current step. Stefan is not a new figure: `CrewView` asks
+  `IntroNetwork.TryGetStefanSpot` for a temporary position by the truck and in the back room. Host skips with F10 or
+  `-skipintro` (`LaunchOptions.SkipIntro`).
 
 ## Design decisions
 
