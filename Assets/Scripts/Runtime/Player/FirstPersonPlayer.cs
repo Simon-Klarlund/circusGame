@@ -15,6 +15,7 @@ namespace CircusGame.Player
     public sealed class FirstPersonPlayer : NetworkBehaviour
     {
         const float k_FallLimitY = -25f;
+        const float k_TeleportFadeDistance = 8f;
 
         static readonly List<FirstPersonPlayer> s_Players = new List<FirstPersonPlayer>();
 
@@ -238,6 +239,7 @@ namespace CircusGame.Player
 
             if (transform.position.y < k_FallLimitY)
             {
+                CircusGame.UI.LoadingScreen.Flash(0.25f);
                 Teleport(m_SpawnPosition, m_SpawnRotation);
             }
         }
@@ -424,6 +426,13 @@ namespace CircusGame.Player
             if (!IsOwner)
             {
                 return;
+            }
+
+            // A long jump (into the prep room, back out to the ring) gets a short fade from black so it doesn't
+            // feel like a glitch; short hops like the ladder top stay instant.
+            if ((position - transform.position).sqrMagnitude > k_TeleportFadeDistance * k_TeleportFadeDistance)
+            {
+                CircusGame.UI.LoadingScreen.Flash();
             }
 
             Teleport(position, Quaternion.Euler(0f, yawDegrees, 0f));

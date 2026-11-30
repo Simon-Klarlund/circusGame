@@ -1,0 +1,124 @@
+using System;
+using System.Collections.Generic;
+using CircusGame.Night;
+
+namespace CircusGame.Vehicles
+{
+    /// <summary>
+    /// The hidden crate on the truck's bed (#77): packs of cigarettes ride here on the way to the drop-off points, out of
+    /// the police bear's sight. "The first truck doesn't hold much" (Q28): it starts at 6 packs and can be upgraded once
+    /// to 10 in the phone shop (M4-11). Plain C#; the server owns the real one on <see cref="TruckController"/>.
+    /// </summary>
+    public sealed class TruckStash
+    {
+        /// <summary>Packs the first truck's crate holds (milestone 3 spec, section 7; M4-11).</summary>
+        public const int DefaultCapacity = 6;
+
+        /// <summary>Packs after the "Større gemt kasse" upgrade (M4-11).</summary>
+        public const int DefaultUpgradedCapacity = 10;
+
+        readonly List<NightItem> m_Packs = new List<NightItem>();
+        readonly int m_UpgradedCapacity;
+
+        public TruckStash(int capacity = DefaultCapacity, int upgradedCapacity = DefaultUpgradedCapacity)
+        {
+            if (capacity < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(capacity), capacity, "The crate must hold at least one pack.");
+            }
+
+            Capacity = capacity;
+            m_UpgradedCapacity = Math.Max(capacity, upgradedCapacity);
+        }
+
+        /// <summary>Raised after every change.</summary>
+        public event Action Changed;
+
+        public int Capacity { get; private set; }
+
+        public int Count => m_Packs.Count;
+
+        public bool IsFull => m_Packs.Count >= Capacity;
+
+        /// <summary>True once the crate can't grow any more.</summary>
+        public bool IsUpgraded => Capacity >= m_UpgradedCapacity;
+
+        /// <summary>The packs in the crate, oldest first.</summary>
+        public IReadOnlyList<NightItem> Packs => m_Packs;
+
+        /// <summary>Only whole packs go in, and only while there is room.</summary>
+        public bool TryAdd(NightItem pack)
+        {
+            if (pack.Kind != NightItemKind.Pack || IsFull)
+            {
+                return false;
+            }
+
+            m_Packs.Add(pack);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Takes the newest pack, the one on top.</summary>
+        public bool TryTakeLast(out NightItem pack) => TryTakeAt(m_Packs.Count - 1, out pack);
+
+        /// <summary>Takes the newest pack that matches, for example the blend a customer asked for.</summary>
+        public bool TryTake(Predicate<NightItem> match, out NightItem pack)
+        {
+            if (match == null)
+            {
+                throw new ArgumentNullException(nameof(match));
+            }
+
+            for (var i = m_Packs.Count - 1; i >= 0; i--)
+            {
+                if (match(m_Packs[i]))
+                {
+                    return TryTakeAt(i, out pack);
+                }
+            }
+
+            pack = NightItem.Empty;
+            return false;
+        }
+
+        public bool TryTakeAt(int index, out NightItem pack)
+        {
+            if (index < 0 || index >= m_Packs.Count)
+            {
+                pack = NightItem.Empty;
+                return false;
+            }
+
+            pack = m_Packs[index];
+            m_Packs.RemoveAt(index);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>The one-time upgrade from the phone shop. False if it was already bought.</summary>
+        public bool TryUpgrade()
+        {
+            if (IsUpgraded)
+            {
+                return false;
+            }
+
+            Capacity = m_UpgradedCapacity;
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Empties the crate, for example when the bear confiscates it later on.</summary>
+        public void Clear()
+        {
+            if (m_Packs.Count == 0)
+            {
+                return;
+            }
+
+            m_Packs.Clear();
+            Changed?.Invoke();
+        }
+    }
+}

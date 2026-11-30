@@ -43,6 +43,12 @@ namespace CircusGame.UI
                     ? $"{BackRoomFactory.TargetName(target)}: {prompt}"
                     : $"{BackRoomFactory.TargetName(target)} · [E] {prompt}";
                 lines++;
+
+                if (factory.ForcedOpen && !factory.IsNight)
+                {
+                    text = $"{text}\nUdvikler: fabrikken er åben om dagen (F9 på værten)";
+                    lines++;
+                }
             }
 
             if (!held.IsEmpty)

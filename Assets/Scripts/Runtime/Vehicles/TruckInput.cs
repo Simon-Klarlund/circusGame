@@ -68,6 +68,9 @@ namespace CircusGame.Vehicles
         /// </summary>
         public bool InteractPerformed => m_Interact.WasPerformedThisFrame();
 
+        /// <summary>True on the frame E goes down, before any hold. Used for quick actions like the hidden crate.</summary>
+        public bool InteractPressed => m_Interact.WasPressedThisFrame();
+
         public void Dispose()
         {
             // Project-wide actions are shared and stay enabled; only dispose the ones made here.
