@@ -13,12 +13,13 @@ beslutningerne i `docs/decision-tree.md`.
 - Værten afgør hvert køb. En klient sender kun en forespørgsel, så ingen kan snyde sig til penge
   eller ting.
 
-## De første 6 varer (M4-3)
+## Varerne (M4-3 og LB-1)
 
 Priserne er gæt og sættes i #84. Effekterne kobles på, når showets og nattens kode har krogene
 (milestone-4.md, afsnit 10). Indtil da registrerer et køb kun, at crewet ejer tingen. Undtagelse:
 "Større gemt kasse" udvider lastbilens kasse med det samme (#77), og den kan kun købes, mens der er en
-lastbil, som ikke er udvidet endnu.
+lastbil, som ikke er udvidet endnu. "Lastbil niveau 2" (LB-1, #76) kom til bagefter: den hæver lastbilen et
+niveau med det samme og kan kun købes, mens lastbilen ikke er på højeste niveau.
 
 | Vare | Pris (lei) | Type | Højst | Hvad den gør |
 |---|---|---|---|---|
@@ -28,6 +29,7 @@ lastbil, som ikke er udvidet endnu.
 | Ekstra bænk | 250 | Opgradering | 2 | +6 pladser i teltet |
 | Større gemt kasse | 300 | Opgradering | 1 | Lastbilens gemte kasse fra 6 til 10 pakker |
 | Kaffe til crewet | 40 | Engangs | – | Hele crewet bliver mindre trætte |
+| Lastbil niveau 2 | 1.200 | Opgradering | 1 | Kasse 12 (16 udvidet), ca. 25 % hurtigere, ny maling (LB-1–LB-4) |
 
 ## Forslag til flere varer senere (venter på svar)
 

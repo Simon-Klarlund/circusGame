@@ -61,6 +61,11 @@ namespace CircusGame.Economy
             m_Shop.SetEffect(ShopCatalog.BiggerStashId,
                 () => TruckController.Current != null && TruckController.Current.Stash != null && !TruckController.Current.Stash.IsUpgraded,
                 () => TruckController.Current != null && TruckController.Current.TryUpgradeStash());
+
+            // Truck level 2 (LB-1, #76): only for sale while the truck can still level up.
+            m_Shop.SetEffect(ShopCatalog.TruckLevelTwoId,
+                () => TruckController.Current != null && TruckController.Current.Levels != null && !TruckController.Current.Levels.IsMaxLevel,
+                () => TruckController.Current != null && TruckController.Current.TryLevelUp());
         }
 
         /// <summary>Hooks the shop to the session's network manager. Call once, right after adding the component.</summary>
