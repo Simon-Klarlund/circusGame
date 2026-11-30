@@ -276,8 +276,15 @@ namespace CircusGame.Night
 
         static void SetCursorLocked(bool locked)
         {
-            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = !locked;
+            // Through UiMenus, so finishing a roll doesn't lock the mouse under an open phone or wardrobe.
+            if (locked)
+            {
+                CircusGame.UI.UiMenus.RelockCursor();
+            }
+            else
+            {
+                CircusGame.UI.UiMenus.FreeCursor();
+            }
         }
     }
 }

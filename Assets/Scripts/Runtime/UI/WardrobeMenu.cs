@@ -82,7 +82,7 @@ namespace CircusGame.UI
                 {
                     Close();
                 }
-                else
+                else if (UiMenus.CanOpenPanel)
                 {
                     Open(network, player);
                 }
@@ -116,6 +116,7 @@ namespace CircusGame.UI
         {
             m_Open = true;
             AnyOpen = true;
+            UiMenus.WardrobeOpen = true;
             UiTheme.PlayOpen();
             m_Editing = network.LocalAppearance;
             m_TestSickness = network.GetSickness(player.OwnerClientId);
@@ -133,6 +134,7 @@ namespace CircusGame.UI
         {
             m_Open = false;
             AnyOpen = false;
+            UiMenus.WardrobeOpen = false;
             UiTheme.PlayClose();
             var network = CharacterAppearanceNetwork.Current;
             if (network != null)
@@ -152,9 +154,9 @@ namespace CircusGame.UI
             {
                 m_Camera.transform.localPosition = Vector3.zero;
                 m_Camera.transform.localRotation = Quaternion.identity;
-                Cursor.lockState = CursorLockMode.Locked;
-                Cursor.visible = false;
             }
+
+            UiMenus.RelockCursor();
 
             m_Camera = null;
         }

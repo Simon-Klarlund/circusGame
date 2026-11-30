@@ -59,9 +59,14 @@ namespace CircusGame.UI
                 return;
             }
 
-            if (m_Toggle.WasPressedThisFrame())
+            if (m_Toggle.WasPressedThisFrame() && (m_Open || UiMenus.CanOpenPanel))
             {
                 SetOpen(!m_Open);
+            }
+            else if (m_Open && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                // Esc closes the phone instead of locking the mouse under it.
+                SetOpen(false);
             }
         }
 
@@ -73,6 +78,7 @@ namespace CircusGame.UI
             }
 
             m_Open = open;
+            UiMenus.PhoneOpen = open;
             var shop = PhoneShopNetwork.Current;
             if (open)
             {
@@ -99,11 +105,12 @@ namespace CircusGame.UI
                     shop.PurchaseAnswered -= OnPurchaseAnswered;
                 }
 
+                // Only re-lock if the phone freed the mouse; RelockCursor also skips it when the session ended
+                // (no player) or another panel is still open.
                 if (m_UnlockedCursor)
                 {
                     m_UnlockedCursor = false;
-                    Cursor.lockState = CursorLockMode.Locked;
-                    Cursor.visible = false;
+                    UiMenus.RelockCursor();
                 }
             }
         }
