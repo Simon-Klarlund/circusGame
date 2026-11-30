@@ -45,7 +45,7 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 │   ├── Prefabs/         NetworkPlayer.prefab (the networked first-person player)
 │   ├── Scenes/          Greybox.unity (milestone 1, first in build), SampleScene.unity (template)
 │   ├── Scripts/
-│   │   ├── Runtime/     CircusGame.Runtime assembly: Bootstrap/, DayNight/, Networking/, Player/, World/, UI/
+│   │   ├── Runtime/     CircusGame.Runtime assembly: Bootstrap/, DayNight/, Economy/, Networking/, Player/, World/, UI/
 │   │   └── Tests/EditMode/  CircusGame.Tests.EditMode assembly
 │   ├── Settings/        URP pipeline assets, renderers, volume profiles
 │   ├── TutorialInfo/    template readme assets; safe to delete later
@@ -92,6 +92,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   it and alone sets sickness via `SetSickness`) and adds a `CharacterAvatar` to every spawned player, which hides
   the milestone 1 capsule. `WardrobeMenu` (O key) is the placeholder IMGUI wardrobe. Both are added by
   `CharacterCustomizationInstaller` after the scene loads, not by `GameBootstrap`, to avoid merge conflicts.
+- `SharedWalletNetwork` (added by `GameBootstrap`, namespace `CircusGame.Economy`) holds the
+  crew's shared wallet (#82): dirty and clean lei. Only the server has a `SharedWallet`; it sends
+  the balance to clients as a named message, and clients have no way to change it. Game systems on
+  the host change money through `SharedWalletNetwork.Current.Wallet`. The rules are in
+  `SharedWallet` (EditMode tests); the placeholder `WalletHud` shows the balance bottom-right.
 
 ## Design decisions
 
