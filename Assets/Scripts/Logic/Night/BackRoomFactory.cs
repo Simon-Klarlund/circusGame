@@ -168,6 +168,11 @@ namespace CircusGame.Night
             var crewTarget = CrewFor(m_Crew, target);
             if (crewTarget != null)
             {
+                if (crewTarget.IsAsleep)
+                {
+                    return FactoryAction.WakeCrew;
+                }
+
                 if (crewTarget.Following == player)
                 {
                     return FactoryAction.DismissCrew;
@@ -331,6 +336,12 @@ namespace CircusGame.Night
 
                 case FactoryAction.DismissCrew:
                     CrewFor(m_Crew, target).Following = CrewMemberState.NoPlayer;
+                    break;
+
+                case FactoryAction.WakeCrew:
+                    var sleeper = CrewFor(m_Crew, target);
+                    sleeper.IsAsleep = false;
+                    sleeper.FatigueLevel = Math.Min(sleeper.FatigueLevel, CrewFatigue.AfterWakeUp);
                     break;
 
                 case FactoryAction.AssignCrew:
@@ -542,7 +553,7 @@ namespace CircusGame.Night
         /// </summary>
         public void Tick(float deltaTime, Random random)
         {
-            if (!IsOpen || deltaTime <= 0f)
+            if (deltaTime <= 0f)
             {
                 return;
             }
@@ -550,12 +561,13 @@ namespace CircusGame.Night
             var changed = false;
             foreach (var crew in m_Crew)
             {
-                if (crew.Post == FactoryTarget.None || !CanWork(crew))
+                changed |= UpdateFatigue(crew, deltaTime);
+                if (crew.Post == FactoryTarget.None || crew.IsAsleep || !IsOpen || !CanWork(crew))
                 {
                     continue;
                 }
 
-                crew.Progress += deltaTime;
+                crew.Progress += deltaTime * CrewFatigue.Speed(crew.FatigueLevel);
                 if (crew.Progress < crew.Definition.JobSeconds)
                 {
                     continue;
@@ -580,9 +592,55 @@ namespace CircusGame.Night
             }
         }
 
+        /// <summary>
+        /// Night shifts tire the crew (#34): standing at a post at night tires, the bunk and the day rest. Followers and
+        /// crew asleep at their post neither tire nor rest at night. Returns true when the whole number or sleep changed, so clients only hear about it
+        /// every few seconds.
+        /// </summary>
+        bool UpdateFatigue(CrewMemberState crew, float deltaTime)
+        {
+            if ((crew.IsFollowing || crew.IsAsleep) && IsNight)
+            {
+                return false;
+            }
+
+            var before = crew.Fatigue;
+            var wasAsleep = crew.IsAsleep;
+            var working = IsNight && crew.Post != FactoryTarget.None;
+            crew.FatigueLevel = CrewFatigue.Step(crew.FatigueLevel, deltaTime, working);
+            if (working && CrewFatigue.IsExhausted(crew.FatigueLevel))
+            {
+                crew.IsAsleep = true;
+            }
+            else if (!IsNight)
+            {
+                // Everyone wakes up in the morning.
+                crew.IsAsleep = false;
+            }
+
+            return crew.Fatigue != before || crew.IsAsleep != wasAsleep;
+        }
+
+        /// <summary>
+        /// Coffee from the phone shop (#83): takes <see cref="CrewFatigue.Coffee"/> off at once and wakes them. Server
+        /// only.
+        /// </summary>
+        public void GiveCoffee(CrewId id)
+        {
+            var crew = m_Crew[(int)id];
+            crew.FatigueLevel = Math.Max(0f, crew.FatigueLevel - CrewFatigue.Coffee);
+            crew.IsAsleep = false;
+            Changed?.Invoke();
+        }
+
         /// <summary>Why the crew member at a post is idle, in Danish, or an empty string while they work.</summary>
         public string CrewWaitReason(CrewMemberState crew)
         {
+            if (crew.IsAsleep)
+            {
+                return "sover ved stationen: væk med E";
+            }
+
             if (crew.Post == FactoryTarget.None || CanWork(crew))
             {
                 return string.Empty;
@@ -664,6 +722,11 @@ namespace CircusGame.Night
             CigarettesRolled++;
 
             var quality = crew.Definition.RollCigarette(blend.Quality, random);
+            if (CrewFatigue.IsTired(crew.FatigueLevel))
+            {
+                quality = Math.Max(0, quality - CrewFatigue.TiredQualityPenalty);
+            }
+
             if (RollQuality.FallsApart(quality))
             {
                 CigarettesFellApart++;
@@ -675,10 +738,12 @@ namespace CircusGame.Night
 
         /// <summary>Loads the crew part of a state received from the server. Call before <see cref="LoadState"/>.</summary>
         public void LoadCrew(IReadOnlyList<FactoryTarget> posts, IReadOnlyList<ulong> following, Additive recipeAdditive,
-            int recipeScoops)
+            int recipeScoops, IReadOnlyList<int> fatigue = null, IReadOnlyList<bool> asleep = null)
         {
             for (var i = 0; i < m_Crew.Length; i++)
             {
+                m_Crew[i].FatigueLevel = fatigue != null && i < fatigue.Count ? Math.Max(0, Math.Min(100, fatigue[i])) : 0;
+                m_Crew[i].IsAsleep = asleep != null && i < asleep.Count && asleep[i];
                 m_Crew[i].Post = i < posts.Count && CrewDefinition.IsPost(posts[i]) ? posts[i] : FactoryTarget.None;
                 m_Crew[i].Following = i < following.Count ? following[i] : CrewMemberState.NoPlayer;
             }
@@ -818,12 +883,14 @@ namespace CircusGame.Night
                     var called = CrewFor(m_Crew, target);
                     if (called.Post == FactoryTarget.None)
                     {
-                        return $"Sig \"Kom med\" til {called.Definition.Name}";
+                        return $"Sig \"Kom med\" til {called.Definition.Name} ({CrewFatigue.Mood(called.FatigueLevel, false)})";
                     }
 
                     var wait = CrewWaitReason(called);
-                    var status = wait.Length > 0 ? wait : "arbejder";
+                    var status = wait.Length > 0 ? wait : $"arbejder, {CrewFatigue.Mood(called.FatigueLevel, false)}";
                     return $"Tag {called.Definition.Name} af {TargetName(called.Post).ToLowerInvariant()} ({status})";
+                case FactoryAction.WakeCrew:
+                    return $"Væk {CrewFor(m_Crew, target).Definition.Name} (sover og snorker)";
                 case FactoryAction.DismissCrew:
                     return $"Send {CrewFor(m_Crew, target).Definition.Name} hen til køjerne";
                 case FactoryAction.AssignCrew:

@@ -1,0 +1,72 @@
+using CircusGame.Bootstrap;
+using CircusGame.Vehicles;
+using UnityEngine;
+
+namespace CircusGame.Art
+{
+    /// <summary>
+    /// Lays the free CC0 art (<see cref="ArtLibrary"/>) over the grey-box world in the Braila style (AD1/AD2): textures on
+    /// the yard and arena, the town backdrop, the sky and fog, and the truck model once the networked truck spawns.
+    /// It installs itself after the scene loads instead of being added in <see cref="GameBootstrap"/>, so it doesn't
+    /// conflict with gameplay work in that file. All of it is local decoration; nothing here is networked.
+    /// </summary>
+    public sealed class ArtDressing : MonoBehaviour
+    {
+        const float k_TruckPollSeconds = 0.5f;
+
+        ArtLibrary m_Art;
+        float m_NextTruckPoll;
+
+        /// <summary>The city whose look is applied. Only Braila exists so far.</summary>
+        public CityPalette Palette { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Install()
+        {
+            if (FindAnyObjectByType<ArtDressing>() != null)
+            {
+                return;
+            }
+
+            var bootstrap = FindAnyObjectByType<GameBootstrap>();
+            if (bootstrap == null || !bootstrap.isActiveAndEnabled)
+            {
+                return;
+            }
+
+            var art = ArtLibrary.Load();
+            if (art == null)
+            {
+                return;
+            }
+
+            new GameObject("Art Dressing").AddComponent<ArtDressing>().Initialize(art, CityPalette.Braila);
+        }
+
+        public void Initialize(ArtLibrary art, CityPalette palette)
+        {
+            m_Art = art;
+            Palette = palette;
+
+            YardDressing.Apply(art, palette);
+            BrailaBackdrop.Build(art, palette);
+            gameObject.AddComponent<SkyAtmosphere>().Initialize(art, palette);
+        }
+
+        void Update()
+        {
+            // The truck is spawned by the network when a session starts (and again after leaving and hosting anew).
+            if (Time.unscaledTime < m_NextTruckPoll)
+            {
+                return;
+            }
+
+            m_NextTruckPoll = Time.unscaledTime + k_TruckPollSeconds;
+            var truck = TruckController.Current;
+            if (truck != null && !truck.TryGetComponent<TruckSkin>(out _))
+            {
+                truck.gameObject.AddComponent<TruckSkin>();
+            }
+        }
+    }
+}
