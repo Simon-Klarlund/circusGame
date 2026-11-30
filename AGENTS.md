@@ -40,7 +40,6 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 ├── docs/                design docs: decision-tree.md (all design decisions) and milestone-N.md specs
 ├── .gitignore           Unity ignore rules (root-anchored)
 ├── .gitattributes       line endings, Unity YAML merge, Git LFS rules
-├── docs/                design and milestone notes (docs/milestone-1.md)
 ├── Assets/              all game content (committed)
 │   ├── Art/Materials/   Greybox.mat (URP Lit base material for grey-box geometry)
 │   ├── Prefabs/         NetworkPlayer.prefab (the networked first-person player)
