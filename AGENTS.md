@@ -94,7 +94,7 @@ to `main` and `dev`, on every pull request into those branches, and by hand
 | Job (= status check name) | Runs | Needs | What it does |
 |---|---|---|---|
 | `Repo hygiene` | ubuntu, ~10 s | nothing | Runs `.github/scripts/repo-hygiene.sh`: the Unity project is at the repo root; no `Library/`, `Temp/`, `Logs/`, `UserSettings/`, IDE folders, `*.csproj`/`*.sln`/`*.slnx` are committed; every file and folder under `Assets/` has its `.meta` and no `.meta` is orphaned; every file that `.gitattributes` routes to LFS really is an LFS pointer. |
-| `Detect Unity changes` | ubuntu, ~10 s | nothing | `dorny/paths-filter`: did the push or PR touch `Assets/`, `Packages/`, `ProjectSettings/` or `.github/workflows/`? If not, both Unity jobs are skipped. |
+| `Detect Unity changes` | ubuntu, ~10 s | nothing | `dorny/paths-filter`: did the push or PR touch `Assets/`, `Packages/` or `ProjectSettings/`? If not, both Unity jobs are skipped. Changes to `.github/` (CI itself) skip them too; check a CI change with a manual run (Actions → CI → Run workflow on your branch), and the push run after merging into `dev` exercises it. |
 | `Unity tests` | ubuntu, GameCI `game-ci/unity-test-runner@v4` | `Repo hygiene`, `Detect Unity changes` | Opens the project in the Editor version from `ProjectVersion.txt`, compiles, and runs all EditMode and PlayMode tests. Results are posted as a "Unity test results" check and uploaded as the `test-results` artifact. |
 | `Build Windows` | ubuntu, GameCI `game-ci/unity-builder@v6` | `Repo hygiene`, `Detect Unity changes` | Builds `StandaloneWindows64` (Mono), **in parallel with the tests**. Runs on PRs into `main` and on every push to `dev` and `main`, but is **skipped on PRs into `dev`**. On pushes to `main` the build is uploaded as an artifact, `CircusAndCigarettes-Windows-main-<sha>`, kept 14 days. This is the only "delivery" step so far; there is no Steam or other deploy yet. |
 
@@ -102,7 +102,7 @@ How long a run takes (measured 2026-11-30, warm `Library/` cache):
 
 | Change | Jobs that run | Wall time |
 |---|---|---|
-| Docs only (`docs/`, `*.md`, anything outside the Unity folders) | hygiene, changes | under 1 min |
+| Docs or CI only (`docs/`, `*.md`, `.github/`, anything outside the Unity folders) | hygiene, changes | under 1 min |
 | Unity change, PR into `dev` | + Unity tests | about 7 min |
 | Unity change, PR into `main`, or a push | + Unity tests and Build Windows in parallel | about 11 min |
 

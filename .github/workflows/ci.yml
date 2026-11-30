@@ -42,8 +42,10 @@ jobs:
       - name: Check layout, .meta files, ignored folders and LFS
         run: bash .github/scripts/repo-hygiene.sh
 
-  # Decides whether the Unity jobs need to run. Changes to docs, README, AGENTS.md and
-  # other files outside the Unity project skip them (a skipped job counts as passed).
+  # Decides whether the Unity jobs need to run. Only changes to the Unity project
+  # (Assets, Packages, ProjectSettings) run them; docs, README, AGENTS.md and CI files
+  # skip them (a skipped job counts as passed). After a CI change, the push run on dev
+  # (or a manual workflow_dispatch run) still exercises the Unity jobs.
   changes:
     name: Detect Unity changes
     runs-on: ubuntu-latest
@@ -60,7 +62,6 @@ jobs:
               - 'Assets/**'
               - 'Packages/**'
               - 'ProjectSettings/**'
-              - '.github/workflows/**'
 
   tests:
     name: Unity tests
