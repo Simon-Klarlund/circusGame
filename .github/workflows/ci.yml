@@ -8,9 +8,11 @@ on:
   workflow_dispatch:
 
 # checks: write lets the test runner post the "Unity test results" check.
+# pull-requests: read lets the changes job list a PR's changed files.
 permissions:
   contents: read
   checks: write
+  pull-requests: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -36,9 +38,30 @@ jobs:
       - name: Check layout, .meta files, ignored folders and LFS
         run: bash .github/scripts/repo-hygiene.sh
 
+  # Decides whether the Unity jobs need to run. Changes to docs, README, AGENTS.md and
+  # other files outside the Unity project skip them (a skipped job counts as passed).
+  changes:
+    name: Detect Unity changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      unity: ${{ steps.filter.outputs.unity }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            unity:
+              - 'Assets/**'
+              - 'Packages/**'
+              - 'ProjectSettings/**'
+              - '.github/workflows/**'
+
   tests:
     name: Unity tests
-    needs: hygiene
+    needs: [hygiene, changes]
+    if: needs.changes.outputs.unity == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -81,9 +104,14 @@ jobs:
           name: test-results
           path: ${{ steps.tests.outputs.artifactsPath }}
 
+  # Runs in parallel with the tests. Skipped on PRs into dev to keep day-to-day PRs
+  # fast; it runs on PRs into staging and main and on every push to the three branches.
   build:
     name: Build Windows
-    needs: tests
+    needs: [hygiene, changes]
+    if: >-
+      (needs.changes.outputs.unity == 'true' || github.event_name == 'workflow_dispatch') &&
+      !(github.event_name == 'pull_request' && github.base_ref == 'dev')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
