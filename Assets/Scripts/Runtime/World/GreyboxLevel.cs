@@ -3,8 +3,9 @@ using UnityEngine;
 namespace CircusGame.World
 {
     /// <summary>
-    /// Builds the milestone 1 grey-box yard in code: a fenced lot with the truck, crates, a ramp and stairs to jump
-    /// around on. The show ring from milestone 2 is added on top by CircusGame.Show.ShowArena. It is a stand-in until the real Braila scene is built.
+    /// Builds the milestone 1 grey-box yard in code: a fenced lot with crates,
+    /// a ramp and stairs to jump around on. The show ring (milestone 2) is added by
+    /// CircusGame.Show.ShowArena. It is a stand-in until the real Braila scene is built.
     /// Every client builds the same static geometry locally; nothing here is networked.
     /// </summary>
     public static class GreyboxLevel
@@ -16,13 +17,16 @@ namespace CircusGame.World
         public static readonly Vector3 OverviewCameraPosition = new Vector3(-16f, 11f, -24f);
         public static readonly Vector3 OverviewCameraTarget = new Vector3(0f, 1f, 0f);
 
+        /// <summary>Where the networked truck is parked when a session starts. It's spawned by <c>TruckSpawner</c>, not built here.</summary>
+        public static readonly Vector3 TruckPosition = new Vector3(-12f, 0f, -4f);
+        public static readonly Quaternion TruckRotation = Quaternion.Euler(0f, 20f, 0f);
+
         const float k_YardSize = 60f;
         const float k_WallHeight = 3f;
 
         static readonly Color k_Ground = new Color(0.52f, 0.52f, 0.50f);
         static readonly Color k_Wall = new Color(0.40f, 0.40f, 0.42f);
         static readonly Color k_Prop = new Color(0.72f, 0.72f, 0.70f);
-        static readonly Color k_Truck = new Color(0.62f, 0.38f, 0.22f);
         static readonly Color k_Crate = new Color(0.66f, 0.55f, 0.40f);
 
         static readonly int k_BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -43,15 +47,6 @@ namespace CircusGame.World
             Box(root, "Wall West", new Vector3(-half, k_WallHeight * 0.5f, 0f), new Vector3(1f, k_WallHeight, k_YardSize), wall);
 
             // The big top and the ring are built by CircusGame.Show.ShowArena (milestone 2).
-
-            // The truck: cargo box and cab.
-            var truck = new GameObject("Truck (placeholder)");
-            truck.transform.SetParent(root.transform, false);
-            truck.transform.localPosition = new Vector3(-12f, 0f, -4f);
-            truck.transform.localRotation = Quaternion.Euler(0f, 20f, 0f);
-            Box(truck, "Cargo", new Vector3(0f, 1.6f, -1f), new Vector3(2.5f, 2.6f, 6f), palette.Get(k_Truck));
-            Box(truck, "Cab", new Vector3(0f, 1.2f, 3f), new Vector3(2.4f, 1.9f, 2f), palette.Get(k_Truck));
-            Box(truck, "Chassis", new Vector3(0f, 0.25f, 0.2f), new Vector3(2.2f, 0.5f, 8.4f), palette.Get(k_Wall));
 
             // Crates to jump on (1 m cubes, one stacked).
             var crate = palette.Get(k_Crate);

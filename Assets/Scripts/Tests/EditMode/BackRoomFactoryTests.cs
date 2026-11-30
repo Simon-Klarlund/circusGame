@@ -1,0 +1,153 @@
+using System.Collections.Generic;
+using CircusGame.Night;
+using NUnit.Framework;
+
+namespace CircusGame.Tests
+{
+    public class BackRoomFactoryTests
+    {
+        const ulong k_Host = 0;
+        const ulong k_Client = 1;
+
+        [Test]
+        public void StartsWithStefansStock()
+        {
+            var factory = new BackRoomFactory();
+
+            Assert.AreEqual(BackRoomFactory.StartingTobacco, factory.TobaccoStock);
+            Assert.AreEqual(BackRoomFactory.StartingPapers, factory.PaperStock);
+            Assert.AreEqual(0, factory.Workbench.Count);
+            Assert.IsTrue(factory.GetHeld(k_Host).IsEmpty);
+        }
+
+        [Test]
+        public void TakingTobaccoFillsTheHandsAndEmptiesTheShelf()
+        {
+            var factory = new BackRoomFactory(1, 0);
+
+            Assert.AreEqual(FactoryAction.TakeTobacco, factory.Interact(k_Host, FactoryTarget.TobaccoShelf));
+            Assert.AreEqual(NightItemKind.DriedTobacco, factory.GetHeld(k_Host).Kind);
+            Assert.AreEqual(0, factory.TobaccoStock);
+
+            // The second player finds the shelf empty.
+            Assert.AreEqual(FactoryAction.None, factory.Plan(k_Client, FactoryTarget.TobaccoShelf));
+            Assert.AreEqual(FactoryAction.None, factory.Interact(k_Client, FactoryTarget.TobaccoShelf));
+            Assert.IsTrue(factory.GetHeld(k_Client).IsEmpty);
+        }
+
+        [Test]
+        public void TobaccoCanBePutBackOnTheShelf()
+        {
+            var factory = new BackRoomFactory(2, 0);
+            factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
+
+            Assert.AreEqual(FactoryAction.ReturnTobacco, factory.Interact(k_Host, FactoryTarget.TobaccoShelf));
+            Assert.AreEqual(2, factory.TobaccoStock);
+            Assert.IsTrue(factory.GetHeld(k_Host).IsEmpty);
+        }
+
+        [Test]
+        public void APlayerCarriesOneThingAtATime()
+        {
+            var factory = new BackRoomFactory(3, 0);
+            factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
+            factory.Interact(k_Host, FactoryTarget.Workbench);
+            factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
+
+            // Hands full: taking from the bench is not possible, putting down is.
+            Assert.AreEqual(FactoryAction.PutOnWorkbench, factory.Plan(k_Host, FactoryTarget.Workbench));
+            Assert.AreEqual(1, factory.Workbench.Count);
+        }
+
+        [Test]
+        public void WorkbenchHandsItemsBetweenPlayers()
+        {
+            var factory = new BackRoomFactory(1, 0);
+            factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
+
+            Assert.AreEqual(FactoryAction.PutOnWorkbench, factory.Interact(k_Host, FactoryTarget.Workbench));
+            Assert.IsTrue(factory.GetHeld(k_Host).IsEmpty);
+
+            Assert.AreEqual(FactoryAction.TakeFromWorkbench, factory.Interact(k_Client, FactoryTarget.Workbench));
+            Assert.AreEqual(NightItemKind.DriedTobacco, factory.GetHeld(k_Client).Kind);
+            Assert.AreEqual(0, factory.Workbench.Count);
+        }
+
+        [Test]
+        public void WorkbenchHasALimit()
+        {
+            var factory = new BackRoomFactory(BackRoomFactory.WorkbenchCapacity + 1, 0);
+            for (var i = 0; i < BackRoomFactory.WorkbenchCapacity; i++)
+            {
+                factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
+                Assert.AreEqual(FactoryAction.PutOnWorkbench, factory.Interact(k_Host, FactoryTarget.Workbench));
+            }
+
+            factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
+            Assert.AreEqual(FactoryAction.None, factory.Interact(k_Host, FactoryTarget.Workbench));
+            Assert.AreEqual(NightItemKind.DriedTobacco, factory.GetHeld(k_Host).Kind);
+        }
+
+        [Test]
+        public void ALeavingPlayersItemStaysOnTheWorkbench()
+        {
+            var factory = new BackRoomFactory(1, 0);
+            factory.Interact(k_Client, FactoryTarget.TobaccoShelf);
+
+            factory.RemovePlayer(k_Client);
+
+            Assert.IsTrue(factory.GetHeld(k_Client).IsEmpty);
+            Assert.AreEqual(1, factory.Workbench.Count);
+            Assert.AreEqual(NightItemKind.DriedTobacco, factory.Workbench[0].Kind);
+        }
+
+        [Test]
+        public void ChangedIsRaisedOnlyWhenSomethingHappens()
+        {
+            var factory = new BackRoomFactory(0, 0);
+            var changes = 0;
+            factory.Changed += () => changes++;
+
+            factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
+            Assert.AreEqual(0, changes);
+
+            factory.LoadState(1, 0, new List<NightItem>(), new List<KeyValuePair<ulong, NightItem>>());
+            Assert.AreEqual(1, changes);
+
+            factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
+            Assert.AreEqual(2, changes);
+        }
+
+        [Test]
+        public void LoadStateMirrorsTheServer()
+        {
+            var server = new BackRoomFactory(4, 20);
+            server.Interact(k_Host, FactoryTarget.TobaccoShelf);
+            server.Interact(k_Client, FactoryTarget.TobaccoShelf);
+            server.Interact(k_Client, FactoryTarget.Workbench);
+
+            var mirror = new BackRoomFactory(0, 0);
+            mirror.LoadState(server.TobaccoStock, server.PaperStock, server.Workbench, server.Hands);
+
+            Assert.AreEqual(2, mirror.TobaccoStock);
+            Assert.AreEqual(20, mirror.PaperStock);
+            Assert.AreEqual(server.GetHeld(k_Host), mirror.GetHeld(k_Host));
+            Assert.IsTrue(mirror.GetHeld(k_Client).IsEmpty);
+            Assert.AreEqual(1, mirror.Workbench.Count);
+            Assert.AreEqual(FactoryAction.TakeFromWorkbench, mirror.Plan(k_Client, FactoryTarget.Workbench));
+        }
+
+        [Test]
+        public void PromptsAreDanish()
+        {
+            var factory = new BackRoomFactory(5, 0);
+
+            Assert.AreEqual("Tag tørret tobak (5 tilbage)", factory.Prompt(k_Host, FactoryTarget.TobaccoShelf));
+            Assert.AreEqual("Bordet er tomt", factory.Prompt(k_Host, FactoryTarget.Workbench));
+
+            factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
+            Assert.AreEqual("Læg tobakken tilbage", factory.Prompt(k_Host, FactoryTarget.TobaccoShelf));
+            Assert.AreEqual("Læg tørret tobak på bordet", factory.Prompt(k_Host, FactoryTarget.Workbench));
+        }
+    }
+}

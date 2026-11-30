@@ -12,7 +12,7 @@ namespace CircusGame.Show
     public static class ShowArena
     {
         public static readonly Vector3 RingCenter = new Vector3(0f, 0f, 12f);
-        public const float RingRadius = 6f;
+        public const float RingRadius = 4.5f;
 
         /// <summary>Where the ladder should stand (the spotlight's spot).</summary>
         public static readonly Vector3 LadderSpot = RingCenter;
@@ -35,7 +35,7 @@ namespace CircusGame.Show
         public static readonly Vector3 JudgeTable = new Vector3(8.5f, 0f, 7.5f);
 
         /// <summary>The middle of the audience benches; performers bow towards it.</summary>
-        public static readonly Vector3 AudienceCenter = RingCenter + new Vector3(0f, 0f, 9.5f);
+        public static readonly Vector3 AudienceCenter = RingCenter + new Vector3(0f, 0f, 6.5f);
 
         public static readonly Vector3[] PrepRoomSpawns =
         {
@@ -138,14 +138,14 @@ namespace CircusGame.Show
             {
                 var degrees = i * 360f / poles;
 
-                // No poles inside the prep room.
-                if (Mathf.Abs(Mathf.DeltaAngle(degrees, 180f)) < 20f)
+                var angle = degrees * Mathf.Deg2Rad;
+                var position = RingCenter + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 14f;
+
+                // No poles inside the prep room or the night back room (north of z = 19).
+                if (Mathf.Abs(Mathf.DeltaAngle(degrees, 180f)) < 20f || position.z > 19f)
                 {
                     continue;
                 }
-
-                var angle = degrees * Mathf.Deg2Rad;
-                var position = RingCenter + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 14f;
                 GreyboxLevel.Cylinder(root, $"Tent pole {i}", position + Vector3.up * 4.5f, new Vector3(0.3f, 4.5f, 0.3f),
                     palette.Get(k_Pole));
                 GreyboxLevel.Box(root, $"Tent flag {i}", position + Vector3.up * 9.2f, new Vector3(0.05f, 0.5f, 0.8f),
@@ -166,7 +166,8 @@ namespace CircusGame.Show
 
             for (var tier = 0; tier < 3; tier++)
             {
-                var radius = 8.5f + tier * 1.1f;
+                // Kept tight so the top tier ends before the night back room's south wall (z = 20).
+                var radius = 5.7f + tier * 0.8f;
                 var height = 0.45f + tier * 0.45f;
                 for (var i = 0; i < segments; i++)
                 {
@@ -177,7 +178,7 @@ namespace CircusGame.Show
                     var position = RingCenter + direction * radius;
                     var length = radius * (endDegrees - startDegrees) * Mathf.Deg2Rad / segments + 0.05f;
                     var box = GreyboxLevel.Box(root, $"Bench {tier}-{i}", position + Vector3.up * (height * 0.5f),
-                        new Vector3(1.1f, height, length), bench);
+                        new Vector3(0.8f, height, length), bench);
                     box.transform.localRotation = Quaternion.Euler(0f, -degrees, 0f);
                     AudienceSeats.Add(position + Vector3.up * height);
                 }

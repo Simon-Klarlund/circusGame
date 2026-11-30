@@ -63,6 +63,9 @@ namespace CircusGame.Player
         float m_AirMaxY;
         bool m_JumpedThisAir;
         Vector3 m_ExternalVelocity;
+        Transform m_Seat;
+        bool m_Seated;
+        float m_SeatYaw;
 
         /// <summary>All spawned players on this machine, local and remote.</summary>
         public static IReadOnlyList<FirstPersonPlayer> Players => s_Players;
@@ -74,6 +77,9 @@ namespace CircusGame.Player
         public int Slot => m_Slot.Value;
 
         public string DisplayName => Slot >= 0 ? $"Spiller {Slot + 1}" : "Spiller";
+
+        /// <summary>True while pinned to a seat, for example in the truck. Walking and jumping are off.</summary>
+        public bool IsSeated => m_Seated;
 
         /// <summary>
         /// Asked every frame on the owner with the player's feet position: true when the player is in front of
@@ -223,6 +229,11 @@ namespace CircusGame.Player
                 LastLookDegrees = Vector2.zero;
             }
 
+            if (IsSeated)
+            {
+                return;
+            }
+
             Move(deltaTime);
 
             if (transform.position.y < k_FallLimitY)
@@ -231,10 +242,85 @@ namespace CircusGame.Player
             }
         }
 
+        void LateUpdate()
+        {
+            if (IsSpawned && IsOwner && m_CameraPivot != null)
+            {
+                m_CameraPivot.localRotation = Quaternion.Euler(m_Pitch, 0f, CameraRoll);
+            }
+
+            if (!m_Seated)
+            {
+                return;
+            }
+
+            if (m_Seat == null)
+            {
+                // The vehicle vanished under us (for example it was despawned); don't stay frozen in mid-air.
+                StandUp(transform.position, transform.rotation);
+                return;
+            }
+
+            // Runs after the vehicle has moved this frame. The owner also keeps their own head turn; on other
+            // machines the rotation comes from the network and only the position is pinned, so riders don't lag.
+            if (IsOwner)
+            {
+                transform.SetPositionAndRotation(m_Seat.position, m_Seat.rotation * Quaternion.Euler(0f, m_SeatYaw, 0f));
+            }
+            else
+            {
+                transform.position = m_Seat.position;
+            }
+        }
+
+        /// <summary>
+        /// Pins this player to <paramref name="seat"/> (feet at the anchor) until <see cref="StandUp"/>. Called on every
+        /// machine by the vehicle, so the collider is off everywhere and the player doesn't push the vehicle around.
+        /// </summary>
+        public void Sit(Transform seat)
+        {
+            if (seat == null)
+            {
+                return;
+            }
+
+            m_Seat = seat;
+            m_Seated = true;
+            m_SeatYaw = 0f;
+            m_VerticalVelocity = 0f;
+            m_Controller.enabled = false;
+        }
+
+        /// <summary>
+        /// Unpins the player. The owner moves to <paramref name="position"/>; other machines ignore it and wait for
+        /// the owner's next network update.
+        /// </summary>
+        public void StandUp(Vector3 position, Quaternion rotation)
+        {
+            if (!m_Seated)
+            {
+                return;
+            }
+
+            m_Seat = null;
+            m_Seated = false;
+            if (IsOwner)
+            {
+                transform.SetPositionAndRotation(position, rotation);
+                m_VerticalVelocity = 0f;
+            }
+
+            m_Controller.enabled = true;
+        }
+
         void Look(Vector2 degrees)
         {
             LastLookDegrees = degrees;
-            if (!YawLocked)
+            if (IsSeated)
+            {
+                m_SeatYaw = Mathf.Repeat(m_SeatYaw + degrees.x + 180f, 360f) - 180f;
+            }
+            else if (!YawLocked)
             {
                 transform.Rotate(0f, degrees.x, 0f, Space.Self);
                 if (!m_Controller.isGrounded)
@@ -244,14 +330,6 @@ namespace CircusGame.Player
             }
 
             m_Pitch = Mathf.Clamp(m_Pitch - degrees.y, -m_PitchLimit, m_PitchLimit);
-        }
-
-        void LateUpdate()
-        {
-            if (IsSpawned && IsOwner && m_CameraPivot != null)
-            {
-                m_CameraPivot.localRotation = Quaternion.Euler(m_Pitch, 0f, CameraRoll);
-            }
         }
 
         void Move(float deltaTime)
