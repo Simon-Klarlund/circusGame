@@ -27,6 +27,10 @@ env:
   # ProjectSettings/ProjectVersion.txt when the Editor is upgraded.
   UNITY_VERSION: 6000.6.11f1
   GAMECI_IMAGE_VERSION: "4"
+  # The GameCI actions download the game-ci CLI. With the default "latest" they ask the
+  # GitHub API for the newest release without a token, which gets rate limited (403)
+  # on shared runners and fails the job. Pin it.
+  GAMECI_CLI_VERSION: v0.1.77
 
 jobs:
   hygiene:
@@ -38,9 +42,10 @@ jobs:
       - name: Check layout, .meta files, ignored folders and LFS
         run: bash .github/scripts/repo-hygiene.sh
 
-  # Decides whether the Unity jobs need to run. Changes to docs, README, AGENTS.md, the
-  # CI workflow itself and other files outside the Unity project skip them (a skipped job
-  # counts as passed). Use workflow_dispatch to run everything after a CI change.
+  # Decides whether the Unity jobs need to run. Only changes to the Unity project
+  # (Assets, Packages, ProjectSettings) run them; docs, README, AGENTS.md and CI files
+  # skip them (a skipped job counts as passed). After a CI change, the push run on dev
+  # (or a manual workflow_dispatch run) still exercises the Unity jobs.
   changes:
     name: Detect Unity changes
     runs-on: ubuntu-latest
@@ -95,12 +100,10 @@ jobs:
         id: tests
         with:
           testMode: all
+          cliVersion: ${{ env.GAMECI_CLI_VERSION }}
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-linux-il2cpp-${{ env.GAMECI_IMAGE_VERSION }}
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Unity test results
-          # Pinned: "latest" makes an unauthenticated GitHub API call on every run,
-          # which gets rate-limited (403) when many runs happen at once.
-          cliVersion: v0.1.77
 
       # Only pushes to main/dev save a Library cache. PR caches would fill the
       # repo's 10 GB cache limit and evict dev's cache, which every PR into dev restores.
@@ -158,6 +161,7 @@ jobs:
         with:
           targetPlatform: StandaloneWindows64
           buildName: CircusAndCigarettes
+          cliVersion: ${{ env.GAMECI_CLI_VERSION }}
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-windows-mono-${{ env.GAMECI_IMAGE_VERSION }}
 
       # Only pushes to main/dev save a Library cache. PR caches would fill the
