@@ -73,6 +73,7 @@ flowchart TD
     B6 --> T2["Unity 6.6 (6000.6.11f1), som repoet kører"]:::d
     B6 --> M1["Milepæl 1: 2 spillere over LAN, grå klodser, Netcode installeres"]:::demo
 
+    B7 --> MS0["Rækkefølge: M1 Skelet, M2 Første show, M3 Første nat, M4 Koblingen, M5 Braila-demoen, M6 Efter demoen"]:::d
     B7 --> MS1["M1 Gå rundt sammen: færdig"]:::d
     B7 --> M21["M2-1 Første nummer: Skæg og stige"]:::demo
     B7 --> M22["M2-2 Dommere vægter lidt, ±5 point"]:::demo
@@ -189,7 +190,7 @@ Detaljer og begrundelser: `docs/milestone-1.md` og `docs/milestone-2.md` (afsnit
 | M2-8 | Dommerne kan kaste tomater og tomme ølflasker mod scenen. Slapstick, ingen skade. | Besluttet | Demo |
 | M2-8+ | Dommerne kan drikke øl. En drukket øl giver en tom flaske at kaste. | Besluttet | Demo |
 | – | Tal i milepæl 2 (point, sekunder, antal tomater osv.) er gæt og tunes efter playtest. | Åben | Demo |
-| – | Rækkefølgen af milepæl 3 og 4: `CLAUDE.md` siger 3 = stage-builder, 4 = telefonbutik og pung, men `docs/milestone-2.md` siger 3 = Første nat, 4 = Koblingen. | Åben | Senere |
+| Milepæle | Rækkefølgen følger GitHub-milepælene: M1 Skelet over LAN, M2 Første succesfulde show med Stefan Lazar, M3 Første nat, M4 Koblingen, M5 Braila-demoen, M6 Efter demoen. Stage-editoren (Q41) kommer efter M2. | Besluttet | – |
 
 ## Afstemning med repoet
 
