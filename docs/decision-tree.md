@@ -125,6 +125,14 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | K11 | Gæld til en tobaksbaron. Afdrag i hver by, sidste betaling i Aarhus. | Besluttet | – |
 | K9 | Steam som mål, ingen deadline. | Besluttet | – |
 | Q35 | Hele spillet 20–30 timer. Braila-kapitlet cirka 4 timer. | Besluttet | Demo |
+| IN-1 | Introen er et grå kasse-forløb for en ny session (dag 1): find Stefans lastbil, tal med hende (E, én linje ad gangen), hun melder sig ind i holdet, vej til teltet/prep-rummet, og første nat viser hun bagrummets stationer. Værten bestemmer; klienter ser kun det aktuelle trin, så sene spillere bare ser, hvor holdet er. Se `Assets/Scripts/Logic/Intro/`. | Claudes valg (kan rettes) | Demo |
+| IN-2 | Stefan har ingen ny figur: introen låner crew-kapslen (`CrewView`) og giver hende en midlertidig plads 4–5 m fra lastbilen, senere midt i bagrummet under rundvisningen. Bagefter går hun tilbage til sin køje. | Claudes valg (kan rettes) | Demo |
+| IN-3 | Stefans replikker (grove, lidt sjove): hvem hun er, tobaksbaronens gæld (rate i hver by, sidste i Aarhus), at showet giver ry og natten giver penge. Teksten står i `IntroDialogue` og kan rettes frit. | Claudes valg (kan rettes) | Demo |
+| IN-4 | Dialogen er fælles: den, der trykker E inden for 3,5 m af Stefan, fører alle videre. Værten tjekker afstanden og har 0,35 s pause mellem tryk. "Stefan er med i holdet" vises i 4 s. | Claudes valg (kan rettes) | Demo |
+| IN-5 | Vejen til teltet er en markør (rude + meter) ved prep-rummets dør. Når en spiller kommer inden for 4 m, venter introen på natten. Kommer natten før teltet er fundet, starter rundvisningen alligevel. | Claudes valg (kan rettes) | Demo |
+| IN-6 | Rundvisningen første nat går i fast rækkefølge: bagrum, tobakshylde, blandebord, rullebord, pakkeholder. Trinnet går videre, når en spiller står inden for 3,2 m af stationen (ikke med E, så det ikke støder ind i fabrikkens E). Sidste replik står i 7 s. | Claudes valg (kan rettes) | Demo |
+| IN-7 | Spring over: værten trykker F10, eller starter med `-skipintro`. Klienter kan ikke springe over. Dag 2 afslutter en uafsluttet intro. | Claudes valg (kan rettes) | Demo |
+| IN-8 | Introen starter altid i en ny session; der er ingen gemte spil endnu. Alle tal står i `IntroTuning`. | Claudes valg (kan rettes) | Demo |
 | – | Hvordan finalen i Aarhus slutter. | Åben | Senere |
 | – | Simowns bekræftelse af alle beslutninger. | Venter | – |
 
