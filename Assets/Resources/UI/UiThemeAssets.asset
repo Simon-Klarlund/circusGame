@@ -24,3 +24,5 @@ MonoBehaviour:
   Pickup: {fileID: 8300000, guid: 3a3e71c97a25486eb8a109dc63f1d76e, type: 3}
   Drop: {fileID: 8300000, guid: 739de26a76ea4bcfb906bee6571410f2, type: 3}
   Tick: {fileID: 8300000, guid: c9daaf41554c43bb872253c2c2ec0cdb, type: 3}
+  Star: {fileID: 2800000, guid: 77a9b5aa50744f21aa97674ffd0012ae, type: 3}
+  StarOutline: {fileID: 2800000, guid: b67c7298d79a451bb0dcd66651e7e286, type: 3}
