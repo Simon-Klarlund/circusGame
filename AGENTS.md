@@ -122,7 +122,9 @@ on a default GitHub runner disk (the job dies with "No space left on device").
 The `Library/` folder is cached between runs with `actions/cache`, one cache per job
 (`Library-tests-*`, `Library-StandaloneWindows64-*`), keyed on a hash of `Assets/`,
 `Packages/` and `ProjectSettings/`. A changed hash falls back to the newest cache with the
-same prefix, so only changed assets reimport. The first run on a new key is slow (15 to
+same prefix, so only changed assets reimport. **Only pushes to `main`, `staging` and
+`dev` save a cache**; PRs only restore, so PR caches don't fill the 10 GB repo limit and
+evict `dev`'s cache. The first run on a new key is slow (15 to
 30 min); later runs are much faster. Caches made on `dev` are visible to PRs into `dev`.
 Each Unity job spends about 1.5 min freeing disk space and about 2 min pulling the Unity
 Docker image; those can't be cached on GitHub-hosted runners.

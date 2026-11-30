@@ -81,7 +81,8 @@ jobs:
         with:
           lfs: true
 
-      - uses: actions/cache@v4
+      # Restore on every run, but save only on pushes (see the save step below).
+      - uses: actions/cache/restore@v4
         with:
           path: Library
           key: Library-tests-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
@@ -97,6 +98,15 @@ jobs:
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-linux-il2cpp-${{ env.GAMECI_IMAGE_VERSION }}
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Unity test results
+
+      # Only pushes to main/staging/dev save a Library cache. PR caches would fill the
+      # repo's 10 GB cache limit and evict dev's cache, which every PR into dev restores.
+      - name: Save Library cache
+        if: success() && github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: Library
+          key: Library-tests-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -131,7 +141,8 @@ jobs:
         with:
           lfs: true
 
-      - uses: actions/cache@v4
+      # Restore on every run, but save only on pushes (see the save step below).
+      - uses: actions/cache/restore@v4
         with:
           path: Library
           key: Library-StandaloneWindows64-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
@@ -145,6 +156,15 @@ jobs:
           targetPlatform: StandaloneWindows64
           buildName: CircusAndCigarettes
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-windows-mono-${{ env.GAMECI_IMAGE_VERSION }}
+
+      # Only pushes to main/staging/dev save a Library cache. PR caches would fill the
+      # repo's 10 GB cache limit and evict dev's cache, which every PR into dev restores.
+      - name: Save Library cache
+        if: success() && github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: Library
+          key: Library-StandaloneWindows64-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
 
       - name: Upload build (staging and main only)
         if: github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'staging')
