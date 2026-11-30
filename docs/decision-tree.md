@@ -77,6 +77,7 @@ flowchart TD
     B6 --> K13["K13 Realistisk rygning, komiske følger"]:::d
     B6 --> T1["Unity + Netcode for GameObjects, direkte IP"]:::d
     B6 --> T2["Unity 6.6 (6000.6.11f1), som repoet kører"]:::d
+    B6 --> T3["CI: .NET-logiktests på dev, Unity-tests kun mod main"]:::d
     B6 --> AD1["AD1 Art direction: A Braila i støv + plakat-2D fra C"]:::d
     B6 --> AD2["AD2 Egen palet og lys per by"]:::d
     B6 --> AD3["AD3 Komiske sygdomsfølger: grøn, fed, blod fra øjnene, diarré m.fl."]:::d
@@ -206,6 +207,7 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | K13 | Realistisk rygning med komiske konsekvenser. | Besluttet | – |
 | Teknik | Unity med Netcode for GameObjects, direkte IP nu, Steam senere. | Besluttet | – |
 | Teknik | Unity 6.6 (6000.6.11f1), som repoet og CI kører. Ikke 6.3 LTS. | Besluttet | – |
+| Teknik | CI (Simon, 30. nov. 2026): motorfri spillogik ligger i `CircusGame.Logic` (`Assets/Scripts/Logic`) og testes med almindelig `dotnet test` uden Unity og licens. Det er testkravet for PR'er ind i `dev`. Unity-tests og Windows-build kører kun for PR'er ind i `main`, pushes til `main` og manuelle kørsler, og de står i kø, så de ikke slås om licensen. Se AGENTS.md. | Besluttet | – |
 | AD1 | Art direction inden for K12: retning A "Braila i støv" (malerisk low-poly) med lån fra C (alt 2D i plakatstil: UI, telefon, plakater, Steam-capsule). B "Gummi og ler" er valgt fra. Se `docs/art-direction.md` og https://claude.ai/artifact/9dYq8TQp9xP8nr8aS1ib8Y. Spillet forbliver grey-box til looperne er sjove; stilen skal være klar til M5. | Besluttet | Demo |
 | AD2 | Hver by får sin egen palet og sit eget lys. | Besluttet | – |
 | AD3 | Rygningen vises realistisk, med synlige, komiske sygdomsfølger som slapstick: skæve ansigter, grøn i hovedet, hosteanfald med røgsky, rystende hænder, rød hævet næse, hæs stemme, tand der falder ud, sved, blod fra øjnene, man bliver mega fed og man skider over det hele. Se `docs/art-direction.md`. | Besluttet | – |
