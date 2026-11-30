@@ -33,6 +33,8 @@ namespace CircusGame.UI
             var network = SharedWalletNetwork.Current;
             if (network == null || !network.HasBalance)
             {
+                // Forget the old total so a new session doesn't flash a fake change.
+                m_HasLastTotal = false;
                 return;
             }
 

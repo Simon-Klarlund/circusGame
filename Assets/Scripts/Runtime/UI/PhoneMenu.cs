@@ -1,4 +1,5 @@
 using CircusGame.Economy;
+using CircusGame.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -63,6 +64,22 @@ namespace CircusGame.UI
             {
                 SetOpen(!m_Open);
             }
+            else if (m_Open && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                SetOpen(false);
+            }
+        }
+
+        void LateUpdate()
+        {
+            if (!m_Open)
+            {
+                return;
+            }
+
+            // Keep the cursor free even if the player pressed Esc (which also toggles the cursor lock).
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
         }
 
         void SetOpen(bool open)
@@ -99,9 +116,11 @@ namespace CircusGame.UI
                     shop.PurchaseAnswered -= OnPurchaseAnswered;
                 }
 
-                if (m_UnlockedCursor)
+                // Only re-lock while a player exists; after the session ended the main menu needs the cursor.
+                var relock = m_UnlockedCursor && FirstPersonPlayer.Local != null;
+                m_UnlockedCursor = false;
+                if (relock)
                 {
-                    m_UnlockedCursor = false;
                     Cursor.lockState = CursorLockMode.Locked;
                     Cursor.visible = false;
                 }

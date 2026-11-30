@@ -341,12 +341,14 @@ namespace CircusGame.Player
 
         void Move(float deltaTime)
         {
-            var input = MovementLocked ? Vector2.zero : m_Input.Move;
+            // A menu that has the cursor (wardrobe, phone, Esc) must not walk the player around.
+            var inputBlocked = MovementLocked || Cursor.lockState != CursorLockMode.Locked;
+            var input = inputBlocked ? Vector2.zero : m_Input.Move;
             var direction = transform.right * input.x + transform.forward * input.y;
             var speed = m_Input.Sprinting ? m_SprintSpeed : m_WalkSpeed;
             var jumped = false;
 
-            var climbing = !MovementLocked && ClimbZoneQuery != null && ClimbZoneQuery(transform.position) &&
+            var climbing = !inputBlocked && ClimbZoneQuery != null && ClimbZoneQuery(transform.position) &&
                            (input.y > 0.1f || !m_Controller.isGrounded);
 
             if (climbing)
@@ -354,7 +356,7 @@ namespace CircusGame.Player
                 // On the ladder: forward climbs up, back climbs down, nothing hangs on.
                 m_VerticalVelocity = input.y > 0.1f ? m_ClimbSpeed : input.y < -0.1f ? -m_ClimbSpeed : 0f;
                 direction *= 0.5f;
-                if (!MovementLocked && m_Input.JumpPressed)
+                if (!inputBlocked && m_Input.JumpPressed)
                 {
                     // Jump backwards off the ladder.
                     m_VerticalVelocity = Mathf.Sqrt(2f * m_JumpHeight * -m_Gravity);
@@ -372,7 +374,7 @@ namespace CircusGame.Player
                         m_VerticalVelocity = -2f;
                     }
 
-                    if (!MovementLocked && m_Input.JumpPressed)
+                    if (!inputBlocked && m_Input.JumpPressed)
                     {
                         m_VerticalVelocity = Mathf.Sqrt(2f * m_JumpHeight * -m_Gravity);
                         jumped = true;
