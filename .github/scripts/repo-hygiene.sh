@@ -21,11 +21,11 @@ dirs=$(echo "$tracked" | grep -v '\.meta$' | xargs -r -n1 dirname | sort -u | gr
 # include parent dirs of nested paths
 alldirs=$(for d in $dirs; do p="$d"; while [ "$p" != "Assets" ] && [ "$p" != "." ]; do echo "$p"; p=$(dirname "$p"); done; done | sort -u)
 for f in $(echo "$tracked" | grep -v '\.meta$') $alldirs; do
-  echo "$tracked" | grep -qxF "$f.meta" || err "Missing .meta for $f"
+  grep -qxF "$f.meta" <<< "$tracked" || err "Missing .meta for $f"
 done
 for m in $(echo "$tracked" | grep '\.meta$'); do
   a="${m%.meta}"
-  echo "$tracked" | grep -qxF "$a" || echo "$alldirs" | grep -qxF "$a" || err "Orphan .meta (asset is gone): $m"
+  grep -qxF "$a" <<< "$tracked" || grep -qxF "$a" <<< "$alldirs" || err "Orphan .meta (asset is gone): $m"
 done
 
 # 4. Files that .gitattributes routes through LFS must be LFS pointers, not raw binaries.
