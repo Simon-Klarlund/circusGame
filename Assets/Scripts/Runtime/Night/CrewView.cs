@@ -9,7 +9,8 @@ namespace CircusGame.Night
     /// walking a step behind the player they follow. Each capsule carries the crew member's
     /// <see cref="FactoryTargetMarker"/>, so players call, dismiss and take them off a post with the interact key.
     /// Purely visual and local; where each one is comes from the factory state <see cref="BackRoomNetwork"/> syncs.
-    /// Crew teleport between places instead of walking, which is good enough for the grey box.
+    /// Crew teleport between places instead of walking, which is good enough for the grey box. Tired crew droop and
+    /// sleeping crew slump over their station (#34).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CrewView : MonoBehaviour
@@ -82,19 +83,31 @@ namespace CircusGame.Night
                     body.SetPositionAndRotation(leaderTransform.TransformPoint(k_FollowOffset) + Vector3.up * k_CapsuleScale.y,
                         leaderTransform.rotation);
                 }
-                else if (crew != null && crew.Post == FactoryTarget.BlendBowl)
+                else if (crew != null && (crew.Post == FactoryTarget.BlendBowl || crew.Post == FactoryTarget.RollingTable))
                 {
-                    body.SetPositionAndRotation(k_BowlSpot + Vector3.up * k_CapsuleScale.y, Quaternion.Euler(0f, 180f, 0f));
-                }
-                else if (crew != null && crew.Post == FactoryTarget.RollingTable)
-                {
-                    body.SetPositionAndRotation(k_RollingSpot + Vector3.up * k_CapsuleScale.y, Quaternion.Euler(0f, 180f, 0f));
+                    var spot = crew.Post == FactoryTarget.BlendBowl ? k_BowlSpot : k_RollingSpot;
+                    body.SetPositionAndRotation(spot + Vector3.up * k_CapsuleScale.y,
+                        Quaternion.Euler(0f, 180f, 0f) * Slump(crew));
                 }
                 else
                 {
                     body.SetPositionAndRotation(BunkSpot(i), Quaternion.Euler(0f, 90f, 0f));
                 }
             }
+        }
+
+        /// <summary>
+        /// Tiredness has to show (#34): a tired crew member droops forward and an exhausted one slumps over the table
+        /// asleep, so players see it without reading a number.
+        /// </summary>
+        static Quaternion Slump(CrewMemberState crew)
+        {
+            if (crew.IsAsleep)
+            {
+                return Quaternion.Euler(55f, 0f, 0f);
+            }
+
+            return CrewFatigue.IsTired(crew.FatigueLevel) ? Quaternion.Euler(15f, 0f, 0f) : Quaternion.identity;
         }
 
         /// <summary>A follower walks right behind the leader: its collider must not push the leader around.</summary>
