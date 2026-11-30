@@ -28,12 +28,60 @@ namespace CircusGame.Night
         readonly BlendingBowl m_Bowl = new BlendingBowl();
         readonly PackHolder m_PackHolder = new PackHolder();
         readonly int[] m_DemandLeft = new int[CustomerDefinition.All.Count];
+        readonly CrewMemberState[] m_Crew = new CrewMemberState[CrewDefinition.All.Count];
 
         public BackRoomFactory(int tobacco = StartingTobacco, int papers = StartingPapers)
         {
             TobaccoStock = Math.Max(0, tobacco);
             PaperStock = Math.Max(0, papers);
             ResetDemand();
+            for (var i = 0; i < m_Crew.Length; i++)
+            {
+                m_Crew[i] = new CrewMemberState(CrewDefinition.All[i]);
+            }
+        }
+
+        /// <summary>The crew members (#33), indexed by <see cref="CrewId"/>. They rest at the bunks until called.</summary>
+        public IReadOnlyList<CrewMemberState> Crew => m_Crew;
+
+        /// <summary>The additive in the last blend a player took from the bowl. Crew at the bowl blends by it.</summary>
+        public Additive RecipeAdditive { get; private set; }
+
+        /// <summary>The scoops in the last blend a player took from the bowl (0 means plain tobacco).</summary>
+        public int RecipeScoops { get; private set; }
+
+        /// <summary>The crew member following <paramref name="player"/>, or null.</summary>
+        public CrewMemberState CrewFollowing(ulong player)
+        {
+            foreach (var crew in m_Crew)
+            {
+                if (crew.Following == player)
+                {
+                    return crew;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>The crew member working <paramref name="post"/>, or null.</summary>
+        public CrewMemberState CrewAt(FactoryTarget post)
+        {
+            foreach (var crew in m_Crew)
+            {
+                if (crew.Post == post && post != FactoryTarget.None)
+                {
+                    return crew;
+                }
+            }
+
+            return null;
+        }
+
+        static CrewMemberState CrewFor(CrewMemberState[] crew, FactoryTarget target)
+        {
+            var definition = CrewDefinition.ForTarget(target);
+            return definition != null ? crew[(int)definition.Id] : null;
         }
 
         /// <summary>
@@ -115,6 +163,23 @@ namespace CircusGame.Night
             if (!IsOpen && target != FactoryTarget.Hands)
             {
                 return FactoryAction.None;
+            }
+
+            var crewTarget = CrewFor(m_Crew, target);
+            if (crewTarget != null)
+            {
+                if (crewTarget.Following == player)
+                {
+                    return FactoryAction.DismissCrew;
+                }
+
+                return !crewTarget.IsFollowing && CrewFollowing(player) == null ? FactoryAction.CallCrew : FactoryAction.None;
+            }
+
+            // With a crew member in tow, E on a free post puts them to work there (spec section 6).
+            if (CrewDefinition.IsPost(target) && CrewFollowing(player) != null && CrewAt(target) == null)
+            {
+                return FactoryAction.AssignCrew;
             }
 
             var held = GetHeld(player);
@@ -252,7 +317,27 @@ namespace CircusGame.Night
                     break;
 
                 case FactoryAction.TakeBlend:
+                    RecipeAdditive = m_Bowl.Additive;
+                    RecipeScoops = m_Bowl.Scoops;
                     SetHeld(player, m_Bowl.TakeBlend());
+                    break;
+
+                case FactoryAction.CallCrew:
+                    var called = CrewFor(m_Crew, target);
+                    called.Post = FactoryTarget.None;
+                    called.Following = player;
+                    called.Progress = 0f;
+                    break;
+
+                case FactoryAction.DismissCrew:
+                    CrewFor(m_Crew, target).Following = CrewMemberState.NoPlayer;
+                    break;
+
+                case FactoryAction.AssignCrew:
+                    var follower = CrewFollowing(player);
+                    follower.Following = CrewMemberState.NoPlayer;
+                    follower.Post = target;
+                    follower.Progress = 0f;
                     break;
 
                 case FactoryAction.PutBlendOnRollingTable:
@@ -449,11 +534,172 @@ namespace CircusGame.Night
         }
 
         /// <summary>
+        /// Lets the crew at their posts work for <paramref name="deltaTime"/> seconds (#33). At the bowl they blend a
+        /// bundle from the shelf by the last recipe and put the blend on the rolling table, or on the workbench if the
+        /// table is taken. At the rolling table they roll the blend there into the pack holder and move a full pack to
+        /// the workbench. They wait when they lack input or room. Raises <see cref="Changed"/> only when a job finishes.
+        /// Server only.
+        /// </summary>
+        public void Tick(float deltaTime, Random random)
+        {
+            if (!IsOpen || deltaTime <= 0f)
+            {
+                return;
+            }
+
+            var changed = false;
+            foreach (var crew in m_Crew)
+            {
+                if (crew.Post == FactoryTarget.None || !CanWork(crew))
+                {
+                    continue;
+                }
+
+                crew.Progress += deltaTime;
+                if (crew.Progress < crew.Definition.JobSeconds)
+                {
+                    continue;
+                }
+
+                crew.Progress = 0f;
+                if (crew.Post == FactoryTarget.BlendBowl)
+                {
+                    BlendByCrew();
+                }
+                else
+                {
+                    RollByCrew(crew, random);
+                }
+
+                changed = true;
+            }
+
+            if (changed)
+            {
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>Why the crew member at a post is idle, in Danish, or an empty string while they work.</summary>
+        public string CrewWaitReason(CrewMemberState crew)
+        {
+            if (crew.Post == FactoryTarget.None || CanWork(crew))
+            {
+                return string.Empty;
+            }
+
+            if (!IsOpen)
+            {
+                return "venter på natten";
+            }
+
+            if (crew.Post == FactoryTarget.BlendBowl)
+            {
+                if (TobaccoStock <= 0)
+                {
+                    return "mangler tobak på hylden";
+                }
+
+                return m_Bowl.HasTobacco ? "venter på at skålen bliver fri" : "har ikke plads til blandingen";
+            }
+
+            if (RollingBlend.IsEmpty)
+            {
+                return "mangler en blanding på rullebordet";
+            }
+
+            return PaperStock <= 0 ? "mangler rullepapir" : "pakkeholderen er fuld";
+        }
+
+        bool CanWork(CrewMemberState crew)
+        {
+            switch (crew.Post)
+            {
+                case FactoryTarget.BlendBowl:
+                    // The bowl is shared with players: crew only starts when it is empty and the blend has somewhere to go.
+                    return TobaccoStock > 0 && !m_Bowl.HasTobacco
+                        && (RollingBlend.IsEmpty || m_Workbench.Count < WorkbenchCapacity);
+
+                case FactoryTarget.RollingTable:
+                    if (RollingBlend.IsEmpty || PaperStock <= 0)
+                    {
+                        return false;
+                    }
+
+                    var cigarette = new NightItem(NightItemKind.Cigarette, RollingBlend.Additive, 0);
+                    return m_PackHolder.CanAdd(cigarette)
+                        || (m_PackHolder.IsFull && m_Workbench.Count < WorkbenchCapacity);
+
+                default:
+                    return false;
+            }
+        }
+
+        void BlendByCrew()
+        {
+            TobaccoStock--;
+            var tobacco = new NightItem(NightItemKind.DriedTobacco, Additive.None, StartingTobaccoQuality);
+            var blend = BlendCalculator.Mix(tobacco, RecipeAdditive, RecipeScoops);
+            if (RollingBlend.IsEmpty)
+            {
+                RollingBlend = blend;
+            }
+            else
+            {
+                m_Workbench.Add(blend);
+            }
+        }
+
+        void RollByCrew(CrewMemberState crew, Random random)
+        {
+            if (m_PackHolder.IsFull)
+            {
+                // Packing is part of the job: the full pack goes on the workbench for a player to sell.
+                m_Workbench.Add(m_PackHolder.TakePack());
+            }
+
+            var blend = RollingBlend;
+            PaperStock--;
+            RollingBlend = blend.WithCount(blend.Count - 1);
+            CigarettesRolled++;
+
+            var quality = crew.Definition.RollCigarette(blend.Quality, random);
+            if (RollQuality.FallsApart(quality))
+            {
+                CigarettesFellApart++;
+                return;
+            }
+
+            m_PackHolder.Add(new NightItem(NightItemKind.Cigarette, blend.Additive, quality));
+        }
+
+        /// <summary>Loads the crew part of a state received from the server. Call before <see cref="LoadState"/>.</summary>
+        public void LoadCrew(IReadOnlyList<FactoryTarget> posts, IReadOnlyList<ulong> following, Additive recipeAdditive,
+            int recipeScoops)
+        {
+            for (var i = 0; i < m_Crew.Length; i++)
+            {
+                m_Crew[i].Post = i < posts.Count && CrewDefinition.IsPost(posts[i]) ? posts[i] : FactoryTarget.None;
+                m_Crew[i].Following = i < following.Count ? following[i] : CrewMemberState.NoPlayer;
+            }
+
+            RecipeScoops = Math.Max(0, Math.Min(BlendCalculator.MaxScoops, recipeScoops));
+            RecipeAdditive = RecipeScoops > 0 ? recipeAdditive : Additive.None;
+        }
+
+        /// <summary>
         /// A player left. What they carried is put on the workbench so the night doesn't lose it, unless the bench is
         /// full (spec, section 10: their goods stay behind).
         /// </summary>
         public void RemovePlayer(ulong player)
         {
+            var follower = CrewFollowing(player);
+            if (follower != null)
+            {
+                follower.Following = CrewMemberState.NoPlayer;
+                Changed?.Invoke();
+            }
+
             if (!m_Hands.TryGetValue(player, out var item))
             {
                 return;
@@ -523,6 +769,10 @@ namespace CircusGame.Night
                     return "Rullebordet";
                 case FactoryTarget.PackHolder:
                     return "Pakkeholderen";
+                case FactoryTarget.CrewStefan:
+                case FactoryTarget.CrewMouse:
+                case FactoryTarget.CrewBlindMan:
+                    return CrewDefinition.ForTarget(target).Name;
                 default:
                     return string.Empty;
             }
@@ -564,12 +814,33 @@ namespace CircusGame.Night
                     var pack = GetHeld(player);
                     var line = SalePricing.IsRightBlend(customer, pack) ? customer.HappyLine : customer.SourLine;
                     return $"Sælg pakken for {SalePricing.Price(customer, pack)} lei. \"{line}\"";
+                case FactoryAction.CallCrew:
+                    var called = CrewFor(m_Crew, target);
+                    if (called.Post == FactoryTarget.None)
+                    {
+                        return $"Sig \"Kom med\" til {called.Definition.Name}";
+                    }
+
+                    var wait = CrewWaitReason(called);
+                    var status = wait.Length > 0 ? wait : "arbejder";
+                    return $"Tag {called.Definition.Name} af {TargetName(called.Post).ToLowerInvariant()} ({status})";
+                case FactoryAction.DismissCrew:
+                    return $"Send {CrewFor(m_Crew, target).Definition.Name} hen til køjerne";
+                case FactoryAction.AssignCrew:
+                    var follower = CrewFollowing(player).Definition.Name;
+                    return target == FactoryTarget.BlendBowl
+                        ? $"Sæt {follower} til at blande ({RecipeText()})"
+                        : $"Sæt {follower} til at rulle og pakke";
                 case FactoryAction.TakeBlend:
                     return $"Tag blandingen ({BlendCalculator.SmokeHint(m_Bowl.Additive, m_Bowl.Scoops).ToLowerInvariant()})";
                 default:
                     return ExplainNoAction(player, target);
             }
         }
+
+        /// <summary>Danish text for the crew's blending recipe, for example "3 skefulde kirsebær".</summary>
+        public string RecipeText() =>
+            RecipeScoops == 0 ? "ren tobak" : $"{RecipeScoops} skefulde {NightItem.AdditiveName(RecipeAdditive)}";
 
         /// <summary>Danish hint about what to do with <paramref name="item"/> next, or an empty string.</summary>
         public static string NextStepHint(NightItem item)
@@ -641,6 +912,17 @@ namespace CircusGame.Night
                     }
 
                     return $"Vil have: {buyer.Wish}. Kom med en pakke i hænderne.";
+                case FactoryTarget.CrewStefan:
+                case FactoryTarget.CrewMouse:
+                case FactoryTarget.CrewBlindMan:
+                    var crew = CrewFor(m_Crew, target);
+                    if (crew.IsFollowing)
+                    {
+                        return $"{crew.Definition.Name} følger en anden";
+                    }
+
+                    var mine = CrewFollowing(player);
+                    return mine != null ? $"Du har allerede {mine.Definition.Name} med" : string.Empty;
                 case FactoryTarget.CherryJar:
                 case FactoryTarget.ChiliJar:
                 case FactoryTarget.WizardDustJar:
