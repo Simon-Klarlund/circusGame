@@ -40,6 +40,7 @@ flowchart TD
     B2 --> K2["K2 Cigaretter som ingrediens i tricks"]:::demo
     B2 --> K6a["K6 Bad batch smadrer dig, topkvalitet hyper"]:::demo
     B2 --> Q41["Q41 Stage-editor efter milepæl 2"]:::later
+    B2 --> SB1["SB-1 til SB-6 Første grå stage builder (gæt)"]:::o
     B2 --> O2["Flere tools end stigen"]:::o
 
     B3 --> N1["Bland, rul, sælg, hvidvask"]:::demo
@@ -133,6 +134,12 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | K2 | Cigaretter er én ingrediens: røgringe, style points, karisma. | Besluttet | Demo |
 | K6 | Bad batch på scenen: du bliver smadret og mister hype. Topkvalitet gør publikum glade. | Besluttet | Demo |
 | Q41 | Fri stage-editor bygges efter milepæl 2, startende med få dele på et grid. | Besluttet | Senere |
+| SB-1 | Første grå stage builder ligger i sin egen scene (`StageBuilder.unity`), som nås fra en knap i hovedmenuen. Se `docs/stage-builder.md`. Claudes gæt. | Åben | Senere |
+| SB-2 | Grid på 0,25 m med snap på 1 m, 0,5 m eller 0,25 m. Drej i trin af 15°. Scenen er 16 × 16 m, 12 m høj, højst 250 dele. Claudes gæt. | Åben | Senere |
+| SB-3 | 10 dele: platform, stang, kasse, trappe, stige, reb, gynge, ring, trampolin, røgventil. Længde og 8 farver kan vælges. Claudes gæt. | Åben | Senere |
+| SB-4 | En del skal stå på noget, der kan bære, eller hænge under det. Fjernes støtten, falder det ovenpå. Claudes gæt. | Åben | Senere |
+| SB-5 | Et byggeri vælter, når tyngdepunktet (spillere tæller med 80 kg) kommer ud over foden, eller når det er over 10 gange så højt som foden er smal. Høje byggerier svajer. Claudes gæt. | Åben | Senere |
+| SB-6 | Alle kan bygge og fjerne i co-op; kun værten kan rydde scenen. Byggeriet gemmes ikke endnu. Claudes gæt. | Åben | Senere |
 | – | Hvilke tools findes ud over stigen. | Åben | Senere |
 
 ### 03 Nat: Natskiftet
