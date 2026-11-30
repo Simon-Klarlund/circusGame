@@ -91,10 +91,26 @@ namespace CircusGame.Show
 
         void OnCollisionEnter(Collision collision)
         {
-            if (m_Kind == ThrowableKind.Tomato)
+            var player = collision.collider.GetComponentInParent<FirstPersonPlayer>();
+            if (player != null && player.OwnerClientId == m_Thrower)
             {
-                Land();
+                // Leaving the thrower's own hand is not a landing.
+                return;
             }
+
+            // A direct hit on a player counts even if the distance check in FixedUpdate missed it between steps.
+            if (!m_Done && m_OnHit != null)
+            {
+                if (player != null)
+                {
+                    m_Done = true;
+                    m_OnHit(player.OwnerClientId);
+                }
+            }
+
+            // Every prop only hits on the fly. A bottle lying on the floor used to keep "hitting" anyone who walked
+            // past it for its whole lifetime.
+            Land();
         }
 
         void Land()

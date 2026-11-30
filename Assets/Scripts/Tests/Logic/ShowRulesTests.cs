@@ -212,6 +212,17 @@ namespace CircusGame.Tests
             Assert.IsFalse(ShowRules.JudgeMayAct(phase, Performer));
         }
 
+        [TestCase(ShowPhase.PrepRoom, false)]
+        [TestCase(ShowPhase.Entre, false)]
+        [TestCase(ShowPhase.Act, true)]
+        [TestCase(ShowPhase.Finale, true)]
+        [TestCase(ShowPhase.Results, false)]
+        public void JudgeReactionsOnlyMoveTheHypeOnceTheActStarts(ShowPhase phase, bool allowed)
+        {
+            Assert.AreEqual(allowed, ShowRules.JudgeMayReact(phase, Judge));
+            Assert.IsFalse(ShowRules.JudgeMayReact(phase, Performer));
+        }
+
         [Test]
         public void OnlyPerformersScoreAndOnlyInTheAct()
         {

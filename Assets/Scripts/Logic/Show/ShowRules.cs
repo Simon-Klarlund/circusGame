@@ -145,6 +145,13 @@ namespace CircusGame.Show
         /// <summary>Judges can play cards, react and throw while the show is live, not on the results board.</summary>
         public static bool JudgeMayAct(ShowPhase phase, PerformerRole role) => role == PerformerRole.Judge && IsLive(phase);
 
+        /// <summary>
+        /// Judges' claps and boos move the hype, so they only count once the act has started (a judge booing through
+        /// the prep room used to start the act far below the start hype).
+        /// </summary>
+        public static bool JudgeMayReact(ShowPhase phase, PerformerRole role) =>
+            role == PerformerRole.Judge && (phase == ShowPhase.Act || phase == ShowPhase.Finale);
+
         /// <summary>Tricks and fails only count for performers during the act.</summary>
         public static bool PerformerMayScore(ShowPhase phase, PerformerRole role) => role == PerformerRole.Performer && phase == ShowPhase.Act;
 

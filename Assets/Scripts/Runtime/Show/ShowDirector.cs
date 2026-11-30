@@ -32,6 +32,7 @@ namespace CircusGame.Show
         const int k_MaxBeers = 8;
         const float k_ThrowCooldown = 3f;
         const float k_JudgeReactionCooldown = 3f;
+        const float k_HeightTolerance = 0.6f;
 
         static readonly ShowTuning s_Tuning = new ShowTuning();
 
@@ -71,6 +72,7 @@ namespace CircusGame.Show
         float m_HoldTickTimer;
         double m_LastGaspAt = -100;
         double m_PrepStartedAt;
+        Vector3 m_LastCarrierPosition;
         float m_HypeSyncTimer;
         readonly Dictionary<(ulong, int), double> m_RateLimits = new Dictionary<(ulong, int), double>();
 
@@ -176,6 +178,7 @@ namespace CircusGame.Show
             {
                 m_Model = new HypeModel(s_Tuning);
                 ResetShowState();
+                NetworkManager.OnClientConnectedCallback += OnClientConnected;
             }
         }
 
@@ -184,7 +187,25 @@ namespace CircusGame.Show
             if (Instance == this)
             {
                 Instance = null;
+                LastResults = null;
+                if (IsServer && NetworkManager != null)
+                {
+                    NetworkManager.OnClientConnectedCallback -= OnClientConnected;
+                }
             }
+        }
+
+        /// <summary>A player who joins while the result board is up gets the board too (the board is a one-shot RPC).</summary>
+        void OnClientConnected(ulong clientId)
+        {
+            if (!IsSpawned || clientId == NetworkManager.ServerClientId || m_Phase.Value != ShowPhase.Results || LastResults == null)
+            {
+                return;
+            }
+
+            var r = LastResults;
+            ResultsRpc(r.Score, r.AudienceHype, r.JudgeShift, r.Stars, r.Success, r.BestTrick, r.FirstFail, r.TicketSalesLei,
+                r.JudgeLines, r.HadJudges, r.HypeBreakdown, RpcTarget.Single(clientId, RpcTargetUse.Temp));
         }
 
         public override void OnDestroy()
@@ -265,7 +286,7 @@ namespace CircusGame.Show
         void StartShow()
         {
             ResetShowState();
-            LastResults = null;
+            ClearResultsRpc();
 
             var all = ShowParticipant.All;
             var current = new PerformerRole[all.Count];
@@ -418,7 +439,7 @@ namespace CircusGame.Show
             SetPhase(ShowPhase.Results, 0f);
             m_StefanPose.Value = StefanPose.Idle;
             ResultsRpc(score, Mathf.RoundToInt(m_Model.Hype), shift, stars, success, best, fail,
-                ScoreCalculator.TicketSalesLei(score, s_Tuning), judges.ToString(), cards.Count > 0, breakdown);
+                ScoreCalculator.TicketSalesLei(score, s_Tuning), judges.ToString(), cards.Count > 0, breakdown, RpcTarget.ClientsAndHost);
         }
 
         void EndShow(string message)
@@ -544,6 +565,13 @@ namespace CircusGame.Show
                 m_ReerectAt = -1;
                 StandLadder(ShowArena.LadderSpot, m_LadderYaw.Value);
                 AnnounceRpc("Stefan rejser surt stigen igen.");
+                if (beat.Type == BeatType.PlaceLadder)
+                {
+                    // Stefan put it on the spot himself: that is not "ladder placed" for the performers.
+                    EndBeat();
+                    return;
+                }
+
                 if (beat.Type == BeatType.HoldLadder)
                 {
                     PutStefanOnTop(StefanPose.OnTop);
@@ -616,7 +644,9 @@ namespace CircusGame.Show
                             var away = nearest.transform.position - m_StefanPosition.Value;
                             away.y = 0f;
                             nearest.LaunchRpc(away.normalized * 6f + Vector3.up * 2f);
-                            if (beat.Type == BeatType.GrabBeard)
+                            // Stefan still hauls them up so the jump beat later can run. Only onto a standing
+                            // ladder: the top of a fallen one is in mid-air.
+                            if (beat.Type == BeatType.GrabBeard && m_LadderMode.Value == LadderMode.Standing)
                             {
                                 nearest.TeleportRpc(LadderTop + Vector3.up * 0.1f, m_LadderYaw.Value + 180f);
                             }
@@ -672,17 +702,18 @@ namespace CircusGame.Show
             if (m_LadderMode.Value == LadderMode.Carried)
             {
                 var carrier = FindParticipant(m_LadderCarrier.Value);
-                if (ShowRules.AfterCarrierLeft(LadderMode.Carried, carrier != null && carrier.Role == PerformerRole.Performer) ==
-                    LadderMode.Fallen)
+                var present = carrier != null && carrier.Role == PerformerRole.Performer;
+                if (present)
                 {
-                    // The carrier left the game (or is no longer a performer): drop it where they were.
-                    if (carrier != null)
-                    {
-                        var dropAt = carrier.transform.position;
-                        dropAt.y = 0f;
-                        m_LadderPosition.Value = dropAt;
-                    }
+                    m_LastCarrierPosition = carrier.transform.position;
+                }
 
+                if (ShowRules.AfterCarrierLeft(LadderMode.Carried, present) == LadderMode.Fallen)
+                {
+                    // The carrier left the game (or is no longer a performer): drop it where they last were.
+                    var dropAt = m_LastCarrierPosition;
+                    dropAt.y = 0f;
+                    m_LadderPosition.Value = dropAt;
                     m_LadderCarrier.Value = ulong.MaxValue;
                     m_LadderSway.Value = 0f;
                     m_LadderMode.Value = LadderMode.Fallen;
@@ -976,6 +1007,7 @@ namespace CircusGame.Show
                     {
                         m_LadderMode.Value = LadderMode.Carried;
                         m_LadderCarrier.Value = sender.OwnerClientId;
+                        m_LastCarrierPosition = position;
                     }
 
                     break;
@@ -995,6 +1027,7 @@ namespace CircusGame.Show
                         m_ReerectAt = -1;
                         m_LadderMode.Value = LadderMode.Carried;
                         m_LadderCarrier.Value = sender.OwnerClientId;
+                        m_LastCarrierPosition = position;
                     }
 
                     break;
@@ -1048,6 +1081,14 @@ namespace CircusGame.Show
                 return;
             }
 
+            // The beard only hangs down while Stefan is up on a standing ladder (the client prompt checks the same).
+            if (beat.Type == BeatType.GrabBeard &&
+                (m_StefanPose.Value != StefanPose.BeardDown || m_LadderMode.Value != LadderMode.Standing ||
+                 sender.transform.position.y >= TrickDetector.LadderHeight))
+            {
+                return;
+            }
+
             m_BeatGoalReached = true;
             ApplyTrick(TrickType.GrabBeard, TimingFor(TrickType.GrabBeard));
             ReactionRpc(CrowdReaction.Ooh);
@@ -1073,6 +1114,14 @@ namespace CircusGame.Show
             if (sender.Role != PerformerRole.Performer || m_Phase.Value != ShowPhase.Act ||
                 trick == TrickType.HoldSteady || trick == TrickType.GrabBeard || trick == TrickType.LadderPlaced ||
                 trick == TrickType.SmokeRing || !PassRateLimit(sender, 100 + (int)trick, 0.4))
+            {
+                return;
+            }
+
+            // Never trust the client for score: tricks that need height are checked against the server's copy of
+            // the player's position (owner-authoritative, so it lags a little; hence the tolerance).
+            if ((trick == TrickType.Pose || trick == TrickType.JumpFromLadder) &&
+                sender.transform.position.y < TrickDetector.LadderHeight - k_HeightTolerance)
             {
                 return;
             }
@@ -1128,6 +1177,12 @@ namespace CircusGame.Show
             }
 
             direction = direction.sqrMagnitude > 0.001f ? direction.normalized : Vector3.forward;
+            var mouth = sender.transform.position + Vector3.up * 1.6f;
+            if (Vector3.Distance(origin, mouth) > 1.5f)
+            {
+                origin = mouth;
+            }
+
             SmokeRingRpc(origin, direction);
 
             if (m_Phase.Value != ShowPhase.Act)
@@ -1154,7 +1209,7 @@ namespace CircusGame.Show
 
         internal void HandleJudgeCard(ShowParticipant sender, int value)
         {
-            if (sender.Role == PerformerRole.Judge && InShow && m_Phase.Value != ShowPhase.Results)
+            if (ShowRules.JudgeMayAct(m_Phase.Value, sender.Role))
             {
                 sender.SetCardServer(Mathf.Clamp(value, 1, 10));
             }
@@ -1162,8 +1217,7 @@ namespace CircusGame.Show
 
         internal void HandleJudgeReaction(ShowParticipant sender, bool positive)
         {
-            if (sender.Role != PerformerRole.Judge || !InShow || m_Phase.Value == ShowPhase.Results ||
-                !PassRateLimit(sender, 400, k_JudgeReactionCooldown))
+            if (!ShowRules.JudgeMayReact(m_Phase.Value, sender.Role) || !PassRateLimit(sender, 400, k_JudgeReactionCooldown))
             {
                 return;
             }
@@ -1174,7 +1228,7 @@ namespace CircusGame.Show
 
         internal void HandleDrink(ShowParticipant sender)
         {
-            if (sender.Role != PerformerRole.Judge || !InShow || sender.Beers >= k_MaxBeers || !PassRateLimit(sender, 500, 1.0))
+            if (!ShowRules.JudgeMayAct(m_Phase.Value, sender.Role) || sender.Beers >= k_MaxBeers || !PassRateLimit(sender, 500, 1.0))
             {
                 return;
             }
@@ -1185,7 +1239,7 @@ namespace CircusGame.Show
 
         internal void HandleThrow(ShowParticipant sender, Vector3 origin, Vector3 velocity)
         {
-            if (sender.Role != PerformerRole.Judge || !InShow || m_Phase.Value == ShowPhase.Results)
+            if (!ShowRules.JudgeMayAct(m_Phase.Value, sender.Role))
             {
                 return;
             }
@@ -1378,8 +1432,14 @@ namespace CircusGame.Show
         }
 
         [Rpc(SendTo.ClientsAndHost)]
+        void ClearResultsRpc()
+        {
+            LastResults = null;
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
         void ResultsRpc(int score, int hype, float judgeShift, int stars, bool success, string bestTrick, string firstFail,
-            int ticketSales, string judgeLines, bool hadJudges, string hypeBreakdown)
+            int ticketSales, string judgeLines, bool hadJudges, string hypeBreakdown, RpcParams rpcParams)
         {
             LastResults = new ShowResults(score, hype, judgeShift, stars, success, bestTrick, firstFail, ticketSales, judgeLines, hadJudges,
                 hypeBreakdown);
