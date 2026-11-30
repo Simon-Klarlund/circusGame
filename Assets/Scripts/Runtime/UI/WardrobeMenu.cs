@@ -82,7 +82,7 @@ namespace CircusGame.UI
                 {
                     Close();
                 }
-                else
+                else if (UiMenus.CanOpenPanel)
                 {
                     Open(network, player);
                 }
@@ -116,6 +116,7 @@ namespace CircusGame.UI
         {
             m_Open = true;
             AnyOpen = true;
+            UiMenus.WardrobeOpen = true;
             UiTheme.PlayOpen();
             m_Editing = network.LocalAppearance;
             m_TestSickness = network.GetSickness(player.OwnerClientId);
@@ -133,6 +134,7 @@ namespace CircusGame.UI
         {
             m_Open = false;
             AnyOpen = false;
+            UiMenus.WardrobeOpen = false;
             UiTheme.PlayClose();
             var network = CharacterAppearanceNetwork.Current;
             if (network != null)
@@ -152,9 +154,9 @@ namespace CircusGame.UI
             {
                 m_Camera.transform.localPosition = Vector3.zero;
                 m_Camera.transform.localRotation = Quaternion.identity;
-                Cursor.lockState = CursorLockMode.Locked;
-                Cursor.visible = false;
             }
+
+            UiMenus.RelockCursor();
 
             m_Camera = null;
         }
@@ -168,16 +170,17 @@ namespace CircusGame.UI
             }
 
             UiTheme.Apply();
+            UiTheme.BeginScaled();
             m_HintStyle ??= UiTheme.Hint;
             m_HeaderStyle ??= UiTheme.Heading;
 
             if (!m_Open)
             {
-                UiTheme.Shadowed(new Rect(12f, Screen.height - 28f, 260f, 22f), "O: Omklædning", m_HintStyle, 1f);
+                UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 28f, 260f, 22f), "O: Omklædning", m_HintStyle, 1f);
                 return;
             }
 
-            var area = new Rect(12f, 12f, k_Width, Screen.height - 24f);
+            var area = new Rect(12f, 12f, k_Width, UiTheme.Height - 24f);
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 10f, area.y + 8f, area.width - 20f, area.height - 16f));
             GUILayout.Label("Omklædning", m_HeaderStyle);

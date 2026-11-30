@@ -32,6 +32,7 @@ namespace CircusGame.UI
             }
 
             UiTheme.Apply();
+            UiTheme.BeginScaled();
             m_Style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, wordWrap = true, richText = true };
 
             var lines = 0;
@@ -68,7 +69,7 @@ namespace CircusGame.UI
             }
 
             var height = 18f + 22f * lines;
-            var area = new Rect((Screen.width - k_Width) * 0.5f, Screen.height - height - 90f, k_Width, height);
+            var area = new Rect((UiTheme.Width - k_Width) * 0.5f, UiTheme.Height - height - 90f, k_Width, height);
             GUI.Box(area, GUIContent.none);
             GUI.Label(area, text, m_Style);
         }

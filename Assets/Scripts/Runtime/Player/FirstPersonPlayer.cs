@@ -220,7 +220,8 @@ namespace CircusGame.Player
 
             var deltaTime = Time.deltaTime;
 
-            if (m_Input.ToggleCursorPressed)
+            // A panel (phone, wardrobe, rolling table) owns the mouse and handles Esc itself.
+            if (m_Input.ToggleCursorPressed && !CircusGame.UI.UiMenus.OwnsCursor)
             {
                 SetCursorLocked(Cursor.lockState != CursorLockMode.Locked);
             }

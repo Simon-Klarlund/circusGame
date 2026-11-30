@@ -232,6 +232,7 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | UI-4 | Når man tager noget op (vare i baglokalet, cigaretterne eller stigen i showet), kommer der en kort lyd og en lille tekst under sigtekornet, fx "Du har: Tørret tobak". Når man slipper, kommer en anden lyd. Rullebordet giver lyd for godt og dårligt resultat, og sweet spot vises som et grønt felt. | Besluttet (polish) | Demo |
 | UI-5 | Indstillinger for lydstyrke, musefølsomhed (0,2x til 3x) og fuld skærm. De ligger i hovedmenuen (knappen Indstillinger) og i panelet øverst til venstre, når man trykker Esc i spillet. De gemmes på maskinen (PlayerPrefs) og deles ikke med de andre spillere. | Besluttet (polish) | Demo |
 | UI-6 | Show-HUD i plakat-tema: tasterne vises som gule tast-mærker (fx [E] brug) i stedet for én lang sætning, statuspanelet har fase og tid som overskrift, sigtekornet er en lille prik, og slutskærmen er en plakat med stor slutscore, fem stjerner (Kenney-ikoner) og billetsalg i grønt, plus en lyd for succes eller fiasko. Skiltene i manegen bruger Oswald. | Besluttet (polish) | Demo |
+| UI-7 | Telefon, omklædning og rullebord deler musen ordentligt: Esc lukker det åbne panel, musen låses kun igen, når intet andet panel er åbent, og telefon og omklædning kan ikke åbnes, mens man sover eller ruller. | Besluttet (polish) | Demo |
 | Milepæl 1 | Skelet med 2 spillere over LAN/direkte IP og grå klodser. Netcode for GameObjects installeres her. 4 spillere kommer senere. | Besluttet | Demo |
 
 ### 07 Milepæle
