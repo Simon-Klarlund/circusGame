@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
+using CircusGame.Abilities;
 using CircusGame.Economy;
 using UnityEngine;
 
@@ -324,7 +325,9 @@ namespace CircusGame.Night
                 return;
             }
 
-            wallet.AddDirty(price);
+            // Abilities (#72): sweet talk raises what the seller gets, and a delivery may grant a rare ability.
+            wallet.AddDirty(AbilityEffectQuery.AdjustSalePrice(clientId, price));
+            AbilityNetwork.ReportDeliverySold(clientId);
         }
 
         void SendState(ulong clientId)
