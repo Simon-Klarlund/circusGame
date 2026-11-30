@@ -1,6 +1,6 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. M3-1–M3-10 er åbne.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. M3-1–M3-10 og M4-1–M4-11 er åbne.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
@@ -89,6 +89,8 @@ flowchart TD
     B7 --> M28["M2-8 Dommere drikker øl, kaster tomater og flasker"]:::demo
     B7 --> M3S["M3 spec: første nat (docs/milestone-3.md)"]:::demo
     B7 --> M3Q["M3-1 til M3-10 åbne"]:::o
+    B7 --> M4S["M4 spec: koblingen (docs/milestone-4.md)"]:::demo
+    B7 --> M4Q["M4-1 til M4-11 åbne"]:::o
 
     classDef d fill:#dcefe2,stroke:#2f7a4a,color:#1f1c1a
     classDef o fill:#f6dedb,stroke:#a8322a,color:#1f1c1a
@@ -187,7 +189,7 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 ### 07 Milepæle
 
 Detaljer og begrundelser: `docs/milestone-1.md`, `docs/milestone-2.md` (afsnit 11) og
-`docs/milestone-3.md` (afsnit 11).
+`docs/milestone-3.md` (afsnit 11) og `docs/milestone-4.md` (afsnit 11).
 
 | Ref | Beslutning | Status | Hvornår |
 |---|---|---|---|
@@ -213,6 +215,18 @@ Detaljer og begrundelser: `docs/milestone-1.md`, `docs/milestone-2.md` (afsnit 1
 | M3-8 | Kobl på dag/nat-cyklussens hændelser (nat starter, nat slutter, spring til morgen)? Anbefaling: ja. | Åben | Demo |
 | M3-9 | Simpel bil-fysik, én fører og op til 3 på ladet? Anbefaling: ja. | Åben | Demo |
 | M3-10 | Natten bygges som prefabs i `Greybox.unity` for at undgå konflikter med milepæl 2? Anbefaling: ja. | Åben | Demo |
+| M4 | Spec for milepæl 4 (Koblingen) er skrevet: døgnet hænger sammen over flere dage, hvidvask gennem billetsalget, telefonshoppen, blandinger fra natten på scenen, grå træthed for crewet, grå ry for Braila og lastbilens kapacitet. Ændrer ikke dag/nat-cyklussen. Se `docs/milestone-4.md`. | Besluttet | Demo |
+| M4-1 | Hvidvask-loft = billetsalget × 2 ved succesfuldt show, × 1 ved mislykket; holdet vælger beløbet på dagtavlen? Anbefaling: ja. | Åben | Demo |
+| M4-2 | Sorte penge til leverandørkassen og bøder, rene penge til telefonshoppen? Anbefaling: ja. | Åben | Demo |
+| M4-3 | Telefonshoppens 6 første varer: stabil stige, høj stige, plakater, ekstra bænk, større gemt kasse, kaffe til crewet (ingen nye tools, #109 forbliver åben)? Anbefaling: ja. | Åben | Demo |
+| M4-4 | Pakker fra natten på en showhylde i prep room bliver valgbare tools (sælg eller brug på scenen)? Anbefaling: ja. | Åben | Demo |
+| M4-5 | Ryg op i prep room, så effekten varer hele nummeret; sceneudgaver af kirsebær, chili og troldmandsstøv? Anbefaling: ja. | Åben | Demo |
+| M4-6 | Grå ry for Braila (1–5 stjerner, gennemsnit af 3 shows) i M4; ry i flere byer (#104) bliver i M6? Anbefaling: ja. | Åben | Demo |
+| M4-7 | Crewets træthed tændes i M4 (grå udgave af #34); crew-niveauer bliver i M5? Anbefaling: ja. | Åben | Demo |
+| M4-8 | Ét show pr. dag, "Start show" låst i dagens sidste 3 min? Anbefaling: ja. | Åben | Demo |
+| M4-9 | Fanget af bjørnen: i cellen til middag, kan ikke optræde i dagens show (solo: intet show)? Anbefaling: ja. | Åben | Demo |
+| M4-10 | Gebyr eller mistanke-måler på hvidvask? Anbefaling: nej, ikke i M4. | Åben | Demo |
+| M4-11 | Lastbilens gemte kasse 6 pakker, én udvidelse til 10 i shoppen; niveauer (#76) i M5? Anbefaling: ja. | Åben | Demo |
 | Milepæle | Rækkefølgen følger GitHub-milepælene: M1 Skelet over LAN, M2 Første succesfulde show med Stefan Lazar, M3 Første nat, M4 Koblingen, M5 Braila-demoen, M6 Efter demoen. Stage-editoren (Q41) kommer efter M2. | Besluttet | – |
 
 ## Afstemning med repoet
