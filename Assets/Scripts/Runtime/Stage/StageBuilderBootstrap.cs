@@ -39,6 +39,7 @@ namespace CircusGame.Stage
                 return;
             }
 
+            StageGrid.Origin = Vector3.zero;
             var palette = new StagePalette(m_GreyboxMaterial);
             StageYard.Build(palette, StageLimits.Default);
             PlaceOverviewCamera();
@@ -52,6 +53,7 @@ namespace CircusGame.Stage
 
             var network = gameObject.AddComponent<StageBuildNetwork>();
             network.Initialize(m_NetworkManager);
+            gameObject.AddComponent<StagePlayground>().Initialize(network);
             var world = gameObject.AddComponent<StageBuildWorld>();
             world.Initialize(network, palette);
             var tool = gameObject.AddComponent<StageBuilderTool>();

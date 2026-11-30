@@ -290,6 +290,9 @@ namespace CircusGame.Stage
                 return;
             }
 
+            // The grid works in stage metres; the stage can sit anywhere in the world (SB-10).
+            var hitPoint = StageGrid.ToLocal(hit.point);
+
             var definition = StagePartCatalog.Get(SelectedKind);
             var size = definition.SizeFor(Length);
             var step = GridStepUnits;
@@ -300,12 +303,12 @@ namespace CircusGame.Stage
             if (definition.Mount == StageMount.Hang)
             {
                 // Hang it under whatever part the crosshair is on, top or bottom, at the crosshair's spot.
-                var bottomY = hasHost ? host.Cell.y - size.y : Mathf.RoundToInt(hit.point.y * StageGrid.UnitsPerMeter) - size.y;
-                cell = new Vector3Int(StageGrid.SnapUnits(hit.point.x, step), bottomY, StageGrid.SnapUnits(hit.point.z, step));
+                var bottomY = hasHost ? host.Cell.y - size.y : Mathf.RoundToInt(hitPoint.y * StageGrid.UnitsPerMeter) - size.y;
+                cell = new Vector3Int(StageGrid.SnapUnits(hitPoint.x, step), bottomY, StageGrid.SnapUnits(hitPoint.z, step));
             }
             else if (hit.normal.y > 0.7f || !hasHost)
             {
-                var point = hit.point;
+                var point = hitPoint;
                 if (hit.normal.y <= 0.7f)
                 {
                     point += new Vector3(hit.normal.x, 0f, hit.normal.z).normalized * HalfDepthAlong(size, hit.normal);
@@ -316,7 +319,7 @@ namespace CircusGame.Stage
             else
             {
                 // Aiming at the side of a part: put the new one next to it, level with its bottom.
-                var point = hit.point + new Vector3(hit.normal.x, 0f, hit.normal.z).normalized * (HalfDepthAlong(size, hit.normal) + 0.01f);
+                var point = hitPoint + new Vector3(hit.normal.x, 0f, hit.normal.z).normalized * (HalfDepthAlong(size, hit.normal) + 0.01f);
                 cell = new Vector3Int(StageGrid.SnapUnits(point.x, step), host.Cell.y, StageGrid.SnapUnits(point.z, step));
             }
 
@@ -358,7 +361,7 @@ namespace CircusGame.Stage
             }
 
             m_Ghost.SetActive(true);
-            m_Ghost.transform.SetPositionAndRotation(Candidate.BottomCenterMeters, Quaternion.Euler(0f, Candidate.YawDegrees, 0f));
+            m_Ghost.transform.SetPositionAndRotation(Candidate.BottomCenterWorld, Candidate.WorldRotation);
         }
 
         void HideGhost()

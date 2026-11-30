@@ -36,6 +36,24 @@ namespace CircusGame.Stage
 
         public static Vector3 ToMeters(Vector3Int units) => new Vector3(units.x, units.y, units.z) * MetersPerUnit;
 
+        /// <summary>
+        /// World position of the stage's floor centre (grid cell 0, 0, 0). Zero in the stage builder test scene; the
+        /// show ring moves it to the ring (SB-10). The stage is never rotated, only moved.
+        /// </summary>
+        public static Vector3 Origin { get; set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Origin = Vector3.zero;
+
+        /// <summary>World position of a point given in grid units.</summary>
+        public static Vector3 ToWorld(Vector3Int units) => Origin + ToMeters(units);
+
+        /// <summary>A world position in stage metres (relative to <see cref="Origin"/>).</summary>
+        public static Vector3 ToLocal(Vector3 world) => world - Origin;
+
+        /// <summary>A stage-metre position back in the world.</summary>
+        public static Vector3 ToWorld(Vector3 stageMeters) => Origin + stageMeters;
+
         public static int NormalizeRotation(int steps) => ((steps % RotationSteps) + RotationSteps) % RotationSteps;
 
         /// <summary>

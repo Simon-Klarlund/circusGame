@@ -39,6 +39,13 @@ namespace CircusGame.Stage
 
         public GridBox Box => GridBox.ForPart(Cell, SizeUnits, Rotation);
 
+        /// <summary>Bottom centre in stage metres (relative to <see cref="StageGrid.Origin"/>).</summary>
         public Vector3 BottomCenterMeters => StageGrid.ToMeters(Cell);
+
+        /// <summary>Bottom centre in the world.</summary>
+        public Vector3 BottomCenterWorld => StageGrid.ToWorld(Cell);
+
+        /// <summary>The part's yaw as a rotation.</summary>
+        public Quaternion WorldRotation => Quaternion.Euler(0f, YawDegrees, 0f);
     }
 }

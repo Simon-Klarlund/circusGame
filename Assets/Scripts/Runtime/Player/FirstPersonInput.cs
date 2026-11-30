@@ -76,6 +76,8 @@ namespace CircusGame.Player
 
         public bool JumpPressed => m_Jump.WasPressedThisFrame();
 
+        public bool JumpHeld => m_Jump.IsPressed();
+
         public bool Sprinting => m_Sprint.IsPressed();
 
         public bool ToggleCursorPressed => m_ToggleCursor.WasPressedThisFrame();
