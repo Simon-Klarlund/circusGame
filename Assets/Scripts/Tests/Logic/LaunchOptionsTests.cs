@@ -39,6 +39,13 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void ParsesSkipIntro()
+        {
+            Assert.IsFalse(LaunchOptions.Parse(new[] { "Game.exe", "-host" }).SkipIntro);
+            Assert.IsTrue(LaunchOptions.Parse(new[] { "Game.exe", "-SkipIntro", "-host" }).SkipIntro);
+        }
+
+        [Test]
         public void NullArgumentsAreSafe()
         {
             Assert.IsFalse(LaunchOptions.Parse(null).Host);

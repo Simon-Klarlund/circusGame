@@ -58,6 +58,6 @@ crew kan vaske hele natten hver dag (ØK-4). Loftet mærkes først, når showet 
 
 ## Ikke med endnu
 
-Leverandørkassen (M3-6, sorte penge), bjørnens bøde (M3-5), kaution (Q39) og crew-niveauer (#60) har
-ingen priser endnu. Når de bygges, lægges deres tal i `BrailaEconomy`, og projektionen og testene
+Leverandørkassen (M3-6, sorte penge), bjørnens bøde (M3-5) og kaution (Q39) har
+ingen priser endnu. Crew-niveauer (#60) koster ingen penge, men XP (BR-1): et godt crew når niveau 3 omkring dag 4, et crew der kæmper omkring dag 7. Hele gælden er 20.000 lei (BR-3); kun første afdrag kan betales i Braila. Når de bygges, lægges deres tal i `BrailaEconomy`, og projektionen og testene
 udvides, så tempoet stadig passer.
