@@ -8,7 +8,27 @@ nok til sidst.
 Det er den første rigtige milepæl (K10). Den bygger oven på milepæl 1 (`docs/milestone-1.md`,
 PR #113): netværket, first-person spilleren og grå klods-scenen derfra genbruges.
 
-**Status:** spec. Der er ikke skrevet kode til milepæl 2 endnu.
+**Status:** testshowet er bygget i grå klodser (koden ligger i `Assets/Scripts/Runtime/Show/`).
+Det er en første spilbar udgave til playtest, ikke den færdige milepæl. Se "Sådan spiller du testshowet"
+nedenfor, og forenklingerne M2-T1 til M2-T8 i `docs/decision-tree.md`.
+
+### Sådan spiller du testshowet
+
+1. Start spillet, vær vært eller join som i milepæl 1.
+2. Foran manegen står to skilte: **OPTRÆDER** og **DOMMER**. Gå hen og tryk **E** for at vælge (højst 2
+   optrædende). Vælger du ingenting, bliver du optræder, hvis der er plads.
+3. Værten trykker **E** ved den røde **START SHOW**-knap.
+4. **Prep room** (45 sek): tag stigen (E ved stativet) og/eller cigaretterne (E ved bordet), og gå ud ad døren.
+5. **Nummeret:** følg teksten nederst og Stefans replikker:
+   stil stigen op i spotlightet (E) → hold stigen (hold E og mod-styr svajet med musen) → grib skægget (E)
+   → frit nummer oppe på toppen (Q: posér, mellemrum: hop, drej musen hurtigt i luften: flip)
+   → røgring (hold venstre klik, slip for at puste mod Stefan) → spring ned på bækkenslaget
+   (land ikke med blikket i gulvet) → buk med Q mod publikum.
+   Man klatrer op ad stigen ved at gå ind i den forfra med W.
+6. **Dommere:** scroll vælger tal, venstre klik løfter kortet, hold R drikker øl, højreklik kaster tomat eller
+   tom flaske, C klapper, B buher.
+7. Resultattavlen kommer frem bagefter. Værten trykker E for at gå tilbage til teltet. **F8** stopper showet,
+   og **H** viser en lille hype-måler.
 
 **Kilder:** scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7), beslutningstræet
 (`docs/decision-tree.md`, PR #2), handoverne og issues i milestone *M2 Første succesfulde show

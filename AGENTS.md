@@ -42,10 +42,10 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 ├── .gitattributes       line endings, Unity YAML merge, Git LFS rules
 ├── Assets/              all game content (committed)
 │   ├── Art/Materials/   Greybox.mat (URP Lit base material for grey-box geometry)
-│   ├── Prefabs/         NetworkPlayer.prefab (the networked first-person player)
+│   ├── Prefabs/         NetworkPlayer.prefab (networked first-person player), Truck.prefab (drivable truck)
 │   ├── Scenes/          Greybox.unity (milestone 1, first in build), SampleScene.unity (template)
 │   ├── Scripts/
-│   │   ├── Runtime/     CircusGame.Runtime assembly: Bootstrap/, DayNight/, Networking/, Player/, World/, UI/
+│   │   ├── Runtime/     CircusGame.Runtime assembly: Bootstrap/, DayNight/, Economy/, Networking/, Night/, Player/, Vehicles/, World/, UI/
 │   │   └── Tests/EditMode/  CircusGame.Tests.EditMode assembly
 │   ├── Settings/        URP pipeline assets, renderers, volume profiles
 │   ├── TutorialInfo/    template readme assets; safe to delete later
@@ -85,6 +85,23 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   each player can sleep (`SetAsleep`, Z or the button in the placeholder `DayNightHud`); when
   every connected player sleeps, the server jumps to the next morning. Other systems can listen to
   `DayNightCycle.Current.PhaseChanged`.
+- Character customization (`Assets/Scripts/Runtime/Character/`, namespace `CircusGame.Character`):
+  `CharacterAppearance` (8 sliders + 4 choices, packed) and `SicknessState` (AD3 effects, 4 bits each) are
+  plain data; `CharacterLook.Resolve` combines them into numbers for the grey-box `CharacterRig` (data and Resolve are EditMode
+  tested). `CharacterAppearanceNetwork` syncs looks with named messages (owner sends its look, the host relays
+  it and alone sets sickness via `SetSickness`) and adds a `CharacterAvatar` to every spawned player, which hides
+  the milestone 1 capsule. `WardrobeMenu` (O key) is the placeholder IMGUI wardrobe. Both are added by
+  `CharacterCustomizationInstaller` after the scene loads, not by `GameBootstrap`, to avoid merge conflicts.
+- `SharedWalletNetwork` (added by `GameBootstrap`, namespace `CircusGame.Economy`) holds the
+  crew's shared wallet (#82): dirty and clean lei. Only the server has a `SharedWallet`; it sends
+  the balance to clients as a named message, and clients have no way to change it. Game systems on
+  the host change money through `SharedWalletNetwork.Current.Wallet`. The rules are in
+  `SharedWallet` (EditMode tests); the placeholder `WalletHud` shows the balance bottom-right.
+- `Truck.prefab` = `NetworkObject` (`DontDestroyWithOwner` on) + `OwnerNetworkTransform` + `TruckController`
+  (`Assets/Scripts/Runtime/Vehicles/`). `TruckSpawner` (added by `GameBootstrap`) registers it and spawns one
+  truck on the server when a session starts. Hold E by the cab to drive or by the bed to ride (1 driver + 3 on
+  the bed); the server owns the seats (`TruckSeats`) and hands ownership of the truck to the driver.
+  Driving is the plain-C# `TruckDriveModel`; seated players are pinned with `FirstPersonPlayer.Sit`/`StandUp`.
 
 ## Design decisions
 

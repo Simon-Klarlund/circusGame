@@ -1,6 +1,10 @@
 using CircusGame.DayNight;
+using CircusGame.Economy;
 using CircusGame.Networking;
+using CircusGame.Night;
+using CircusGame.Show;
 using CircusGame.UI;
+using CircusGame.Vehicles;
 using CircusGame.World;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -9,8 +13,8 @@ using UnityEngine;
 namespace CircusGame.Bootstrap
 {
     /// <summary>
-    /// Entry point of the milestone 1 scene. Builds the grey-box level, creates the <see cref="NetworkManager"/>
-    /// with Unity Transport, and shows the host/join menu.
+    /// Entry point of the Greybox scene. Builds the grey-box level and the show ring (milestone 2), creates the
+    /// <see cref="NetworkManager"/> with Unity Transport, and shows the host/join menu.
     /// </summary>
     [DefaultExecutionOrder(-1000)]
     [DisallowMultipleComponent]
@@ -18,6 +22,9 @@ namespace CircusGame.Bootstrap
     {
         [Tooltip("Prefab with NetworkObject, OwnerNetworkTransform and FirstPersonPlayer.")]
         [SerializeField] GameObject m_PlayerPrefab;
+
+        [Tooltip("Prefab with NetworkObject, OwnerNetworkTransform and TruckController (Assets/Prefabs/Truck.prefab).")]
+        [SerializeField] GameObject m_TruckPrefab;
 
         [Tooltip("URP Lit material that the grey-box geometry is tinted from.")]
         [SerializeField] Material m_GreyboxMaterial;
@@ -38,17 +45,31 @@ namespace CircusGame.Bootstrap
             }
 
             GreyboxLevel.Build(m_GreyboxMaterial);
+            gameObject.AddComponent<ShowWorld>().Initialize(m_GreyboxMaterial);
             PlaceOverviewCamera();
 
             m_NetworkManager = CreateNetworkManager(m_PlayerPrefab);
             m_Session = new SessionService(m_NetworkManager, NetworkDefaults.MaxPlayers, GreyboxLevel.SpawnCenter);
             m_Session.Changed += OnSessionChanged;
 
+            if (m_TruckPrefab != null)
+            {
+                gameObject.AddComponent<TruckSpawner>().Initialize(m_NetworkManager, m_TruckPrefab, GreyboxLevel.TruckPosition, GreyboxLevel.TruckRotation);
+            }
+            else
+            {
+                Debug.LogWarning($"{nameof(GameBootstrap)} has no truck prefab, so there is no truck to drive.", this);
+            }
+
             m_Menu = gameObject.AddComponent<ConnectionMenu>();
             m_Menu.Initialize(m_Session, m_DefaultPort);
 
             gameObject.AddComponent<DayNightCycle>().Initialize(m_NetworkManager);
             gameObject.AddComponent<DayNightHud>();
+
+            gameObject.AddComponent<SharedWalletNetwork>().Initialize(m_NetworkManager);
+            gameObject.AddComponent<WalletHud>();
+            NightFactoryInstaller.Install(gameObject, m_NetworkManager, m_GreyboxMaterial);
         }
 
         void Start()

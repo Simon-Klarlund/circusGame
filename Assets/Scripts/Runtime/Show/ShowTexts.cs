@@ -1,0 +1,76 @@
+namespace CircusGame.Show
+{
+    /// <summary>Danish player-facing names for tricks, fails and phases.</summary>
+    public static class ShowTexts
+    {
+        public static string Trick(TrickType trick)
+        {
+            switch (trick)
+            {
+                case TrickType.LadderPlaced: return "Stigen stillet op";
+                case TrickType.HoldSteady: return "Holdt stigen";
+                case TrickType.GrabBeard: return "Greb skægget";
+                case TrickType.Pose: return "Posering på toppen";
+                case TrickType.JumpFromLadder: return "Hop fra stigen";
+                case TrickType.Flip: return "Flip";
+                case TrickType.Landing: return "Landing på benene";
+                case TrickType.SmokeRing: return "Røgring";
+                case TrickType.Bow: return "Buk";
+                default: return trick.ToString();
+            }
+        }
+
+        public static string Fail(FailType fail)
+        {
+            switch (fail)
+            {
+                case FailType.LadderFell: return "Stigen væltede";
+                case FailType.FellDown: return "Faldt ned";
+                case FailType.LandedBadly: return "Landede på hovedet";
+                case FailType.Coughed: return "Hostede midt i røgringen";
+                case FailType.MissedBeard: return "Missede skægget";
+                case FailType.BowedWrong: return "Bukkede med numsen mod publikum";
+                case FailType.HitByProp: return "Ramt af en dommer";
+                case FailType.LadderNotPlaced: return "Stigen kom aldrig op";
+                default: return fail.ToString();
+            }
+        }
+
+        public static string FailVerb(FailType fail)
+        {
+            switch (fail)
+            {
+                case FailType.FellDown: return "faldt ned!";
+                case FailType.LandedBadly: return "landede på hovedet!";
+                case FailType.Coughed: return "hostede midt i røgringen!";
+                case FailType.MissedBeard: return "missede skægget!";
+                case FailType.BowedWrong: return "bukkede med numsen mod publikum!";
+                default: return Fail(fail).ToLowerInvariant() + "!";
+            }
+        }
+
+        public static string Phase(ShowPhase phase)
+        {
+            switch (phase)
+            {
+                case ShowPhase.Lobby: return "Teltet";
+                case ShowPhase.PrepRoom: return "Prep room";
+                case ShowPhase.Entre: return "Entré";
+                case ShowPhase.Act: return "Nummeret";
+                case ShowPhase.Finale: return "Finale";
+                case ShowPhase.Results: return "Resultat";
+                default: return phase.ToString();
+            }
+        }
+
+        public static string Role(PerformerRole role)
+        {
+            switch (role)
+            {
+                case PerformerRole.Performer: return "Optræder";
+                case PerformerRole.Judge: return "Dommer";
+                default: return "Tilskuer";
+            }
+        }
+    }
+}
