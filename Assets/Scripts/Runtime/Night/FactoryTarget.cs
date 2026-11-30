@@ -24,5 +24,11 @@ namespace CircusGame.Night
         CherryJar = 5,
         ChiliJar = 6,
         WizardDustJar = 7,
+
+        /// <summary>The rolling table: put a blend on it, then roll cigarettes from it (#30).</summary>
+        RollingTable = 8,
+
+        /// <summary>Collects cigarettes of one blend into packs of 10 (#30).</summary>
+        PackHolder = 9,
     }
 }

@@ -15,6 +15,7 @@ namespace CircusGame.Night
             BackRoomLevel.Build(greyboxMaterial);
             host.AddComponent<BackRoomNetwork>().Initialize(networkManager);
             host.AddComponent<FactoryInteractor>();
+            host.AddComponent<RollingMinigame>();
             host.AddComponent<HeldItemView>().Initialize(greyboxMaterial);
             host.AddComponent<WorkbenchItemView>().Initialize(greyboxMaterial);
             host.AddComponent<BackRoomHud>();
