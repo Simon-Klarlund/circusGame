@@ -19,7 +19,8 @@ med Stefan Lazar* (#12 til #18, #57, #69, #87 til #90, #99, #100).
 - Det, der er **besluttet**, har en kilde i parentes, fx (K4) eller (Q27).
 - Alt mærket **[gæt]** er Claudes forslag. Det er ikke besluttet og må gerne rettes.
   Tal (sekunder, point, procenter) er altid gæt og ligger i data, så de kan tunes uden kode.
-- De åbne spørgsmål til sidst er nummereret med en anbefaling. "Ja" betyder enig.
+- Peters svar på spørgsmålene M2-1 til M2-8 (30. nov. 2026) står i afsnit 11 og er skrevet ind i
+  teksten med kilden, fx (M2-3).
 
 ## 1. Det, vi skal kunne mærke
 
@@ -46,7 +47,7 @@ Søjlerne fra scope-siden, oversat til hvad en playtest skal vise:
 | Publikum som reagerende NPC'er med lyd | Blandinger og deres effekter på scenen (milepæl 4, Koblingen) |
 | Score: publikum altid, vennerne som dommere i co-op (K4, Q27) | Penge der kan bruges, ry pr. by, hvidvask (milepæl 3 og 4) |
 | Resultattavle efter showet | Natskiftet, salg, lommetyveri, politibjørnen |
-| Solo og co-op med 2 til 4 spillere | Ansigtsmaling og omklædning i prep room (se spørgsmål M2-6) |
+| Solo og co-op med 2 til 4 spillere | Ansigtsmaling og omklædning i prep room (M2-6: vi venter) |
 | EditMode-tests af hype og score | Customization, hænder med gule fingre (#69 er art, ikke kode her) |
 
 ## 3. Showets forløb
@@ -68,10 +69,11 @@ Telt (lobby)  →  Prep room  →  Entré  →  Nummeret (beats)  →  Finale og
 
 Showet kan altid stoppes af værten (fx hvis nogen går ud), og så kommer alle tilbage til teltet.
 
-## 4. Stefans nummer: "Skæg og stige" [gæt]
+## 4. Stefans nummer: "Skæg og stige" (M2-1)
 
-Selve nummeret er Claudes forslag. Det er bygget, så det kun kræver stigen, valgfrie
-cigaretter og ting, man kan lave i grå klodser.
+Nummeret er Claudes forslag, og Peter har sagt "ja, vi prøver" (M2-1). Det er bygget, så det
+kun kræver stigen, valgfrie cigaretter og ting, man kan lave i grå klodser. Detaljerne i
+beats og tal er stadig [gæt] og justeres efter playtest.
 
 **Idéen:** Stefan Lazar er en stolt og streng artist. Hun klatrer op ad stigen, som spilleren
 holder, fletter sit skæg til et reb og hejser spilleren op til sig. Deroppe laver spilleren sine
@@ -108,14 +110,14 @@ Spilleren skal vide, hvornår et beat starter, uden en tekst på skærmen:
 - **Trommehvirvel** starter et beat, **bækkenslag** markerer "nu".
 - **Spotlightet** flytter sig dertil, hvor det næste beat sker.
 - **Stefan** peger og råber en kort replik på et opdigtet rumænsk-agtigt sprog.
-- En lille tekst nederst på skærmen (fx "Hold stigen!") kan slås til som hjælp. Den er slået til
-  som standard i milepæl 2, fordi spillerne ikke kender nummeret endnu [gæt].
+- En lille tekst nederst på skærmen (fx "Hold stigen!") er slået til som standard i milepæl 2,
+  fordi spillerne ikke kender nummeret endnu (M2-7). Den kan slås fra senere.
 
 ### Co-op: to på scenen
 
 Med to optrædende deler de beats: den ene holder stigen (beat 2), den anden bliver hejst op
 (beat 3 til 6). Bagefter kan de bytte. Med 3 eller 4 spillere er der stadig højst 2
-optrædende [gæt], og resten er dommere. Det holder nummeret overskueligt og giver altid
+optrædende (M2-4), og resten er dommere. Det holder nummeret overskueligt og giver altid
 nogen at optræde for.
 
 ## 5. Tricks
@@ -159,11 +161,12 @@ Publikum har en fælles **hype** fra 0 til 100, som serveren regner ud. Den star
 | Ingenting sker i 5 sek | −1 pr. sek |
 | Røgring i salen | +5 ekstra, fordi publikum elsker røgen (K6: topkvalitet gør dem glade, her uden blandinger) |
 
-**Succesfuldt show:** hype er mindst **60** ved finalen [gæt]. Under 60 er showet stadig
+**Succesfuldt show:** slutscoren er mindst **67** (M2-3). Solo er slutscoren publikums hype ved
+finalen. I co-op justerer dommerne den en lille smule (se nedenfor). Under 67 er showet stadig
 gennemført, men publikum går skuffede hjem, og der flyver tomater.
 
-**Publikumsstjerner (1 til 5):** ud fra hype ved finalen (0–19, 20–39, 40–59, 60–79, 80–100)
-[gæt]. Det er de stjerner, der senere bliver til ry i byen.
+**Publikumsstjerner (1 til 5):** ud fra slutscoren (0–19, 20–39, 40–66, 67–84, 85–100)
+[gæt]. 4 og 5 stjerner er altså et succesfuldt show. Det er de stjerner, der senere bliver til ry i byen.
 
 ### Vennerne dømmer i co-op (K4, Q27)
 
@@ -174,10 +177,28 @@ gennemført, men publikum går skuffede hjem, og der flyver tomater.
   klik for at holde det op). De kan løfte det under nummeret så tit de vil, og det sidste tal
   tæller.
 - Dommere har også en **klap**- og en **buh**-knap. De giver en lille effekt på publikums hype
-  (+1 / −1, højst én gang pr. 3 sek) [gæt]. Så kan vennerne drille, uden at de kan ødelægge
-  showet.
-- **Dommerne afgør ikke, om showet er succesfuldt.** Det gør publikum. Dommernes tal er til
-  ære, grin og clips [gæt]. Hvor meget dommerne skal vægte, er åbent (K4), se spørgsmål M2-2.
+  (+1 / −1, højst én gang pr. 3 sek) [gæt].
+- **Dommerne vægter en lille smule (M2-2).** Gennemsnittet af dommernes kort flytter slutscoren
+  højst 5 point op eller ned: kort 1 giver −5, kort 5,5 giver 0, kort 10 giver +5 [gæt]. Publikum
+  bærer stadig det meste, men gode dommerkort kan løfte et show over 67, og sure dommere kan
+  trække det under.
+
+### Dommerne drikker øl og kaster ting (M2-8 og Peters tilføjelse)
+
+Dommerbordet er også et værtshusbord. Det er herfra, vennerne driller dem på scenen.
+
+- **Øl:** Der står øl på dommerbordet, og en dommer kan drikke (hold venstre klik med øllen i
+  hånden). Hver drukket øl giver en **tom ølflaske** i hånden [gæt]. Efter et par øl svajer
+  kameraet og sigtet lidt, så kastene bliver mere tilfældige (komiske konsekvenser, K13) [gæt].
+- **Tomater:** Hver dommer har en lille kurv med 3 tomater pr. show [gæt].
+- **Kast:** Højreklik kaster en tomat eller en tom flaske mod scenen. En tomat giver en splat på
+  skærmen hos den, der bliver ramt. En flaske giver et "klonk" og et lille vip i balancen, og
+  står man på stigen, kan den få stigen til at svaje [gæt]. Flasker splintrer ikke og giver ingen
+  skade. Det er slapstick, ikke vold.
+- **Publikum reagerer:** Rammer en dommer en optrædende, griner publikum. Det tæller som et
+  fail-øjeblik efter de normale regler: første store fail giver hype, de næste koster [gæt].
+- **Grænser [gæt]:** højst ét kast pr. 3 sek pr. dommer, og en flaske kan først kastes, når øllen
+  er drukket. Så kan vennerne drille og lave clips uden at kunne spamme showet i stykker.
 
 ### Resultattavlen
 
@@ -185,7 +206,8 @@ Efter finalen viser tavlen backstage:
 
 - **Succesfuldt show!** eller **Publikum gik hjem**
 - Publikum: ★★★☆☆
-- Dommere: hvert tal for sig og gennemsnittet (kun i co-op)
+- Dommere: hvert tal for sig, gennemsnittet og hvor meget det flyttede scoren (kun i co-op)
+- Antal øl drukket og ting kastet pr. dommer, til grin [gæt]
 - **Aftenens trick** (flest hype-point) og **Aftenens fail** (det første store fail)
 - Billetsalg: et tal i lei, som kun vises [gæt]. Penge, der kan bruges, kommer i milepæl 3 og 4.
 
@@ -198,16 +220,16 @@ vigtigste feedback. Der er ingen hype-bjælke på skærmen.
 |---|---|---|
 | 0–19 | Sidder stille, nogle rejser sig og går. Tomater flyver. | Buh, piften, tavshed |
 | 20–39 | Sidder og vipper lidt. | Mumlen, spredt klap |
-| 40–59 | Klapper. | Klapsalve |
-| 60–79 | Armene i vejret, hopper på bænken. | Jubel |
-| 80–100 | Står op. Hatte og blomster flyver ind i manegen. | Brøl, stående ovationer |
+| 40–66 | Klapper. | Klapsalve |
+| 67–84 | Armene i vejret, hopper på bænken. | Jubel |
+| 85–100 | Står op. Hatte og blomster flyver ind i manegen. | Brøl, stående ovationer |
 
 Hændelser giver korte reaktioner oven i niveauet:
 
 - **Gisp**, når stigen svajer, eller nogen står øverst.
 - **Grin**, ved et fail.
 - **"Uuuh!"**, ved et flip eller et stort hop.
-- **Tomat**, ved buh fra en dommer eller lav hype. En tomat, der rammer spilleren, giver en
+- **Tomat**, ved lav hype, og når en dommer kaster. En tomat, der rammer spilleren, giver en
   splat på skærmen i 2 sek.
 
 Valgfrit i indstillinger: en lille hype-måler for dem, der ikke kan høre lyden (tilgængelighed)
@@ -249,20 +271,22 @@ Bygger på koden fra milepæl 1 (`SessionService`, `FirstPersonPlayer`, `OwnerNe
 | `CigarettePack` | NetworkBehaviour | Tænd, inhalér, pust røgring (simpelt partikelsystem) |
 | `StefanController` | NetworkBehaviour | Stefans bevægelse og replikker pr. beat. Kapsel med en skægklods |
 | `PrepRoom` | MonoBehaviour | Toolstativ, dør til scenen, nedtælling |
-| `JudgeSeat` | NetworkBehaviour | Pointkort, klap og buh |
+| `JudgeSeat` | NetworkBehaviour | Pointkort, klap og buh, øl og antal tomater |
+| `Throwable` | NetworkBehaviour | Tomat og tom ølflaske: kast, ramt-effekt, fjernes efter kort tid |
 | `AudienceCrowd` | MonoBehaviour | Animerer kapslerne og spiller lyde ud fra hype og hændelser |
 | `ResultBoard` | MonoBehaviour | Tavlen backstage |
 
 ### Scenen
 
-Udvid `Greybox.unity` (eller lav en `Show.unity` ved siden af, se spørgsmål M2-5) med:
-manege med spotlight, publikumsbænke, dommerbord til 3, to prep rooms bag scenen med døre ud
+Showet bygges i `Greybox.unity` fra milepæl 1. En særskilt show-scene venter til milepæl 5
+(Braila-demoen) (M2-5, se læsningen i afsnit 11). Udvid `Greybox.unity` med:
+manege med spotlight, publikumsbænke, dommerbord til 3 med øl og tomatkurve, to prep rooms bag scenen med døre ud
 til manegen, en tavle backstage og en "Start show"-knap.
 
 ### Tests
 
 - **EditMode:** `HypeModel` (timing, variation, fail-regler, at hype holder sig mellem 0 og 100),
-  `ScoreCalculator` (stjernegrænser, succes ved 60, dommer-gennemsnit, solo uden dommere),
+  `ScoreCalculator` (stjernegrænser, succes ved 67, dommernes ±5, solo uden dommere),
   `ActDefinition` (beats i rækkefølge, springer røgring over uden cigaretter, kort udgave uden
   stige).
 - **Manuelt med 2 spillere:** tjeklisten i afsnit 10.
@@ -284,9 +308,9 @@ Byg det sjove først, så det kan testes tidligt:
 3. **Publikum.** Kapsler og lyde, der følger hype. Den midlertidige tekst fjernes.
 4. **Stefan og beats.** `ShowDirector`, `ActDefinition` og Stefans nummer.
 5. **Prep room og roller.** Rum, toolstativ, cigaretpakke og røgring, valg af rolle.
-6. **Dommere og resultattavle.** `JudgeSeat`, `ScoreCalculator` og tavlen.
-7. **Kan-opgaver**, hvis der er tid: replay udefra efter nummeret, ansigtsmaling i prep room,
-   flere replikker til Stefan.
+6. **Dommere og resultattavle.** `JudgeSeat`, øl, tomater og flasker, `ScoreCalculator` og tavlen.
+7. **Kan-opgaver**, hvis der er tid: replay udefra efter nummeret og flere replikker til Stefan.
+   Ansigtsmaling og omklædning venter (M2-6).
 
 ## 10. Færdig når
 
@@ -296,27 +320,29 @@ Byg det sjove først, så det kan testes tidligt:
 - [ ] Co-op med 3 til 4: højst 2 optrædende, resten kan dømme eller se på.
 - [ ] Glemmer man stigen eller cigaretterne, kan nummeret stadig gennemføres i den korte udgave.
 - [ ] Publikum reagerer synligt og hørbart på tricks og fails, uden en hype-bjælke.
-- [ ] Et show kan blive succesfuldt (hype mindst 60) og kan mislykkes, og tavlen viser hvilket.
-- [ ] Dommerne kan løfte pointkort, og tallene står på tavlen. Solo har ingen dommere.
+- [ ] Et show kan blive succesfuldt (slutscore mindst 67) og kan mislykkes, og tavlen viser hvilket.
+- [ ] Dommerne kan løfte pointkort, og tallene flytter slutscoren højst ±5. Solo har ingen dommere.
+- [ ] Dommerne kan drikke øl og kaste tomater og tomme flasker, og publikum griner, når de rammer.
 - [ ] Hvis en spiller forlader spillet midt i showet, går showet ikke i stå (værten kan stoppe
       det, og resten kommer tilbage til teltet).
 - [ ] EditMode-tests af `HypeModel`, `ScoreCalculator` og `ActDefinition` er grønne i CI.
 - [ ] Playtest med 2 spillere: showet spillet mindst to gange, og I har grinet mindst én gang.
 
-## 11. Åbne spørgsmål
+## 11. Beslutninger (M2-1 til M2-8)
 
-Nummereret med en anbefaling. "Ja" betyder enig i anbefalingen.
+Peters svar 30. nov. 2026.
 
-| # | Spørgsmål | Anbefaling |
+| # | Spørgsmål | Svar |
 |---|---|---|
-| M2-1 | Er "Skæg og stige" (Stefan holder ikke stigen, hun klatrer op og hejser spilleren med skægget) det rigtige første nummer? | Ja, fordi det kun kræver stigen og gør Stefan til stjernen, mens spilleren står for fails. |
-| M2-2 | Hvor meget skal dommerne vægte? | Dommerne afgør ikke succes i milepæl 2. Deres tal står på tavlen til ære og grin. Vægt kan tilføjes senere, når der er en økonomi. |
-| M2-3 | Hvornår er et show "succesfuldt"? | Hype mindst 60 ved finalen, så det er nemt at forstå og tune. |
-| M2-4 | Højst 2 optrædende ad gangen? | Ja, resten dømmer eller ser på. Det passer til "to og to på scenen" (K4). |
-| M2-5 | Ny scene `Show.unity` eller udvide `Greybox.unity`? | Udvid `Greybox.unity` i milepæl 2, så man går fra telt til show uden scene-skift. Scene management kan komme senere. |
-| M2-6 | Skal ansigtsmaling og omklædning (Q29) med i milepæl 2? | Nej, de er kan-opgaver. Demoen får dem, men de gør ikke showet sjovere at teste nu. |
-| M2-7 | Skal der være en lille hjælpetekst ("Hold stigen!") som standard? | Ja i milepæl 2, slået fra senere, når publikum og lyd selv kan bære det. |
-| M2-8 | Skal dommere kunne kaste tomater? | Nej, kun klap og buh (der kan få publikum til at kaste). Det holder drilleriet sjovt uden at ødelægge showet. |
+| M2-1 | Er "Skæg og stige" det første nummer? | **Ja, vi prøver.** |
+| M2-2 | Hvor meget skal dommerne vægte? | **En lille smule.** Claudes læsning: dommernes gennemsnit flytter slutscoren højst ±5 point [gæt]. |
+| M2-3 | Hvornår er et show succesfuldt? | **Slutscore mindst 67.** |
+| M2-4 | Højst 2 optrædende ad gangen? | **Ja.** |
+| M2-5 | Ny scene eller udvide `Greybox.unity`? | **"Det skal først bygges til 5'eren."** Claudes læsning: en særskilt show-scene bygges først i milepæl 5 (Braila-demoen). Indtil da ligger showet i `Greybox.unity`. |
+| M2-6 | Ansigtsmaling og omklædning i milepæl 2? | **Nej, vi venter.** |
+| M2-7 | Hjælpetekst ("Hold stigen!") som standard? | **Ja.** |
+| M2-8 | Skal dommerne kunne kaste tomater? | **Ja, og tomme ølflasker.** |
+| Tilføjelse | Dommerne og øl | **Dommerne skal kunne drikke øl.** En drukket øl giver en tom flaske at kaste (afsnit 6). |
 
 ## 12. Hvad milepæl 3 og 4 bygger videre på
 
