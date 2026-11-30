@@ -284,6 +284,16 @@ namespace CircusGame.Show
             m_RateLimits.Clear();
         }
 
+        static bool AllJailed()
+        {
+            foreach (var participant in ShowParticipant.All)
+            {
+                if (!CircusGame.Police.PoliceJail.IsJailed(participant.OwnerClientId)) { return false; }
+            }
+
+            return true;
+        }
+
         void StartShow()
         {
             ResetShowState();
@@ -299,6 +309,9 @@ namespace CircusGame.Show
             var roles = ShowRules.AssignStartRoles(current, k_MaxPerformers);
             for (var i = 0; i < roles.Length; i++)
             {
+                // PB-6: someone in the police cell is not in the show (M4-9).
+                if (CircusGame.Police.PoliceJail.IsJailed(all[i].OwnerClientId)) { roles[i] = PerformerRole.None; }
+
                 if (all[i].Role != roles[i])
                 {
                     all[i].SetRoleServer(roles[i]);
@@ -971,6 +984,8 @@ namespace CircusGame.Show
             switch (interaction)
             {
                 case ShowInteraction.StartShow:
+                    if (AllJailed()) { AnnounceRpc("Alle sidder i fængsel. Der er intet show i dag."); break; }
+
                     var rider = SeatedParticipant();
                     if (rider != null)
                     {
@@ -988,6 +1003,8 @@ namespace CircusGame.Show
                 case ShowInteraction.ChoosePerformer:
                 case ShowInteraction.ChooseJudge:
                 {
+                    if (CircusGame.Police.PoliceJail.IsJailed(sender.OwnerClientId)) { AnnounceRpc($"{sender.DisplayName} sidder i fængsel og kan ikke være med i showet."); break; }
+
                     var wanted = interaction == ShowInteraction.ChoosePerformer ? PerformerRole.Performer : PerformerRole.Judge;
                     var role = ShowRules.ToggleRole(sender.Role, wanted, CountRole(PerformerRole.Performer), out var full, k_MaxPerformers);
                     if (full)

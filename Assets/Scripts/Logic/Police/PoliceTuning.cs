@@ -1,0 +1,69 @@
+namespace CircusGame.Police
+{
+    /// <summary>
+    /// Every number of the police bear (#52), the jail night (#53) and bail (#54) in one place, so playtests can retune
+    /// them without hunting through the code. All values are guesses (decision-tree PB-1 and following). Distances are
+    /// in metres on the ground plane, speeds in m/s, money in lei.
+    /// </summary>
+    public static class PoliceTuning
+    {
+        /// <summary>How far the bear sees a player on foot who carries illegal goods.</summary>
+        public const float SightRange = 14f;
+
+        /// <summary>The bear's walking pace on patrol. Players walk 4 m/s.</summary>
+        public const float PatrolSpeed = 3f;
+
+        /// <summary>Chase pace: faster than walking (4) but slower than a sprint (6.5), so running away works.</summary>
+        public const float ChaseSpeed = 6f;
+
+        /// <summary>Within this distance the bear has caught its target.</summary>
+        public const float CatchDistance = 1.5f;
+
+        /// <summary>Further away than this and the bear loses the player and gives up.</summary>
+        public const float GiveUpDistance = 30f;
+
+        /// <summary>The longest a chase lasts (milestone 3 spec: 15 s).</summary>
+        public const float ChaseSeconds = 15f;
+
+        /// <summary>After giving up, the bear ignores everyone for this long so it doesn't re-notice at once.</summary>
+        public const float CooldownSeconds = 3f;
+
+        /// <summary>The bear is close enough to a patrol point when it is within this distance.</summary>
+        public const float WaypointReachedDistance = 0.4f;
+
+        /// <summary>Share of the shared wallet's dirty money taken as a fine when someone is caught (M3-5: 20 %).</summary>
+        public const int FinePercent = 20;
+
+        /// <summary>
+        /// A caught player is released at this point of the next day's day phase (M4-9: noon, 0.5 of a 20 minute day
+        /// is 10 minutes in).
+        /// </summary>
+        public const double ReleaseDayProgress = 0.5;
+
+        /// <summary>What a friend pays, in dirty lei from the shared wallet, to let a caught player out early (Q39).</summary>
+        public const long BailPrice = 100;
+
+        /// <summary>
+        /// The tent yard, where the bear can't see anyone: the big top, the prep room, the back room and the spawn
+        /// area. A rectangle on the ground plane (x and z in metres).
+        /// </summary>
+        public const float YardMinX = -20f;
+        public const float YardMaxX = 20f;
+        public const float YardMinZ = -14f;
+        public const float YardMaxZ = 30f;
+
+        /// <summary>
+        /// The bear's patrol route through the streets around the yard, as a closed loop: along the south street past
+        /// the drop-off points, up the east street and back, then up the west street. It never crosses the tent yard.
+        /// </summary>
+        public static readonly PlanePoint[] PatrolRoute =
+        {
+            new PlanePoint(-24f, -24f),
+            new PlanePoint(24f, -24f),
+            new PlanePoint(24f, 18f),
+            new PlanePoint(24f, -24f),
+            new PlanePoint(-24f, -24f),
+            new PlanePoint(-24f, 18f),
+        };
+    }
+}
