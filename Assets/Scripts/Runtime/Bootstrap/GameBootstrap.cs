@@ -1,5 +1,6 @@
 using CircusGame.Networking;
 using CircusGame.UI;
+using CircusGame.Vehicles;
 using CircusGame.World;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -17,6 +18,9 @@ namespace CircusGame.Bootstrap
     {
         [Tooltip("Prefab with NetworkObject, OwnerNetworkTransform and FirstPersonPlayer.")]
         [SerializeField] GameObject m_PlayerPrefab;
+
+        [Tooltip("Prefab with NetworkObject, OwnerNetworkTransform and TruckController (Assets/Prefabs/Truck.prefab).")]
+        [SerializeField] GameObject m_TruckPrefab;
 
         [Tooltip("URP Lit material that the grey-box geometry is tinted from.")]
         [SerializeField] Material m_GreyboxMaterial;
@@ -42,6 +46,15 @@ namespace CircusGame.Bootstrap
             m_NetworkManager = CreateNetworkManager(m_PlayerPrefab);
             m_Session = new SessionService(m_NetworkManager, NetworkDefaults.MaxPlayers, GreyboxLevel.SpawnCenter);
             m_Session.Changed += OnSessionChanged;
+
+            if (m_TruckPrefab != null)
+            {
+                gameObject.AddComponent<TruckSpawner>().Initialize(m_NetworkManager, m_TruckPrefab, GreyboxLevel.TruckPosition, GreyboxLevel.TruckRotation);
+            }
+            else
+            {
+                Debug.LogWarning($"{nameof(GameBootstrap)} has no truck prefab, so there is no truck to drive.", this);
+            }
 
             m_Menu = gameObject.AddComponent<ConnectionMenu>();
             m_Menu.Initialize(m_Session, m_DefaultPort);

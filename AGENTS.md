@@ -42,10 +42,10 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 ├── .gitattributes       line endings, Unity YAML merge, Git LFS rules
 ├── Assets/              all game content (committed)
 │   ├── Art/Materials/   Greybox.mat (URP Lit base material for grey-box geometry)
-│   ├── Prefabs/         NetworkPlayer.prefab (the networked first-person player)
+│   ├── Prefabs/         NetworkPlayer.prefab (networked first-person player), Truck.prefab (drivable truck)
 │   ├── Scenes/          Greybox.unity (milestone 1, first in build), SampleScene.unity (template)
 │   ├── Scripts/
-│   │   ├── Runtime/     CircusGame.Runtime assembly: Bootstrap/, Networking/, Player/, World/, UI/
+│   │   ├── Runtime/     CircusGame.Runtime assembly: Bootstrap/, Networking/, Player/, Vehicles/, World/, UI/
 │   │   └── Tests/EditMode/  CircusGame.Tests.EditMode assembly
 │   ├── Settings/        URP pipeline assets, renderers, volume profiles
 │   ├── TutorialInfo/    template readme assets; safe to delete later
@@ -78,6 +78,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   position + yaw) + `FirstPersonPlayer` (CharacterController movement, camera, body). Input
   comes from the project-wide actions in `InputSystem_Actions.inputactions`.
 - Command-line switches for testing: `-host`, `-join <ip[:port]>`, `-port <n>`.
+- `Truck.prefab` = `NetworkObject` (`DontDestroyWithOwner` on) + `OwnerNetworkTransform` + `TruckController`
+  (`Assets/Scripts/Runtime/Vehicles/`). `TruckSpawner` (added by `GameBootstrap`) registers it and spawns one
+  truck on the server when a session starts. Hold E by the cab to drive or by the bed to ride (1 driver + 3 on
+  the bed); the server owns the seats (`TruckSeats`) and hands ownership of the truck to the driver.
+  Driving is the plain-C# `TruckDriveModel`; seated players are pinned with `FirstPersonPlayer.Sit`/`StandUp`.
 
 ## Design decisions
 
