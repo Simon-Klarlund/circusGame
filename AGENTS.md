@@ -134,6 +134,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `TruckController.Levels`; the shop calls `TruckController.TryLevelUp()`. Level 2 grows the crate (12/16),
   raises top speed by 25 % and repaints the truck. Every machine reads `TruckController.Level` and
   `CanLeaveBraila` (Q36).
+- Braila progress (#5, #6, #60, `CircusGame.Progress`/`CircusGame.Economy`): the engine-free rules are `TobaccoDebt` (debt,
+  instalments paid with clean money), `CrewLevels` (shared crew XP, level 1–3, BR-1) and `LeaveTownRequirement` (truck 2, crew 3,
+  first payment, each checked separately, Danish lines), tested in `BrailaProgressTests`. `BrailaProgressNetwork` (added by
+  `BrailaProgressInstaller`) holds them on the server, gives crew XP for finished shows (`ShowDirector.LastResults`) and nights
+  with sales, and syncs with named messages (`CircusGame.Progress.State`, `PayRequest`, `PayResult`). The phone has a second
+  page, `PhoneProgressPage` ("Gæld og afrejse"), with the pay button and the three requirements; the host's "Forlad Braila"
+  shows `DemoEndScreen` to everyone. Numbers: `BrailaEconomy.TotalDebtLei`/`FirstDebtPaymentLei` and the constants in `CrewLevels`.
 
 ## Design decisions
 

@@ -15,6 +15,9 @@ namespace CircusGame.UI
         public static bool PhoneOpen { get; set; }
         public static bool WardrobeOpen { get; set; }
 
+        /// <summary>True while the demo-end screen is up (#6).</summary>
+        public static bool DemoEndOpen { get; set; }
+
         static int s_LastCloseFrame = -1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -22,6 +25,7 @@ namespace CircusGame.UI
         {
             PhoneOpen = false;
             WardrobeOpen = false;
+            DemoEndOpen = false;
             s_LastCloseFrame = -1;
         }
 
@@ -47,7 +51,7 @@ namespace CircusGame.UI
         public static bool RollingActive => RollingMinigame.Current != null && RollingMinigame.Current.IsActive;
 
         /// <summary>True while any panel that needs a free mouse is open.</summary>
-        public static bool AnyOpen => PhoneOpen || WardrobeOpen || RollingActive;
+        public static bool AnyOpen => PhoneOpen || WardrobeOpen || DemoEndOpen || RollingActive;
 
         /// <summary>Locks the mouse for first-person play unless another panel still needs it or there is no player.</summary>
         public static void RelockCursor()
