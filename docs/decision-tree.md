@@ -71,7 +71,9 @@ flowchart TD
     B6 --> K13["K13 Realistisk rygning, komiske følger"]:::d
     B6 --> T1["Unity + Netcode for GameObjects, direkte IP"]:::d
     B6 --> T2["Unity 6.6 (6000.6.11f1), som repoet kører"]:::d
-    B6 --> AD1["AD1 Art direction: A Braila i støv anbefalet"]:::o
+    B6 --> AD1["AD1 Art direction: A Braila i støv + plakat-2D fra C"]:::d
+    B6 --> AD2["AD2 Egen palet og lys per by"]:::d
+    B6 --> AD3["AD3 Komiske sygdomsfølger, fx grøn i hovedet"]:::d
     B6 --> M1["Milepæl 1: 2 spillere over LAN, grå klodser, Netcode installeres"]:::demo
 
     B7 --> MS0["Rækkefølge: M1 Skelet, M2 Første show, M3 Første nat, M4 Koblingen, M5 Braila-demoen, M6 Efter demoen"]:::d
@@ -174,9 +176,10 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | K13 | Realistisk rygning med komiske konsekvenser. | Besluttet | – |
 | Teknik | Unity med Netcode for GameObjects, direkte IP nu, Steam senere. | Besluttet | – |
 | Teknik | Unity 6.6 (6000.6.11f1), som repoet og CI kører. Ikke 6.3 LTS. | Besluttet | – |
-| AD1 | Hvilken art direction inden for K12. Tre retninger: A "Braila i støv" (malerisk low-poly), B "Gummi og ler" (blød karikatur), C "Cirkusplakat". Anbefaling: A med karikerede hænder fra B og alt 2D i plakatstil fra C. Se `docs/art-direction.md` og https://claude.ai/artifact/9dYq8TQp9xP8nr8aS1ib8Y. Spillet forbliver grey-box til looperne er sjove; stilen skal være klar til M5. | Åben | Demo |
-| AD2 | Skal hver by have sin egen palet og sit eget lys? Anbefaling: ja. | Åben | Senere |
-| AD3 | Hvor langt går den realistiske rygning visuelt? Anbefaling: glød, aske, røg, gule fingre og tænder, ingen grafiske sygdomme. | Åben | – |
+| AD1 | Art direction inden for K12: retning A "Braila i støv" (malerisk low-poly) med lån fra C (alt 2D i plakatstil: UI, telefon, plakater, Steam-capsule). B "Gummi og ler" er valgt fra. Se `docs/art-direction.md` og https://claude.ai/artifact/9dYq8TQp9xP8nr8aS1ib8Y. Spillet forbliver grey-box til looperne er sjove; stilen skal være klar til M5. | Besluttet | Demo |
+| AD2 | Hver by får sin egen palet og sit eget lys. | Besluttet | – |
+| AD3 | Rygningen vises realistisk, med synlige, komiske sygdomsfølger: skæve ansigter, grøn i hovedet og lignende slapstick, ikke medicinsk realisme. Se `docs/art-direction.md`. | Besluttet | – |
+| – | Hvilke sygdomsfølger der kommer med, og hvordan de eskalerer (AD3). | Åben | Senere |
 | Milepæl 1 | Skelet med 2 spillere over LAN/direkte IP og grå klodser. Netcode for GameObjects installeres her. 4 spillere kommer senere. | Besluttet | Demo |
 
 ### 07 Milepæle
