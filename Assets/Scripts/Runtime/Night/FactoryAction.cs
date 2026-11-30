@@ -23,5 +23,8 @@ namespace CircusGame.Night
         StartRolling,
         PutCigaretteInHolder,
         TakePack,
+
+        /// <summary>Hand the pack you carry to a drop-off customer for dirty money.</summary>
+        SellPack,
     }
 }

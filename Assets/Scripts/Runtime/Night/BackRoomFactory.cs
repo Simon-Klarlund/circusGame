@@ -27,12 +27,29 @@ namespace CircusGame.Night
         readonly List<NightItem> m_Workbench = new List<NightItem>();
         readonly BlendingBowl m_Bowl = new BlendingBowl();
         readonly PackHolder m_PackHolder = new PackHolder();
+        readonly int[] m_DemandLeft = new int[CustomerDefinition.All.Count];
 
         public BackRoomFactory(int tobacco = StartingTobacco, int papers = StartingPapers)
         {
             TobaccoStock = Math.Max(0, tobacco);
             PaperStock = Math.Max(0, papers);
+            ResetDemand();
         }
+
+        /// <summary>
+        /// Raised on the server after a pack was sold, with the seller and the price in lei. The network layer pays it
+        /// into the shared wallet as dirty money; this class doesn't know about the wallet.
+        /// </summary>
+        public event Action<ulong, int> Sold;
+
+        /// <summary>Packs sold since the night started. For the morning board.</summary>
+        public int PacksSoldTonight { get; private set; }
+
+        /// <summary>Lei earned since the night started. For the morning board.</summary>
+        public int EarnedTonight { get; private set; }
+
+        /// <summary>Packs the customer at <paramref name="index"/> in <see cref="CustomerDefinition.All"/> still buys tonight.</summary>
+        public int DemandLeft(int index) => index >= 0 && index < m_DemandLeft.Length ? m_DemandLeft[index] : 0;
 
         /// <summary>Raised after any change, on the server after an interaction and on clients after a new state.</summary>
         public event Action Changed;
@@ -162,6 +179,13 @@ namespace CircusGame.Night
 
                     return m_PackHolder.CanAdd(held) ? FactoryAction.PutCigaretteInHolder : FactoryAction.None;
 
+                case FactoryTarget.DropOffBaker:
+                case FactoryTarget.DropOffChurch:
+                case FactoryTarget.DropOffDocks:
+                    return held.Kind == NightItemKind.Pack && DemandLeft(CustomerDefinition.IndexOf(target)) > 0
+                        ? FactoryAction.SellPack
+                        : FactoryAction.None;
+
                 case FactoryTarget.CherryJar:
                 case FactoryTarget.ChiliJar:
                 case FactoryTarget.WizardDustJar:
@@ -254,12 +278,52 @@ namespace CircusGame.Night
                     SetHeld(player, m_PackHolder.TakePack());
                     break;
 
+                case FactoryAction.SellPack:
+                    var index = CustomerDefinition.IndexOf(target);
+                    var price = SalePricing.Price(CustomerDefinition.All[index], GetHeld(player));
+                    m_DemandLeft[index]--;
+                    SetHeld(player, NightItem.Empty);
+                    PacksSoldTonight++;
+                    EarnedTonight += price;
+                    Changed?.Invoke();
+                    Sold?.Invoke(player, price);
+                    return action;
+
                 default:
                     return FactoryAction.None;
             }
 
             Changed?.Invoke();
             return action;
+        }
+
+        /// <summary>A new night: every customer wants their full demand again and tonight's tally starts over. Server only.</summary>
+        public void StartNewNight()
+        {
+            ResetDemand();
+            PacksSoldTonight = 0;
+            EarnedTonight = 0;
+            Changed?.Invoke();
+        }
+
+        /// <summary>Loads the market part of a state received from the server. Call before <see cref="LoadState"/>.</summary>
+        public void LoadMarket(IReadOnlyList<int> demandLeft, int packsSold, int earned)
+        {
+            for (var i = 0; i < m_DemandLeft.Length; i++)
+            {
+                m_DemandLeft[i] = i < demandLeft.Count ? Math.Max(0, demandLeft[i]) : 0;
+            }
+
+            PacksSoldTonight = Math.Max(0, packsSold);
+            EarnedTonight = Math.Max(0, earned);
+        }
+
+        void ResetDemand()
+        {
+            for (var i = 0; i < m_DemandLeft.Length; i++)
+            {
+                m_DemandLeft[i] = CustomerDefinition.All[i].DemandPerNight;
+            }
         }
 
         /// <summary>Tells the factory whether it is night. Raises <see cref="Changed"/> only when it changes.</summary>
@@ -451,6 +515,10 @@ namespace CircusGame.Night
                     return "Krukke med chili";
                 case FactoryTarget.WizardDustJar:
                     return "Krukke med troldmandsstøv";
+                case FactoryTarget.DropOffBaker:
+                case FactoryTarget.DropOffChurch:
+                case FactoryTarget.DropOffDocks:
+                    return CustomerDefinition.All[CustomerDefinition.IndexOf(target)].Name;
                 case FactoryTarget.RollingTable:
                     return "Rullebordet";
                 case FactoryTarget.PackHolder:
@@ -491,6 +559,11 @@ namespace CircusGame.Night
                     return $"Sæt cigaretten i ({m_PackHolder.Count}/{PackHolder.CigarettesPerPack})";
                 case FactoryAction.TakePack:
                     return "Tag pakken";
+                case FactoryAction.SellPack:
+                    var customer = CustomerDefinition.All[CustomerDefinition.IndexOf(target)];
+                    var pack = GetHeld(player);
+                    var line = SalePricing.IsRightBlend(customer, pack) ? customer.HappyLine : customer.SourLine;
+                    return $"Sælg pakken for {SalePricing.Price(customer, pack)} lei. \"{line}\"";
                 case FactoryAction.TakeBlend:
                     return $"Tag blandingen ({BlendCalculator.SmokeHint(m_Bowl.Additive, m_Bowl.Scoops).ToLowerInvariant()})";
                 default:
@@ -510,7 +583,7 @@ namespace CircusGame.Night
                 case NightItemKind.Cigarette:
                     return "Sæt cigaretten i pakkeholderen. 10 af samme blanding giver en pakke.";
                 case NightItemKind.Pack:
-                    return "Pakken kan sælges. Salg fra lastbilen kommer snart; læg den på arbejdsbordet indtil da.";
+                    return "Sælg pakken til en kunde ved et drop-off point (bageriet, kirken, broen).";
                 case NightItemKind.None:
                     return string.Empty;
                 default:
@@ -558,6 +631,16 @@ namespace CircusGame.Night
                     return m_PackHolder.IsFull
                         ? "Pakken er fuld: tag den først"
                         : $"Der er {NightItem.AdditiveName(m_PackHolder.Additive)} i pakken: én blanding pr. pakke";
+                case FactoryTarget.DropOffBaker:
+                case FactoryTarget.DropOffChurch:
+                case FactoryTarget.DropOffDocks:
+                    var buyer = CustomerDefinition.All[CustomerDefinition.IndexOf(target)];
+                    if (DemandLeft(CustomerDefinition.IndexOf(target)) <= 0)
+                    {
+                        return "\"Jeg har nok for i nat.\"";
+                    }
+
+                    return $"Vil have: {buyer.Wish}. Kom med en pakke i hænderne.";
                 case FactoryTarget.CherryJar:
                 case FactoryTarget.ChiliJar:
                 case FactoryTarget.WizardDustJar:

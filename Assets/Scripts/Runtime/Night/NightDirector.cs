@@ -15,6 +15,8 @@ namespace CircusGame.Night
     public sealed class NightDirector : MonoBehaviour
     {
         InputAction m_ToggleForcedOpen;
+        bool m_WasNight;
+        BackRoomFactory m_SeenFactory;
 
         void Awake()
         {
@@ -48,6 +50,19 @@ namespace CircusGame.Night
             var cycle = DayNightCycle.Current;
             var isNight = cycle == null || !cycle.IsRunning || cycle.State.IsNight;
             factory.SetNight(isNight);
+
+            // Customers want their full demand again every new night. The host decides; clients get it with the state.
+            if (factory != m_SeenFactory)
+            {
+                m_SeenFactory = factory;
+                m_WasNight = isNight;
+            }
+            else if (isNight && !m_WasNight && network.IsAuthority)
+            {
+                factory.StartNewNight();
+            }
+
+            m_WasNight = isNight;
 
             if (network.IsAuthority && m_ToggleForcedOpen != null && m_ToggleForcedOpen.WasPressedThisFrame())
             {
