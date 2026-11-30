@@ -128,7 +128,17 @@ namespace CircusGame.Show
             {
                 var carrying = director.LadderMode == LadderMode.Carried && director.LadderCarrier == local.OwnerClientId;
                 lines.AppendLine($"Stige: {(carrying ? "bærer den" : director.LadderMode == LadderMode.InRack ? "i prep room" : "på scenen")}");
-                lines.AppendLine($"Cigaretter: {(local.HasCigarettes ? "ja (venstre klik)" : "nej")}");
+                // What you hold (#40): the blend and quality in Danish, and what it does once you have smoked.
+                if (local.HasCigarettes)
+                {
+                    var pack = local.Pack;
+                    lines.AppendLine($"Cigaretter: {StageBlendTexts.PackLabel(pack)} (venstre klik)");
+                    lines.AppendLine(local.HasSmoked ? $"Virker: {StageBlendTexts.EffectLine(pack)}" : "Ryg i prep room, så virker den hele nummeret");
+                }
+                else
+                {
+                    lines.AppendLine("Cigaretter: nej");
+                }
             }
 
             if (local.Role == PerformerRole.Judge && director.InShow)

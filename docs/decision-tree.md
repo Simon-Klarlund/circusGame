@@ -1,6 +1,6 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet. LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet. SC-1–SC-5 er Claudes valg, da blandinger fra natten kom på scenen (#40, #42). LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
@@ -42,6 +42,7 @@ flowchart TD
     B2 --> Q41["Q41 Stage-editor efter milepæl 2"]:::later
     B2 --> SB1["SB-1 til SB-6 Første grå stage builder"]:::later
     B2 --> SB7["SB-7 til SB-9 Byggede dele giver tricks i showet"]:::later
+    K6a --> SC1["SC-1 til SC-5 Showhylde og blandinger på scenen"]:::demo
     B2 --> O2["Flere tools end stigen"]:::o
 
     B3 --> N1["Bland, rul, sælg, hvidvask"]:::demo
@@ -147,6 +148,11 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | SB-6 | Alle kan bygge og fjerne i co-op; kun værten kan rydde scenen. Byggeriet gemmes ikke endnu. | Besluttet | Senere |
 | SB-7 | Byggede dele giver tricks i showet: trampolin = *trampolinhop*, ring = *hop gennem ringen*, gynge = *spring fra gyngen*, reb og stige = *klatrede helt op*. Platform, stang, kasse og trappe giver kun højde: et hop fra 2,4 m eller højere tæller som *hop fra højden* ligesom fra Stefans stige. Stage-tricks tæller fuldt i frit nummer, ellers med off-beat-faktoren, og gentagelser keder publikum som alle andre tricks. Point i `ShowTuning`. Se `docs/stage-builder.md`. | Claudes valg (kan rettes) | Senere |
 | SB-8 | Trampolinen kaster ca. 2 m op. Hvert hop lige efter det forrige går lidt højere, op til ca. 5 m; holder man mellemrum nede, når man lander, går det ekstra højt. Lander man et andet sted, starter det forfra. Tal i `TrampolineBounce`. | Claudes valg (kan rettes) | Senere |
+| SC-1 | Showhylden står i prep room og rummer 6 pakker. Med en pakke fra natten i hænderne trykker man E for at lægge den på hylden, og med tomme hænder tager man den nyeste ned igen (fx for at sælge den). I prep room-fasen tager en optrædende med E den næste pakke fra hylden som sin showpakke; trykker man igen, går pakken tilbage, og man får den næste. Ved cigaretbordet kan man bytte tilbage til Stefans standardpakke. En pakke, der er røget af, er brugt; en pakke, der ikke blev røget af, kommer tilbage på hylden, når showet slutter. Serveren ejer hylden. Se `ShowShelf` og `ShowShelfNetwork`. | Claudes valg (kan rettes) | Demo |
+| SC-2 | Blandingen virker fra den første røgring fra pakken og resten af showet. Ryger man i prep room, virker den altså hele nummeret; ryger man først på scenen, virker den derfra (M4-5). Hver røgring er én cigaret for sygdomsreglerne med pakkens kvalitet (`SicknessDirector.ReportSmoked`). | Claudes valg (kan rettes) | Demo |
+| SC-3 | Sceneeffekterne: kirsebær får stigen til at svaje 30 % mindre, når man står på den eller holder den, og giver +3 hype pr. røgring. Chili giver 25 % hurtigere gang og klatring, et host hvert ca. 8. sek (svajer stigen, hvis man står på den eller holder den, men er ikke et fail) og 30 % risiko for at hoste midt i røgringen (et fail). Troldmandsstøv gør springet 3 gange så højt, når man hopper fra mindst 1,5 m, giver dobbelt point for springet fra stigen og +5 hype pr. røgring. Tal i `StageBlendTuning`. | Claudes valg (kan rettes) | Demo |
+| SC-4 | Kvalitet på scenen: topkvalitet er 70+ som om natten og giver +10 hype pr. røgring i salen i stedet for +5. Dårlig kvalitet (16–49) giver 50 % risiko for at hoste i røgringen. En bad batch (15 eller derunder) tager blandingens gode effekt: publikum mister 10 hype med det samme, man vælter (skub og kameraet tipper), vakler hvert ca. 7. sek, kameraet svajer, stigen svajer 50 % mere, og hver røgring er en bad batch for sygdomsreglerne (SY-3). De fald, der følger, dømmes efter de normale regler, så første fald giver stadig grin. | Claudes valg (kan rettes) | Demo |
+| SC-5 | Man kan se blandingen uden ny art: røgringen og pakken i hånden farves (grå ren tobak, lyserød kirsebær, rød/orange chili, lilla troldmandsstøv, grågrøn bad batch), HUD'en viser blanding og kvalitet på dansk ("Kirsebær, kvalitet 82 (topkvalitet)") og hvad den gør, når man har røget. | Claudes valg (kan rettes) | Demo |
 | SB-9 | Vælter et byggeri, mens en optræder står på det, er det et fail (*scenen væltede*), med de normale fail-regler: første fail giver grin og hype. At stå 3 m eller højere på et byggeri, der svajer, er fare og giver hype, ligesom på Stefans stige. | Claudes valg (kan rettes) | Senere |
 | – | Hvilke tools findes ud over stigen. | Åben | Senere |
 
