@@ -80,6 +80,11 @@ namespace CircusGame.Tests
             Assert.Greater(look.CoughsPerMinute, 0f);
             Assert.Greater(look.SplatsPerMinute, 0f);
             Assert.AreEqual(1f, look.Hoarseness, 0.001f);
+            Assert.AreEqual(1f, look.CoughStrength, 0.001f);
+            Assert.AreEqual(1f, look.DiarrheaStrength, 0.001f);
+            Assert.AreEqual(1f, look.BleedStrength, 0.001f);
+            Assert.AreEqual(1f, look.SweatStrength, 0.001f);
+            Assert.AreEqual(1f, look.GreenFaceStrength, 0.001f);
         }
 
         [Test]
