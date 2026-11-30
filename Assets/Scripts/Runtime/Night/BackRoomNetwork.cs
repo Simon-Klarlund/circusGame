@@ -204,6 +204,12 @@ namespace CircusGame.Night
         /// <summary>A rough anti-cheat and sanity check: the player must stand near the station they use.</summary>
         bool IsCloseEnough(ulong clientId, FactoryTarget target)
         {
+            if (target == FactoryTarget.Hands)
+            {
+                // Dropping what you carry works anywhere.
+                return true;
+            }
+
             if (!FactoryTargetMarker.TryGet(target, out var marker))
             {
                 return false;

@@ -71,6 +71,16 @@ namespace CircusGame.Night
 
                     return m_Workbench.Count < WorkbenchCapacity ? FactoryAction.PutOnWorkbench : FactoryAction.None;
 
+                case FactoryTarget.Hands:
+                    if (held.IsEmpty)
+                    {
+                        return FactoryAction.None;
+                    }
+
+                    return held.Kind == NightItemKind.DriedTobacco || m_Workbench.Count < WorkbenchCapacity
+                        ? FactoryAction.Drop
+                        : FactoryAction.None;
+
                 default:
                     return FactoryAction.None;
             }
@@ -104,6 +114,21 @@ namespace CircusGame.Night
                     var last = m_Workbench.Count - 1;
                     SetHeld(player, m_Workbench[last]);
                     m_Workbench.RemoveAt(last);
+                    break;
+
+                case FactoryAction.Drop:
+                    // Goods never lie loose on the floor (decision M3-PT1): they go back where they are kept.
+                    var dropped = GetHeld(player);
+                    if (dropped.Kind == NightItemKind.DriedTobacco)
+                    {
+                        TobaccoStock++;
+                    }
+                    else
+                    {
+                        m_Workbench.Add(dropped);
+                    }
+
+                    SetHeld(player, NightItem.Empty);
                     break;
 
                 default:
@@ -168,6 +193,8 @@ namespace CircusGame.Night
                     return "Tobakshylden";
                 case FactoryTarget.Workbench:
                     return "Arbejdsbordet";
+                case FactoryTarget.Hands:
+                    return "Hænderne";
                 default:
                     return string.Empty;
             }
@@ -186,8 +213,29 @@ namespace CircusGame.Night
                     return $"Læg {GetHeld(player).DisplayName.ToLowerInvariant()} på bordet";
                 case FactoryAction.TakeFromWorkbench:
                     return $"Tag {m_Workbench[m_Workbench.Count - 1].DisplayName.ToLowerInvariant()}";
+                case FactoryAction.Drop:
+                    return GetHeld(player).Kind == NightItemKind.DriedTobacco
+                        ? "Smid tobakken (tilbage på hylden)"
+                        : $"Smid {GetHeld(player).DisplayName.ToLowerInvariant()} (på bordet)";
                 default:
                     return ExplainNoAction(player, target);
+            }
+        }
+
+        /// <summary>
+        /// Danish hint about what to do with <paramref name="item"/> next, or an empty string. The later stations
+        /// (blending, rolling, packing) are not in the back room yet, so for now the hint says so.
+        /// </summary>
+        public static string NextStepHint(NightItem item)
+        {
+            switch (item.Kind)
+            {
+                case NightItemKind.DriedTobacco:
+                    return "Næste trin (blandeskål og rullebord) er ikke bygget endnu. Læg tobakken på bordet, eller smid den med G.";
+                case NightItemKind.None:
+                    return string.Empty;
+                default:
+                    return "Smid med G, eller læg det på arbejdsbordet.";
             }
         }
 
@@ -201,6 +249,8 @@ namespace CircusGame.Night
                     return held.IsEmpty ? "Hylden er tom" : "Du har allerede noget i hænderne";
                 case FactoryTarget.Workbench:
                     return held.IsEmpty ? "Bordet er tomt" : "Bordet er fyldt";
+                case FactoryTarget.Hands:
+                    return held.IsEmpty ? string.Empty : "Bordet er fyldt, så du kan ikke smide det";
                 default:
                     return string.Empty;
             }
