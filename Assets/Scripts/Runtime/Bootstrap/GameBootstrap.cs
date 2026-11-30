@@ -1,4 +1,5 @@
 using CircusGame.Networking;
+using CircusGame.Show;
 using CircusGame.UI;
 using CircusGame.World;
 using Unity.Netcode;
@@ -8,8 +9,8 @@ using UnityEngine;
 namespace CircusGame.Bootstrap
 {
     /// <summary>
-    /// Entry point of the milestone 1 scene. Builds the grey-box level, creates the <see cref="NetworkManager"/>
-    /// with Unity Transport, and shows the host/join menu.
+    /// Entry point of the Greybox scene. Builds the grey-box level and the show ring (milestone 2), creates the
+    /// <see cref="NetworkManager"/> with Unity Transport, and shows the host/join menu.
     /// </summary>
     [DefaultExecutionOrder(-1000)]
     [DisallowMultipleComponent]
@@ -37,6 +38,7 @@ namespace CircusGame.Bootstrap
             }
 
             GreyboxLevel.Build(m_GreyboxMaterial);
+            gameObject.AddComponent<ShowWorld>().Initialize(m_GreyboxMaterial);
             PlaceOverviewCamera();
 
             m_NetworkManager = CreateNetworkManager(m_PlayerPrefab);

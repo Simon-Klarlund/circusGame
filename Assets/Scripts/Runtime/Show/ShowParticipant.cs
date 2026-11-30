@@ -1,0 +1,695 @@
+using System;
+using System.Collections.Generic;
+using CircusGame.Player;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace CircusGame.Show
+{
+    /// <summary>
+    /// A player's part in the show, on the player prefab. The server keeps the player's role and items in
+    /// NetworkVariables; on the owner it reads the show input, detects tricks and sends requests to
+    /// <see cref="ShowDirector"/>, which decides everything that changes the show.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(FirstPersonPlayer))]
+    public sealed class ShowParticipant : NetworkBehaviour
+    {
+        const float k_Reach = 2.2f;
+        const float k_PlaceDistance = 1.4f;
+        const float k_DrinkSeconds = 1.5f;
+        const float k_InhaleMin = 0.5f;
+        const float k_InhaleMax = 2.6f;
+        const float k_ThrowSpeed = 13f;
+
+        static readonly List<ShowParticipant> s_All = new List<ShowParticipant>();
+
+        readonly NetworkVariable<PerformerRole> m_Role = new NetworkVariable<PerformerRole>(PerformerRole.None);
+        readonly NetworkVariable<bool> m_HasCigarettes = new NetworkVariable<bool>(false);
+        readonly NetworkVariable<int> m_Card = new NetworkVariable<int>(0);
+        readonly NetworkVariable<int> m_Beers = new NetworkVariable<int>(0);
+        readonly NetworkVariable<int> m_Tomatoes = new NetworkVariable<int>(0);
+        readonly NetworkVariable<int> m_Bottles = new NetworkVariable<int>(0);
+        readonly NetworkVariable<int> m_Throws = new NetworkVariable<int>(0);
+        readonly NetworkVariable<bool> m_Holding = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone,
+            NetworkVariableWritePermission.Owner);
+
+        FirstPersonPlayer m_Player;
+
+        // Server-side.
+        float m_SteadyInput;
+        float m_SteadyInputTime;
+
+        // Owner-side.
+        ShowInput m_Input;
+        readonly TrickDetector m_Tricks = new TrickDetector();
+        ShowInteraction? m_PromptAction;
+        bool m_PromptPlacesLadder;
+        bool m_PromptHolds;
+        float m_SteadySendTimer;
+        float m_DrinkProgress;
+        float m_InhaleSeconds;
+        bool m_Inhaling;
+        float m_LastThrowTime = -10f;
+        float m_HitFlashUntil;
+
+        /// <summary>All participants on this machine.</summary>
+        public static IReadOnlyList<ShowParticipant> All => s_All;
+
+        /// <summary>The local player's participant, or null.</summary>
+        public static ShowParticipant Local { get; private set; }
+
+        /// <summary>Raised on the owner when a thrown prop hits this player.</summary>
+        public static event Action<ThrowableKind> LocalHit;
+
+        public PerformerRole Role => m_Role.Value;
+        public bool HasCigarettes => m_HasCigarettes.Value;
+        public int Card => m_Card.Value;
+        public int Beers => m_Beers.Value;
+        public int Tomatoes => m_Tomatoes.Value;
+        public int Bottles => m_Bottles.Value;
+        public int Throws => m_Throws.Value;
+        public bool IsHoldingLadder => m_Holding.Value;
+        public string DisplayName => m_Player != null ? m_Player.DisplayName : "Spiller";
+
+        /// <summary>Server: the holder's latest steadying input, −1 to 1, or 0 when it is stale.</summary>
+        public float SteadyInput => Time.time - m_SteadyInputTime < 0.3f ? m_SteadyInput : 0f;
+
+        /// <summary>Owner: what pressing E does right now (Danish), or null.</summary>
+        public string Prompt { get; private set; }
+
+        /// <summary>Owner: the number on the judge's card that the scroll wheel has picked.</summary>
+        public int PendingCard { get; private set; } = 6;
+
+        public float DrinkProgress => m_DrinkProgress / k_DrinkSeconds;
+        public float InhaleProgress => m_Inhaling ? m_InhaleSeconds / k_InhaleMax : 0f;
+        public bool ShowHypeMeter { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            s_All.Clear();
+            Local = null;
+            LocalHit = null;
+        }
+
+        void Awake()
+        {
+            m_Player = GetComponent<FirstPersonPlayer>();
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            s_All.Add(this);
+            s_All.Sort((a, b) => a.OwnerClientId.CompareTo(b.OwnerClientId));
+
+            if (IsOwner)
+            {
+                Local = this;
+                m_Input = new ShowInput();
+                m_Input.Enable();
+                m_Player.Jumped += OnJumped;
+                m_Player.Landed += OnLanded;
+            }
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            Cleanup();
+        }
+
+        public override void OnDestroy()
+        {
+            Cleanup();
+            base.OnDestroy();
+        }
+
+        void Cleanup()
+        {
+            s_All.Remove(this);
+            if (Local == this)
+            {
+                Local = null;
+            }
+
+            if (m_Input != null)
+            {
+                m_Player.Jumped -= OnJumped;
+                m_Player.Landed -= OnLanded;
+                m_Player.MovementLocked = false;
+                m_Player.YawLocked = false;
+                m_Player.CameraRoll = 0f;
+                m_Input.Dispose();
+                m_Input = null;
+            }
+        }
+
+        // ---------------------------------------------------------------- Server-side state changes
+
+        internal void SetRoleServer(PerformerRole role) => m_Role.Value = role;
+
+        internal void GiveCigarettesServer() => m_HasCigarettes.Value = true;
+
+        internal void SetCardServer(int value) => m_Card.Value = value;
+
+        internal void ResetForShowServer(int tomatoes)
+        {
+            m_HasCigarettes.Value = false;
+            m_Card.Value = 0;
+            m_Beers.Value = 0;
+            m_Bottles.Value = 0;
+            m_Throws.Value = 0;
+            m_Tomatoes.Value = tomatoes;
+        }
+
+        internal void DrinkServer()
+        {
+            m_Beers.Value++;
+            m_Bottles.Value++;
+        }
+
+        internal bool TryTakeThrowableServer(out ThrowableKind kind)
+        {
+            if (m_Tomatoes.Value > 0)
+            {
+                m_Tomatoes.Value--;
+                m_Throws.Value++;
+                kind = ThrowableKind.Tomato;
+                return true;
+            }
+
+            if (m_Bottles.Value > 0)
+            {
+                m_Bottles.Value--;
+                m_Throws.Value++;
+                kind = ThrowableKind.Bottle;
+                return true;
+            }
+
+            kind = ThrowableKind.Tomato;
+            return false;
+        }
+
+        internal void ReturnThrowableServer(ThrowableKind kind)
+        {
+            m_Throws.Value--;
+            if (kind == ThrowableKind.Tomato)
+            {
+                m_Tomatoes.Value++;
+            }
+            else
+            {
+                m_Bottles.Value++;
+            }
+        }
+
+        // ---------------------------------------------------------------- RPCs from the owner to the server
+
+        bool FromOwner(RpcParams rpcParams) => rpcParams.Receive.SenderClientId == OwnerClientId && ShowDirector.Instance != null;
+
+        [Rpc(SendTo.Server)]
+        void InteractRpc(ShowInteraction interaction, RpcParams rpcParams = default)
+        {
+            if (FromOwner(rpcParams)) ShowDirector.Instance.HandleInteraction(this, interaction);
+        }
+
+        [Rpc(SendTo.Server)]
+        void PlaceLadderRpc(Vector3 position, float yaw, RpcParams rpcParams = default)
+        {
+            if (FromOwner(rpcParams)) ShowDirector.Instance.HandlePlaceLadder(this, position, yaw);
+        }
+
+        [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable)]
+        void SteadyRpc(float input, RpcParams rpcParams = default)
+        {
+            if (rpcParams.Receive.SenderClientId != OwnerClientId) return;
+            m_SteadyInput = Mathf.Clamp(input, -1f, 1f);
+            m_SteadyInputTime = Time.time;
+        }
+
+        [Rpc(SendTo.Server)]
+        void TrickRpc(TrickType trick, RpcParams rpcParams = default)
+        {
+            if (FromOwner(rpcParams)) ShowDirector.Instance.HandleTrick(this, trick);
+        }
+
+        [Rpc(SendTo.Server)]
+        void FailRpc(FailType fail, RpcParams rpcParams = default)
+        {
+            if (FromOwner(rpcParams)) ShowDirector.Instance.HandleFail(this, fail);
+        }
+
+        [Rpc(SendTo.Server)]
+        void SmokeRingRpc(Vector3 origin, Vector3 direction, RpcParams rpcParams = default)
+        {
+            if (FromOwner(rpcParams)) ShowDirector.Instance.HandleSmokeRing(this, origin, direction);
+        }
+
+        [Rpc(SendTo.Server)]
+        void JudgeCardRpc(int value, RpcParams rpcParams = default)
+        {
+            if (FromOwner(rpcParams)) ShowDirector.Instance.HandleJudgeCard(this, value);
+        }
+
+        [Rpc(SendTo.Server)]
+        void JudgeReactionRpc(bool positive, RpcParams rpcParams = default)
+        {
+            if (FromOwner(rpcParams)) ShowDirector.Instance.HandleJudgeReaction(this, positive);
+        }
+
+        [Rpc(SendTo.Server)]
+        void DrinkRpc(RpcParams rpcParams = default)
+        {
+            if (FromOwner(rpcParams)) ShowDirector.Instance.HandleDrink(this);
+        }
+
+        [Rpc(SendTo.Server)]
+        void ThrowRequestRpc(Vector3 origin, Vector3 velocity, RpcParams rpcParams = default)
+        {
+            if (FromOwner(rpcParams)) ShowDirector.Instance.HandleThrow(this, origin, velocity);
+        }
+
+        // ---------------------------------------------------------------- RPCs from the server to the owner
+
+        /// <summary>Moves this player (the owner moves its own body).</summary>
+        [Rpc(SendTo.Owner)]
+        internal void TeleportRpc(Vector3 position, float yaw)
+        {
+            m_Player.TeleportTo(position, yaw);
+        }
+
+        [Rpc(SendTo.Owner)]
+        internal void LaunchRpc(Vector3 velocity)
+        {
+            m_Player.Launch(velocity);
+        }
+
+        [Rpc(SendTo.Owner)]
+        internal void HitRpc(ThrowableKind kind)
+        {
+            m_HitFlashUntil = Time.time + 0.4f;
+            LocalHit?.Invoke(kind);
+        }
+
+        // ---------------------------------------------------------------- Owner input
+
+        void Update()
+        {
+            if (!IsSpawned || !IsOwner || m_Input == null)
+            {
+                return;
+            }
+
+            var director = ShowDirector.Instance;
+            if (m_Input.ToggleHypeMeterPressed)
+            {
+                ShowHypeMeter = !ShowHypeMeter;
+            }
+
+            if (director == null || Cursor.lockState != CursorLockMode.Locked)
+            {
+                SetHolding(false);
+                Prompt = null;
+                return;
+            }
+
+            var isHost = OwnerClientId == NetworkManager.ServerClientId;
+            if (isHost && m_Input.StopShowPressed && director.InShow)
+            {
+                InteractRpc(ShowInteraction.StopShow);
+            }
+
+            UpdatePrompt(director, isHost);
+            UpdateHolding(director);
+
+            if (m_Input.InteractPressed && !m_PromptHolds)
+            {
+                if (m_PromptPlacesLadder)
+                {
+                    var forward = m_Player.transform.forward;
+                    forward.y = 0f;
+                    var position = m_Player.transform.position + forward.normalized * k_PlaceDistance;
+                    position.y = 0f;
+                    PlaceLadderRpc(position, m_Player.transform.eulerAngles.y);
+                }
+                else if (m_PromptAction.HasValue)
+                {
+                    InteractRpc(m_PromptAction.Value);
+                }
+            }
+
+            if (Role == PerformerRole.Performer && director.Phase == ShowPhase.Act)
+            {
+                UpdatePerformer(director);
+            }
+            else
+            {
+                m_Inhaling = false;
+            }
+
+            if (Role == PerformerRole.Judge && director.InShow && director.Phase != ShowPhase.Results)
+            {
+                UpdateJudge();
+            }
+            else
+            {
+                m_DrinkProgress = 0f;
+            }
+
+            // Drunk judges sway a little; hits give a short jolt.
+            var roll = Beers > 0 ? Mathf.Sin(Time.time * 1.3f) * Beers * 1.2f + Mathf.Sin(Time.time * 3.1f) * Beers * 0.3f : 0f;
+            if (Time.time < m_HitFlashUntil)
+            {
+                roll += Mathf.Sin(Time.time * 60f) * 6f;
+            }
+
+            m_Player.CameraRoll = roll;
+        }
+
+        void UpdatePrompt(ShowDirector director, bool isHost)
+        {
+            Prompt = null;
+            m_PromptAction = null;
+            m_PromptPlacesLadder = false;
+            m_PromptHolds = false;
+
+            var position = m_Player.transform.position;
+            var phase = director.Phase;
+            var isPerformer = Role == PerformerRole.Performer;
+
+            if (phase == ShowPhase.Lobby)
+            {
+                if (Near(position, ShowArena.StartButton, k_Reach))
+                {
+                    if (isHost)
+                    {
+                        Set("E: Start showet", ShowInteraction.StartShow);
+                    }
+                    else
+                    {
+                        Prompt = "Kun værten kan starte showet";
+                    }
+                }
+                else if (Near(position, ShowArena.PerformerSign, 1.6f))
+                {
+                    Set(isPerformer ? "E: Stop med at være optræder" : "E: Bliv optræder (højst 2)", ShowInteraction.ChoosePerformer);
+                }
+                else if (Near(position, ShowArena.JudgeSign, 1.6f))
+                {
+                    Set(Role == PerformerRole.Judge ? "E: Stop med at være dommer" : "E: Bliv dommer", ShowInteraction.ChooseJudge);
+                }
+
+                return;
+            }
+
+            if (phase == ShowPhase.Results)
+            {
+                Prompt = isHost ? "E: Tilbage til teltet" : "Venter på værten ...";
+                if (isHost)
+                {
+                    m_PromptAction = ShowInteraction.BackToLobby;
+                }
+
+                return;
+            }
+
+            if (!isPerformer)
+            {
+                return;
+            }
+
+            var carrying = director.LadderMode == LadderMode.Carried && director.LadderCarrier == OwnerClientId;
+            var beat = director.CurrentBeat;
+            var beardBeat = beat != null && (beat.Type == BeatType.GrabBeard || beat.Type == BeatType.BeardLift);
+
+            if (beardBeat && director.StefanPose == StefanPose.BeardDown &&
+                LadderGeometry.HorizontalDistance(position, director.StefanPosition) <= 2.6f &&
+                position.y < TrickDetector.LadderHeight)
+            {
+                Set("E: Grib skægget!", ShowInteraction.GrabBeard);
+                return;
+            }
+
+            if (carrying)
+            {
+                Prompt = "E: Stil stigen op her";
+                m_PromptPlacesLadder = true;
+                return;
+            }
+
+            if (director.LadderMode == LadderMode.InRack && Near(position, ShowArena.LadderRack, k_Reach + 0.4f))
+            {
+                Set("E: Tag stigen", ShowInteraction.TakeLadder);
+                return;
+            }
+
+            if (!HasCigarettes && Near(position, ShowArena.CigaretteRack, k_Reach))
+            {
+                Set("E: Tag en pakke cigaretter", ShowInteraction.TakeCigarettes);
+                return;
+            }
+
+            var nearLadder = LadderGeometry.HorizontalDistance(position, director.LadderPosition) <= k_Reach &&
+                             position.y < 1.5f;
+            if (!nearLadder)
+            {
+                return;
+            }
+
+            if (director.LadderMode == LadderMode.Fallen)
+            {
+                Set("E: Tag stigen op", ShowInteraction.PickUpLadder);
+            }
+            else if (director.LadderMode == LadderMode.Standing)
+            {
+                var loaded = director.StefanPose == StefanPose.Climb || director.StefanPose == StefanPose.OnTop ||
+                             director.StefanPose == StefanPose.BeardDown || IsAnyoneOnTop(director);
+                if (loaded || (beat != null && beat.Type == BeatType.HoldLadder))
+                {
+                    Prompt = "Hold E: hold stigen, mod-styr svajet med musen";
+                    m_PromptHolds = true;
+                }
+                else if (beat == null || beat.Type == BeatType.PlaceLadder)
+                {
+                    Set("E: Tag stigen op igen", ShowInteraction.PickUpLadder);
+                }
+            }
+        }
+
+        void Set(string prompt, ShowInteraction action)
+        {
+            Prompt = prompt;
+            m_PromptAction = action;
+        }
+
+        static bool Near(Vector3 a, Vector3 b, float reach) => LadderGeometry.HorizontalDistance(a, b) <= reach && Mathf.Abs(a.y - b.y) < 2f;
+
+        static bool IsAnyoneOnTop(ShowDirector director)
+        {
+            foreach (var participant in s_All)
+            {
+                if (LadderGeometry.IsOnTop(participant.transform.position, director.LadderPosition, director.LadderYaw, director.LadderSway))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        void UpdateHolding(ShowDirector director)
+        {
+            var holding = m_PromptHolds && m_Input.InteractHeld;
+            SetHolding(holding);
+            if (!holding)
+            {
+                return;
+            }
+
+            // Mouse right pushes the top towards the camera's right. The server subtracts this from the sway.
+            m_SteadySendTimer -= Time.deltaTime;
+            if (m_SteadySendTimer > 0f)
+            {
+                return;
+            }
+
+            m_SteadySendTimer = 0.05f;
+            var ladderRight = LadderGeometry.Rotation(director.LadderYaw, 0f) * Vector3.right;
+            var cameraRight = m_Player.transform.right;
+            var side = Vector3.Dot(ladderRight, cameraRight) >= 0f ? 1f : -1f;
+            var rate = m_Player.LastLookDegrees.x / Mathf.Max(Time.deltaTime, 0.001f);
+
+            // Positive sway tilts the top towards the ladder's left, so pushing right (positive) steadies it.
+            SteadyRpc(Mathf.Clamp(rate / 120f, -1f, 1f) * side);
+        }
+
+        void SetHolding(bool holding)
+        {
+            if (m_Holding.Value != holding && IsOwner && IsSpawned)
+            {
+                m_Holding.Value = holding;
+            }
+
+            if (m_Player != null)
+            {
+                m_Player.MovementLocked = holding;
+                m_Player.YawLocked = holding;
+            }
+        }
+
+        void UpdatePerformer(ShowDirector director)
+        {
+            if (!m_Player.IsGrounded && m_Tricks.CheckFlip(m_Player.AirYawDegrees))
+            {
+                TrickRpc(TrickType.Flip);
+            }
+
+            if (m_Input.PosePressed && m_Player.IsGrounded)
+            {
+                var feetY = m_Player.transform.position.y;
+                if (feetY >= TrickDetector.LadderHeight)
+                {
+                    TrickRpc(TrickType.Pose);
+                }
+                else if (feetY < 1f)
+                {
+                    if (TrickDetector.IsFacingAudience(m_Player.transform.forward, m_Player.transform.position, ShowArena.AudienceCenter))
+                    {
+                        TrickRpc(TrickType.Bow);
+                    }
+                    else
+                    {
+                        FailRpc(FailType.BowedWrong);
+                    }
+                }
+            }
+
+            if (!HasCigarettes || m_PromptHolds)
+            {
+                m_Inhaling = false;
+                return;
+            }
+
+            if (m_Input.UsePressed)
+            {
+                m_Inhaling = true;
+                m_InhaleSeconds = 0f;
+            }
+
+            if (!m_Inhaling)
+            {
+                return;
+            }
+
+            if (m_Input.UseHeld)
+            {
+                m_InhaleSeconds += Time.deltaTime;
+                if (m_InhaleSeconds > k_InhaleMax)
+                {
+                    m_Inhaling = false;
+                    FailRpc(FailType.Coughed);
+                }
+            }
+            else
+            {
+                m_Inhaling = false;
+                if (m_InhaleSeconds >= k_InhaleMin && m_Player.ViewCamera != null)
+                {
+                    var view = m_Player.ViewCamera.transform;
+                    SmokeRingRpc(view.position + view.forward * 0.4f - view.up * 0.1f, view.forward);
+                }
+            }
+        }
+
+        void UpdateJudge()
+        {
+            var steps = m_Input.CardSteps;
+            if (steps != 0)
+            {
+                PendingCard = Mathf.Clamp(PendingCard + steps, 1, 10);
+            }
+
+            if (m_Input.UsePressed)
+            {
+                JudgeCardRpc(PendingCard);
+            }
+
+            if (m_Input.ClapPressed)
+            {
+                JudgeReactionRpc(true);
+            }
+
+            if (m_Input.BooPressed)
+            {
+                JudgeReactionRpc(false);
+            }
+
+            if (m_Input.DrinkHeld)
+            {
+                m_DrinkProgress += Time.deltaTime;
+                if (m_DrinkProgress >= k_DrinkSeconds)
+                {
+                    m_DrinkProgress = 0f;
+                    DrinkRpc();
+                }
+            }
+            else
+            {
+                m_DrinkProgress = 0f;
+            }
+
+            if (m_Input.ThrowPressed && Time.time - m_LastThrowTime >= 3f && (Tomatoes > 0 || Bottles > 0) && m_Player.ViewCamera != null)
+            {
+                m_LastThrowTime = Time.time;
+                var view = m_Player.ViewCamera.transform;
+
+                // Beer makes the aim wander.
+                var wobble = UnityEngine.Random.insideUnitSphere * (Beers * 0.04f);
+                var direction = (view.forward + view.up * 0.12f + wobble).normalized;
+                ThrowRequestRpc(view.position + view.forward * 0.6f, direction * k_ThrowSpeed);
+            }
+        }
+
+        // ---------------------------------------------------------------- Trick detection (owner)
+
+        void OnJumped()
+        {
+            m_Tricks.OnTakeOff();
+            var director = ShowDirector.Instance;
+            if (director == null || director.Phase != ShowPhase.Act || Role != PerformerRole.Performer)
+            {
+                return;
+            }
+
+            // Jumped is raised after the first step up, so allow for that.
+            if (m_Tricks.IsJumpFromLadder(m_Player.transform.position.y - 0.2f))
+            {
+                TrickRpc(TrickType.JumpFromLadder);
+            }
+        }
+
+        void OnLanded(float fallHeight)
+        {
+            var director = ShowDirector.Instance;
+            if (director == null || director.Phase != ShowPhase.Act || Role != PerformerRole.Performer)
+            {
+                return;
+            }
+
+            if (!m_Tricks.TryEvaluateLanding(fallHeight, m_Player.Pitch, m_Player.JumpedThisAir,
+                    director.LadderMode == LadderMode.Fallen, out var isFail, out var trick, out var fail))
+            {
+                return;
+            }
+
+            if (isFail)
+            {
+                FailRpc(fail);
+            }
+            else
+            {
+                TrickRpc(trick);
+            }
+        }
+    }
+}

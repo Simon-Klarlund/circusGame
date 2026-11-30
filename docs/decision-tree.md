@@ -1,11 +1,11 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Alle beslutninger er Peters svar på K1–K14 og Q27–Q42.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8, plus de valg (M2-T1 til M2-T8), der blev truffet, da testshowet i milepæl 2 blev bygget.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
 Den interaktive version af træet: https://claude.ai/artifact/N3Nfi4WaE1vgeRbxN3LyPU.
-Når en beslutning ændres, opdateres scope-siden først og derefter denne fil.
+Når en beslutning ændres, opdateres scope-siden først og derefter denne fil. Nye beslutninger, der tages under bygningen, skrives ind her i samme PR, så flere devs kan arbejde samtidig.
 
 > **Om dagen et omrejsende freakshow. Om natten en ulovlig cigaretfabrik.**
 > Showet giver ry og hvidvasker pengene. Fabrikken betaler for at vokse.
@@ -69,6 +69,7 @@ flowchart TD
     B6 --> T1["Unity + Netcode for GameObjects, direkte IP"]:::d
     B6 --> T2["Unity 6.6 (6000.6.11f1), som repoet kører"]:::d
     B6 --> M1["Milepæl 1: 2 spillere over LAN, grå klodser, Netcode installeres"]:::demo
+    B2 --> M2["Milepæl 2: testshow «Skæg og stige» i grå klodser"]:::demo
 
     classDef d fill:#dcefe2,stroke:#2f7a4a,color:#1f1c1a
     classDef o fill:#f6dedb,stroke:#a8322a,color:#1f1c1a
@@ -108,6 +109,19 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | K2 | Cigaretter er én ingrediens: røgringe, style points, karisma. | Besluttet | Demo |
 | K6 | Bad batch på scenen: du bliver smadret og mister hype. Topkvalitet gør publikum glade. | Besluttet | Demo |
 | Q41 | Fri stage-editor bygges efter milepæl 2, startende med få dele på et grid. | Besluttet | Senere |
+| M2-1 | Første nummer er "Skæg og stige" med Stefan Lazar. Milepæl 2 bygges som et testshow i grå klodser. | Besluttet | Demo |
+| M2-2 | Dommernes gennemsnit flytter slutscoren højst ±5 point. | Besluttet | Demo |
+| M2-3 | Et show er succesfuldt ved slutscore mindst 67. | Besluttet | Demo |
+| M2-4 | Højst 2 optrædende ad gangen. Resten dømmer eller ser på. | Besluttet | Demo |
+| M2-5 | Showet ligger i `Greybox.unity` indtil milepæl 5. | Besluttet | Demo |
+| M2-6 | Ansigtsmaling og omklædning venter til efter milepæl 2. | Besluttet | Senere |
+| M2-7 | Hjælpetekst nederst på skærmen er slået til som standard. | Besluttet | Demo |
+| M2-8 | Dommerne drikker øl og kaster tomater og tomme ølflasker, med cooldown. | Besluttet | Demo |
+| M2-T1 | Testshowet har ét fælles prep room til begge optrædende, med én stige og en cigaretbunke. Eget rum pr. optrædende (K5) kommer, når prep room bygges rigtigt. | Besluttet (testshow) | Demo |
+| M2-T2 | Uden stige: Stefan kaster spilleren op i luften med skægget (kort udgave). Uden cigaretter springes røgringen over. | Besluttet (testshow) | Demo |
+| M2-T3 | Vælter stigen, rejser Stefan den surt igen efter 2,5 sek, så nummeret aldrig går i stå. | Besluttet (testshow) | Demo |
+| M2-T4 | Rolle vælges ved to skilte foran manegen. Spillere uden rolle bliver optrædende (op til 2) og ellers dommere, når værten starter. | Besluttet (testshow) | Demo |
+| M2-T5 | Hver dommer har 3 tomater pr. show og højst 8 øl. Højreklik kaster tomater først, så tomme flasker. | Besluttet (testshow) | Demo |
 | – | Hvilke tools findes ud over stigen. | Åben | Senere |
 
 ### 03 Nat: Natskiftet
@@ -158,6 +172,9 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | Teknik | Unity med Netcode for GameObjects, direkte IP nu, Steam senere. | Besluttet | – |
 | Teknik | Unity 6.6 (6000.6.11f1), som repoet og CI kører. Ikke 6.3 LTS. | Besluttet | – |
 | Milepæl 1 | Skelet med 2 spillere over LAN/direkte IP og grå klodser. Netcode for GameObjects installeres her. 4 spillere kommer senere. | Besluttet | Demo |
+| M2-T6 | Showets netværkstilstand ligger på værtens spillerobjekt (ingen ekstra netværks-prefab), indtil spillet får rigtige scener. | Besluttet (testshow) | Demo |
+| M2-T7 | Lyd i testshowet er pladsholdere lavet i kode. Rigtige publikumslyde og musik er #100 og #99. | Besluttet (testshow) | Demo |
+| M2-T8 | Alle tal for hype og score ligger samlet i `ShowTuning` og justeres efter playtest. | Besluttet (testshow) | Demo |
 
 ## Afstemning med repoet
 
