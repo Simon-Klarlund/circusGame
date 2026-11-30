@@ -109,6 +109,7 @@ namespace CircusGame.UI
         void Open(CharacterAppearanceNetwork network, FirstPersonPlayer player)
         {
             m_Open = true;
+            UiTheme.PlayOpen();
             m_Editing = network.LocalAppearance;
             m_TestSickness = network.GetSickness(player.OwnerClientId);
             m_Camera = Camera.main;
@@ -124,6 +125,7 @@ namespace CircusGame.UI
         void Close()
         {
             m_Open = false;
+            UiTheme.PlayClose();
             var network = CharacterAppearanceNetwork.Current;
             if (network != null)
             {
@@ -157,12 +159,13 @@ namespace CircusGame.UI
                 return;
             }
 
-            m_HintStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 12 };
-            m_HeaderStyle ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold };
+            UiTheme.Apply();
+            m_HintStyle ??= UiTheme.Hint;
+            m_HeaderStyle ??= UiTheme.Heading;
 
             if (!m_Open)
             {
-                GUI.Label(new Rect(12f, Screen.height - 28f, 260f, 22f), "O: Omklædning", m_HintStyle);
+                UiTheme.Shadowed(new Rect(12f, Screen.height - 28f, 260f, 22f), "O: Omklædning", m_HintStyle, 1f);
                 return;
             }
 

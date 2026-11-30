@@ -76,6 +76,7 @@ namespace CircusGame.UI
             var shop = PhoneShopNetwork.Current;
             if (open)
             {
+                UiTheme.PlayOpen();
                 m_Message = null;
                 if (shop != null)
                 {
@@ -92,6 +93,7 @@ namespace CircusGame.UI
             }
             else
             {
+                UiTheme.PlayClose();
                 if (shop != null)
                 {
                     shop.PurchaseAnswered -= OnPurchaseAnswered;
@@ -112,6 +114,14 @@ namespace CircusGame.UI
             ShopItem item = null;
             shop?.Catalog.TryGet(itemId, out item);
             m_Message = PhoneShop.Describe(result, item);
+            if (result == PurchaseResult.Bought)
+            {
+                UiTheme.PlayConfirm();
+            }
+            else
+            {
+                UiTheme.PlayError();
+            }
         }
 
         void OnGUI()
@@ -122,6 +132,7 @@ namespace CircusGame.UI
                 return;
             }
 
+            UiTheme.Apply();
             EnsureStyles();
 
             var height = Mathf.Min(k_Height, Screen.height - 24f);
@@ -129,7 +140,7 @@ namespace CircusGame.UI
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 10f, area.width - 24f, area.height - 20f));
 
-            GUILayout.Label("Telefon · Butik", m_TitleStyle);
+            GUILayout.Label("Telefon · Butik", UiTheme.Title);
 
             var wallet = SharedWalletNetwork.Current;
             if (wallet != null && wallet.HasBalance)
@@ -201,9 +212,9 @@ namespace CircusGame.UI
                 return;
             }
 
-            m_TitleStyle = new GUIStyle(GUI.skin.label) { fontSize = 16, fontStyle = FontStyle.Bold };
-            m_WrapStyle = new GUIStyle(GUI.skin.label) { wordWrap = true };
-            m_SmallStyle = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 11 };
+            m_TitleStyle = UiTheme.Heading;
+            m_WrapStyle = UiTheme.Body;
+            m_SmallStyle = UiTheme.Small;
         }
     }
 }

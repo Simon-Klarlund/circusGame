@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace CircusGame.UI
 {
     /// <summary>
-    /// Small frame-rate readout at the top centre, under the hype bar, toggled with F3 (playtest: occasional stutter). Besides the average
+    /// Small frame-rate readout at the top centre, under the hype bar, toggled with F3 or the key left of 1 (playtest: occasional stutter). Besides the average
     /// FPS it shows the slowest frame of the last second and how many garbage collections ran in it, because a short
     /// stutter barely moves the average but shows up as a long worst frame, often together with a GC.
     /// Installs itself at startup and survives scene changes, so every scene has it.
@@ -46,6 +46,9 @@ namespace CircusGame.UI
         {
             m_Toggle = new InputAction("ToggleFps", InputActionType.Button);
             m_Toggle.AddBinding("<Keyboard>/f3");
+
+            // The key left of 1 (½ on a Danish keyboard), for keyboards without an F-row.
+            m_Toggle.AddBinding("<Keyboard>/backquote");
             m_Toggle.Enable();
             m_GcAtWindowStart = System.GC.CollectionCount(0);
         }
