@@ -102,6 +102,9 @@ because the actions' default image version has no Unity 6.6 images. **When the E
 upgraded, update `UNITY_VERSION` in `ci.yml` in the same PR**, and check that
 `unityci/editor:ubuntu-<version>-linux-il2cpp-4` and `-windows-mono-4` exist on Docker Hub.
 
+Both Unity jobs start with a "Free disk space" step, because the Unity 6 images don't fit
+on a default GitHub runner disk (the job dies with "No space left on device").
+
 The `Library/` folder is cached between runs (keyed on `Assets/`, `Packages/`,
 `ProjectSettings/`), so the first run is slow (often 15 to 30 min) and later runs are faster.
 Checkout pulls LFS files, which counts against the GitHub LFS bandwidth quota.
