@@ -81,6 +81,12 @@ namespace CircusGame.Night
             Station(root, FactoryTarget.WizardDustJar, "Jar: wizard dust", new Vector3(-3.1f, 1.07f, 21.0f),
                 new Vector3(0.3f, 0.35f, 0.3f), Get(k_WizardDust));
 
+            // Rolling table and pack holder along the south wall (#30).
+            Station(root, FactoryTarget.RollingTable, "Rolling table", new Vector3(1f, 0.45f, 20.9f),
+                new Vector3(2.4f, 0.9f, 1.2f), Get(k_Bench));
+            Station(root, FactoryTarget.PackHolder, "Pack holder", new Vector3(3.1f, 0.55f, 20.9f),
+                new Vector3(0.8f, 1.1f, 0.8f), Get(k_Shelf));
+
             // One warm bulb: the factory should feel cosy and a bit shady (K12).
             var lamp = new GameObject("Lamp");
             lamp.transform.SetParent(root.transform, false);

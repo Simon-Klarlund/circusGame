@@ -16,5 +16,12 @@ namespace CircusGame.Night
         PutTobaccoInBowl,
         ScoopAdditive,
         TakeBlend,
+        PutBlendOnRollingTable,
+        TakeBlendFromRollingTable,
+
+        /// <summary>Starts the rolling minigame on this machine. Changes nothing on the host by itself.</summary>
+        StartRolling,
+        PutCigaretteInHolder,
+        TakePack,
     }
 }

@@ -26,6 +26,7 @@ namespace CircusGame.Night
         readonly Dictionary<ulong, NightItem> m_Hands = new Dictionary<ulong, NightItem>();
         readonly List<NightItem> m_Workbench = new List<NightItem>();
         readonly BlendingBowl m_Bowl = new BlendingBowl();
+        readonly PackHolder m_PackHolder = new PackHolder();
 
         public BackRoomFactory(int tobacco = StartingTobacco, int papers = StartingPapers)
         {
@@ -47,6 +48,18 @@ namespace CircusGame.Night
 
         /// <summary>Items on the workbench, oldest first. Taking picks the newest.</summary>
         public IReadOnlyList<NightItem> Workbench => m_Workbench;
+
+        /// <summary>The blend lying on the rolling table, or empty.</summary>
+        public NightItem RollingBlend { get; private set; }
+
+        /// <summary>The pack holder next to the rolling table.</summary>
+        public PackHolder PackHolder => m_PackHolder;
+
+        /// <summary>Cigarettes rolled this session, including those that fell apart. For the morning board.</summary>
+        public int CigarettesRolled { get; private set; }
+
+        /// <summary>Cigarettes that fell apart this session (spec, section 7: the morning board shows them).</summary>
+        public int CigarettesFellApart { get; private set; }
 
         /// <summary>The bowl on the blending table.</summary>
         public BlendingBowl Bowl => m_Bowl;
@@ -110,6 +123,29 @@ namespace CircusGame.Night
                     return held.Kind == NightItemKind.DriedTobacco && !m_Bowl.HasTobacco
                         ? FactoryAction.PutTobaccoInBowl
                         : FactoryAction.None;
+
+                case FactoryTarget.RollingTable:
+                    if (held.IsEmpty)
+                    {
+                        if (RollingBlend.IsEmpty)
+                        {
+                            return FactoryAction.None;
+                        }
+
+                        return PaperStock > 0 ? FactoryAction.StartRolling : FactoryAction.TakeBlendFromRollingTable;
+                    }
+
+                    return held.Kind == NightItemKind.Blend && RollingBlend.IsEmpty
+                        ? FactoryAction.PutBlendOnRollingTable
+                        : FactoryAction.None;
+
+                case FactoryTarget.PackHolder:
+                    if (held.IsEmpty)
+                    {
+                        return m_PackHolder.IsFull ? FactoryAction.TakePack : FactoryAction.None;
+                    }
+
+                    return m_PackHolder.CanAdd(held) ? FactoryAction.PutCigaretteInHolder : FactoryAction.None;
 
                 case FactoryTarget.CherryJar:
                 case FactoryTarget.ChiliJar:
@@ -180,12 +216,106 @@ namespace CircusGame.Night
                     SetHeld(player, m_Bowl.TakeBlend());
                     break;
 
+                case FactoryAction.PutBlendOnRollingTable:
+                    RollingBlend = GetHeld(player);
+                    SetHeld(player, NightItem.Empty);
+                    break;
+
+                case FactoryAction.TakeBlendFromRollingTable:
+                    SetHeld(player, RollingBlend);
+                    RollingBlend = NightItem.Empty;
+                    break;
+
+                case FactoryAction.StartRolling:
+                    // The minigame runs on the player's machine; the host acts on SubmitRoll.
+                    return action;
+
+                case FactoryAction.PutCigaretteInHolder:
+                    m_PackHolder.Add(GetHeld(player));
+                    SetHeld(player, NightItem.Empty);
+                    break;
+
+                case FactoryAction.TakePack:
+                    SetHeld(player, m_PackHolder.TakePack());
+                    break;
+
                 default:
                     return FactoryAction.None;
             }
 
             Changed?.Invoke();
             return action;
+        }
+
+        /// <summary>
+        /// The result of a player's rolling minigame. Uses one paper and, unless the paper tore, one portion of the
+        /// blend on the table. A finished cigarette goes into the pack holder if it fits, otherwise into the
+        /// player's hands. Server only; the inputs come from the client and are clamped.
+        /// </summary>
+        public RollOutcome SubmitRoll(ulong player, float amount, float tempo, RollFailure failure)
+        {
+            if (failure == RollFailure.Cancelled)
+            {
+                return RollOutcome.Cancelled;
+            }
+
+            if (RollingBlend.IsEmpty || PaperStock <= 0 || !GetHeld(player).IsEmpty)
+            {
+                return RollOutcome.Rejected;
+            }
+
+            PaperStock--;
+            if (failure == RollFailure.Torn)
+            {
+                Changed?.Invoke();
+                return RollOutcome.Torn;
+            }
+
+            var blend = RollingBlend;
+            RollingBlend = blend.WithCount(blend.Count - 1);
+
+            RollOutcome outcome;
+            if (failure == RollFailure.Overfilled || amount >= RollQuality.OverfilledFrom)
+            {
+                outcome = RollOutcome.Overfilled;
+            }
+            else
+            {
+                CigarettesRolled++;
+                var quality = RollQuality.Compute(blend.Quality, amount, tempo);
+                if (RollQuality.FallsApart(quality))
+                {
+                    CigarettesFellApart++;
+                    outcome = RollOutcome.FellApart;
+                }
+                else
+                {
+                    var cigarette = new NightItem(NightItemKind.Cigarette, blend.Additive, quality);
+                    if (m_PackHolder.CanAdd(cigarette))
+                    {
+                        m_PackHolder.Add(cigarette);
+                    }
+                    else
+                    {
+                        SetHeld(player, cigarette);
+                    }
+
+                    outcome = RollQuality.IsTopQuality(quality) ? RollOutcome.TopQuality : RollOutcome.Normal;
+                }
+            }
+
+            Changed?.Invoke();
+            return outcome;
+        }
+
+        /// <summary>Loads the rolling table part of a state received from the server. Call before <see cref="LoadState"/>.</summary>
+        public void LoadRolling(NightItem blend, int packCount, Additive packAdditive, int packQualitySum, int rolled,
+            int fellApart)
+        {
+            RollingBlend = blend.Kind == NightItemKind.Blend ? blend : NightItem.Empty;
+            m_PackHolder.Load(packCount, packAdditive, packQualitySum);
+            CigarettesRolled = Math.Max(0, rolled);
+            CigarettesFellApart = Math.Max(0, fellApart);
         }
 
         /// <summary>
@@ -255,6 +385,10 @@ namespace CircusGame.Night
                     return "Krukke med chili";
                 case FactoryTarget.WizardDustJar:
                     return "Krukke med troldmandsstøv";
+                case FactoryTarget.RollingTable:
+                    return "Rullebordet";
+                case FactoryTarget.PackHolder:
+                    return "Pakkeholderen";
                 default:
                     return string.Empty;
             }
@@ -281,6 +415,16 @@ namespace CircusGame.Night
                     return "Læg tobakken i skålen";
                 case FactoryAction.ScoopAdditive:
                     return $"Kom en skefuld {NightItem.AdditiveName(JarAdditive(target))} i ({m_Bowl.Scoops} i skålen)";
+                case FactoryAction.PutBlendOnRollingTable:
+                    return "Læg blandingen på rullebordet";
+                case FactoryAction.TakeBlendFromRollingTable:
+                    return "Tag blandingen (der er ikke mere rullepapir)";
+                case FactoryAction.StartRolling:
+                    return $"Rul en cigaret ({RollingBlend.Count} portioner, {PaperStock} papir)";
+                case FactoryAction.PutCigaretteInHolder:
+                    return $"Sæt cigaretten i ({m_PackHolder.Count}/{PackHolder.CigarettesPerPack})";
+                case FactoryAction.TakePack:
+                    return "Tag pakken";
                 case FactoryAction.TakeBlend:
                     return $"Tag blandingen ({BlendCalculator.SmokeHint(m_Bowl.Additive, m_Bowl.Scoops).ToLowerInvariant()})";
                 default:
@@ -288,10 +432,7 @@ namespace CircusGame.Night
             }
         }
 
-        /// <summary>
-        /// Danish hint about what to do with <paramref name="item"/> next, or an empty string. The rolling table is
-        /// not in the back room yet, so for a blend the hint says so.
-        /// </summary>
+        /// <summary>Danish hint about what to do with <paramref name="item"/> next, or an empty string.</summary>
         public static string NextStepHint(NightItem item)
         {
             switch (item.Kind)
@@ -299,7 +440,11 @@ namespace CircusGame.Night
                 case NightItemKind.DriedTobacco:
                     return "Læg tobakken i blandeskålen ved sydvæggen, og kom tilsætning i fra en krukke.";
                 case NightItemKind.Blend:
-                    return "Rullebordet er ikke bygget endnu. Læg blandingen på arbejdsbordet, eller smid den med G.";
+                    return "Læg blandingen på rullebordet og rul cigaretter af den.";
+                case NightItemKind.Cigarette:
+                    return "Sæt cigaretten i pakkeholderen. 10 af samme blanding giver en pakke.";
+                case NightItemKind.Pack:
+                    return "Pakken kan sælges. Salg fra lastbilen kommer snart; læg den på arbejdsbordet indtil da.";
                 case NightItemKind.None:
                     return string.Empty;
                 default:
@@ -326,6 +471,22 @@ namespace CircusGame.Night
                     }
 
                     return m_Bowl.HasTobacco ? "Der er allerede tobak i skålen" : "Kun tørret tobak kan blandes";
+                case FactoryTarget.RollingTable:
+                    if (held.IsEmpty)
+                    {
+                        return "Læg en blanding på bordet";
+                    }
+
+                    return RollingBlend.IsEmpty ? "Kun en blanding kan rulles" : "Du skal have hænderne fri for at rulle";
+                case FactoryTarget.PackHolder:
+                    if (held.IsEmpty || held.Kind != NightItemKind.Cigarette)
+                    {
+                        return $"{m_PackHolder.Count}/{PackHolder.CigarettesPerPack} cigaretter";
+                    }
+
+                    return m_PackHolder.IsFull
+                        ? "Pakken er fuld: tag den først"
+                        : $"Der er {NightItem.AdditiveName(m_PackHolder.Additive)} i pakken: én blanding pr. pakke";
                 case FactoryTarget.CherryJar:
                 case FactoryTarget.ChiliJar:
                 case FactoryTarget.WizardDustJar:
