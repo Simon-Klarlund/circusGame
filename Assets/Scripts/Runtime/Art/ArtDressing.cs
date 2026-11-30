@@ -50,6 +50,7 @@ namespace CircusGame.Art
 
             YardDressing.Apply(art, palette);
             BrailaBackdrop.Build(art, palette);
+            PropDressing.Apply(art, palette);
             gameObject.AddComponent<SkyAtmosphere>().Initialize(art, palette);
         }
 

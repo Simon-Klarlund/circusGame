@@ -35,6 +35,10 @@ namespace CircusGame.Art
         [SerializeField] GameObject m_TruckWheel;
         [SerializeField] GameObject[] m_Buildings = new GameObject[0];
         [SerializeField] GameObject[] m_Trees = new GameObject[0];
+        [SerializeField] GameObject[] m_StreetCars = new GameObject[0];
+
+        [Tooltip("Props looked up by name; the names are in PropNames.")]
+        [SerializeField] NamedModel[] m_Props = new NamedModel[0];
 
         static ArtLibrary s_Loaded;
         static bool s_Tried;
@@ -59,6 +63,22 @@ namespace CircusGame.Art
         public GameObject TruckWheel => m_TruckWheel;
         public GameObject[] Buildings => m_Buildings;
         public GameObject[] Trees => m_Trees;
+        public GameObject[] StreetCars => m_StreetCars;
+        public NamedModel[] Props => m_Props;
+
+        /// <summary>The prop called <paramref name="name"/> (see <see cref="PropNames"/>), or null if it isn't in the library.</summary>
+        public GameObject Prop(string name)
+        {
+            foreach (var prop in m_Props)
+            {
+                if (prop.Name == name)
+                {
+                    return prop.Model;
+                }
+            }
+
+            return null;
+        }
 
         /// <summary>The library from Resources, or null if it is missing (then everything stays grey-box).</summary>
         public static ArtLibrary Load()

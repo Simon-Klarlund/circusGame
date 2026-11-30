@@ -62,3 +62,50 @@ MonoBehaviour:
   - {fileID: 919132149155446097, guid: 049ae16215064a3a9b0647ebf8082227, type: 3}
   - {fileID: 919132149155446097, guid: 297743aa47fd4bd1958793acf70a29e8, type: 3}
   - {fileID: 919132149155446097, guid: 2fbd995ea41a4c4dbd1da7a784e81072, type: 3}
+  m_StreetCars:
+  - {fileID: 919132149155446097, guid: 85a470f5d0b64c07880e058cc1925a71, type: 3}
+  - {fileID: 919132149155446097, guid: d40c6d426c014cb3a2d327eefbc61fd8, type: 3}
+  - {fileID: 919132149155446097, guid: 4f4c142443a0497ca850ffc18441a652, type: 3}
+  - {fileID: 919132149155446097, guid: 7e57e8e1a75e44bb9c6fe4391fc14806, type: 3}
+  - {fileID: 919132149155446097, guid: 61ecb04b06594f63a4a8207bf2106536, type: 3}
+  m_Props:
+  - m_Name: barrel
+    m_Model: {fileID: 919132149155446097, guid: 1f0f98d0d0ea41c8868623c5a0076cc5, type: 3}
+  - m_Name: barrel-open
+    m_Model: {fileID: 919132149155446097, guid: 5adae990951f4d76be62c53bd550d11d, type: 3}
+  - m_Name: box-large
+    m_Model: {fileID: 919132149155446097, guid: c9aad2c3f74b4240a464b4053ed65524, type: 3}
+  - m_Name: box
+    m_Model: {fileID: 919132149155446097, guid: b50943f94fdb4d309366618977c5245c, type: 3}
+  - m_Name: box-large-open
+    m_Model: {fileID: 919132149155446097, guid: 1e1f15392a1c44628a9d7ea1667dd324, type: 3}
+  - m_Name: campfire-pit
+    m_Model: {fileID: 919132149155446097, guid: aabeb429e45f48c597a581f0d6a2e899, type: 3}
+  - m_Name: tent-canvas
+    m_Model: {fileID: 919132149155446097, guid: cfe4a03581c74dbb9baa5fe2e2cc6516, type: 3}
+  - m_Name: signpost
+    m_Model: {fileID: 919132149155446097, guid: 64f43f5559f94880b7128f2a5e585c57, type: 3}
+  - m_Name: bottle-large
+    m_Model: {fileID: 919132149155446097, guid: c37f957130c44375994cdae5a9ec31b5, type: 3}
+  - m_Name: bucket
+    m_Model: {fileID: 919132149155446097, guid: 66253bec2536426099cb69f9c734fb17, type: 3}
+  - m_Name: workbench
+    m_Model: {fileID: 919132149155446097, guid: 1158a984bb2e48e3acceb00677e306e2, type: 3}
+  - m_Name: log_stack
+    m_Model: {fileID: 919132149155446097, guid: 804cb79ab6d54175a3aff8320d5ec749, type: 3}
+  - m_Name: tomato
+    m_Model: {fileID: 919132149155446097, guid: b24eec158227480699b325f57c9511de, type: 3}
+  - m_Name: chair
+    m_Model: {fileID: 919132149155446097, guid: e833e63cecff4d20818f270d415d35ec, type: 3}
+  - m_Name: coatRackStanding
+    m_Model: {fileID: 919132149155446097, guid: 6849724d9ae344e5b7006a4dbf75a433, type: 3}
+  - m_Name: bathroomMirror
+    m_Model: {fileID: 919132149155446097, guid: 693e1d001fd84548864e2199bf983f92, type: 3}
+  - m_Name: lampSquareFloor
+    m_Model: {fileID: 919132149155446097, guid: 5e59b083aaed45318970f0367e0c0dc9, type: 3}
+  - m_Name: cardboardBoxClosed
+    m_Model: {fileID: 919132149155446097, guid: 96af8192fc594e3d9c88d5bfe8dcbc42, type: 3}
+  - m_Name: cardboardBoxOpen
+    m_Model: {fileID: 919132149155446097, guid: 962a533d0c954c5f8873de772dea4039, type: 3}
+  - m_Name: radio
+    m_Model: {fileID: 919132149155446097, guid: c7b33fa59aca4d189928d05546769bdf, type: 3}
