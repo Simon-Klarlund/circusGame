@@ -60,11 +60,12 @@ namespace CircusGame.Stage
                 return;
             }
 
+            CircusGame.UI.UiTheme.Apply();
             var scale = Mathf.Max(1f, Screen.height / k_ReferenceHeight);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             var width = Screen.width / scale;
             var height = Screen.height / scale;
-            if (GUI.Button(new Rect((width - 220f) * 0.5f, height - 50f, 220f, 34f), label))
+            if (CircusGame.UI.UiTheme.Button(new Rect((width - 220f) * 0.5f, height - 50f, 220f, 34f), label))
             {
                 SwitchTo(target);
             }
@@ -79,7 +80,7 @@ namespace CircusGame.Stage
                 Destroy(networkManager.gameObject);
             }
 
-            SceneManager.LoadScene(scene);
+            CircusGame.UI.LoadingScreen.LoadScene(scene, scene == StageBuilderScene ? "Stiller scenen op" : "Kører tilbage til gården");
         }
     }
 }

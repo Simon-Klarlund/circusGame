@@ -111,6 +111,10 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   truck on the server when a session starts. Hold E by the cab to drive or by the bed to ride (1 driver + 3 on
   the bed); the server owns the seats (`TruckSeats`) and hands ownership of the truck to the driver.
   Driving is the plain-C# `TruckDriveModel`; seated players are pinned with `FirstPersonPlayer.Sit`/`StandUp`.
+  The hidden crate (#77) is `TruckStash` (6 packs, one upgrade to 10, M4-11), owned by the server as
+  `TruckController.Stash`; tap E at the tailgate to load or unload a carried pack (through
+  `BackRoomFactory.TryTakeHeld`/`TryGiveToHands`). Sales read and take from `Stash` on the host; the shop calls
+  `TruckController.TryUpgradeStash()`.
 
 ## Design decisions
 
