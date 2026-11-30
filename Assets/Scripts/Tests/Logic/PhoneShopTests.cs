@@ -83,6 +83,49 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void EffectRunsAfterPaying()
+        {
+            var shop = CreateShop();
+            var wallet = new SharedWallet(new WalletBalance(0, 100));
+            var items = new CrewItems();
+            var applied = 0;
+            shop.SetEffect("ladder", () => true, () => { applied++; return true; });
+
+            Assert.AreEqual(PurchaseResult.Bought, shop.TryBuy("ladder", wallet, items));
+
+            Assert.AreEqual(1, applied);
+            Assert.AreEqual(0, wallet.Clean);
+            Assert.IsTrue(items.Owns("ladder"));
+        }
+
+        [Test]
+        public void ItemIsNotForSaleWhenItsEffectCannotApply()
+        {
+            var shop = CreateShop();
+            var wallet = new SharedWallet(new WalletBalance(0, 100));
+            var items = new CrewItems();
+            shop.SetEffect("ladder", () => false, () => true);
+
+            Assert.AreEqual(PurchaseResult.LimitReached, shop.Check("ladder", wallet.Balance, items));
+            Assert.AreEqual(PurchaseResult.LimitReached, shop.TryBuy("ladder", wallet, items));
+            Assert.AreEqual(100, wallet.Clean);
+        }
+
+        [Test]
+        public void FailedEffectRefundsTheMoney()
+        {
+            var shop = CreateShop();
+            var wallet = new SharedWallet(new WalletBalance(0, 100));
+            var items = new CrewItems();
+            shop.SetEffect("ladder", () => true, () => false);
+
+            Assert.AreEqual(PurchaseResult.LimitReached, shop.TryBuy("ladder", wallet, items));
+
+            Assert.AreEqual(100, wallet.Clean);
+            Assert.IsFalse(items.Owns("ladder"));
+        }
+
+        [Test]
         public void ConsumablesStack()
         {
             var shop = CreateShop();

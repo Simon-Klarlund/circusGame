@@ -36,7 +36,9 @@ namespace CircusGame.Show
             m_Boo = Button("Boo", "<Keyboard>/b", "<Gamepad>/dpad/left");
             m_CardUp = Button("CardUp", "<Gamepad>/rightShoulder", "<Keyboard>/equals");
             m_CardDown = Button("CardDown", "<Gamepad>/leftShoulder", "<Keyboard>/minus");
-            m_StopShow = Button("StopShow", "<Keyboard>/f8", null);
+            // Backspace as well, for keyboards without F-keys (playtest 2).
+            m_StopShow = Button("StopShow", "<Keyboard>/backspace", null);
+            m_StopShow.AddBinding("<Keyboard>/f8");
             m_ToggleHypeMeter = Button("ToggleHypeMeter", "<Keyboard>/h", null);
 
             m_CardScroll = new InputAction("CardScroll", InputActionType.Value);
