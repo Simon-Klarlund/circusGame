@@ -28,7 +28,7 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 ```
 /
 ├── AGENTS.md            this guide
-├── CLAUDE.md            points Claude agents at this guide
+├── CLAUDE.md            Claude notes: what the game is, code style, how to check work
 ├── .github/             CI workflow (workflows/ci.yml) and scripts/repo-hygiene.sh
 ├── README.md            human setup instructions
 ├── docs/                design docs (decision-tree.md = beslutningstræ, mirrors the scope page)
