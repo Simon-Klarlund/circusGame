@@ -14,6 +14,7 @@ namespace CircusGame.Stage
         const float k_LeanDegrees = 2.5f;
         const float k_SwayDegrees = 2f;
         const float k_DebrisSeconds = 6f;
+        const float k_MinAngleStep = 0.05f;
 
         readonly Dictionary<int, PartView> m_Views = new Dictionary<int, PartView>();
         StageBuildNetwork m_Network;
@@ -138,7 +139,21 @@ namespace CircusGame.Stage
 
                     view.Lean = Mathf.Lerp(view.Lean, lean, smoothing);
                     var angle = view.Lean + wobble;
-                    if (Mathf.Abs(angle) < 0.01f || axis.sqrMagnitude < 1e-6f)
+                    var atRest = Mathf.Abs(angle) < 0.01f || axis.sqrMagnitude < 1e-6f;
+                    var appliedAngle = atRest ? 0f : angle;
+                    var appliedAxis = atRest ? Vector3.zero : axis;
+                    var appliedPivot = atRest ? Vector3.zero : pivot;
+                    if (Mathf.Abs(appliedAngle - view.AppliedAngle) < k_MinAngleStep &&
+                        (appliedAxis - view.AppliedAxis).sqrMagnitude < 1e-6f &&
+                        (appliedPivot - view.AppliedPivot).sqrMagnitude < 1e-6f)
+                    {
+                        continue;
+                    }
+
+                    view.AppliedAngle = appliedAngle;
+                    view.AppliedAxis = appliedAxis;
+                    view.AppliedPivot = appliedPivot;
+                    if (atRest)
                     {
                         view.Root.transform.SetPositionAndRotation(view.RestPosition, view.RestRotation);
                         continue;
@@ -188,6 +203,11 @@ namespace CircusGame.Stage
             public Vector3 RestPosition;
             public Quaternion RestRotation;
             public float Lean;
+
+            // What was last written to the transform, so unchanged parts aren't touched every frame.
+            public float AppliedAngle;
+            public Vector3 AppliedAxis;
+            public Vector3 AppliedPivot;
         }
     }
 }
