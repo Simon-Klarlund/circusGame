@@ -173,6 +173,13 @@ namespace CircusGame.Character
             var speed = SicknessVfxTuning.CoughPuffSpeed(strength);
             main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.5f, speed);
             m_Cough.Emit(SicknessVfxTuning.CoughPuffCount(strength));
+            if (m_Assets.CoughSounds == null || m_Assets.CoughSounds.Length == 0)
+            {
+                // No recorded coughs in the assets: use the one made in code (LY-6).
+                AudioSource.PlayClipAtPoint(CircusGame.Audio.SmokingSounds.Cough, m_Cough.transform.position, 0.8f);
+                return;
+            }
+
             PlayRandom(m_Assets.CoughSounds, m_Cough.transform.position, 0.8f);
         }
 

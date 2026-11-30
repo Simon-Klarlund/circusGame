@@ -9,7 +9,7 @@ namespace CircusGame.Coupling
     /// The day board after the show (docs/milestone-4.md, sections 3 and 4): ticket sales, Braila's reputation in
     /// stars and today's laundering cap with a slider in steps of 10 lei. Everyone sees it on the right side of the
     /// screen, next to the show's result board, until the host has pressed "Vask" or night falls. Only the host can
-    /// take it (V, which frees the mouse), move the slider and press "Vask"; the others see the slider move. Drawn
+    /// take it (L, which frees the mouse), move the slider and press "Vask"; the others see the slider move. Drawn
     /// with IMGUI in <see cref="UiTheme"/> as a placeholder.
     /// </summary>
     [DisallowMultipleComponent]
@@ -28,7 +28,7 @@ namespace CircusGame.Coupling
         void Awake()
         {
             m_Toggle = new InputAction("TakeDayBoard", InputActionType.Button);
-            m_Toggle.AddBinding("<Keyboard>/v");
+            m_Toggle.AddBinding("<Keyboard>/l");
         }
 
         void OnEnable()
@@ -182,7 +182,7 @@ namespace CircusGame.Coupling
             }
             else if (!m_InHand)
             {
-                GUILayout.Label("V: tag dagtavlen og vask penge", UiTheme.Hint);
+                GUILayout.Label("L: tag dagtavlen og vask penge", UiTheme.Hint);
             }
             else
             {
@@ -205,7 +205,7 @@ namespace CircusGame.Coupling
                 }
 
                 GUILayout.EndHorizontal();
-                GUILayout.Label("V eller Esc: læg tavlen fra dig", UiTheme.Hint);
+                GUILayout.Label("L eller Esc: læg tavlen fra dig", UiTheme.Hint);
             }
 
             GUILayout.EndArea();
