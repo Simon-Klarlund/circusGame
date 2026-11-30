@@ -163,6 +163,19 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void TopSpeedScaleMakesABiggerTruckFaster()
+        {
+            var settings = new TruckDriveSettings();
+            var model = new TruckDriveModel(settings) { TopSpeedScale = 1.25f };
+
+            Run(model, 30f, 1f);
+            Assert.AreEqual(settings.MaxForwardSpeed * 1.25f, model.Speed, k_Tolerance);
+
+            Run(model, 30f, -1f);
+            Assert.AreEqual(-settings.MaxReverseSpeed * 1.25f, model.Speed, k_Tolerance);
+        }
+
+        [Test]
         public void ZeroTimeStepDoesNothing()
         {
             var model = NewModel();
