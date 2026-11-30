@@ -168,7 +168,7 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 |---|---|---|---|
 | K7 | Demoen er kun Braila. En ekstra by vurderes senere. | Besluttet | Demo |
 | Q36 | Forlad Braila med lastbil niveau 2, crew niveau 3 og første afdrag. | Besluttet | Demo |
-| LB-1 | Lastbil niveau 2 købes i telefonshoppen for rene penge, ca. 1.200 lei (prisen er et gæt og tunes i #84). Én gang. (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
+| LB-1 | Lastbil niveau 2 købes i telefonshoppen for rene penge, ca. 1.200 lei (prisen er et gæt og tunes i #84). Én gang. Varen hedder "Lastbil niveau 2" i shoppen (`docs/phone-shop.md`). (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
 | LB-2 | Niveau 2 giver en større gemt kasse (6 → 12 pakker, 10 → 16 med "Større gemt kasse"), ca. 25 % højere topfart (ca. 40 → 50 km/t) og et nyt look: frisk rød maling og højere sider på ladet. "Større gemt kasse" følger med op. (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
 | LB-3 | Niveau 2 kræver kun pengene, ikke crew-niveau eller afdrag. Q36 tjekker de tre krav hver for sig. (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
 | LB-4 | Niveau 2 er det højeste i demoen. Koden kan have flere niveauer efter Braila. (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
