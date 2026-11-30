@@ -38,8 +38,9 @@ jobs:
       - name: Check layout, .meta files, ignored folders and LFS
         run: bash .github/scripts/repo-hygiene.sh
 
-  # Decides whether the Unity jobs need to run. Changes to docs, README, AGENTS.md and
-  # other files outside the Unity project skip them (a skipped job counts as passed).
+  # Decides whether the Unity jobs need to run. Changes to docs, README, AGENTS.md, the
+  # CI workflow itself and other files outside the Unity project skip them (a skipped job
+  # counts as passed). Use workflow_dispatch to run everything after a CI change.
   changes:
     name: Detect Unity changes
     runs-on: ubuntu-latest
@@ -56,7 +57,6 @@ jobs:
               - 'Assets/**'
               - 'Packages/**'
               - 'ProjectSettings/**'
-              - '.github/workflows/**'
 
   tests:
     name: Unity tests
@@ -98,6 +98,9 @@ jobs:
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-linux-il2cpp-${{ env.GAMECI_IMAGE_VERSION }}
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Unity test results
+          # Pinned: "latest" makes an unauthenticated GitHub API call on every run,
+          # which gets rate-limited (403) when many runs happen at once.
+          cliVersion: v0.1.77
 
       # Only pushes to main/dev save a Library cache. PR caches would fill the
       # repo's 10 GB cache limit and evict dev's cache, which every PR into dev restores.
