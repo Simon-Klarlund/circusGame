@@ -1,6 +1,6 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet. LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
@@ -41,6 +41,7 @@ flowchart TD
     B2 --> K6a["K6 Bad batch smadrer dig, topkvalitet hyper"]:::demo
     B2 --> Q41["Q41 Stage-editor efter milepæl 2"]:::later
     B2 --> SB1["SB-1 til SB-6 Første grå stage builder"]:::later
+    B2 --> SB7["SB-7 til SB-9 Byggede dele giver tricks i showet"]:::later
     B2 --> O2["Flere tools end stigen"]:::o
 
     B3 --> N1["Bland, rul, sælg, hvidvask"]:::demo
@@ -81,6 +82,7 @@ flowchart TD
     B6 --> AD1["AD1 Art direction: A Braila i støv + plakat-2D fra C"]:::d
     B6 --> AD2["AD2 Egen palet og lys per by"]:::d
     B6 --> AD3["AD3 Komiske sygdomsfølger: grøn, fed, blod fra øjnene, diarré m.fl."]:::d
+    AD3 --> SY1["SY-1–SY-7 Rygning hæver en belastning, følgerne kommer en efter en; bad batch og uheld i showet giver anfald"]:::demo
     B6 --> M1["Milepæl 1: 2 spillere over LAN, grå klodser, Netcode installeres"]:::demo
 
     B7 --> MS0["Rækkefølge: M1 Skelet, M2 Første show, M3 Første nat, M4 Koblingen, M5 Braila-demoen, M6 Efter demoen"]:::d
@@ -143,6 +145,9 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | SB-4 | En del skal stå på noget, der kan bære, eller hænge under det. Fjernes støtten, falder det ovenpå ned (bygget i #136). | Besluttet | Senere |
 | SB-5 | Et byggeri vælter, når tyngdepunktet (spillere tæller med 80 kg) kommer ud over foden, eller når det er over 10 gange så højt som foden er smal. Høje byggerier svajer. | Besluttet | Senere |
 | SB-6 | Alle kan bygge og fjerne i co-op; kun værten kan rydde scenen. Byggeriet gemmes ikke endnu. | Besluttet | Senere |
+| SB-7 | Byggede dele giver tricks i showet: trampolin = *trampolinhop*, ring = *hop gennem ringen*, gynge = *spring fra gyngen*, reb og stige = *klatrede helt op*. Platform, stang, kasse og trappe giver kun højde: et hop fra 2,4 m eller højere tæller som *hop fra højden* ligesom fra Stefans stige. Stage-tricks tæller fuldt i frit nummer, ellers med off-beat-faktoren, og gentagelser keder publikum som alle andre tricks. Point i `ShowTuning`. Se `docs/stage-builder.md`. | Claudes valg (kan rettes) | Senere |
+| SB-8 | Trampolinen kaster ca. 2 m op. Hvert hop lige efter det forrige går lidt højere, op til ca. 5 m; holder man mellemrum nede, når man lander, går det ekstra højt. Lander man et andet sted, starter det forfra. Tal i `TrampolineBounce`. | Claudes valg (kan rettes) | Senere |
+| SB-9 | Vælter et byggeri, mens en optræder står på det, er det et fail (*scenen væltede*), med de normale fail-regler: første fail giver grin og hype. At stå 3 m eller højere på et byggeri, der svajer, er fare og giver hype, ligesom på Stefans stige. | Claudes valg (kan rettes) | Senere |
 | – | Hvilke tools findes ud over stigen. | Åben | Senere |
 
 ### 03 Nat: Natskiftet
@@ -196,8 +201,8 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | CC-1 | Karakteren kan customizes med 8 sliders (vægt, hovedbredde, næse, øjne, øjenafstand, bryn trist–vred, mund, ører) og 4 valg (hudfarve, hår, hårfarve, skæg). Ikke dybere end det. Alle starter ens (Q30). | Besluttet (grey-box) | Demo |
 | CC-2 | Omklædningen åbnes med O hvor som helst i spillet, og kameraet vender, så man ser sig selv. Den flytter ind i prep room og omklædningsrummet sammen med ansigtsmaling (M2-6). | Besluttet (grey-box) | Demo |
 | CC-3 | Hver spiller vælger selv sit udseende; værten deler det med alle, også dem der joiner senere. Udseendet gemmes lokalt mellem sessioner. Trøjen har spillerens farve, så man kan kende hinanden. | Besluttet (grey-box) | Demo |
-| CC-4 | Sygdomsfølgerne (AD3) er et lag oven på udseendet med 16 trin pr. følge, og kun værten kan sætte dem. "Mega fed" kan gå ud over vægt-sliderens maks. Hvad der udløser dem, er stadig åbent (AD3). | Besluttet (grey-box) | Demo |
-| CC-5 | Mens spillet er grey-box, har omklædningen test-sliders for alle sygdomsfølger. De slås fra før demoen (`CharacterAppearanceNetwork.AllowSicknessTesting`). | Besluttet (grey-box) | Demo |
+| CC-4 | Sygdomsfølgerne (AD3) er et lag oven på udseendet med 16 trin pr. følge, og kun værten kan sætte dem. "Mega fed" kan gå ud over vægt-sliderens maks. Hvad der udløser dem, står i SY-1 til SY-6. | Besluttet (grey-box) | Demo |
+| CC-5 | Mens spillet er grey-box, har omklædningen test-sliders for alle sygdomsfølger. De slås fra før demoen (`CharacterAppearanceNetwork.AllowSicknessTesting`). Test-sliderne lægges oven på det, reglerne giver (det stærkeste vinder), så de ikke slås med SY-reglerne. | Besluttet (grey-box) | Demo |
 
 ### 06 Look og teknik
 
@@ -211,7 +216,13 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | AD1 | Art direction inden for K12: retning A "Braila i støv" (malerisk low-poly) med lån fra C (alt 2D i plakatstil: UI, telefon, plakater, Steam-capsule). B "Gummi og ler" er valgt fra. Se `docs/art-direction.md` og https://claude.ai/artifact/9dYq8TQp9xP8nr8aS1ib8Y. Spillet forbliver grey-box til looperne er sjove; stilen skal være klar til M5. | Besluttet | Demo |
 | AD2 | Hver by får sin egen palet og sit eget lys. | Besluttet | – |
 | AD3 | Rygningen vises realistisk, med synlige, komiske sygdomsfølger som slapstick: skæve ansigter, grøn i hovedet, hosteanfald med røgsky, rystende hænder, rød hævet næse, hæs stemme, tand der falder ud, sved, blod fra øjnene, man bliver mega fed og man skider over det hele. Se `docs/art-direction.md`. | Besluttet | – |
-| – | Hvordan sygdomsfølgerne udløses og eskalerer (AD3). | Åben | Senere |
+| SY-1 | Sygdomsfølgerne udløses af rygning. Hver spiller har en usynlig "belastning" (0–100), som hver cigaret hæver: +7 for en almindelig (showets pakke, én røgring = én cigaret), +12 for dårlig kvalitet (under 30), kun +4 for topkvalitet (80+) og +25 for en bad batch. Belastningen falder 1,5 pr. minut af sig selv. Se `SicknessModel` og `SicknessTuning`. | Besluttet (tal er gæt) | Demo |
+| SY-2 | Følgerne kommer en efter en, efterhånden som belastningen stiger: hoste (fra 5), rød næse (15), sved (20), hæs stemme (25), rystende hænder (30), grøn i hovedet (40), skævt ansigt (50), fed (55), tanden falder ud (60), blod fra øjnene (70) og diarré (80). Når man sover til en ny dag, halveres belastningen; fedmen går kun ned om natten (til ca. 2/3), og tanden er væk resten af sessionen. | Besluttet (tal er gæt) | Demo |
+| SY-3 | En bad batch rammer med det samme, uanset belastning: diarré i 45 sek, grøn, sved og hoste i op til 1 min og lidt blod fra øjnene i 20 sek. Nattens bad batch og blandinger røget i showet (M4-5) melder sig gennem `SicknessDirector.ReportSmoked(spiller, kvalitet)`; kvalitet 15 eller derunder er en bad batch. | Besluttet | Demo |
+| SY-4 | Kæderygning (3 cigaretter på halvandet minut) giver et kort anfald: sved, grøn i hovedet og hoste i 10–20 sek. | Besluttet (tal er gæt) | Demo |
+| SY-5 | Uheld i showet giver korte, passende følger: hoster man (holder røgen for længe), kommer en røgsky og lidt grønt; falder man eller lander dårligt, sidder ansigtet skævt og man sveder i 10 sek, og er man allerede storryger (belastning 40+), bløder øjnene også; bliver man ramt af en tomat eller flaske, får man rød, hævet næse. Uheld hæver ikke belastningen. | Besluttet | Demo |
+| SY-6 | Følgerne har betydning i showet: rygerhoste gør, at man kun kan holde røgen ca. halvt så længe, før man hoster og fejler, og rystende hænder skubber røgringen op til 12 grader ved siden af, så Stefan er sværere at ramme. Spilleren får en kort tekst under sigtekornet, når en ny følge viser sig ("Dine øjne bløder!"). | Besluttet | Demo |
+| SY-7 | Kun værten bestemmer, hvor syg man er; klienter melder intet selv. Showet melder røgringe og uheld til værtens `SicknessDirector`, som sender resultatet ud gennem `CharacterAppearanceNetwork.SetSickness`. Natsystemet behøver kun at kalde `ReportSmoked`. | Besluttet | Demo |
 | AD4 | Gratis CC0-assets (Kenney, Poly Haven, ambientCG) lægges oven på greyboxen som ren pynt: kun materialer og modeller skifter, alle collidere og gameplay-positioner bliver. Det hele styres fra `Assets/Resources/ArtLibrary.asset` og `Assets/Scripts/Runtime/Art/`. Se `docs/art-direction.md`, afsnittet "Gratis assets i spillet". | Besluttet (grey-box) | Demo |
 | AD5 | Lastbilen er en cab-over-lastbil (Kenney "delivery-flat") med et langt træladslag med plankesider og ekstra baghjul. Farverne er støvede og falmede. | Besluttet (grey-box) | Demo |
 | AD6 | Braila (AD2): tør, støvet mudderjord, hegn af rustent bølgeblik, savsmuldsmanege, en solnedgangs-HDRI om dagen og en nattehimmel om natten, varm støvdis som tåge og en ring af huse i bypaletten uden for hegnet. | Besluttet (grey-box) | Demo |

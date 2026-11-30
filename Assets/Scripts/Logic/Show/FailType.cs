@@ -11,5 +11,8 @@ namespace CircusGame.Show
         BowedWrong,
         HitByProp,
         LadderNotPlaced,
+
+        /// <summary>A built structure toppled while a performer stood on it (SB-9).</summary>
+        StageCollapsed,
     }
 }
