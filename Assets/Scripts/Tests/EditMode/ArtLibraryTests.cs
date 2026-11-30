@@ -33,6 +33,27 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void EverySoundListHasClips()
+        {
+            var art = Library();
+            var lists = typeof(ArtLibrary).GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.PropertyType == typeof(AudioClip[])).ToList();
+            Assert.That(lists, Is.Not.Empty);
+            foreach (var property in lists)
+            {
+                var clips = (AudioClip[])property.GetValue(art);
+                Assert.That(clips, Is.Not.Empty, property.Name);
+                Assert.That(clips, Has.None.Null, property.Name);
+            }
+        }
+
+        [Test]
+        public void ParticlesHaveAMaterial()
+        {
+            Assert.IsNotNull(ParticleFx.MaterialFor(Library().SmokeParticle), "the Sprites/Default shader is missing");
+        }
+
+        [Test]
         public void SkiesArePanoramicHdris()
         {
             var art = Library();

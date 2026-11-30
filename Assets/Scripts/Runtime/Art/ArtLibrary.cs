@@ -40,6 +40,20 @@ namespace CircusGame.Art
         [Tooltip("Props looked up by name; the names are in PropNames.")]
         [SerializeField] NamedModel[] m_Props = new NamedModel[0];
 
+        [Header("Sounds")]
+        [SerializeField] AudioClip[] m_Footsteps = new AudioClip[0];
+        [SerializeField] AudioClip[] m_WoodFootsteps = new AudioClip[0];
+        [SerializeField] AudioClip[] m_SplatSounds = new AudioClip[0];
+        [SerializeField] AudioClip[] m_GlassSounds = new AudioClip[0];
+        [SerializeField] AudioClip[] m_CymbalSounds = new AudioClip[0];
+
+        [Header("Particle textures (white on transparent, tinted per effect)")]
+        [SerializeField] Texture2D m_SmokeParticle;
+        [SerializeField] Texture2D m_ConfettiParticle;
+        [SerializeField] Texture2D m_SparkParticle;
+        [SerializeField] Texture2D m_FlameParticle;
+        [SerializeField] Texture2D m_DustParticle;
+
         static ArtLibrary s_Loaded;
         static bool s_Tried;
 
@@ -65,6 +79,24 @@ namespace CircusGame.Art
         public GameObject[] Trees => m_Trees;
         public GameObject[] StreetCars => m_StreetCars;
         public NamedModel[] Props => m_Props;
+
+        public AudioClip[] Footsteps => m_Footsteps;
+        public AudioClip[] WoodFootsteps => m_WoodFootsteps;
+        public AudioClip[] SplatSounds => m_SplatSounds;
+        public AudioClip[] GlassSounds => m_GlassSounds;
+        public AudioClip[] CymbalSounds => m_CymbalSounds;
+
+        public Texture2D SmokeParticle => m_SmokeParticle;
+        public Texture2D ConfettiParticle => m_ConfettiParticle;
+        public Texture2D SparkParticle => m_SparkParticle;
+        public Texture2D FlameParticle => m_FlameParticle;
+        public Texture2D DustParticle => m_DustParticle;
+
+        /// <summary>A random clip from <paramref name="clips"/>, or null if there are none.</summary>
+        public static AudioClip Pick(AudioClip[] clips)
+        {
+            return clips != null && clips.Length > 0 ? clips[Random.Range(0, clips.Length)] : null;
+        }
 
         /// <summary>The prop called <paramref name="name"/> (see <see cref="PropNames"/>), or null if it isn't in the library.</summary>
         public GameObject Prop(string name)

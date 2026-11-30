@@ -68,6 +68,46 @@ MonoBehaviour:
   - {fileID: 919132149155446097, guid: 4f4c142443a0497ca850ffc18441a652, type: 3}
   - {fileID: 919132149155446097, guid: 7e57e8e1a75e44bb9c6fe4391fc14806, type: 3}
   - {fileID: 919132149155446097, guid: 61ecb04b06594f63a4a8207bf2106536, type: 3}
+  m_Footsteps:
+  - {fileID: 8300000, guid: 053f63d3ac544859a3e7aa8ca49c8582, type: 3}
+  - {fileID: 8300000, guid: 509602b4986f4586b0b9f7e12545a1f1, type: 3}
+  - {fileID: 8300000, guid: 79c5d8d14b9d4e679b48f48d90c099a6, type: 3}
+  - {fileID: 8300000, guid: 33eee62467d14ea6b9acc21b10a3629e, type: 3}
+  - {fileID: 8300000, guid: aa0097a09e83416da8b58aafe1b4d4ab, type: 3}
+  - {fileID: 8300000, guid: 958dd9d3237245b5a9240852acacf4cc, type: 3}
+  - {fileID: 8300000, guid: b2b7c4cebc3d43c19fce17bcbed89978, type: 3}
+  - {fileID: 8300000, guid: f6c77abb37e34c72912964fd3e6a632f, type: 3}
+  - {fileID: 8300000, guid: 92f64ff29808433fac17e4afe53697ce, type: 3}
+  - {fileID: 8300000, guid: 965d331e8bfb4c5882a2be2b546d6fdc, type: 3}
+  m_WoodFootsteps:
+  - {fileID: 8300000, guid: e4f5a895e0584abea392dacce72c256a, type: 3}
+  - {fileID: 8300000, guid: a849746a24e746f791a21359f59a3d7b, type: 3}
+  - {fileID: 8300000, guid: 860e3542e6b2490a88ac3fe132182e41, type: 3}
+  - {fileID: 8300000, guid: c57024fd4d5d44f8800d12764754dda9, type: 3}
+  - {fileID: 8300000, guid: 19c0556fb36449bd9a28579ea007dc4d, type: 3}
+  m_SplatSounds:
+  - {fileID: 8300000, guid: 80bd60fe13554c2f80bd1e8811a6633f, type: 3}
+  - {fileID: 8300000, guid: 26352614d6414a2899eea90eb4b7ec8e, type: 3}
+  - {fileID: 8300000, guid: 7e230f949c0e46c6bd12e5f71f8454a7, type: 3}
+  - {fileID: 8300000, guid: d59430f4e9214ad185ec6a586ea707a4, type: 3}
+  - {fileID: 8300000, guid: 9e0354c9f4b040e195d0abd9ff3e3d24, type: 3}
+  m_GlassSounds:
+  - {fileID: 8300000, guid: 21435e07a6a940729cdbc58fb19e52b7, type: 3}
+  - {fileID: 8300000, guid: f028bf18864649148fd172efa55d5a5e, type: 3}
+  - {fileID: 8300000, guid: cebacb989e6f4cc9840dd89823d4fe7d, type: 3}
+  - {fileID: 8300000, guid: e6f9e695a3fe45d58fb60f66115b0bab, type: 3}
+  - {fileID: 8300000, guid: eef293fda7c9424b88490626b283bf05, type: 3}
+  m_CymbalSounds:
+  - {fileID: 8300000, guid: 70f0a7853dbd42339d1e5510c1edc12e, type: 3}
+  - {fileID: 8300000, guid: 0510991835d440069740fe5359e98419, type: 3}
+  - {fileID: 8300000, guid: dbe387109e974287b50cdf5bdb1d8821, type: 3}
+  - {fileID: 8300000, guid: 06748814f09842f8acbf032ad4808957, type: 3}
+  - {fileID: 8300000, guid: d2b2f3f22c0c4f1ea472c7e4a64aa7ee, type: 3}
+  m_SmokeParticle: {fileID: 2800000, guid: 11e593bd0d87460e95718c187bf48e5f, type: 3}
+  m_ConfettiParticle: {fileID: 2800000, guid: 9a62a4be35f34de3af14a95402f20b28, type: 3}
+  m_SparkParticle: {fileID: 2800000, guid: 5e286cee71d14a41a8784201057afbed, type: 3}
+  m_FlameParticle: {fileID: 2800000, guid: cd5998d0eb8e4e2cab81d4c82178c2a4, type: 3}
+  m_DustParticle: {fileID: 2800000, guid: 7b62b9a5944746a086b8db6343edd520, type: 3}
   m_Props:
   - m_Name: barrel
     m_Model: {fileID: 919132149155446097, guid: 1f0f98d0d0ea41c8868623c5a0076cc5, type: 3}
