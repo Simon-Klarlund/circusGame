@@ -31,6 +31,18 @@ namespace CircusGame.Show
         /// <summary>The first big fail of the show ("Aftenens fail"), or null.</summary>
         public FailType? FirstFail { get; private set; }
 
+        /// <summary>Hype actually added by tricks (after the 0..100 clamp). For the result board's breakdown.</summary>
+        public float FromTricks { get; private set; }
+
+        /// <summary>Net hype from fails: the first fail's bonus minus later penalties.</summary>
+        public float FromFails { get; private set; }
+
+        /// <summary>Hype lost while nothing happened (negative or zero).</summary>
+        public float FromIdle { get; private set; }
+
+        /// <summary>Net hype from danger, smoke in the hall and the judges' claps and boos.</summary>
+        public float FromOther { get; private set; }
+
         public CrowdMood Mood => MoodFor(Hype);
 
         public void Reset()
@@ -40,6 +52,10 @@ namespace CircusGame.Show
             BestTrick = null;
             BestTrickHype = 0f;
             FirstFail = null;
+            FromTricks = 0f;
+            FromFails = 0f;
+            FromIdle = 0f;
+            FromOther = 0f;
             m_IdleSeconds = 0f;
             m_TrickCounts.Clear();
         }
@@ -68,6 +84,7 @@ namespace CircusGame.Show
 
             var gain = m_Tuning.BasePoints(trick) * timingMultiplier * variation * extraMultiplier * m_Tuning.TrickScale;
             var applied = Add(gain);
+            FromTricks += applied;
             m_IdleSeconds = 0f;
 
             if (!ShowTuning.IsContinuous(trick) && applied > BestTrickHype)
@@ -109,7 +126,7 @@ namespace CircusGame.Show
 
             if (inDanger)
             {
-                Add(m_Tuning.DangerPerSecond * deltaSeconds);
+                AddOther(m_Tuning.DangerPerSecond * deltaSeconds);
                 m_IdleSeconds = 0f;
                 return;
             }
@@ -119,7 +136,7 @@ namespace CircusGame.Show
             var idleOver = m_IdleSeconds - Math.Max(before, m_Tuning.IdleGraceSeconds);
             if (idleOver > 0f)
             {
-                Add(-m_Tuning.IdlePerSecond * idleOver);
+                FromIdle += Add(-m_Tuning.IdlePerSecond * idleOver);
             }
         }
 
@@ -130,6 +147,13 @@ namespace CircusGame.Show
             if (hype >= 40f) return CrowdMood.Applause;
             if (hype >= 20f) return CrowdMood.Murmur;
             return CrowdMood.Hostile;
+        }
+
+        float AddOther(float amount)
+        {
+            var applied = Add(amount);
+            FromOther += applied;
+            return applied;
         }
 
         float Add(float amount)

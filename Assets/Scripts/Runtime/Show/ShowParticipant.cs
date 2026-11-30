@@ -72,6 +72,9 @@ namespace CircusGame.Show
         public bool IsHoldingLadder => m_Holding.Value;
         public string DisplayName => m_Player != null ? m_Player.DisplayName : "Spiller";
 
+        /// <summary>The first-person player this participant belongs to.</summary>
+        public FirstPersonPlayer Player => m_Player;
+
         /// <summary>Server: the holder's latest steadying input, −1 to 1, or 0 when it is stale.</summary>
         public float SteadyInput => Time.time - m_SteadyInputTime < 0.3f ? m_SteadyInput : 0f;
 
@@ -342,6 +345,13 @@ namespace CircusGame.Show
             {
                 UpdatePerformer(director);
             }
+
+            // Playtest 2: smoking only worked during the act, so the pack seemed dead in the prep room. Smoke rings
+            // outside the act are just for show (the director only scores them in the act).
+            if (Role == PerformerRole.Performer && director.InShow && director.Phase != ShowPhase.Results)
+            {
+                UpdateSmoking();
+            }
             else
             {
                 m_Inhaling = false;
@@ -453,9 +463,17 @@ namespace CircusGame.Show
                 return;
             }
 
-            if (!HasCigarettes && Near(position, ShowArena.CigaretteRack, k_Reach))
+            if (Near(position, ShowArena.CigaretteRack, k_Reach))
             {
-                Set("E: Tag en pakke cigaretter", ShowInteraction.TakeCigarettes);
+                if (!HasCigarettes)
+                {
+                    Set("E: Tag en pakke cigaretter", ShowInteraction.TakeCigarettes);
+                }
+                else
+                {
+                    Prompt = k_SmokeHelp;
+                }
+
                 return;
             }
 
@@ -485,6 +503,8 @@ namespace CircusGame.Show
                 }
             }
         }
+
+        const string k_SmokeHelp = "Du har cigaretter. Hold venstre klik for at hive, slip for at puste en røgring";
 
         const string k_JudgeControls = "Dommer: scroll vælger point · venstreklik: vis kort · C: klap · B: bu · hold R: drik · højreklik: kast";
 
@@ -594,7 +614,10 @@ namespace CircusGame.Show
                     }
                 }
             }
+        }
 
+        void UpdateSmoking()
+        {
             if (!HasCigarettes || m_PromptHolds)
             {
                 m_Inhaling = false;

@@ -131,5 +131,38 @@ namespace CircusGame.Tests
         {
             Assert.AreEqual(expected, HypeModel.MoodFor(hype));
         }
+
+        [Test]
+        public void BreakdownAddsUpToTheFinalHype()
+        {
+            var model = Create(out var tuning);
+            model.ApplyTrick(TrickType.Flip);
+            model.ApplyFail(FailType.Coughed);
+            model.ApplyFail(FailType.Coughed);
+            model.ApplyJudgeReaction(false);
+            model.Tick(tuning.IdleGraceSeconds + 10f, false);
+
+            var sum = tuning.StartHype + model.FromTricks + model.FromFails + model.FromIdle + model.FromOther;
+            Assert.AreEqual(model.Hype, sum, 0.001f);
+            Assert.Less(model.FromIdle, 0f);
+            Assert.AreEqual(tuning.FirstFailBonus - tuning.LaterFailPenalty, model.FromFails, 0.001f);
+        }
+
+        [Test]
+        public void BreakdownOnlyCountsWhatTheClampLetThrough()
+        {
+            var model = Create(out var tuning);
+            model.Tick(tuning.IdleGraceSeconds + 1000f, false);
+
+            Assert.AreEqual(0f, model.Hype, 0.001f);
+            Assert.AreEqual(-tuning.StartHype, model.FromIdle, 0.001f);
+        }
+
+        [Test]
+        public void BreakdownTextIsSignedAndRounded()
+        {
+            Assert.AreEqual("start 30 · tricks +22 · fejl -15 (4) · kedsomhed -31 · andet 0",
+                ShowTexts.HypeBreakdown(30f, 21.6f, -15.2f, 4, -31f, 0.2f));
+        }
     }
 }
