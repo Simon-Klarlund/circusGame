@@ -1,6 +1,6 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
@@ -56,6 +56,7 @@ flowchart TD
 
     B4 --> K7["K7 Demo = kun Braila"]:::demo
     B4 --> Q36["Q36 Forlad Braila: lastbil 2, crew 3, 1. afdrag"]:::demo
+    B4 --> LB1["LB-1–LB-4 Lastbil niveau 2: købes i shoppen, større kasse, hurtigere"]:::demo
     B4 --> Q35c["Q35 Dag 20 min, nat 20 min"]:::demo
     B4 --> K14["K14/Q32 Lommetyveri, politibjørn, fængsel"]:::demo
     B4 --> Q39["Q39 Kaution i co-op"]:::demo
@@ -167,6 +168,10 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 |---|---|---|---|
 | K7 | Demoen er kun Braila. En ekstra by vurderes senere. | Besluttet | Demo |
 | Q36 | Forlad Braila med lastbil niveau 2, crew niveau 3 og første afdrag. | Besluttet | Demo |
+| LB-1 | Lastbil niveau 2 købes i telefonshoppen for rene penge, ca. 1.200 lei (prisen er et gæt og tunes i #84). Én gang. (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
+| LB-2 | Niveau 2 giver en større gemt kasse (6 → 12 pakker, 10 → 16 med "Større gemt kasse"), ca. 25 % højere topfart (ca. 40 → 50 km/t) og et nyt look: frisk rød maling og højere sider på ladet. "Større gemt kasse" følger med op. (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
+| LB-3 | Niveau 2 kræver kun pengene, ikke crew-niveau eller afdrag. Q36 tjekker de tre krav hver for sig. (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
+| LB-4 | Niveau 2 er det højeste i demoen. Koden kan have flere niveauer efter Braila. (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
 | Q35 | En dag er 20 minutter, en nat 20 minutter. | Besluttet | Demo |
 | K14 · Q32 | Lommetyveri. Fanget af politibjørnen: mist inventory og penge, fængsel natten over. | Besluttet | Demo |
 | Q39 | Vennerne kan betale kaution i co-op. | Besluttet | Demo |
@@ -208,6 +213,7 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | UI-1 | Alle IMGUI-skærme (menu, HUD, telefon, omklædning) bruger ét fælles plakat-tema (`UiTheme`): mørke kort med tobaksgul kant, plakatrøde knapper, Rye til logoet, Alfa Slab One til store overskrifter, Oswald til knapper og IBM Plex Sans til brødtekst, plus Kenneys interface-lyde. Det er stadig IMGUI; rigtig uGUI/UI Toolkit kommer, når UI'et designes. | Besluttet (polish) | Demo |
 | UI-2 | Loadingscreen i plakatstil med en brændende cigaret som fremskridtslinje og et tip, når man hoster, joiner eller skifter scene. Den vises mindst ca. 1 sekund og indtil ens spiller er spawnet, og kan annulleres, mens man forbinder. Lange teleports (fx ind i prep room) og respawn efter fald får en kort fade fra sort. | Besluttet (polish) | Demo |
 | UI-3 | Pungen blinker grønt eller rødt med beløbet, når de fælles penge ændrer sig, og der kommer en lyd ved indtægt. | Besluttet (polish) | Demo |
+| UI-4 | Når man tager noget op (vare i baglokalet, cigaretterne eller stigen i showet), kommer der en kort lyd og en lille tekst under sigtekornet, fx "Du har: Tørret tobak". Når man slipper, kommer en anden lyd. Rullebordet giver lyd for godt og dårligt resultat, og sweet spot vises som et grønt felt. | Besluttet (polish) | Demo |
 | Milepæl 1 | Skelet med 2 spillere over LAN/direkte IP og grå klodser. Netcode for GameObjects installeres her. 4 spillere kommer senere. | Besluttet | Demo |
 
 ### 07 Milepæle

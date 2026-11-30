@@ -113,6 +113,10 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `TruckController.Stash`; tap E at the tailgate to load or unload a carried pack (through
   `BackRoomFactory.TryTakeHeld`/`TryGiveToHands`). Sales read and take from `Stash` on the host; the shop calls
   `TruckController.TryUpgradeStash()`.
+  Truck levels (#76, LB-1–LB-4): `TruckLevels` (plain C#, level 1 and 2 in the demo) on the server as
+  `TruckController.Levels`; the shop calls `TruckController.TryLevelUp()`. Level 2 grows the crate (12/16),
+  raises top speed by 25 % and repaints the truck. Every machine reads `TruckController.Level` and
+  `CanLeaveBraila` (Q36).
 
 ## Design decisions
 

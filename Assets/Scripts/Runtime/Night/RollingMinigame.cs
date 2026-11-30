@@ -24,6 +24,7 @@ namespace CircusGame.Night
         string m_Result;
         float m_ResultUntil;
         GUIStyle m_Style;
+        GUIStyle m_TitleStyle;
 
         /// <summary>The minigame in the running scene.</summary>
         public static RollingMinigame Current { get; private set; }
@@ -162,6 +163,14 @@ namespace CircusGame.Night
 
                 m_Result = Describe(session);
                 m_ResultUntil = Time.unscaledTime + k_ResultSeconds;
+                if (session.Failure == RollFailure.None)
+                {
+                    CircusGame.UI.UiTheme.PlayConfirm();
+                }
+                else
+                {
+                    CircusGame.UI.UiTheme.PlayError();
+                }
             }
 
             if (FirstPersonPlayer.Local != null)
@@ -194,6 +203,7 @@ namespace CircusGame.Night
 
         void OnGUI()
         {
+            CircusGame.UI.UiTheme.Apply();
             m_Style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, wordWrap = true };
 
             if (m_Session == null)
@@ -210,7 +220,9 @@ namespace CircusGame.Night
 
             var area = new Rect((Screen.width - k_PanelWidth) * 0.5f, (Screen.height - k_PanelHeight) * 0.5f,
                 k_PanelWidth, k_PanelHeight);
-            GUI.Box(area, "Rullebordet");
+            GUI.Box(area, GUIContent.none);
+            m_TitleStyle ??= new GUIStyle(CircusGame.UI.UiTheme.Heading) { alignment = TextAnchor.MiddleCenter };
+            GUI.Label(new Rect(area.x, area.y + 4f, area.width, 24f), "Rullebordet", m_TitleStyle);
 
             var inner = new Rect(area.x + 12f, area.y + 26f, area.width - 24f, 40f);
             GUI.Label(inner, Instruction(m_Session.Step), m_Style);
@@ -242,16 +254,20 @@ namespace CircusGame.Night
 
         static void DrawBar(Rect rect, float value, float zoneMin, float zoneMax, string label)
         {
-            GUI.Box(rect, GUIContent.none);
+            var previous = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.55f);
+            GUI.DrawTexture(rect, Texture2D.whiteTexture);
             if (zoneMin >= 0f)
             {
+                // The sweet spot reads as a green band, so it is obvious where to stop.
                 var zone = new Rect(rect.x + rect.width * zoneMin, rect.y, rect.width * (zoneMax - zoneMin), rect.height);
-                GUI.Box(zone, GUIContent.none);
+                var inZone = value >= zoneMin && value <= zoneMax;
+                GUI.color = inZone ? new Color(0.35f, 0.75f, 0.45f, 0.75f) : new Color(0.25f, 0.49f, 0.35f, 0.55f);
+                GUI.DrawTexture(zone, Texture2D.whiteTexture);
             }
 
             var fill = new Rect(rect.x + 2f, rect.y + 2f, (rect.width - 4f) * Mathf.Clamp01(value), rect.height - 4f);
-            var previous = GUI.color;
-            GUI.color = new Color(0.85f, 0.68f, 0.45f);
+            GUI.color = CircusGame.UI.UiTheme.Tobacco;
             GUI.DrawTexture(fill, Texture2D.whiteTexture);
             GUI.color = previous;
             GUI.Label(rect, $" {label}");

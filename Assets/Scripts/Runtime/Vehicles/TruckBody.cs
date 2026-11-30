@@ -12,16 +12,20 @@ namespace CircusGame.Vehicles
     sealed class TruckBody : IDisposable
     {
         static readonly Color k_Paint = new Color(0.62f, 0.38f, 0.22f);
+        static readonly Color k_FreshPaint = new Color(0.72f, 0.20f, 0.16f);
         static readonly Color k_Chassis = new Color(0.30f, 0.30f, 0.32f);
         static readonly Color k_Tyre = new Color(0.12f, 0.12f, 0.13f);
         static readonly Color k_Window = new Color(0.55f, 0.70f, 0.75f);
         static readonly int k_BaseColorId = Shader.PropertyToID("_BaseColor");
 
         readonly List<Material> m_Materials = new List<Material>();
+        readonly Material m_Paint;
+        readonly GameObject m_LevelTwoParts;
 
         public TruckBody(Transform root, Material baseMaterial)
         {
             var paint = CreateMaterial(baseMaterial, k_Paint, "TruckPaint");
+            m_Paint = paint;
             var chassis = CreateMaterial(baseMaterial, k_Chassis, "TruckChassis");
             var tyre = CreateMaterial(baseMaterial, k_Tyre, "TruckTyre");
             var window = CreateMaterial(baseMaterial, k_Window, "TruckWindow");
@@ -56,6 +60,16 @@ namespace CircusGame.Vehicles
             Wheel(body, "Wheel Rear Left", new Vector3(-1.1f, 0.45f, -axle), tyre);
             Wheel(body, "Wheel Rear Right", new Vector3(1.1f, 0.45f, -axle), tyre);
 
+            // Level 2 (#76): taller stake sides on the bed, so the bigger truck reads as bigger at a glance. Looks only;
+            // the bed's own sides still collide, so seats and exits stay where they are.
+            m_LevelTwoParts = new GameObject("Level 2");
+            m_LevelTwoParts.transform.SetParent(body, false);
+            var stakes = m_LevelTwoParts.transform;
+            Box(stakes, "Stake Side Left", new Vector3(-1.15f, 1.85f, -1.2f), new Vector3(0.08f, 0.7f, 5.6f), paint, false);
+            Box(stakes, "Stake Side Right", new Vector3(1.15f, 1.85f, -1.2f), new Vector3(0.08f, 0.7f, 5.6f), paint, false);
+            Box(stakes, "Stake Front", new Vector3(0f, 1.85f, 1.55f), new Vector3(2.4f, 0.7f, 0.08f), paint, false);
+            m_LevelTwoParts.SetActive(false);
+
             Seats = new Transform[TruckLayout.SeatCount];
             for (var seat = 0; seat < Seats.Length; seat++)
             {
@@ -72,6 +86,32 @@ namespace CircusGame.Vehicles
 
         /// <summary>Seat anchors, indexed like <see cref="TruckSeats"/>. A rider's feet go at the anchor, facing its forward.</summary>
         public Transform[] Seats { get; }
+
+        /// <summary>
+        /// Rusty brown at level 1; the level 2 truck gets a fresh coat of red and taller stake sides on the bed (#76).
+        /// </summary>
+        public void ShowLevel(int level)
+        {
+            if (m_LevelTwoParts != null)
+            {
+                m_LevelTwoParts.SetActive(level >= 2);
+            }
+
+            if (m_Paint == null)
+            {
+                return;
+            }
+
+            var color = level >= 2 ? k_FreshPaint : k_Paint;
+            if (m_Paint.HasProperty(k_BaseColorId))
+            {
+                m_Paint.SetColor(k_BaseColorId, color);
+            }
+            else
+            {
+                m_Paint.color = color;
+            }
+        }
 
         public void Dispose()
         {
