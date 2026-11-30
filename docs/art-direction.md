@@ -1,6 +1,7 @@
 # Art direction: Circus & Cigarettes (forslag)
 
-**Status:** Forslag til åben beslutning **AD1** (30. nov. 2026). Intet er besluttet, før Peter har valgt.
+**Status:** Besluttet af Peter 30. nov. 2026: **AD1** retning A med lån fra C, **AD2** egen palet og eget lys
+per by, **AD3** synlige, komiske sygdomsfølger er med. B er valgt fra.
 Den visuelle version med paletter og lysstemninger: se linket i `docs/decision-tree.md` under AD1.
 
 Spillet forbliver grey-box, indtil looperne er sjove. Art style udvikles parallelt, så den er klar
@@ -28,7 +29,7 @@ Spørgsmålet er altså ikke *om* det skal være low-poly og varmt, men *hvilken
   palettetekstur i stedet for unikke højopløste teksturer.
 - **Hver by kan få sit eget lys og sin egen palet,** så en ny by føles ny uden nye modeller.
 
-## Retning A: "Braila i støv" (malerisk low-poly) – anbefalet
+## Retning A: "Braila i støv" (malerisk low-poly) – valgt
 
 Kusturica-film i low-poly. Flade, let maleriske farveflader, varm eftermiddagssol, støv og røg i luften.
 Farverne er mættede, men beskidte: falmet manegerød, rust, tobaksgul, patinagrøn.
@@ -103,16 +104,15 @@ halftone-prikker og blæklinjer som efterbehandling på hele billedet.
 | Asset-pakker som start | Ja | Delvist | Nej |
 | Skalerer til 10+ byer | Ja, ny palet og nyt lys | Ja | Ja, men ensformigt |
 
-## Anbefaling
+## Beslutning
 
-**Retning A som grundstil**, med to lån:
+**Retning A som grundstil, med lån fra C** (Peter, 30. nov. 2026). Lånet fra B (karikerede hænder
+og ansigter) er ikke med.
 
-1. **Fra B:** Hænder og ansigter må gerne være let karikerede (store hænder, store næser), så
-   figurerne har humor uden en dyr toon-shader.
-2. **Fra C:** Alt 2D (UI, telefonens apps, plakater i Braila, logo, Steam-capsule) laves i
+- **Fra C:** Alt 2D (UI, telefonens apps, plakater i Braila, logo, Steam-capsule) laves i
    plakatstil. Det giver spillet et genkendeligt ansigt udadtil uden at gøre 3D-billedet svært.
 
-Hvorfor: A er billigst for to personer, kan lægges oven på greyboxen uden at ændre gameplay,
+Hvorfor (fra forslaget): A er billigst for to personer, kan lægges oven på greyboxen uden at ændre gameplay,
 skalerer til mange byer ved at skifte palet og lys, og røg i varmt lys er det stærkeste billede for
 et spil om cirkus og cigaretter.
 
@@ -124,17 +124,25 @@ Tallene er gæt og justeres, når vi har en style-test.
 2. **Hænder og cigaret** først: model, rig, gule fingre, glød og røg. Det er det, man ser hele tiden.
 3. **Palettetekstur og lys:** én palettetekstur (256×256), et dag-, show- og natlyssæt og en LUT per stemning.
 4. **Style-test-scene:** "Stefans vogn i skumringen" med lastbil, manegekant, gadelampe og hænder
-   med cigaret. Laves først, når AD1 er besluttet, i sin egen scene og mappe (`Assets/Art/StyleTest/`),
+   med cigaret. Kan laves nu, AD1 er besluttet, i sin egen scene og mappe (`Assets/Art/StyleTest/`),
    så greyboxen ikke røres.
 5. **Budgetter (gæt):** hænder 3–5k trekanter, artist 5–8k, lastbil 8–12k, små props 100–1.500.
    Én fælles palettetekstur til miljø og props, 1k-teksturer kun til hænder og ansigter.
 6. **Pipeline:** Blender → FBX via Git LFS → Unity, med mapperne `Assets/Art/Models`, `Materials`,
    `Textures` og `VFX`.
 
-## Åbne spørgsmål
+## Beslutninger
 
-- **AD1:** Hvilken retning? Anbefaling: A med lån fra B og C.
-- **AD2:** Skal hver by have sin egen palet og sit eget lys? Anbefaling: ja, det er den billigste
-  måde at få nye byer til at føles nye.
-- **AD3:** Hvor langt går den realistiske rygning visuelt? Anbefaling: realistisk glød, aske og røg,
-  gule fingre og tænder, men ingen grafiske sygdomsskildringer. Komikken kommer fra følgerne (K13).
+- **AD1:** Retning A "Braila i støv" med lån fra C (alt 2D i plakatstil). B er valgt fra.
+- **AD2:** Ja. Hver by får sin egen palet og sit eget lys.
+- **AD3:** Synlige, komiske sygdomsfølger af rygningen er med, oven på realistisk glød, aske, røg og
+  gule fingre og tænder (K13). Det er slapstick, ikke medicinsk realisme. Eksempler fra Peter:
+  skæve ansigter og grøn i hovedet. Forslag til flere:
+  - hosteanfald, der puster en røgsky ud (og kan ødelægge et trick),
+  - rystende hænder, så cigaretten og sigtet svajer,
+  - rødt, hævet næsetip og vandige, posede øjne,
+  - hæs stemme i emotes og spillerlyde,
+  - en tand, der falder ud og ruller hen over manegen,
+  - svedperler og stritende hår efter en bad batch.
+
+  Hvilke der kommer med, og hvordan de eskalerer, er ikke besluttet endnu.
