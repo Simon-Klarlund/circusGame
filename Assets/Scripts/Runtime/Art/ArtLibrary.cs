@@ -26,7 +26,7 @@ namespace CircusGame.Art
         [SerializeField] Texture2D m_Sawdust;
         [SerializeField] Texture2D m_Fabric;
 
-        [Header("Skies (Skybox/Panoramic materials)")]
+        [Header("Skies (Skybox/Cubemap materials; Unity imports the HDRIs as cubemaps)")]
         [SerializeField] Material m_DaySky;
         [SerializeField] Material m_NightSky;
 

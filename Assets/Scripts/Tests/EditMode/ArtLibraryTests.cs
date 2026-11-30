@@ -54,14 +54,14 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void SkiesArePanoramicHdris()
+        public void SkiesAreCubemapHdris()
         {
             var art = Library();
             foreach (var sky in new[] { art.DaySky, art.NightSky })
             {
                 Assert.IsNotNull(sky);
-                Assert.AreEqual("Skybox/Panoramic", sky.shader.name, sky.name);
-                Assert.IsNotNull(sky.GetTexture("_MainTex"), sky.name);
+                Assert.AreEqual("Skybox/Cubemap", sky.shader.name, sky.name);
+                Assert.IsNotNull(sky.GetTexture("_Tex"), sky.name);
             }
         }
 
