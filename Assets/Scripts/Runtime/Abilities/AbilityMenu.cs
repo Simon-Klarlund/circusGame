@@ -5,8 +5,8 @@ using UnityEngine.InputSystem;
 namespace CircusGame.Abilities
 {
     /// <summary>
-    /// The ability menu (#71): hold V (D-pad up on a gamepad) to open a grid of the 12 slots like an emote menu, point at
-    /// a slot and let go of V to use it (or click it). The mouse is free while it is open, so looking around pauses.
+    /// The ability menu (#71): hold X (D-pad up on a gamepad) to open a grid of the 12 slots like an emote menu, point at
+    /// a slot and let go of X to use it (or click it). The mouse is free while it is open, so looking around pauses.
     /// When the inventory was full and a new ability waits, the menu shows it and a click on a slot swaps it in
     /// (only over a slot of the same or lower rarity, EV-3), or "Smid væk" declines it. Drawn with IMGUI and
     /// <see cref="UiTheme"/> as a placeholder; it only sends requests, the host decides.
@@ -36,7 +36,7 @@ namespace CircusGame.Abilities
         void Awake()
         {
             m_Hold = new InputAction("AbilityMenu", InputActionType.Button);
-            m_Hold.AddBinding("<Keyboard>/v");
+            m_Hold.AddBinding("<Keyboard>/x");
             m_Hold.AddBinding("<Gamepad>/dpad/up");
         }
 
@@ -207,7 +207,7 @@ namespace CircusGame.Abilities
             var hovered = m_Hover >= 0 ? inventory.Get(m_Hover) : null;
             var infoTop = top + rows * (k_SlotHeight + k_Gap);
             GUI.Label(new Rect(area.x + 16f, infoTop, area.width - 32f, 40f),
-                hovered != null ? $"{hovered.Name}: {hovered.Description}" : "Hold V, peg på en evne og slip for at bruge den.", UiTheme.Small);
+                hovered != null ? $"{hovered.Name}: {hovered.Description}" : "Hold X, peg på en evne og slip for at bruge den.", UiTheme.Small);
         }
 
         static Color RarityColor(AbilityRarity rarity)

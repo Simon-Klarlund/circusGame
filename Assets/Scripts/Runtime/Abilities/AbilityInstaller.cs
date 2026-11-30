@@ -5,7 +5,7 @@ using UnityEngine;
 namespace CircusGame.Abilities
 {
     /// <summary>
-    /// Adds the ability system (<see cref="AbilityNetwork"/>, the hold-V <see cref="AbilityMenu"/>, the effect view and
+    /// Adds the ability system (<see cref="AbilityNetwork"/>, the hold-X <see cref="AbilityMenu"/>, the effect view and
     /// the host's dev keys) to any scene that has a <see cref="GameBootstrap"/>, right after the scene loads. Like the
     /// phone shop it installs itself instead of being added in <see cref="GameBootstrap"/>.
     /// </summary>

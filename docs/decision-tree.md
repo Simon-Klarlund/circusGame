@@ -206,7 +206,7 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | Q30 | Alle starter ens og kan customizes med simple sliders. | Besluttet | Demo |
 | Q31 | Evner i et inventory med 12 pladser: common, rare, legendary. | Besluttet | Demo |
 | Q40 | Common fra NPC-snak, rare fra leveringer, legendary fra easter eggs og fængslet. | Besluttet | – |
-| EV-1 | Evne-menuen er et gitter med 12 pladser (4 × 3), man åbner ved at holde V (D-pad op). Peg på en evne og slip V for at bruge den, eller klik. Musen er fri, mens menuen er åben. Hver spiller har sit eget inventory, og kun værten bestemmer. | Claudes valg (kan rettes) | Demo |
+| EV-1 | Evne-menuen er et gitter med 12 pladser (4 × 3), man åbner ved at holde X (D-pad op; V er lastbilens horn). Peg på en evne og slip X for at bruge den, eller klik. Musen er fri, mens menuen er åben. Hver spiller har sit eget inventory, og kun værten bestemmer. | Claudes valg (kan rettes) | Demo |
 | EV-2 | Er inventoryet fuldt, når en ny evne kommer, venter den som et tilbud: spilleren klikker en plads for at bytte, eller smider den nye væk. Kun ét tilbud ad gangen; kommer et nyt, mens et venter, går det tabt. | Claudes valg (kan rettes) | Demo |
 | EV-3 | Rarity-regel: en ny evne må kun bytte en evne af samme eller lavere rarity ud, så en legendary aldrig tabes ved en fejl. | Claudes valg (kan rettes) | Demo |
 | EV-4 | Demo-puljen er 9 evner: 4 common (røgring, højt fløjt, jonglering, ekstra langt hop), 3 rare (maveplasker, sleske ord, håndstandstrick) og 2 legendary (røgsky-forsvinding, grande finale). Man kan få den samme evne to gange (egen plads og egen nedkøling), men evner, man ikke har, trækkes først. | Claudes valg (kan rettes) | Demo |

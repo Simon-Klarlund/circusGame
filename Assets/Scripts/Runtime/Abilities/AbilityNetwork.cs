@@ -119,7 +119,7 @@ namespace CircusGame.Abilities
 
             var text = outcome.Result == AbilityAddResult.Added
                 ? $"Ny evne: {outcome.Ability.Name} ({AbilityDefinition.RarityName(outcome.Ability.Rarity).ToLowerInvariant()})"
-                : $"Ny evne: {outcome.Ability.Name}. Der er fuldt, så hold V og vælg en plads at bytte med.";
+                : $"Ny evne: {outcome.Ability.Name}. Der er fuldt, så hold X og vælg en plads at bytte med.";
 
             if (clientId == NetworkManager.ServerClientId)
             {

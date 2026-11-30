@@ -138,7 +138,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   (`AbilityCatalog` with the 9 demo abilities, `AbilityInventory` with 12 slots, cooldowns and the swap-when-full rule,
   `AbilityInventories` per client, `AbilityEffects` for timed effects, all numbers in `AbilityTuning`; dotnet-tested).
   `AbilityNetwork` (added by `AbilityInstaller` after the scene loads) keeps the real inventories on the host and syncs each
-  owner's with named messages; the hold-V `AbilityMenu` is the IMGUI grid. Host-side systems hand out abilities with
+  owner's with named messages; the hold-X `AbilityMenu` is the IMGUI grid. Host-side systems hand out abilities with
   `AbilityNetwork.Current.GrantAbility(clientId, AbilitySource)` (the source picks the rarity, Q40); the drop-off sale in
   `BackRoomNetwork.OnServerSold` already calls it for rare abilities. Other systems read running effects through the static
   `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F5/F6/F7 grant abilities on the host in debug builds.
