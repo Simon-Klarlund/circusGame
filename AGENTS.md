@@ -81,8 +81,9 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
 - `DayNightCycle` (added by `GameBootstrap`, namespace `CircusGame.DayNight`) runs the shared
   20 min day / 20 min night (Q35). Time of day = Netcode server time + an offset that only the
   server sets and sends to clients as a named message, so it needs no NetworkObject. The pure
-  math is in `DayNightClock` (EditMode tests). The host can sleep through the night
-  (`TrySkipNight`, button in the placeholder `DayNightHud`). Other systems can listen to
+  math is in `DayNightClock`, the sleep rule in `SleepRoster` (both EditMode tests). At night
+  each player can sleep (`SetAsleep`, Z or the button in the placeholder `DayNightHud`); when
+  every connected player sleeps, the server jumps to the next morning. Other systems can listen to
   `DayNightCycle.Current.PhaseChanged`.
 
 ## Design decisions

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -8,13 +9,16 @@ namespace CircusGame.DayNight
     /// <summary>
     /// Runs the shared day/night cycle during a session and drives the sun light from it.
     /// The time of day is derived from Netcode's server time plus an offset that only the server sets, so every
-    /// player sees the same day and phase without a NetworkObject in the scene. The server sends the offset to
-    /// each client when it joins and again whenever it changes (when the night is skipped).
+    /// player sees the same day and phase without a NetworkObject in the scene. The server sends the offset (and
+    /// who is asleep) to each client when it joins and whenever it changes.
+    /// At night every player can go to sleep; when all connected players sleep, the server skips to the next
+    /// morning (decision Q35).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class DayNightCycle : MonoBehaviour
     {
-        const string k_OffsetMessage = "CircusGame.DayNight.Offset";
+        const string k_StateMessage = "CircusGame.DayNight.State";
+        const string k_SleepMessage = "CircusGame.DayNight.Sleep";
 
         static readonly Color k_DuskColor = new Color(1f, 0.62f, 0.38f);
         static readonly Color k_MoonColor = new Color(0.55f, 0.65f, 1f);
@@ -28,11 +32,18 @@ namespace CircusGame.DayNight
         [Tooltip("Directional light used as sun and moon. Found automatically if left empty.")]
         [SerializeField] Light m_Sun;
 
+        readonly SleepRoster m_Roster = new SleepRoster();
+        readonly List<ulong> m_Connected = new List<ulong>();
+
         NetworkManager m_NetworkManager;
         DayNightClock m_Clock;
         double m_Offset;
         bool m_HasOffset;
-        bool m_HandlerRegistered;
+        bool m_ServerHandlerRegistered;
+        bool m_ClientHandlerRegistered;
+
+        // Set while a client is disconnecting, because it may still be listed as connected during the callback.
+        ulong? m_LeavingClientId;
 
         Quaternion m_SunRotation;
         float m_SunIntensity;
@@ -49,8 +60,17 @@ namespace CircusGame.DayNight
         /// <summary>The state as of this frame. Only meaningful while <see cref="IsRunning"/>.</summary>
         public DayNightState State { get; private set; }
 
-        /// <summary>True on the host, which decides when the night is skipped.</summary>
-        public bool CanSkipNight => IsRunning && m_NetworkManager.IsServer && State.IsNight;
+        /// <summary>True when the local player may go to sleep: only at night.</summary>
+        public bool CanSleep => IsRunning && State.IsNight;
+
+        /// <summary>True while the local player is asleep.</summary>
+        public bool IsAsleep { get; private set; }
+
+        /// <summary>How many players are asleep, as last reported by the server.</summary>
+        public int PlayersAsleep { get; private set; }
+
+        /// <summary>How many players are in the session, as last reported by the server.</summary>
+        public int PlayerCount { get; private set; }
 
         /// <summary>Raised on every machine when the phase or the day number changes.</summary>
         public event Action<DayNightState> PhaseChanged;
@@ -77,6 +97,7 @@ namespace CircusGame.DayNight
             m_NetworkManager.OnServerStarted += OnServerStarted;
             m_NetworkManager.OnClientStarted += OnClientStarted;
             m_NetworkManager.OnClientConnectedCallback += OnClientConnected;
+            m_NetworkManager.OnClientDisconnectCallback += OnClientDisconnected;
             m_NetworkManager.OnServerStopped += OnStopped;
             m_NetworkManager.OnClientStopped += OnStopped;
         }
@@ -88,9 +109,10 @@ namespace CircusGame.DayNight
                 m_NetworkManager.OnServerStarted -= OnServerStarted;
                 m_NetworkManager.OnClientStarted -= OnClientStarted;
                 m_NetworkManager.OnClientConnectedCallback -= OnClientConnected;
+                m_NetworkManager.OnClientDisconnectCallback -= OnClientDisconnected;
                 m_NetworkManager.OnServerStopped -= OnStopped;
                 m_NetworkManager.OnClientStopped -= OnStopped;
-                UnregisterHandler();
+                UnregisterHandlers();
             }
 
             RestoreLighting();
@@ -112,6 +134,7 @@ namespace CircusGame.DayNight
             State = m_Clock.Evaluate(m_NetworkManager.ServerTime.Time + m_Offset);
             if (State.Phase != previous.Phase || State.DayNumber != previous.DayNumber)
             {
+                OnPhaseChanged();
                 PhaseChanged?.Invoke(State);
             }
 
@@ -119,12 +142,71 @@ namespace CircusGame.DayNight
         }
 
         /// <summary>
-        /// Sleeps through the rest of the night: jumps every player to the next morning.
-        /// Only the server can do it, and only at night. Returns false otherwise.
+        /// Puts the local player to sleep or wakes them up. Going to sleep only works at night.
+        /// The server decides; on a client this sends the request and shows it right away.
         /// </summary>
-        public bool TrySkipNight()
+        public void SetAsleep(bool asleep)
         {
-            if (!CanSkipNight)
+            if (!IsRunning || (asleep && !State.IsNight) || asleep == IsAsleep)
+            {
+                return;
+            }
+
+            IsAsleep = asleep;
+            if (m_NetworkManager.IsServer)
+            {
+                ServerSetAsleep(m_NetworkManager.LocalClientId, asleep);
+                return;
+            }
+
+            var writer = new FastBufferWriter(sizeof(bool), Allocator.Temp);
+            using (writer)
+            {
+                writer.WriteValueSafe(asleep);
+                m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_SleepMessage, NetworkManager.ServerClientId, writer, NetworkDelivery.ReliableSequenced);
+            }
+        }
+
+        void OnPhaseChanged()
+        {
+            if (State.IsNight)
+            {
+                return;
+            }
+
+            // Morning: everyone wakes up, whether the night ran out or was slept away.
+            IsAsleep = false;
+            if (m_NetworkManager.IsServer && m_Roster.Count > 0)
+            {
+                m_Roster.Clear();
+                BroadcastState();
+            }
+        }
+
+        void ServerSetAsleep(ulong clientId, bool asleep)
+        {
+            if (asleep && !State.IsNight)
+            {
+                // Too late (the morning came while the request was on its way): tell the client it is awake.
+                SendStateTo(clientId);
+                return;
+            }
+
+            if (!m_Roster.Set(clientId, asleep))
+            {
+                return;
+            }
+
+            if (!TrySkipNightIfEveryoneSleeps())
+            {
+                BroadcastState();
+            }
+        }
+
+        /// <summary>Server only. Jumps everyone to the next morning once all connected players sleep.</summary>
+        bool TrySkipNightIfEveryoneSleeps()
+        {
+            if (!State.IsNight || !m_Roster.EveryoneAsleep(ConnectedPlayers()))
             {
                 return false;
             }
@@ -136,14 +218,9 @@ namespace CircusGame.DayNight
             }
 
             m_Offset += skip;
-            foreach (var clientId in m_NetworkManager.ConnectedClientsIds)
-            {
-                if (clientId != NetworkManager.ServerClientId)
-                {
-                    SendOffset(clientId);
-                }
-            }
-
+            m_Roster.Clear();
+            IsAsleep = false;
+            BroadcastState();
             return true;
         }
 
@@ -152,7 +229,15 @@ namespace CircusGame.DayNight
             // Day 1 starts the moment the host starts the session.
             m_Offset = -m_NetworkManager.ServerTime.Time;
             m_HasOffset = true;
-            State = default;
+            ResetSessionState();
+
+            if (!m_ServerHandlerRegistered && m_NetworkManager.CustomMessagingManager != null)
+            {
+                m_NetworkManager.CustomMessagingManager.RegisterNamedMessageHandler(k_SleepMessage, ReceiveSleep);
+                m_ServerHandlerRegistered = true;
+            }
+
+            UpdateLocalCounts();
         }
 
         void OnClientStarted()
@@ -164,62 +249,136 @@ namespace CircusGame.DayNight
 
             // Wait for the host to tell us where in the cycle we are.
             m_HasOffset = false;
-            State = default;
-            RegisterHandler();
+            ResetSessionState();
+
+            if (!m_ClientHandlerRegistered && m_NetworkManager.CustomMessagingManager != null)
+            {
+                m_NetworkManager.CustomMessagingManager.RegisterNamedMessageHandler(k_StateMessage, ReceiveState);
+                m_ClientHandlerRegistered = true;
+            }
         }
 
         void OnClientConnected(ulong clientId)
         {
-            if (m_NetworkManager.IsServer && clientId != NetworkManager.ServerClientId && m_HasOffset)
+            if (m_NetworkManager.IsServer && m_HasOffset)
             {
-                SendOffset(clientId);
+                // Everyone needs the new player count; the new player also needs the clock.
+                BroadcastState();
+            }
+        }
+
+        void OnClientDisconnected(ulong clientId)
+        {
+            if (!m_NetworkManager.IsServer || clientId == NetworkManager.ServerClientId || !m_HasOffset)
+            {
+                return;
+            }
+
+            m_Roster.Remove(clientId);
+
+            // The client may still be listed as connected during this callback, so leave it out by hand.
+            m_LeavingClientId = clientId;
+            try
+            {
+                // The one who left may have been the last player awake.
+                if (!TrySkipNightIfEveryoneSleeps())
+                {
+                    BroadcastState();
+                }
+            }
+            finally
+            {
+                m_LeavingClientId = null;
             }
         }
 
         void OnStopped(bool wasHost)
         {
-            UnregisterHandler();
+            UnregisterHandlers();
             m_HasOffset = false;
-            State = default;
+            ResetSessionState();
             RestoreLighting();
         }
 
-        void RegisterHandler()
+        void ResetSessionState()
         {
-            if (m_HandlerRegistered || m_NetworkManager.CustomMessagingManager == null)
+            State = default;
+            IsAsleep = false;
+            PlayersAsleep = 0;
+            PlayerCount = 0;
+            m_Roster.Clear();
+        }
+
+        void UnregisterHandlers()
+        {
+            var messaging = m_NetworkManager != null ? m_NetworkManager.CustomMessagingManager : null;
+            if (m_ServerHandlerRegistered)
             {
+                m_ServerHandlerRegistered = false;
+                messaging?.UnregisterNamedMessageHandler(k_SleepMessage);
+            }
+
+            if (m_ClientHandlerRegistered)
+            {
+                m_ClientHandlerRegistered = false;
+                messaging?.UnregisterNamedMessageHandler(k_StateMessage);
+            }
+        }
+
+        IReadOnlyList<ulong> ConnectedPlayers()
+        {
+            m_Connected.Clear();
+            foreach (var clientId in m_NetworkManager.ConnectedClientsIds)
+            {
+                if (clientId != m_LeavingClientId)
+                {
+                    m_Connected.Add(clientId);
+                }
+            }
+
+            return m_Connected;
+        }
+
+        void UpdateLocalCounts()
+        {
+            var players = ConnectedPlayers();
+            PlayersAsleep = m_Roster.CountAsleep(players);
+            PlayerCount = players.Count;
+            IsAsleep = m_Roster.IsAsleep(m_NetworkManager.LocalClientId);
+        }
+
+        void BroadcastState()
+        {
+            UpdateLocalCounts();
+            foreach (var clientId in m_NetworkManager.ConnectedClientsIds)
+            {
+                if (clientId != NetworkManager.ServerClientId && clientId != m_LeavingClientId)
+                {
+                    SendStateTo(clientId);
+                }
+            }
+        }
+
+        void SendStateTo(ulong clientId)
+        {
+            if (clientId == NetworkManager.ServerClientId)
+            {
+                UpdateLocalCounts();
                 return;
             }
 
-            m_NetworkManager.CustomMessagingManager.RegisterNamedMessageHandler(k_OffsetMessage, ReceiveOffset);
-            m_HandlerRegistered = true;
-        }
-
-        void UnregisterHandler()
-        {
-            if (!m_HandlerRegistered)
-            {
-                return;
-            }
-
-            m_HandlerRegistered = false;
-            if (m_NetworkManager != null && m_NetworkManager.CustomMessagingManager != null)
-            {
-                m_NetworkManager.CustomMessagingManager.UnregisterNamedMessageHandler(k_OffsetMessage);
-            }
-        }
-
-        void SendOffset(ulong clientId)
-        {
-            var writer = new FastBufferWriter(sizeof(double), Allocator.Temp);
+            var writer = new FastBufferWriter(sizeof(double) + sizeof(int) * 2 + sizeof(bool), Allocator.Temp);
             using (writer)
             {
                 writer.WriteValueSafe(m_Offset);
-                m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_OffsetMessage, clientId, writer, NetworkDelivery.ReliableSequenced);
+                writer.WriteValueSafe(PlayersAsleep);
+                writer.WriteValueSafe(PlayerCount);
+                writer.WriteValueSafe(m_Roster.IsAsleep(clientId));
+                m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer, NetworkDelivery.ReliableSequenced);
             }
         }
 
-        void ReceiveOffset(ulong senderClientId, FastBufferReader reader)
+        void ReceiveState(ulong senderClientId, FastBufferReader reader)
         {
             if (senderClientId != NetworkManager.ServerClientId)
             {
@@ -227,8 +386,25 @@ namespace CircusGame.DayNight
             }
 
             reader.ReadValueSafe(out double offset);
+            reader.ReadValueSafe(out int asleep);
+            reader.ReadValueSafe(out int players);
+            reader.ReadValueSafe(out bool youAreAsleep);
             m_Offset = offset;
             m_HasOffset = true;
+            PlayersAsleep = asleep;
+            PlayerCount = players;
+            IsAsleep = youAreAsleep;
+        }
+
+        void ReceiveSleep(ulong senderClientId, FastBufferReader reader)
+        {
+            if (!m_NetworkManager.IsServer || !m_HasOffset)
+            {
+                return;
+            }
+
+            reader.ReadValueSafe(out bool asleep);
+            ServerSetAsleep(senderClientId, asleep);
         }
 
         void FindSun()
