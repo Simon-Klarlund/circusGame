@@ -68,6 +68,7 @@ flowchart TD
     B5 --> Q30["Q30 Ens start, simple sliders"]:::demo
     B5 --> Q31b["Q31 12-slot evne-inventory"]:::demo
     B5 --> Q40["Q40 Hvor evner kommer fra"]:::d
+    B5 --> CC["CC-1–CC-5 Karakter-customization i grå klodser (omklædning på O)"]:::demo
 
     B6 --> K12["K12 Low-poly, bløde kanter, varmt lys"]:::d
     B6 --> K13["K13 Realistisk rygning, komiske følger"]:::d
@@ -174,6 +175,11 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | Q30 | Alle starter ens og kan customizes med simple sliders. | Besluttet | Demo |
 | Q31 | Evner i et inventory med 12 pladser: common, rare, legendary. | Besluttet | Demo |
 | Q40 | Common fra NPC-snak, rare fra leveringer, legendary fra easter eggs og fængslet. | Besluttet | – |
+| CC-1 | Karakteren kan customizes med 8 sliders (vægt, hovedbredde, næse, øjne, øjenafstand, bryn trist–vred, mund, ører) og 4 valg (hudfarve, hår, hårfarve, skæg). Ikke dybere end det. Alle starter ens (Q30). | Besluttet (grey-box) | Demo |
+| CC-2 | Omklædningen åbnes med O hvor som helst i spillet, og kameraet vender, så man ser sig selv. Den flytter ind i prep room og omklædningsrummet sammen med ansigtsmaling (M2-6). | Besluttet (grey-box) | Demo |
+| CC-3 | Hver spiller vælger selv sit udseende; værten deler det med alle, også dem der joiner senere. Udseendet gemmes lokalt mellem sessioner. Trøjen har spillerens farve, så man kan kende hinanden. | Besluttet (grey-box) | Demo |
+| CC-4 | Sygdomsfølgerne (AD3) er et lag oven på udseendet med 16 trin pr. følge, og kun værten kan sætte dem. "Mega fed" kan gå ud over vægt-sliderens maks. Hvad der udløser dem, er stadig åbent (AD3). | Besluttet (grey-box) | Demo |
+| CC-5 | Mens spillet er grey-box, har omklædningen test-sliders for alle sygdomsfølger. De slås fra før demoen (`CharacterAppearanceNetwork.AllowSicknessTesting`). | Besluttet (grey-box) | Demo |
 
 ### 06 Look og teknik
 

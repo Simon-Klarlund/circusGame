@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
@@ -23,12 +24,18 @@ namespace CircusGame.Player
         static readonly Color k_VisorColor = new Color(0.12f, 0.12f, 0.14f);
         static readonly int k_BaseColorId = Shader.PropertyToID("_BaseColor");
 
+        static readonly Dictionary<Transform, PlayerAppearance> s_ByRoot = new Dictionary<Transform, PlayerAppearance>();
+
+        readonly Transform m_Root;
+        readonly Material m_BaseMaterial;
         readonly Material m_BodyMaterial;
         readonly Material m_VisorMaterial;
         readonly Renderer[] m_Renderers;
 
         public PlayerAppearance(Transform root, Material baseMaterial, float height, float radius, float eyeHeight)
         {
+            m_Root = root;
+            m_BaseMaterial = baseMaterial;
             if (baseMaterial != null)
             {
                 m_BodyMaterial = new Material(baseMaterial) { name = "PlayerBody (instance)" };
@@ -48,6 +55,35 @@ namespace CircusGame.Player
                 m_VisorMaterial);
 
             m_Renderers = new[] { body, visor };
+            s_ByRoot[root] = this;
+        }
+
+        /// <summary>The material the body was tinted from, so other visuals (the customizable character) can match it.</summary>
+        public Material BaseMaterial => m_BaseMaterial;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => s_ByRoot.Clear();
+
+        /// <summary>
+        /// Finds the capsule body on a player object. Lets the customizable character
+        /// (<see cref="CircusGame.Character.CharacterAvatar"/>) hide it without changing <see cref="FirstPersonPlayer"/>.
+        /// </summary>
+        public static bool TryGet(Transform root, out PlayerAppearance appearance)
+        {
+            appearance = null;
+            return root != null && s_ByRoot.TryGetValue(root, out appearance) && appearance != null;
+        }
+
+        /// <summary>Shows or hides the capsule and visor.</summary>
+        public void SetVisible(bool visible)
+        {
+            foreach (var renderer in m_Renderers)
+            {
+                if (renderer != null)
+                {
+                    renderer.enabled = visible;
+                }
+            }
         }
 
         public static Color ColorForSlot(int slot)
@@ -78,6 +114,11 @@ namespace CircusGame.Player
 
         public void Dispose()
         {
+            if (m_Root != null && s_ByRoot.TryGetValue(m_Root, out var registered) && registered == this)
+            {
+                s_ByRoot.Remove(m_Root);
+            }
+
             if (m_BodyMaterial != null)
             {
                 Object.Destroy(m_BodyMaterial);
