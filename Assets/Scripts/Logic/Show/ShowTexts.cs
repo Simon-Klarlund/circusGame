@@ -34,6 +34,10 @@ namespace CircusGame.Show
                 case TrickType.Landing: return "Landing på benene";
                 case TrickType.SmokeRing: return "Røgring";
                 case TrickType.Bow: return "Buk";
+                case TrickType.TrampolineBounce: return "Trampolinhop";
+                case TrickType.RingDive: return "Hop gennem ringen";
+                case TrickType.SwingLeap: return "Spring fra gyngen";
+                case TrickType.RopeClimb: return "Klatrede helt op";
                 default: return trick.ToString();
             }
         }
@@ -50,6 +54,7 @@ namespace CircusGame.Show
                 case FailType.BowedWrong: return "Bukkede med numsen mod publikum";
                 case FailType.HitByProp: return "Ramt af en dommer";
                 case FailType.LadderNotPlaced: return "Stigen kom aldrig op";
+                case FailType.StageCollapsed: return "Scenen væltede under en optræder";
                 default: return fail.ToString();
             }
         }
@@ -63,6 +68,7 @@ namespace CircusGame.Show
                 case FailType.Coughed: return "hostede midt i røgringen!";
                 case FailType.MissedBeard: return "missede skægget!";
                 case FailType.BowedWrong: return "bukkede med numsen mod publikum!";
+                case FailType.StageCollapsed: return "stod på scenen, da den væltede!";
                 default: return Fail(fail).ToLowerInvariant() + "!";
             }
         }

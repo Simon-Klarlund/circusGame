@@ -1,6 +1,6 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet. LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
@@ -41,6 +41,7 @@ flowchart TD
     B2 --> K6a["K6 Bad batch smadrer dig, topkvalitet hyper"]:::demo
     B2 --> Q41["Q41 Stage-editor efter milepæl 2"]:::later
     B2 --> SB1["SB-1 til SB-6 Første grå stage builder"]:::later
+    B2 --> SB7["SB-7 til SB-9 Byggede dele giver tricks i showet"]:::later
     B2 --> O2["Flere tools end stigen"]:::o
 
     B3 --> N1["Bland, rul, sælg, hvidvask"]:::demo
@@ -143,6 +144,9 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | SB-4 | En del skal stå på noget, der kan bære, eller hænge under det. Fjernes støtten, falder det ovenpå ned (bygget i #136). | Besluttet | Senere |
 | SB-5 | Et byggeri vælter, når tyngdepunktet (spillere tæller med 80 kg) kommer ud over foden, eller når det er over 10 gange så højt som foden er smal. Høje byggerier svajer. | Besluttet | Senere |
 | SB-6 | Alle kan bygge og fjerne i co-op; kun værten kan rydde scenen. Byggeriet gemmes ikke endnu. | Besluttet | Senere |
+| SB-7 | Byggede dele giver tricks i showet: trampolin = *trampolinhop*, ring = *hop gennem ringen*, gynge = *spring fra gyngen*, reb og stige = *klatrede helt op*. Platform, stang, kasse og trappe giver kun højde: et hop fra 2,4 m eller højere tæller som *hop fra højden* ligesom fra Stefans stige. Stage-tricks tæller fuldt i frit nummer, ellers med off-beat-faktoren, og gentagelser keder publikum som alle andre tricks. Point i `ShowTuning`. Se `docs/stage-builder.md`. | Claudes valg (kan rettes) | Senere |
+| SB-8 | Trampolinen kaster ca. 2 m op. Hvert hop lige efter det forrige går lidt højere, op til ca. 5 m; holder man mellemrum nede, når man lander, går det ekstra højt. Lander man et andet sted, starter det forfra. Tal i `TrampolineBounce`. | Claudes valg (kan rettes) | Senere |
+| SB-9 | Vælter et byggeri, mens en optræder står på det, er det et fail (*scenen væltede*), med de normale fail-regler: første fail giver grin og hype. At stå 3 m eller højere på et byggeri, der svajer, er fare og giver hype, ligesom på Stefans stige. | Claudes valg (kan rettes) | Senere |
 | – | Hvilke tools findes ud over stigen. | Åben | Senere |
 
 ### 03 Nat: Natskiftet
