@@ -61,6 +61,7 @@ namespace CircusGame.UI
             }
 
             UiTheme.Apply();
+            UiTheme.BeginScaled();
             m_LabelStyle ??= new GUIStyle(GUI.skin.label) { wordWrap = true };
             m_SleepStyle ??= new GUIStyle(UiTheme.Center) { fontSize = 22 };
 
@@ -71,14 +72,14 @@ namespace CircusGame.UI
             {
                 var previous = GUI.color;
                 GUI.color = k_SleepTint;
-                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(0f, 0f, UiTheme.Width, UiTheme.Height), Texture2D.whiteTexture);
                 GUI.color = previous;
-                GUI.Label(new Rect(0f, 0f, Screen.width, Screen.height),
+                GUI.Label(new Rect(0f, 0f, UiTheme.Width, UiTheme.Height),
                     $"Zzz… Du sover.\n{sleepers}. Natten springes over, når alle sover.\nTryk Z for at vågne.", m_SleepStyle);
             }
 
             var height = cycle.CanSleep ? 124f : 64f;
-            var area = new Rect(Screen.width - k_Width - 12f, 12f, k_Width, height);
+            var area = new Rect(UiTheme.Width - k_Width - 12f, 12f, k_Width, height);
             UiTheme.Panel(area);
             GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 7f, area.width - 24f, area.height - 14f));
 

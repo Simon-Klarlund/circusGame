@@ -37,6 +37,7 @@ namespace CircusGame.UI
             }
 
             UiTheme.Apply();
+            UiTheme.BeginScaled();
             m_HeaderStyle ??= new GUIStyle(UiTheme.Heading) { wordWrap = false };
             m_RowStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 13 };
             m_AmountStyle ??= new GUIStyle(m_RowStyle) { alignment = TextAnchor.UpperRight, fontStyle = FontStyle.Bold };
@@ -45,7 +46,7 @@ namespace CircusGame.UI
             // row per kind of money, coloured so dirty and clean are told apart at a glance.
             var showTestButtons = network.IsAuthority && Debug.isDebugBuild;
             var height = showTestButtons ? 126f : 90f;
-            var area = new Rect(Screen.width - k_Width - 12f, Screen.height - height - 12f, k_Width, height);
+            var area = new Rect(UiTheme.Width - k_Width - 12f, UiTheme.Height - height - 12f, k_Width, height);
             var balance = network.Balance;
             TrackChange(balance.Total);
 

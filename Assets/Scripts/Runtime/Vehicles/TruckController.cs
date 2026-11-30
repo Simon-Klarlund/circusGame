@@ -624,6 +624,7 @@ namespace CircusGame.Vehicles
             }
 
             CircusGame.UI.UiTheme.Apply();
+            CircusGame.UI.UiTheme.BeginScaled();
             m_PromptStyle ??= new GUIStyle(GUI.skin.box)
             {
                 fontSize = 17,
@@ -636,7 +637,7 @@ namespace CircusGame.Vehicles
             const float maxWidth = 760f;
             const float height = 42f;
             var width = Mathf.Min(maxWidth, m_PromptStyle.CalcSize(new GUIContent(prompt)).x + 40f);
-            GUI.Box(new Rect((Screen.width - width) * 0.5f, Screen.height - height - 40f, width, height), prompt, m_PromptStyle);
+            GUI.Box(new Rect((CircusGame.UI.UiTheme.Width - width) * 0.5f, CircusGame.UI.UiTheme.Height - height - 40f, width, height), prompt, m_PromptStyle);
         }
 
         /// <summary>The hint for the local player (Danish), or null when they are nowhere near the truck.</summary>

@@ -133,10 +133,11 @@ namespace CircusGame.UI
             }
 
             UiTheme.Apply();
+            UiTheme.BeginScaled();
             EnsureStyles();
 
-            var height = Mathf.Min(k_Height, Screen.height - 24f);
-            var area = new Rect((Screen.width - k_Width) * 0.5f, (Screen.height - height) * 0.5f, k_Width, height);
+            var height = Mathf.Min(k_Height, UiTheme.Height - 24f);
+            var area = new Rect((UiTheme.Width - k_Width) * 0.5f, (UiTheme.Height - height) * 0.5f, k_Width, height);
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 10f, area.width - 24f, area.height - 20f));
 

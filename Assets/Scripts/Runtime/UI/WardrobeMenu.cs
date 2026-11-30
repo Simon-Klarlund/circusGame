@@ -168,16 +168,17 @@ namespace CircusGame.UI
             }
 
             UiTheme.Apply();
+            UiTheme.BeginScaled();
             m_HintStyle ??= UiTheme.Hint;
             m_HeaderStyle ??= UiTheme.Heading;
 
             if (!m_Open)
             {
-                UiTheme.Shadowed(new Rect(12f, Screen.height - 28f, 260f, 22f), "O: Omklædning", m_HintStyle, 1f);
+                UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 28f, 260f, 22f), "O: Omklædning", m_HintStyle, 1f);
                 return;
             }
 
-            var area = new Rect(12f, 12f, k_Width, Screen.height - 24f);
+            var area = new Rect(12f, 12f, k_Width, UiTheme.Height - 24f);
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 10f, area.y + 8f, area.width - 20f, area.height - 16f));
             GUILayout.Label("Omklædning", m_HeaderStyle);
