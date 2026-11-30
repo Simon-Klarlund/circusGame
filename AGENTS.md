@@ -28,6 +28,8 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 ```
 /
 ├── AGENTS.md            this guide
+├── CLAUDE.md            points Claude agents at this guide
+├── .github/             CI workflow (workflows/ci.yml) and scripts/repo-hygiene.sh
 ├── README.md            human setup instructions
 ├── .gitignore           Unity ignore rules (root-anchored)
 ├── .gitattributes       line endings, Unity YAML merge, Git LFS rules
@@ -85,19 +87,58 @@ Don't push directly to `main`, `staging` or `dev`; open a pull request.
 
 ## Checks (CI) and branch protection
 
-**Current state (2026-11-30): set up separately and not yet recorded here.** The repo has no
-CI workflow files yet (`.github/workflows/` doesn't exist). Branch protection for `main`,
-`staging` and `dev` is being configured outside this repo.
+All checks live in one workflow, `.github/workflows/ci.yml` ("CI"). It runs on every push
+to `main`, `staging` and `dev`, on every pull request into those branches, and by hand
+(`workflow_dispatch`). A newer run on the same branch cancels the older one.
 
-Whoever adds the workflows or protection rules must update this section with:
+| Job (= status check name) | Runs | Needs | What it does |
+|---|---|---|---|
+| `Repo hygiene` | ubuntu, ~10 s | nothing | Runs `.github/scripts/repo-hygiene.sh`: the Unity project is at the repo root; no `Library/`, `Temp/`, `Logs/`, `UserSettings/`, IDE folders, `*.csproj`/`*.sln`/`*.slnx` are committed; every file and folder under `Assets/` has its `.meta` and no `.meta` is orphaned; every file that `.gitattributes` routes to LFS really is an LFS pointer. |
+| `Unity tests` | ubuntu, GameCI `game-ci/unity-test-runner@v4` | `Repo hygiene` | Opens the project in the Editor version from `ProjectVersion.txt`, compiles, and runs all EditMode and PlayMode tests. Results are posted as a "Unity test results" check and uploaded as the `test-results` artifact. |
+| `Build Windows` | ubuntu, GameCI `game-ci/unity-builder@v4` | `Unity tests` | Builds `StandaloneWindows64` (Mono). On pushes to `staging` and `main` the build is uploaded as an artifact, `CircusAndCigarettes-Windows-<branch>-<sha>`, kept 14 days. This is the only "delivery" step so far; there is no Steam or other deploy yet. |
 
-- each workflow file in `.github/workflows/`, what it runs and on which branches and events;
-- the exact names of the required status checks for each protected branch;
-- the protection rules per branch (required reviews, linear history, force-push and delete
-  rules, who can bypass);
-- any secrets the workflows need (names only, never values), for example a Unity license
-  for GameCI test or build jobs;
-- how to run the same checks locally.
+The `Library/` folder is cached between runs (keyed on `Assets/`, `Packages/`,
+`ProjectSettings/`), so the first run is slow (often 15 to 30 min) and later runs are faster.
+Checkout pulls LFS files, which counts against the GitHub LFS bandwidth quota.
 
-Until that's written down, treat every PR as needing to: open cleanly in Unity
-6000.6.11f1 with no console errors, compile, and keep `git status` free of ignored or cache folders.
+### Secrets
+
+The Unity jobs need these repository secrets (Settings → Secrets and variables → Actions).
+Never write their values anywhere in the repo.
+
+- `UNITY_LICENSE`: the full contents of a Unity Personal `.ulf` license file
+  (see GameCI's "activation" guide for how to get one).
+- `UNITY_EMAIL`: the Unity account email.
+- `UNITY_PASSWORD`: the Unity account password.
+
+Without them `Unity tests` and `Build Windows` fail, and pull requests can't merge.
+`Repo hygiene` needs no secrets.
+
+### Branch protection
+
+`main`, `staging` and `dev` are all protected with the same rules:
+
+- Changes go in through a pull request; direct pushes are rejected. No approving review is
+  required (solo project), so the author can merge their own PR once checks pass.
+- Required status checks: `Repo hygiene`, `Unity tests`, `Build Windows`. The PR branch must
+  be up to date with its target before merging.
+- Force pushes and deleting the branch are blocked.
+- Conversations on the PR must be resolved before merging.
+- Admins (the repo owner) are not forced through these rules and can bypass them in an
+  emergency. Agents must never bypass them.
+
+Flow: feature branch → PR into `dev` → PR `dev` → `staging` → PR `staging` → `main`.
+
+### Running the checks locally
+
+- Hygiene: `bash .github/scripts/repo-hygiene.sh` from the repo root (Git Bash works on
+  Windows). Exit code 0 means it passed.
+- Tests: in the Editor, Window → General → Test Runner, run EditMode and PlayMode.
+  Headless: `Unity.exe -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml`
+  (repeat with `PlayMode`).
+- Build: File → Build Profiles → Windows, or headless with `-batchmode -quit -buildTarget Win64`
+  and a build method.
+
+When you change the workflow, job names or protection rules, update this section and the
+required check names in branch protection together. A renamed job leaves the old name
+required, which blocks every PR.
