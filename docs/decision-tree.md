@@ -74,7 +74,7 @@ flowchart TD
     B6 --> T2["Unity 6.6 (6000.6.11f1), som repoet kører"]:::d
     B6 --> AD1["AD1 Art direction: A Braila i støv + plakat-2D fra C"]:::d
     B6 --> AD2["AD2 Egen palet og lys per by"]:::d
-    B6 --> AD3["AD3 Komiske sygdomsfølger, fx grøn i hovedet"]:::d
+    B6 --> AD3["AD3 Komiske sygdomsfølger: grøn, fed, blod fra øjnene, diarré m.fl."]:::d
     B6 --> M1["Milepæl 1: 2 spillere over LAN, grå klodser, Netcode installeres"]:::demo
 
     B7 --> MS0["Rækkefølge: M1 Skelet, M2 Første show, M3 Første nat, M4 Koblingen, M5 Braila-demoen, M6 Efter demoen"]:::d
@@ -180,8 +180,8 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | Teknik | Unity 6.6 (6000.6.11f1), som repoet og CI kører. Ikke 6.3 LTS. | Besluttet | – |
 | AD1 | Art direction inden for K12: retning A "Braila i støv" (malerisk low-poly) med lån fra C (alt 2D i plakatstil: UI, telefon, plakater, Steam-capsule). B "Gummi og ler" er valgt fra. Se `docs/art-direction.md` og https://claude.ai/artifact/9dYq8TQp9xP8nr8aS1ib8Y. Spillet forbliver grey-box til looperne er sjove; stilen skal være klar til M5. | Besluttet | Demo |
 | AD2 | Hver by får sin egen palet og sit eget lys. | Besluttet | – |
-| AD3 | Rygningen vises realistisk, med synlige, komiske sygdomsfølger: skæve ansigter, grøn i hovedet og lignende slapstick, ikke medicinsk realisme. Se `docs/art-direction.md`. | Besluttet | – |
-| – | Hvilke sygdomsfølger der kommer med, og hvordan de eskalerer (AD3). | Åben | Senere |
+| AD3 | Rygningen vises realistisk, med synlige, komiske sygdomsfølger som slapstick: skæve ansigter, grøn i hovedet, hosteanfald med røgsky, rystende hænder, rød hævet næse, hæs stemme, tand der falder ud, sved, blod fra øjnene, man bliver mega fed og man skider over det hele. Se `docs/art-direction.md`. | Besluttet | – |
+| – | Hvordan sygdomsfølgerne udløses og eskalerer (AD3). | Åben | Senere |
 | Milepæl 1 | Skelet med 2 spillere over LAN/direkte IP og grå klodser. Netcode for GameObjects installeres her. 4 spillere kommer senere. | Besluttet | Demo |
 
 ### 07 Milepæle

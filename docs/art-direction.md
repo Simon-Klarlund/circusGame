@@ -136,13 +136,19 @@ Tallene er gæt og justeres, når vi har en style-test.
 - **AD1:** Retning A "Braila i støv" med lån fra C (alt 2D i plakatstil). B er valgt fra.
 - **AD2:** Ja. Hver by får sin egen palet og sit eget lys.
 - **AD3:** Synlige, komiske sygdomsfølger af rygningen er med, oven på realistisk glød, aske, røg og
-  gule fingre og tænder (K13). Det er slapstick, ikke medicinsk realisme. Eksempler fra Peter:
-  skæve ansigter og grøn i hovedet. Forslag til flere:
+  gule fingre og tænder (K13). Det er slapstick, ikke medicinsk realisme. Alle disse er med
+  (Peter, 30. nov. 2026):
+  - skæve ansigter,
+  - grøn i hovedet,
   - hosteanfald, der puster en røgsky ud (og kan ødelægge et trick),
   - rystende hænder, så cigaretten og sigtet svajer,
   - rødt, hævet næsetip og vandige, posede øjne,
   - hæs stemme i emotes og spillerlyde,
   - en tand, der falder ud og ruller hen over manegen,
-  - svedperler og stritende hår efter en bad batch.
+  - svedperler og stritende hår efter en bad batch,
+  - blod fra øjnene (tegneserieagtigt, ikke gore),
+  - man bliver mega fed (kroppen vokser, fx med blend shapes),
+  - man skider over det hele (slapstick med lyd, pletter og en sky, ikke detaljeret).
 
-  Hvilke der kommer med, og hvordan de eskalerer, er ikke besluttet endnu.
+  Hvordan de udløses og eskalerer, er ikke besluttet endnu. Blod og afføring kan trække
+  aldersgrænsen op og skal oplyses i Steams content survey.
