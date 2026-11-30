@@ -139,10 +139,10 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `PoliceTuning`, dotnet-tested). `PoliceNetwork` (added by `PoliceInstaller` after the scene loads) ticks the bear on
   the server at night, takes the carried item through the back room factory and 20 % of the dirty money through
   `SharedWalletNetwork.Current.Wallet`, jails the player until noon of the next day and handles bail (100 dirty lei,
-  key B or the button in `PoliceHud`). Clients get the bear's pose, the roster and event messages as named messages;
+  key K or the button in `PoliceHud`). Clients get the bear's pose, the roster and event messages as named messages;
   a jailed local player is teleported into the grey-box cell (`PoliceCellLevel`) and pinned with
   `FirstPersonPlayer.MovementLocked`. Other systems read `PoliceJail.IsJailed(clientId)`; `ShowDirector` uses it to
-  keep jailed players out of the show. Debug keys (dev builds): F6 bear by day, F7 jail the host.
+  keep jailed players out of the show. Debug keys (dev builds): F11 bear by day, F12 jail the host.
 
 ## Design decisions
 

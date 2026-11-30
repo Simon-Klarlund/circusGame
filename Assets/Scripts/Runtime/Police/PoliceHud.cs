@@ -7,7 +7,7 @@ namespace CircusGame.Police
 {
     /// <summary>
     /// Placeholder IMGUI for the police: the latest message ("Politibjørnen har set dig!"), a panel for the player in
-    /// the cell, and a bail panel for free friends with one button per jailed player (key B pays for the first one).
+    /// the cell, and a bail panel for free friends with one button per jailed player (key K pays for the first one).
     /// Drawn in the shared <see cref="UiTheme"/>. The money and the release are decided on the host.
     /// </summary>
     [DisallowMultipleComponent]
@@ -27,7 +27,7 @@ namespace CircusGame.Police
             }
 
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.bKey.wasPressedThisFrame && !UiMenus.OwnsCursor)
+            if (keyboard != null && keyboard.kKey.wasPressedThisFrame && !UiMenus.OwnsCursor)
             {
                 CollectPrisoners(network);
                 if (m_Prisoners.Count > 0)
@@ -73,7 +73,7 @@ namespace CircusGame.Police
                 var area = new Rect((UiTheme.Width - k_Width) * 0.5f, y, k_Width, height);
                 UiTheme.Panel(area);
                 GUI.Label(new Rect(area.x, area.y + 4f, area.width, 24f),
-                    $"I fængsel · kaution {PoliceTuning.BailPrice} lei sorte penge · <color=#F2C14E>[B]</color> betal", m_Center);
+                    $"I fængsel · kaution {PoliceTuning.BailPrice} lei sorte penge · <color=#F2C14E>[K]</color> betal", m_Center);
                 for (var i = 0; i < m_Prisoners.Count; i++)
                 {
                     var button = new Rect(area.x + 20f, area.y + 34f + 34f * i, area.width - 40f, 28f);
@@ -87,7 +87,7 @@ namespace CircusGame.Police
             if (Debug.isDebugBuild && network.IsAuthority)
             {
                 GUI.Label(new Rect(12f, UiTheme.Height - 40f, 520f, 24f),
-                    $"Udvikler: F6 bjørnen patruljerer også om dagen ({(network.ForceActive ? "tændt" : "slukket")}), F7 fængsl/løslad værten");
+                    $"Udvikler: F11 bjørnen patruljerer også om dagen ({(network.ForceActive ? "tændt" : "slukket")}), F12 fængsl/løslad værten");
             }
         }
 
