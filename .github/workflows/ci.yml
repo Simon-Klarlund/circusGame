@@ -82,9 +82,28 @@ jobs:
           docker-images: true
           swap-storage: true
 
+      # LFS files are cached in .git/lfs so each run only downloads new ones,
+      # which keeps CI from using up the GitHub LFS bandwidth quota.
       - uses: actions/checkout@v4
+
+      - name: List LFS files for the cache key
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+
+      - uses: actions/cache/restore@v4
         with:
-          lfs: true
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-
+
+      - name: Pull LFS files
+        run: git lfs pull
+
+      - name: Save LFS cache
+        if: github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
 
       # Restore on every run, but save only on pushes (see the save step below).
       - uses: actions/cache/restore@v4
@@ -143,9 +162,28 @@ jobs:
           docker-images: true
           swap-storage: true
 
+      # LFS files are cached in .git/lfs so each run only downloads new ones,
+      # which keeps CI from using up the GitHub LFS bandwidth quota.
       - uses: actions/checkout@v4
+
+      - name: List LFS files for the cache key
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+
+      - uses: actions/cache/restore@v4
         with:
-          lfs: true
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-
+
+      - name: Pull LFS files
+        run: git lfs pull
+
+      - name: Save LFS cache
+        if: github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
 
       # Restore on every run, but save only on pushes (see the save step below).
       - uses: actions/cache/restore@v4
