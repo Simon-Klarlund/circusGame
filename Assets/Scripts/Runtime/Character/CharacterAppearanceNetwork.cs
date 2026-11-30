@@ -27,6 +27,11 @@ namespace CircusGame.Character
         readonly Dictionary<ulong, CharacterAppearance> m_Appearances = new Dictionary<ulong, CharacterAppearance>();
         readonly Dictionary<ulong, SicknessState> m_Sickness = new Dictionary<ulong, SicknessState>();
 
+        // Server only: the two layers that make up m_Sickness. The triggered layer comes from the AD3 rules
+        // (SicknessDirector), the test layer from the wardrobe's test sliders; players see the stronger of each.
+        readonly Dictionary<ulong, SicknessState> m_TriggeredSickness = new Dictionary<ulong, SicknessState>();
+        readonly Dictionary<ulong, SicknessState> m_TestLayer = new Dictionary<ulong, SicknessState>();
+
         NetworkManager m_NetworkManager;
         bool m_ServerHandlersRegistered;
         bool m_ClientHandlerRegistered;
@@ -126,8 +131,8 @@ namespace CircusGame.Character
         }
 
         /// <summary>
-        /// Server only: sets how sick a player looks and tells everyone. This is the hook for the AD3 rules
-        /// (smoking a bad batch, too many cigarettes) once they are designed.
+        /// Server only: sets how sick a player is from the AD3 rules (<see cref="SicknessDirector"/>) and tells
+        /// everyone. Wardrobe test sliders are layered on top. Does nothing when the shown sickness doesn't change.
         /// </summary>
         public void SetSickness(ulong clientId, SicknessState sickness)
         {
@@ -137,7 +142,27 @@ namespace CircusGame.Character
                 return;
             }
 
-            m_Sickness[clientId] = sickness;
+            m_TriggeredSickness[clientId] = sickness;
+            UpdateShownSickness(clientId);
+        }
+
+        void SetTestSickness(ulong clientId, SicknessState sickness)
+        {
+            m_TestLayer[clientId] = sickness;
+            UpdateShownSickness(clientId);
+        }
+
+        void UpdateShownSickness(ulong clientId)
+        {
+            m_TriggeredSickness.TryGetValue(clientId, out var triggered);
+            m_TestLayer.TryGetValue(clientId, out var test);
+            var shown = SicknessState.Max(triggered, test);
+            if (m_Sickness.TryGetValue(clientId, out var previous) && previous == shown)
+            {
+                return;
+            }
+
+            m_Sickness[clientId] = shown;
             BroadcastLook(clientId);
         }
 
@@ -205,6 +230,8 @@ namespace CircusGame.Character
         {
             m_Appearances.Clear();
             m_Sickness.Clear();
+            m_TriggeredSickness.Clear();
+            m_TestLayer.Clear();
             m_Appearances[NetworkManager.ServerClientId] = LocalAppearance;
             RegisterServerHandlers();
         }
@@ -218,6 +245,8 @@ namespace CircusGame.Character
 
             m_Appearances.Clear();
             m_Sickness.Clear();
+            m_TriggeredSickness.Clear();
+            m_TestLayer.Clear();
             RegisterClientHandler();
         }
 
@@ -246,6 +275,8 @@ namespace CircusGame.Character
             {
                 m_Appearances.Remove(clientId);
                 m_Sickness.Remove(clientId);
+                m_TriggeredSickness.Remove(clientId);
+                m_TestLayer.Remove(clientId);
             }
         }
 
@@ -254,6 +285,8 @@ namespace CircusGame.Character
             UnregisterHandlers();
             m_Appearances.Clear();
             m_Sickness.Clear();
+            m_TriggeredSickness.Clear();
+            m_TestLayer.Clear();
             m_SubmitPending = false;
             m_TestPending = false;
         }
@@ -280,7 +313,7 @@ namespace CircusGame.Character
         {
             if (m_NetworkManager.IsServer)
             {
-                SetSickness(NetworkManager.ServerClientId, m_TestSickness);
+                SetTestSickness(NetworkManager.ServerClientId, m_TestSickness);
                 return;
             }
 
@@ -313,7 +346,7 @@ namespace CircusGame.Character
             }
 
             reader.ReadValueSafe(out ulong packed);
-            SetSickness(senderClientId, SicknessState.FromPacked(packed));
+            SetTestSickness(senderClientId, SicknessState.FromPacked(packed));
         }
 
         void ReceiveLook(ulong senderClientId, FastBufferReader reader)
