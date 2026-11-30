@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
+using CircusGame.Vehicles;
 using UnityEngine;
 
 namespace CircusGame.Economy
@@ -33,6 +34,12 @@ namespace CircusGame.Economy
 
         public ShopCatalog Catalog => m_Shop.Catalog;
 
+        /// <summary>
+        /// Server only: hooks another system's effect to an item (see <see cref="PhoneShop.SetEffect"/>).
+        /// Clients don't need it; the server decides what is for sale.
+        /// </summary>
+        public void SetEffect(string itemId, Func<bool> canApply, Func<bool> apply) => m_Shop.SetEffect(itemId, canApply, apply);
+
         /// <summary>The crew's items. Authoritative on the server, a copy on clients. Read it, don't change it.</summary>
         public CrewItems Items => m_Items;
 
@@ -48,6 +55,12 @@ namespace CircusGame.Economy
         void Awake()
         {
             Current = this;
+
+            // The bigger hidden crate is the truck's own upgrade (M4-11, #77): only for sale while the truck exists
+            // and isn't upgraded yet, and the truck does the upgrade once the crew has paid.
+            m_Shop.SetEffect(ShopCatalog.BiggerStashId,
+                () => TruckController.Current != null && TruckController.Current.Stash != null && !TruckController.Current.Stash.IsUpgraded,
+                () => TruckController.Current != null && TruckController.Current.TryUpgradeStash());
         }
 
         /// <summary>Hooks the shop to the session's network manager. Call once, right after adding the component.</summary>

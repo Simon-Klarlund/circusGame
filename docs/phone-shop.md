@@ -16,7 +16,9 @@ beslutningerne i `docs/decision-tree.md`.
 ## De første 6 varer (M4-3)
 
 Priserne er gæt og sættes i #84. Effekterne kobles på, når showets og nattens kode har krogene
-(milestone-4.md, afsnit 10). Indtil da registrerer et køb kun, at crewet ejer tingen.
+(milestone-4.md, afsnit 10). Indtil da registrerer et køb kun, at crewet ejer tingen. Undtagelse:
+"Større gemt kasse" udvider lastbilens kasse med det samme (#77), og den kan kun købes, mens der er en
+lastbil, som ikke er udvidet endnu.
 
 | Vare | Pris (lei) | Type | Højst | Hvad den gør |
 |---|---|---|---|---|
@@ -56,5 +58,6 @@ Kun tobak, ingen stoffer (K6). Hvilke tools der findes ud over stigen, er stadig
 
 `Assets/Scripts/Runtime/Economy/`: `ShopCatalog` (varerne), `PhoneShop` (reglerne, EditMode-testet),
 `CrewItems` (crewets ting), `PhoneShopNetwork` (køb over netværket) og `PhoneShopInstaller`.
-Telefonen er `Assets/Scripts/Runtime/UI/PhoneMenu.cs`. Andre systemer slår en vare op med
+Telefonen er `Assets/Scripts/Runtime/UI/PhoneMenu.cs`. Et system, der selv udfører en vares effekt, kobler sig på med `PhoneShopNetwork.Current.SetEffect(id,
+kanAnvendes, anvend)` på serveren; slår `anvend` fejl, får crewet pengene tilbage. Andre systemer slår en vare op med
 `PhoneShopNetwork.Current.Items.Count(ShopCatalog.ExtraBenchId)` osv.

@@ -24,6 +24,7 @@ namespace CircusGame.Show
         const float k_EntreSeconds = 7f;
         const float k_FinaleSeconds = 5f;
         const float k_StefanClimbSeconds = 7f;
+        const float k_StefanQuickClimbSeconds = 1.5f;
         const float k_HoldReach = 2.2f;
         const float k_InteractReach = 2.6f;
         const int k_MaxPerformers = 2;
@@ -60,6 +61,9 @@ namespace CircusGame.Show
         bool m_BeatGoalReached;
         double m_BeatEndsEarlyAt;
         float m_StefanClimb;
+        bool m_StefanRidesLadder;
+        bool m_StefanQuickClimb;
+        StefanPose m_StefanPoseAfterClimb = StefanPose.OnTop;
         double m_ReerectAt = -1;
         float m_SwayVelocity;
         float m_SwayNoise;
@@ -202,6 +206,7 @@ namespace CircusGame.Show
 
             var deltaTime = Time.deltaTime;
             UpdateLadder(deltaTime);
+            UpdateStefanOnLadder(deltaTime);
 
             switch (m_Phase.Value)
             {
@@ -252,6 +257,8 @@ namespace CircusGame.Show
             m_ReerectAt = -1;
             m_StefanPose.Value = StefanPose.Hidden;
             m_StefanPosition.Value = ShowArena.StefanBackstage;
+            m_StefanRidesLadder = false;
+            m_StefanQuickClimb = false;
             m_RateLimits.Clear();
         }
 
@@ -405,10 +412,14 @@ namespace CircusGame.Show
             var best = m_Model.BestTrick.HasValue ? ShowTexts.Trick(m_Model.BestTrick.Value) : "ingen";
             var fail = m_Model.FirstFail.HasValue ? ShowTexts.Fail(m_Model.FirstFail.Value) : "ingen";
 
+            // Playtest 2: a show with tricks ended on score 0 with no clue why. The board now shows where the hype went.
+            var breakdown = ShowTexts.HypeBreakdown(s_Tuning.StartHype, m_Model.FromTricks, m_Model.FromFails, m_Model.FailCount,
+                m_Model.FromIdle, m_Model.FromOther);
+
             SetPhase(ShowPhase.Results, 0f);
             m_StefanPose.Value = StefanPose.Idle;
             ResultsRpc(score, Mathf.RoundToInt(m_Model.Hype), shift, stars, success, best, fail,
-                ScoreCalculator.TicketSalesLei(score, s_Tuning), judges.ToString(), cards.Count > 0);
+                ScoreCalculator.TicketSalesLei(score, s_Tuning), judges.ToString(), cards.Count > 0, breakdown);
         }
 
         void EndShow(string message)
@@ -472,6 +483,8 @@ namespace CircusGame.Show
                 case BeatType.HoldLadder:
                     EnsureLadderStanding();
                     m_StefanClimb = 0f;
+                    m_StefanQuickClimb = false;
+                    m_StefanRidesLadder = true;
                     m_StefanPose.Value = StefanPose.Climb;
                     break;
                 case BeatType.GrabBeard:
@@ -625,9 +638,7 @@ namespace CircusGame.Show
             }
 
             m_StefanClimb = Mathf.Min(1f, m_StefanClimb + deltaTime / k_StefanClimbSeconds);
-            var basePosition = m_LadderPosition.Value + Quaternion.Euler(0f, m_LadderYaw.Value, 0f) * new Vector3(0f, 0f, -0.4f);
-            var top = LadderTop + Quaternion.Euler(0f, m_LadderYaw.Value, 0f) * new Vector3(0.55f, 0f, -0.3f);
-            m_StefanPosition.Value = Vector3.Lerp(basePosition, top, m_StefanClimb);
+            m_StefanPosition.Value = StefanClimbPosition(m_StefanClimb);
             m_StefanYaw.Value = m_LadderYaw.Value;
 
             m_HoldTickTimer += deltaTime;
@@ -815,6 +826,8 @@ namespace CircusGame.Show
 
         void StefanAt(Vector3 position, StefanPose pose)
         {
+            m_StefanRidesLadder = false;
+            m_StefanQuickClimb = false;
             position.y = 0f;
             m_StefanPosition.Value = position;
             m_StefanPose.Value = pose;
@@ -823,9 +836,71 @@ namespace CircusGame.Show
 
         void PutStefanOnTop(StefanPose pose)
         {
-            m_StefanPosition.Value = LadderTop + Quaternion.Euler(0f, m_LadderYaw.Value, 0f) * new Vector3(0.55f, 0f, -0.3f);
-            m_StefanYaw.Value = m_LadderYaw.Value + 180f;
-            m_StefanPose.Value = pose;
+            var alreadyOnTop = m_StefanRidesLadder && !m_StefanQuickClimb &&
+                               (m_StefanPose.Value == StefanPose.OnTop || m_StefanPose.Value == StefanPose.BeardDown);
+            m_StefanRidesLadder = true;
+
+            if (alreadyOnTop || m_LadderMode.Value != LadderMode.Standing)
+            {
+                m_StefanQuickClimb = false;
+                m_StefanPosition.Value = StefanTopPosition();
+                m_StefanYaw.Value = m_LadderYaw.Value + 180f;
+                m_StefanPose.Value = pose;
+                return;
+            }
+
+            // Playtest 2: Stefan used to pop straight back onto the top of the ladder. He now climbs up quickly
+            // from the foot instead (see UpdateStefanOnLadder).
+            m_StefanQuickClimb = true;
+            m_StefanPoseAfterClimb = pose;
+            m_StefanClimb = 0f;
+            m_StefanPose.Value = StefanPose.Climb;
+        }
+
+        /// <summary>
+        /// Keeps Stefan on the ladder while it sways (playtest 2: he floated in the air next to a swaying ladder) and
+        /// runs his quick climbs back up. The slow climb in the hold-the-ladder beat is driven by UpdateHoldLadder.
+        /// </summary>
+        void UpdateStefanOnLadder(float deltaTime)
+        {
+            if (!m_StefanRidesLadder || m_LadderMode.Value != LadderMode.Standing)
+            {
+                return;
+            }
+
+            var pose = m_StefanPose.Value;
+            if (pose == StefanPose.Climb && m_StefanQuickClimb)
+            {
+                m_StefanClimb = Mathf.Min(1f, m_StefanClimb + deltaTime / k_StefanQuickClimbSeconds);
+                m_StefanPosition.Value = StefanClimbPosition(m_StefanClimb);
+                m_StefanYaw.Value = m_LadderYaw.Value;
+                if (m_StefanClimb >= 1f)
+                {
+                    m_StefanQuickClimb = false;
+                    m_StefanYaw.Value = m_LadderYaw.Value + 180f;
+                    m_StefanPose.Value = m_StefanPoseAfterClimb;
+                }
+            }
+            else if (pose == StefanPose.OnTop || pose == StefanPose.BeardDown)
+            {
+                // Only send a new position when it really moved, to keep network traffic down.
+                var top = StefanTopPosition();
+                if ((top - m_StefanPosition.Value).sqrMagnitude > 0.0004f)
+                {
+                    m_StefanPosition.Value = top;
+                }
+            }
+        }
+
+        Vector3 StefanTopPosition()
+        {
+            return LadderTop + Quaternion.Euler(0f, m_LadderYaw.Value, 0f) * new Vector3(0.55f, 0f, -0.3f);
+        }
+
+        Vector3 StefanClimbPosition(float progress)
+        {
+            var basePosition = m_LadderPosition.Value + Quaternion.Euler(0f, m_LadderYaw.Value, 0f) * new Vector3(0f, 0f, -0.4f);
+            return Vector3.Lerp(basePosition, StefanTopPosition(), progress);
         }
 
         void FaceStefan(Vector3 direction)
@@ -1288,9 +1363,10 @@ namespace CircusGame.Show
 
         [Rpc(SendTo.ClientsAndHost)]
         void ResultsRpc(int score, int hype, float judgeShift, int stars, bool success, string bestTrick, string firstFail,
-            int ticketSales, string judgeLines, bool hadJudges)
+            int ticketSales, string judgeLines, bool hadJudges, string hypeBreakdown)
         {
-            LastResults = new ShowResults(score, hype, judgeShift, stars, success, bestTrick, firstFail, ticketSales, judgeLines, hadJudges);
+            LastResults = new ShowResults(score, hype, judgeShift, stars, success, bestTrick, firstFail, ticketSales, judgeLines, hadJudges,
+                hypeBreakdown);
         }
     }
 }

@@ -31,7 +31,8 @@ namespace CircusGame.UI
                 return;
             }
 
-            m_Style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
+            UiTheme.Apply();
+            m_Style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, wordWrap = true, richText = true };
 
             var lines = 0;
             var text = string.Empty;
@@ -41,7 +42,7 @@ namespace CircusGame.UI
                 var prompt = factory.Prompt(network.LocalClientId, target);
                 text = plan == FactoryAction.None
                     ? $"{BackRoomFactory.TargetName(target)}: {prompt}"
-                    : $"{BackRoomFactory.TargetName(target)} · [E] {prompt}";
+                    : $"<b>{BackRoomFactory.TargetName(target)}</b> · <color=#F2C14E>[E]</color> {prompt}";
                 lines++;
 
                 if (factory.ForcedOpen && !factory.IsNight)
@@ -53,7 +54,7 @@ namespace CircusGame.UI
 
             if (!held.IsEmpty)
             {
-                var holding = $"I hænderne: {held.DisplayName} · [G] smid";
+                var holding = $"I hænderne: {held.DisplayName} · <color=#F2C14E>[G]</color> smid";
                 text = lines > 0 ? $"{text}\n{holding}" : holding;
                 lines++;
 
@@ -66,7 +67,7 @@ namespace CircusGame.UI
                 }
             }
 
-            var height = 14f + 22f * lines;
+            var height = 18f + 22f * lines;
             var area = new Rect((Screen.width - k_Width) * 0.5f, Screen.height - height - 90f, k_Width, height);
             GUI.Box(area, GUIContent.none);
             GUI.Label(area, text, m_Style);

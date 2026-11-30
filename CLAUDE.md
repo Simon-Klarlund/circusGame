@@ -70,8 +70,13 @@ Follow the style already in `Assets/Scripts/`, which is Unity's own C# conventio
   be inherited. Expose inspector fields with `[SerializeField]` on private fields, not public
   fields.
 - Keep game rules in plain C# classes with no `MonoBehaviour` or Netcode dependency where
-  possible (like `PlayerSlots`, `SpawnPoints`), so they can be unit tested in EditMode.
-  `MonoBehaviour`s and `NetworkBehaviour`s stay thin and call into them.
+  possible (like `PlayerSlots`, `DayNightClock`). Rules that need nothing from `UnityEngine`
+  (not even `Vector3` or `Mathf`) go in the `CircusGame.Logic` assembly under
+  `Assets/Scripts/Logic/` (same area folders and namespaces as Runtime), with their tests in
+  `Assets/Scripts/Tests/Logic/`. Those tests run with plain `dotnet test` in about a minute
+  and are the test gate for PRs into `dev`; Unity tests only run for PRs into `main`. Logic
+  code must not reference Runtime (the assembly has `noEngineReferences`). `MonoBehaviour`s
+  and `NetworkBehaviour`s stay thin and call into them.
 - Add an XML `<summary>` to public types and to anything whose purpose isn't obvious; comments
   explain why, not what.
 - **Networking:** Netcode for GameObjects, client-server, the host is server and player. Player
@@ -96,6 +101,7 @@ if you couldn't run it.
 1. **Repo hygiene** (always, works anywhere): `bash .github/scripts/repo-hygiene.sh` from the
    repo root must exit 0. It catches missing or orphaned `.meta` files, committed cache folders
    and binaries that aren't LFS pointers.
+   **Logic tests** (always, works anywhere with the .NET 8 SDK): `dotnet test DotNet/CircusGame.Logic.Tests`.
 2. **Compile and tests with a Unity Editor** (on a machine with Unity 6000.6.11f1 installed, for
    example a desktop session in the repo folder). Close the Editor first, then:
    ```
