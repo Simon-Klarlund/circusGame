@@ -205,6 +205,9 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | AD2 | Hver by får sin egen palet og sit eget lys. | Besluttet | – |
 | AD3 | Rygningen vises realistisk, med synlige, komiske sygdomsfølger som slapstick: skæve ansigter, grøn i hovedet, hosteanfald med røgsky, rystende hænder, rød hævet næse, hæs stemme, tand der falder ud, sved, blod fra øjnene, man bliver mega fed og man skider over det hele. Se `docs/art-direction.md`. | Besluttet | – |
 | – | Hvordan sygdomsfølgerne udløses og eskalerer (AD3). | Åben | Senere |
+| AD4 | Gratis CC0-assets (Kenney, Poly Haven, ambientCG) lægges oven på greyboxen som ren pynt: kun materialer og modeller skifter, alle collidere og gameplay-positioner bliver. Det hele styres fra `Assets/Resources/ArtLibrary.asset` og `Assets/Scripts/Runtime/Art/`. Se `docs/art-direction.md`, afsnittet "Gratis assets i spillet". | Besluttet (grey-box) | Demo |
+| AD5 | Lastbilen er en cab-over-lastbil (Kenney "delivery-flat") med et langt træladslag med plankesider og ekstra baghjul. Farverne er støvede og falmede. | Besluttet (grey-box) | Demo |
+| AD6 | Braila (AD2): tør, støvet mudderjord, hegn af rustent bølgeblik, savsmuldsmanege, en solnedgangs-HDRI om dagen og en nattehimmel om natten, varm støvdis som tåge og en ring af huse i bypaletten uden for hegnet. | Besluttet (grey-box) | Demo |
 | Milepæl 1 | Skelet med 2 spillere over LAN/direkte IP og grå klodser. Netcode for GameObjects installeres her. 4 spillere kommer senere. | Besluttet | Demo |
 
 ### 07 Milepæle

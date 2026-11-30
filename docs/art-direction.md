@@ -152,3 +152,21 @@ Tallene er gæt og justeres, når vi har en style-test.
 
   Hvordan de udløses og eskalerer, er ikke besluttet endnu. Blod og afføring kan trække
   aldersgrænsen op og skal oplyses i Steams content survey.
+
+## Gratis assets i spillet (AD4 til AD6)
+
+Fra 30. nov. 2026 ligger de gratis CC0-assets (se `Assets/ThirdParty/CREDITS.md`) oven på greyboxen.
+Det er ren pynt: kun materialer og modeller skifter, og alle collidere, sæder og gameplay-positioner er
+de samme som før. Hvis `ArtLibrary` mangler, ser spillet ud som før.
+
+- **Hvor:** `Assets/Resources/ArtLibrary.asset` peger på teksturer, himle og modeller.
+  `Assets/Scripts/Runtime/Art/` lægger dem på: `ArtDressing` installerer sig selv, når scenen er
+  loadet, `YardDressing` sætter teksturer på pladsen og manegen ud fra objekternes navne,
+  `BrailaBackdrop` bygger husene uden for hegnet, `SkyAtmosphere` skifter himmel og tåge mellem dag
+  og nat, og `TruckSkin` klæder lastbilen på, når den spawner.
+- **Palet per by (AD2):** `CityPalette.Braila` har facadefarverne, støvtonen og tågen. En ny by får sin
+  egen `CityPalette`.
+- **Teksturer:** kun diffuse-teksturer, flisebelagt i meter, med lav glans. Normal maps er ikke slået til
+  endnu, fordi de kræver, at teksturerne importeres som normal maps.
+- **Modeller:** skaleres til en ønsket højde i meter ud fra deres egne bounds, så pakkernes forskellige
+  enheder ikke betyder noget. Kenney-farverne tones mod paletten.

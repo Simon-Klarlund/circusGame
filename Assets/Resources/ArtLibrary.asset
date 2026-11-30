@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3088a4b74a54bb99eef423604da9eb1, type: 3}
+  m_Name: ArtLibrary
+  m_EditorClassIdentifier: CircusGame.Runtime::CircusGame.Art.ArtLibrary
+  m_DryMud: {fileID: 2800000, guid: c566f8cb83634bb18942d49f2aad397f, type: 3}
+  m_CorrugatedIron: {fileID: 2800000, guid: 5bf6951831e746ffa5c4fe71cc6a59ab, type: 3}
+  m_WeatheredPlanks: {fileID: 2800000, guid: c8ea57aff2464243897861a42426838d, type: 3}
+  m_Planks: {fileID: 2800000, guid: 2bbb953e1e744d919d57e80425af9756, type: 3}
+  m_RustyMetal: {fileID: 2800000, guid: c83ba536fe99469cb76b2c3737a22864, type: 3}
+  m_RustyPaint: {fileID: 2800000, guid: cbb6904c09b54a80ad0a37d22f42f8b6, type: 3}
+  m_Plaster: {fileID: 2800000, guid: e442bdb5c02e45f0968005fe6fea24da, type: 3}
+  m_Brick: {fileID: 2800000, guid: 9a004ac61fba448f906ee9a80612ea13, type: 3}
+  m_Hessian: {fileID: 2800000, guid: 728128da5a1a47cb918800b2213320ee, type: 3}
+  m_Cobblestone: {fileID: 2800000, guid: 74c76b3d6c2047cd841fec8aedc4ce54, type: 3}
+  m_Sawdust: {fileID: 2800000, guid: 0bababc8fc6a4d678f718dadd3c3cc0f, type: 3}
+  m_Fabric: {fileID: 2800000, guid: e5678a904dc44ad48eb508aa74f8afbe, type: 3}
+  m_DaySky: {fileID: 2100000, guid: 8ee15dc190f645b5952d6ef8ceaf048f, type: 2}
+  m_NightSky: {fileID: 2100000, guid: c3ba7668201a456b807fe942b5c25178, type: 2}
+  m_Truck: {fileID: 919132149155446097, guid: 45bcaf51cbca4512a0f823d840e908d6, type: 3}
+  m_TruckWheel: {fileID: 919132149155446097, guid: a335718ce17c49bfbca828f987142f35, type: 3}
+  m_Buildings:
+  - {fileID: 919132149155446097, guid: 49752ad7d9984155a2326f4d7bce4af2, type: 3}
+  - {fileID: 919132149155446097, guid: 39d5ccfd71e64b129b0d4bc4c94984d9, type: 3}
+  - {fileID: 919132149155446097, guid: ee722610b4d94ac0adec2e4cfd778557, type: 3}
+  - {fileID: 919132149155446097, guid: 709bc2518a1943fc939af301636b89b8, type: 3}
+  - {fileID: 919132149155446097, guid: f5c58c198c2e4870a2f640e9c86e1715, type: 3}
+  - {fileID: 919132149155446097, guid: 715c27eaa9074e739c37463bb195a35d, type: 3}
+  - {fileID: 919132149155446097, guid: 27b93baed4d5479e83fc7495831c6d44, type: 3}
+  - {fileID: 919132149155446097, guid: 4b46b356a48243589ef4ecd2aa0a104c, type: 3}
+  - {fileID: 919132149155446097, guid: 0065e50f528e46c0aa4bb2a9bdda3441, type: 3}
+  - {fileID: 919132149155446097, guid: 2c675565462a4385919151ea788c02d9, type: 3}
+  - {fileID: 919132149155446097, guid: 87e059f443514259ad07c6c1975324c7, type: 3}
+  - {fileID: 919132149155446097, guid: cc5c271d75404e0393b5e449de26dc82, type: 3}
+  - {fileID: 919132149155446097, guid: 50edaf7a8dd24cb3a9c1955e098ab597, type: 3}
+  - {fileID: 919132149155446097, guid: 7359e8a1c77c4bb490d248b008f42956, type: 3}
+  - {fileID: 919132149155446097, guid: a2e133c95a23446d9fc17b4f2e76c30a, type: 3}
+  - {fileID: 919132149155446097, guid: 0ae3ce23e41845bd884185bd27c93f48, type: 3}
+  - {fileID: 919132149155446097, guid: f1dae3059d10486b8d6bcf5bd73e09c7, type: 3}
+  - {fileID: 919132149155446097, guid: 045f3f9dda0a4395a4006658e4959d52, type: 3}
+  - {fileID: 919132149155446097, guid: 83cbc418f2554c4a9aaa7d1d8427e09d, type: 3}
+  - {fileID: 919132149155446097, guid: dd8a2b84d112426f8a71d6d3d06a46a5, type: 3}
+  - {fileID: 919132149155446097, guid: 9e66abe477f54b66b796d7cb58e7367a, type: 3}
+  - {fileID: 919132149155446097, guid: 200c8f77ea8f49da9e3eb8d7a92597ee, type: 3}
+  - {fileID: 919132149155446097, guid: c5db3f9b02b34708978919895af3890a, type: 3}
+  - {fileID: 919132149155446097, guid: 67b51916128d43d3a60bb5d0996fa00a, type: 3}
+  - {fileID: 919132149155446097, guid: 57a51376b080440da5cc31f17e50ce26, type: 3}
+  - {fileID: 919132149155446097, guid: 132d36076b07419181423ac2c7bedc9a, type: 3}
+  m_Trees:
+  - {fileID: 919132149155446097, guid: 5f8f83b81e62476da2e589150fb4de32, type: 3}
+  - {fileID: 919132149155446097, guid: f636ef7c55c34836a76f900faa70c82f, type: 3}
+  - {fileID: 919132149155446097, guid: 104168c9381c413f908ee0cec2ac62b5, type: 3}
+  - {fileID: 919132149155446097, guid: 049ae16215064a3a9b0647ebf8082227, type: 3}
+  - {fileID: 919132149155446097, guid: 297743aa47fd4bd1958793acf70a29e8, type: 3}
+  - {fileID: 919132149155446097, guid: 2fbd995ea41a4c4dbd1da7a784e81072, type: 3}
