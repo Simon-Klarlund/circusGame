@@ -8,6 +8,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Greybox.unity
     guid: 3936ec5b573e46d6ba46751677e36f79
+  - enabled: 1
+    path: Assets/Scenes/StageBuilder.unity
+    guid: 6d8885cb40764d8dabd4d73b8764c94c
   - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
