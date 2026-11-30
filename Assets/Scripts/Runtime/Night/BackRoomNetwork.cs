@@ -28,6 +28,7 @@ namespace CircusGame.Night
         bool m_StateHandlerRegistered;
         bool m_InteractHandlerRegistered;
         bool m_RollHandlerRegistered;
+        readonly System.Random m_Random = new System.Random();
 
         /// <summary>The back room sync in the running scene.</summary>
         public static BackRoomNetwork Current { get; private set; }
@@ -53,6 +54,15 @@ namespace CircusGame.Night
         void Awake()
         {
             Current = this;
+        }
+
+        /// <summary>Crew at their posts work on the host only (#33); clients see the results in the next state.</summary>
+        void Update()
+        {
+            if (m_IsAuthority && m_Factory != null)
+            {
+                m_Factory.Tick(Time.deltaTime, m_Random);
+            }
         }
 
         /// <summary>Hooks the back room to the session's network manager. Call once, right after adding the component.</summary>
@@ -320,7 +330,8 @@ namespace CircusGame.Night
         void SendState(ulong clientId)
         {
             var factory = m_Factory;
-            var size = sizeof(int) * 7 + sizeof(byte) * (7 + CustomerDefinition.All.Count) + k_ItemSize * 2
+            var size = sizeof(int) * 7 + sizeof(byte) * (9 + CustomerDefinition.All.Count) + k_ItemSize * 2
+                + CrewDefinition.All.Count * (sizeof(byte) + sizeof(ulong))
                 + factory.Workbench.Count * k_ItemSize
                 + factory.Hands.Count * (sizeof(ulong) + k_ItemSize);
 
@@ -364,6 +375,15 @@ namespace CircusGame.Night
 
                 writer.WriteValueSafe(factory.PacksSoldTonight);
                 writer.WriteValueSafe(factory.EarnedTonight);
+
+                foreach (var crew in factory.Crew)
+                {
+                    writer.WriteValueSafe((byte)crew.Post);
+                    writer.WriteValueSafe(crew.Following);
+                }
+
+                writer.WriteValueSafe((byte)factory.RecipeAdditive);
+                writer.WriteValueSafe((byte)factory.RecipeScoops);
 
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer,
                     NetworkDelivery.ReliableFragmentedSequenced);
@@ -418,8 +438,22 @@ namespace CircusGame.Night
             reader.ReadValueSafe(out int packsSold);
             reader.ReadValueSafe(out int earned);
 
+            var posts = new FactoryTarget[CrewDefinition.All.Count];
+            var following = new ulong[CrewDefinition.All.Count];
+            for (var i = 0; i < posts.Length; i++)
+            {
+                reader.ReadValueSafe(out byte post);
+                reader.ReadValueSafe(out ulong follows);
+                posts[i] = (FactoryTarget)post;
+                following[i] = follows;
+            }
+
+            reader.ReadValueSafe(out byte recipeAdditive);
+            reader.ReadValueSafe(out byte recipeScoops);
+
             m_Factory ??= new BackRoomFactory(0, 0);
             m_Factory.LoadMarket(demand, packsSold, earned);
+            m_Factory.LoadCrew(posts, following, (Additive)recipeAdditive, recipeScoops);
             m_Factory.LoadRolling(rollingBlend, packCount, (Additive)packAdditive, packQualitySum, rolled, fellApart);
             m_Factory.LoadState(forcedOpen != 0, tobacco, papers, workbench, hands, bowlTobacco, (Additive)bowlAdditive,
                 bowlScoops);
