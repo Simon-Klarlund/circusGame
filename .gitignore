@@ -1,3 +1,7 @@
+# CI writes this LFS cache key file into the checkout; ignore it so the GameCI builder
+# does not refuse to build a "dirty" branch.
+/.lfs-assets-id
+
 # Unity generated folders (anchored at repo root)
 /[Ll]ibrary/
 /[Tt]emp/
