@@ -95,12 +95,15 @@ to `main`, `staging` and `dev`, on every pull request into those branches, and b
 |---|---|---|---|
 | `Repo hygiene` | ubuntu, ~10 s | nothing | Runs `.github/scripts/repo-hygiene.sh`: the Unity project is at the repo root; no `Library/`, `Temp/`, `Logs/`, `UserSettings/`, IDE folders, `*.csproj`/`*.sln`/`*.slnx` are committed; every file and folder under `Assets/` has its `.meta` and no `.meta` is orphaned; every file that `.gitattributes` routes to LFS really is an LFS pointer. |
 | `Unity tests` | ubuntu, GameCI `game-ci/unity-test-runner@v4` | `Repo hygiene` | Opens the project in the Editor version from `ProjectVersion.txt`, compiles, and runs all EditMode and PlayMode tests. Results are posted as a "Unity test results" check and uploaded as the `test-results` artifact. |
-| `Build Windows` | ubuntu, GameCI `game-ci/unity-builder@v4` | `Unity tests` | Builds `StandaloneWindows64` (Mono). On pushes to `staging` and `main` the build is uploaded as an artifact, `CircusAndCigarettes-Windows-<branch>-<sha>`, kept 14 days. This is the only "delivery" step so far; there is no Steam or other deploy yet. |
+| `Build Windows` | ubuntu, GameCI `game-ci/unity-builder@v6` | `Unity tests` | Builds `StandaloneWindows64` (Mono). On pushes to `staging` and `main` the build is uploaded as an artifact, `CircusAndCigarettes-Windows-<branch>-<sha>`, kept 14 days. This is the only "delivery" step so far; there is no Steam or other deploy yet. |
 
 The GameCI Docker images are pinned in `ci.yml` (`UNITY_VERSION`, `GAMECI_IMAGE_VERSION`),
 because the actions' default image version has no Unity 6.6 images. **When the Editor is
 upgraded, update `UNITY_VERSION` in `ci.yml` in the same PR**, and check that
 `unityci/editor:ubuntu-<version>-linux-il2cpp-4` and `-windows-mono-4` exist on Docker Hub.
+
+Both Unity jobs start with a "Free disk space" step, because the Unity 6 images don't fit
+on a default GitHub runner disk (the job dies with "No space left on device").
 
 The `Library/` folder is cached between runs (keyed on `Assets/`, `Packages/`,
 `ProjectSettings/`), so the first run is slow (often 15 to 30 min) and later runs are faster.
@@ -111,10 +114,16 @@ Checkout pulls LFS files, which counts against the GitHub LFS bandwidth quota.
 The Unity jobs need these repository secrets (Settings → Secrets and variables → Actions).
 Never write their values anywhere in the repo.
 
-- `UNITY_LICENSE`: the full contents of a Unity Personal `.ulf` license file
-  (see GameCI's "activation" guide for how to get one).
 - `UNITY_EMAIL`: the Unity account email.
 - `UNITY_PASSWORD`: the Unity account password.
+
+This is a Unity Personal license: GameCI activates it on the runner from the email and
+password alone ("Licensing method: personal" in the job log), so no `UNITY_LICENSE` or
+`.ulf` file is needed (Unity no longer issues `.ulf` files for Personal seats). This is
+why the build job uses `unity-builder@v6`: v4 and v5 refuse to build without a `.ulf`. A Pro license would use `UNITY_SERIAL` instead.
+
+The workflow grants `GITHUB_TOKEN` `checks: write` so the test runner can post its
+"Unity test results" check.
 
 Without them `Unity tests` and `Build Windows` fail, and pull requests can't merge.
 `Repo hygiene` needs no secrets.
