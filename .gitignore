@@ -59,3 +59,7 @@ crashlytics-build.properties
 # Misc
 sysinfo.txt
 .DS_Store
+
+# CI: list of LFS object ids used as the LFS cache key (written by ci.yml).
+# Ignored so the GameCI builder does not see a dirty branch.
+/.lfs-assets-id
