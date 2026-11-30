@@ -94,8 +94,14 @@ to `main`, `staging` and `dev`, on every pull request into those branches, and b
 | Job (= status check name) | Runs | Needs | What it does |
 |---|---|---|---|
 | `Repo hygiene` | ubuntu, ~10 s | nothing | Runs `.github/scripts/repo-hygiene.sh`: the Unity project is at the repo root; no `Library/`, `Temp/`, `Logs/`, `UserSettings/`, IDE folders, `*.csproj`/`*.sln`/`*.slnx` are committed; every file and folder under `Assets/` has its `.meta` and no `.meta` is orphaned; every file that `.gitattributes` routes to LFS really is an LFS pointer. |
-| `Unity tests` | ubuntu, GameCI `game-ci/unity-test-runner@v4` | `Repo hygiene` | Opens the project in the Editor version from `ProjectVersion.txt`, compiles, and runs all EditMode and PlayMode tests. Results are posted as a "Unity test results" check and uploaded as the `test-results` artifact. |
-| `Build Windows` | ubuntu, GameCI `game-ci/unity-builder@v6` | `Unity tests` | Builds `StandaloneWindows64` (Mono). On pushes to `staging` and `main` the build is uploaded as an artifact, `CircusAndCigarettes-Windows-<branch>-<sha>`, kept 14 days. This is the only "delivery" step so far; there is no Steam or other deploy yet. |
+| `Detect Unity changes` | ubuntu, ~10 s | nothing | Uses `dorny/paths-filter` to decide whether the Unity jobs run. On a pull request they run only if it touches `Assets/`, `Packages/`, `ProjectSettings/`, `.github/workflows/`, `.github/scripts/`, `.gitattributes` or `.gitignore`. Pushes and manual runs always run them. Not a required check. |
+| `Unity tests` | ubuntu, GameCI `game-ci/unity-test-runner@v4` | `Repo hygiene`, `Detect Unity changes` | Opens the project in the Editor version from `ProjectVersion.txt`, compiles, and runs all EditMode and PlayMode tests. Results are posted as a "Unity test results" check and uploaded as the `test-results` artifact. Skipped on docs-only PRs. |
+| `Build Windows` | ubuntu, GameCI `game-ci/unity-builder@v6` | `Repo hygiene`, `Detect Unity changes` | Runs **in parallel** with `Unity tests`. Builds `StandaloneWindows64` (Mono). On pushes to `staging` and `main` the build is uploaded as an artifact, `CircusAndCigarettes-Windows-<branch>-<sha>`, kept 14 days. This is the only "delivery" step so far; there is no Steam or other deploy yet. Skipped on docs-only PRs. |
+
+A **skipped** job counts as passed for required status checks, so a PR that only changes
+docs (for example `*.md`, `docs/`) merges after `Repo hygiene` alone, in under a minute.
+If you add a new kind of file the Unity build depends on outside the paths above, add it
+to the filter in `ci.yml`.
 
 The GameCI Docker images are pinned in `ci.yml` (`UNITY_VERSION`, `GAMECI_IMAGE_VERSION`),
 because the actions' default image version has no Unity 6.6 images. **When the Editor is
@@ -105,8 +111,13 @@ upgraded, update `UNITY_VERSION` in `ci.yml` in the same PR**, and check that
 Both Unity jobs start with a "Free disk space" step, because the Unity 6 images don't fit
 on a default GitHub runner disk (the job dies with "No space left on device").
 
-The `Library/` folder is cached between runs (keyed on `Assets/`, `Packages/`,
-`ProjectSettings/`), so the first run is slow (often 15 to 30 min) and later runs are faster.
+The `Library/` folder (Unity's import cache) is cached per job, keyed on a hash of `Assets/`,
+`Packages/` and `ProjectSettings/`. Every run **restores** the closest cache, but only
+**pushes** to `main`, `staging` and `dev` **save** one. PR runs never save: GitHub only lets
+a PR use caches from its own ref and its base branch, each Library is 0.5 to 0.8 GB, and the
+repo's 10 GB cache limit would otherwise fill with PR caches that evict the useful ones.
+So a PR into `dev` reuses `dev`'s Library and only reimports what changed. The first run on
+a new branch with no cache is slow (often 15 to 30 min).
 Checkout pulls LFS files, which counts against the GitHub LFS bandwidth quota.
 
 ### Secrets
