@@ -172,15 +172,46 @@ namespace CircusGame.Show
             }
 
             Instance = this;
+            m_Phase.OnValueChanged += OnPhaseChanged;
             if (IsServer)
             {
                 m_Model = new HypeModel(s_Tuning);
                 ResetShowState();
+                NetworkManager.OnClientConnectedCallback += OnClientConnected;
             }
+        }
+
+        // Static results must not outlive the Results phase on any machine, or the next show's board shows the old one.
+        void OnPhaseChanged(ShowPhase previous, ShowPhase current)
+        {
+            if (current != ShowPhase.Results)
+            {
+                LastResults = null;
+            }
+        }
+
+        // A client that joins during Results never saw the ResultsRpc, so resend it to just that client.
+        void OnClientConnected(ulong clientId)
+        {
+            if (clientId == NetworkManager.ServerClientId || m_Phase.Value != ShowPhase.Results || LastResults == null)
+            {
+                return;
+            }
+
+            var results = LastResults;
+            ResultsRpc(results.Score, results.AudienceHype, results.JudgeShift, results.Stars, results.Success, results.BestTrick,
+                results.FirstFail, results.TicketSalesLei, results.JudgeLines, results.HadJudges, results.HypeBreakdown,
+                RpcTarget.Single(clientId, RpcTargetUse.Temp));
         }
 
         public override void OnNetworkDespawn()
         {
+            m_Phase.OnValueChanged -= OnPhaseChanged;
+            if (IsServer && NetworkManager != null)
+            {
+                NetworkManager.OnClientConnectedCallback -= OnClientConnected;
+            }
+
             if (Instance == this)
             {
                 Instance = null;
@@ -668,11 +699,25 @@ namespace CircusGame.Show
 
         // ---------------------------------------------------------------- Ladder (server)
 
+        // Server only: where the carrier last stood, used when the carrier disconnects mid-carry.
+        Vector3 m_CarriedGroundPosition;
+        float m_CarriedYaw;
+
         void UpdateLadder(float deltaTime)
         {
-            if (m_LadderMode.Value == LadderMode.Carried && FindParticipant(m_LadderCarrier.Value) == null)
+            var carrier = m_LadderMode.Value == LadderMode.Carried ? FindParticipant(m_LadderCarrier.Value) : null;
+            if (carrier != null)
             {
-                // The carrier left: drop it where it is.
+                m_CarriedGroundPosition = carrier.transform.position;
+                m_CarriedYaw = carrier.transform.eulerAngles.y;
+            }
+
+            if (m_LadderMode.Value == LadderMode.Carried && carrier == null)
+            {
+                // The carrier left: drop it where they last stood, not at the stale rack or old spot.
+                m_LadderPosition.Value = m_CarriedGroundPosition;
+                m_LadderYaw.Value = m_CarriedYaw;
+                m_LadderCarrier.Value = ulong.MaxValue;
                 m_LadderMode.Value = LadderMode.Fallen;
             }
 
@@ -1384,9 +1429,9 @@ namespace CircusGame.Show
             PropThrown?.Invoke(kind, origin, velocity, throwerClientId, IsServer);
         }
 
-        [Rpc(SendTo.ClientsAndHost)]
+        [Rpc(SendTo.ClientsAndHost, AllowTargetOverride = true)]
         void ResultsRpc(int score, int hype, float judgeShift, int stars, bool success, string bestTrick, string firstFail,
-            int ticketSales, string judgeLines, bool hadJudges, string hypeBreakdown)
+            int ticketSales, string judgeLines, bool hadJudges, string hypeBreakdown, RpcParams rpcParams = default)
         {
             LastResults = new ShowResults(score, hype, judgeShift, stars, success, bestTrick, firstFail, ticketSales, judgeLines, hadJudges,
                 hypeBreakdown);
