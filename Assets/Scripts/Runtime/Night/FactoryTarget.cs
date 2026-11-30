@@ -16,5 +16,13 @@ namespace CircusGame.Night
 
         /// <summary>Not a station: drop what you carry, from anywhere (G). Dried tobacco goes back on the shelf.</summary>
         Hands = 3,
+
+        /// <summary>The bowl on the blending table: tobacco goes in, blend comes out (#31).</summary>
+        BlendBowl = 4,
+
+        /// <summary>Jars of additive on the blending table. Each use adds one scoop to the bowl.</summary>
+        CherryJar = 5,
+        ChiliJar = 6,
+        WizardDustJar = 7,
     }
 }
