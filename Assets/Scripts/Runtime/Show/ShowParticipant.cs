@@ -398,6 +398,11 @@ namespace CircusGame.Show
                 {
                     Set(Role == PerformerRole.Judge ? "E: Stop med at være dommer" : "E: Bliv dommer", ShowInteraction.ChooseJudge);
                 }
+                else
+                {
+                    // Playtest feedback: the props said "(E)" but nothing happened before the show, with no hint why.
+                    Prompt = LobbyHint(position);
+                }
 
                 return;
             }
@@ -415,6 +420,11 @@ namespace CircusGame.Show
 
             if (!isPerformer)
             {
+                if (Role == PerformerRole.Judge && Near(position, ShowArena.JudgeTable, 3f))
+                {
+                    Prompt = k_JudgeControls;
+                }
+
                 return;
             }
 
@@ -474,6 +484,27 @@ namespace CircusGame.Show
                     Set("E: Tag stigen op igen", ShowInteraction.PickUpLadder);
                 }
             }
+        }
+
+        const string k_JudgeControls = "Dommer: scroll vælger point · venstreklik: vis kort · C: klap · B: bu · hold R: drik · højreklik: kast";
+
+        string LobbyHint(Vector3 position)
+        {
+            if (Near(position, ShowArena.CigaretteRack, k_Reach) || Near(position, ShowArena.LadderRack, k_Reach + 0.4f))
+            {
+                return Role == PerformerRole.Performer
+                    ? "Stige og cigaretter tages i prep room, når værten har startet showet"
+                    : "Bliv optræder ved skiltet, og vent til værten starter showet";
+            }
+
+            if (Near(position, ShowArena.JudgeTable, 3f))
+            {
+                return Role == PerformerRole.Judge
+                    ? "Dommerbordet virker, når showet er i gang. " + k_JudgeControls
+                    : "Bliv dommer ved skiltet for at bruge dommerbordet under showet";
+            }
+
+            return null;
         }
 
         void Set(string prompt, ShowInteraction action)

@@ -76,6 +76,12 @@ namespace CircusGame.Networking
             ConnectionMethod = method;
             method.PrepareHost(m_NetworkManager);
 
+            // Switch to Hosting before StartHost: StartHost spawns the host's own player and raises
+            // OnClientConnectedCallback (and so Changed) synchronously. If State were still Offline then, listeners
+            // that react to "back at the menu" (GameBootstrap moving the camera to the overview spot) would pull the
+            // camera off the host's freshly spawned player, leaving the host with a bird's-eye view and no player.
+            SetState(SessionState.Hosting, $"Du er vært ({method.Description}).");
+
             if (!m_NetworkManager.StartHost())
             {
                 m_Slots.Clear();
@@ -83,7 +89,6 @@ namespace CircusGame.Networking
                 return false;
             }
 
-            SetState(SessionState.Hosting, $"Du er vært ({method.Description}).");
             return true;
         }
 
