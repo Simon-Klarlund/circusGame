@@ -1,6 +1,6 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M3-1–M3-10 og M4-1–M4-11 er åbne.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. M3-1–M3-10 er åbne.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
@@ -40,7 +40,7 @@ flowchart TD
     B2 --> K2["K2 Cigaretter som ingrediens i tricks"]:::demo
     B2 --> K6a["K6 Bad batch smadrer dig, topkvalitet hyper"]:::demo
     B2 --> Q41["Q41 Stage-editor efter milepæl 2"]:::later
-    B2 --> SB1["SB-1 til SB-6 Første grå stage builder (gæt)"]:::o
+    B2 --> SB1["SB-1 til SB-6 Første grå stage builder"]:::later
     B2 --> O2["Flere tools end stigen"]:::o
 
     B3 --> N1["Bland, rul, sælg, hvidvask"]:::demo
@@ -94,7 +94,7 @@ flowchart TD
     B7 --> M3S["M3 spec: første nat (docs/milestone-3.md)"]:::demo
     B7 --> M3Q["M3-1 til M3-10 åbne"]:::o
     B7 --> M4S["M4 spec: koblingen (docs/milestone-4.md)"]:::demo
-    B7 --> M4Q["M4-1 til M4-11 åbne"]:::o
+    B7 --> M4Q["M4-1 til M4-11 besluttet (M4-10 senere)"]:::demo
 
     classDef d fill:#dcefe2,stroke:#2f7a4a,color:#1f1c1a
     classDef o fill:#f6dedb,stroke:#a8322a,color:#1f1c1a
@@ -134,12 +134,12 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | K2 | Cigaretter er én ingrediens: røgringe, style points, karisma. | Besluttet | Demo |
 | K6 | Bad batch på scenen: du bliver smadret og mister hype. Topkvalitet gør publikum glade. | Besluttet | Demo |
 | Q41 | Fri stage-editor bygges efter milepæl 2, startende med få dele på et grid. | Besluttet | Senere |
-| SB-1 | Første grå stage builder ligger i sin egen scene (`StageBuilder.unity`), som nås fra en knap i hovedmenuen. Se `docs/stage-builder.md`. Claudes gæt. | Åben | Senere |
-| SB-2 | Grid på 0,25 m med snap på 1 m, 0,5 m eller 0,25 m. Drej i trin af 15°. Scenen er 16 × 16 m, 12 m høj, højst 250 dele. Claudes gæt. | Åben | Senere |
-| SB-3 | 10 dele: platform, stang, kasse, trappe, stige, reb, gynge, ring, trampolin, røgventil. Længde og 8 farver kan vælges. Claudes gæt. | Åben | Senere |
-| SB-4 | En del skal stå på noget, der kan bære, eller hænge under det. Fjernes støtten, falder det ovenpå. Claudes gæt. | Åben | Senere |
-| SB-5 | Et byggeri vælter, når tyngdepunktet (spillere tæller med 80 kg) kommer ud over foden, eller når det er over 10 gange så højt som foden er smal. Høje byggerier svajer. Claudes gæt. | Åben | Senere |
-| SB-6 | Alle kan bygge og fjerne i co-op; kun værten kan rydde scenen. Byggeriet gemmes ikke endnu. Claudes gæt. | Åben | Senere |
+| SB-1 | Stage builderen har sin egen scene (`StageBuilder.unity`) lige nu, men skal ind i teltet. I Braila kan scenen stå udenfor, og med et større telt senere kommer den indenfor. Se `docs/stage-builder.md`. | Besluttet | Senere |
+| SB-2 | Grid på 0,25 m med snap på 1 m, 0,5 m eller 0,25 m. Drej i trin af 15°. Scenen er 16 × 16 m, 12 m høj, højst 250 dele. | Besluttet | Senere |
+| SB-3 | 10 dele til start: platform, stang, kasse, trappe, stige, reb, gynge, ring, trampolin, røgventil. Længde og 8 farver kan vælges. Udvides senere. | Besluttet | Senere |
+| SB-4 | En del skal stå på noget, der kan bære, eller hænge under det. Fjernes støtten, falder det ovenpå ned (bygget i #136). | Besluttet | Senere |
+| SB-5 | Et byggeri vælter, når tyngdepunktet (spillere tæller med 80 kg) kommer ud over foden, eller når det er over 10 gange så højt som foden er smal. Høje byggerier svajer. | Besluttet | Senere |
+| SB-6 | Alle kan bygge og fjerne i co-op; kun værten kan rydde scenen. Byggeriet gemmes ikke endnu. | Besluttet | Senere |
 | – | Hvilke tools findes ud over stigen. | Åben | Senere |
 
 ### 03 Nat: Natskiftet
@@ -242,17 +242,17 @@ Detaljer og begrundelser: `docs/milestone-1.md`, `docs/milestone-2.md` (afsnit 1
 | M3-9 | Simpel bil-fysik, én fører og op til 3 på ladet? Anbefaling: ja. | Åben | Demo |
 | M3-10 | Natten bygges som prefabs i `Greybox.unity` for at undgå konflikter med milepæl 2? Anbefaling: ja. | Åben | Demo |
 | M4 | Spec for milepæl 4 (Koblingen) er skrevet: døgnet hænger sammen over flere dage, hvidvask gennem billetsalget, telefonshoppen, blandinger fra natten på scenen, grå træthed for crewet, grå ry for Braila og lastbilens kapacitet. Ændrer ikke dag/nat-cyklussen. Se `docs/milestone-4.md`. | Besluttet | Demo |
-| M4-1 | Hvidvask-loft = billetsalget × 2 ved succesfuldt show, × 1 ved mislykket; holdet vælger beløbet på dagtavlen? Anbefaling: ja. | Åben | Demo |
-| M4-2 | Sorte penge til leverandørkassen og bøder, rene penge til telefonshoppen? Anbefaling: ja. | Åben | Demo |
-| M4-3 | Telefonshoppens 6 første varer: stabil stige, høj stige, plakater, ekstra bænk, større gemt kasse, kaffe til crewet (ingen nye tools, #109 forbliver åben)? Anbefaling: ja. | Åben | Demo |
-| M4-4 | Pakker fra natten på en showhylde i prep room bliver valgbare tools (sælg eller brug på scenen)? Anbefaling: ja. | Åben | Demo |
-| M4-5 | Ryg op i prep room, så effekten varer hele nummeret; sceneudgaver af kirsebær, chili og troldmandsstøv? Anbefaling: ja. | Åben | Demo |
-| M4-6 | Grå ry for Braila (1–5 stjerner, gennemsnit af 3 shows) i M4; ry i flere byer (#104) bliver i M6? Anbefaling: ja. | Åben | Demo |
-| M4-7 | Crewets træthed tændes i M4 (grå udgave af #34); crew-niveauer bliver i M5? Anbefaling: ja. | Åben | Demo |
-| M4-8 | Ét show pr. dag, "Start show" låst i dagens sidste 3 min? Anbefaling: ja. | Åben | Demo |
-| M4-9 | Fanget af bjørnen: i cellen til middag, kan ikke optræde i dagens show (solo: intet show)? Anbefaling: ja. | Åben | Demo |
-| M4-10 | Gebyr eller mistanke-måler på hvidvask? Anbefaling: nej, ikke i M4. | Åben | Demo |
-| M4-11 | Lastbilens gemte kasse 6 pakker, én udvidelse til 10 i shoppen; niveauer (#76) i M5? Anbefaling: ja. | Åben | Demo |
+| M4-1 | Hvidvask-loft = billetsalget × 2 ved succesfuldt show, × 1 ved mislykket; holdet vælger beløbet på dagtavlen. | Besluttet | Demo |
+| M4-2 | Sorte penge er kontanter. De kan bruges til cash-only-køb: mindre ting som gadgets og tobak købt personligt hos lyssky typer (leverandøren). Alt andet kræver rene penge, så de skal hvidvaskes først. | Besluttet | Demo |
+| M4-3 | Telefonshoppen starter med 6 varer: stabil stige, høj stige, plakater, ekstra bænk, større gemt kasse, kaffe til crewet. Shoppen skal have mange flere ting senere. | Besluttet | Demo |
+| M4-4 | Pakker fra natten ligger på en hylde i prep room; man kan sælge dem eller bruge dem på scenen. | Besluttet | Demo |
+| M4-5 | Man kan ryge op i prep room før showet, så effekten varer hele nummeret, og man kan også ryge på scenen. Sceneudgaver af kirsebær, chili og troldmandsstøv. | Besluttet | Demo |
+| M4-6 | Grå ry for Braila: 1–5 stjerner regnet ud fra de sidste 3 shows. Ry i flere byer (#104) bliver i M6. | Besluttet | Demo |
+| M4-7 | Crewet bliver trætte i M4 (grå udgave af #34); crew-niveauer venter til M5. | Besluttet | Demo |
+| M4-8 | Kun ét show om dagen; "Start show" låses i dagens sidste 3 min. | Besluttet | Demo |
+| M4-9 | Fanget af bjørnen: i cellen til middag og misser dagens show (solo: intet show). | Besluttet | Demo |
+| M4-10 | Hvidvask skal have et gebyr eller en mistanke-måler på et tidspunkt, men ikke i M4. | Besluttet | Senere |
+| M4-11 | Lastbilens gemte kasse rummer 6 pakker og kan udvides til 10 i shoppen. Senere i spillet kan den rumme en del mere. | Besluttet | Demo |
 | Milepæle | Rækkefølgen følger GitHub-milepælene: M1 Skelet over LAN, M2 Første succesfulde show med Stefan Lazar, M3 Første nat, M4 Koblingen, M5 Braila-demoen, M6 Efter demoen. Stage-editoren (Q41) kommer efter M2. | Besluttet | – |
 
 ## Afstemning med repoet

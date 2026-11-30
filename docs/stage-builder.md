@@ -4,7 +4,12 @@ Første version af stage-editoren (epic #23, issues #24 til #27). Den ligger i s
 `Assets/Scenes/StageBuilder.unity`, så den ikke rammer arbejdet med showet og natten i `Greybox.unity`.
 Koden ligger i `Assets/Scripts/Runtime/Stage/` (namespace `CircusGame.Stage`).
 
-**Status:** grå klodser, ikke testet i Unity endnu. Alle tal er gæt og tunes efter playtest.
+**Status:** grå klodser, compilet og testet i CI, men ikke spilletestet endnu. Tal tunes efter playtest.
+
+**Beslutninger (Peter, 30. nov. 2026):** SB-1 til SB-6 i `docs/decision-tree.md` er besluttet som
+bygget. Egen scene er fint lige nu, men stage builderen skal ind i teltet: i Braila kan scenen stå
+udenfor, og med et større telt senere kommer den indenfor (SB-1). Delene og farverne er en start og
+udvides senere (SB-3). At det ovenpå falder ned, når støtten fjernes, er allerede bygget (SB-4).
 
 ## Sådan prøver du den
 
