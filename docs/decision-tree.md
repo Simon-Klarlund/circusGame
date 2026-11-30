@@ -1,11 +1,13 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Alle beslutninger er Peters svar på K1–K14 og Q27–Q42.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
 Den interaktive version af træet: https://claude.ai/artifact/N3Nfi4WaE1vgeRbxN3LyPU.
-Når en beslutning ændres, opdateres scope-siden først og derefter denne fil.
+**Regel (Peter, 30. nov. 2026):** Hver gang der tages en ny beslutning, opdateres denne fil i
+samme PR som beslutningen, så alle devs arbejder ud fra samme træ. Detaljer må gerne stå i en
+milepæls-doc (fx `docs/milestone-2.md`), men beslutningen skal også stå her med en reference.
 
 > **Om dagen et omrejsende freakshow. Om natten en ulovlig cigaretfabrik.**
 > Showet giver ry og hvidvasker pengene. Fabrikken betaler for at vokse.
@@ -22,6 +24,7 @@ flowchart TD
     ROOT --> B4["04 Byen og vejen"]
     ROOT --> B5["05 Crew og spillere"]
     ROOT --> B6["06 Look og teknik"]
+    ROOT --> B7["07 Milepæle"]
 
     B1 --> K1["K1 Show + fabrik, hvidvask som lim"]:::d
     B1 --> P1["Sjovt at fejle"]:::d
@@ -69,6 +72,16 @@ flowchart TD
     B6 --> T1["Unity + Netcode for GameObjects, direkte IP"]:::d
     B6 --> T2["Unity 6.6 (6000.6.11f1), som repoet kører"]:::d
     B6 --> M1["Milepæl 1: 2 spillere over LAN, grå klodser, Netcode installeres"]:::demo
+
+    B7 --> MS1["M1 Gå rundt sammen: færdig"]:::d
+    B7 --> M21["M2-1 Første nummer: Skæg og stige"]:::demo
+    B7 --> M22["M2-2 Dommere vægter lidt, ±5 point"]:::demo
+    B7 --> M23["M2-3 Succes ved slutscore 67"]:::demo
+    B7 --> M24["M2-4 Højst 2 optrædende"]:::demo
+    B7 --> M25["M2-5 Show i Greybox, egen scene i M5"]:::demo
+    B7 --> M26["M2-6 Ansigtsmaling og omklædning venter"]:::later
+    B7 --> M27["M2-7 Hjælpetekst slået til"]:::demo
+    B7 --> M28["M2-8 Dommere drikker øl, kaster tomater og flasker"]:::demo
 
     classDef d fill:#dcefe2,stroke:#2f7a4a,color:#1f1c1a
     classDef o fill:#f6dedb,stroke:#a8322a,color:#1f1c1a
@@ -158,6 +171,25 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | Teknik | Unity med Netcode for GameObjects, direkte IP nu, Steam senere. | Besluttet | – |
 | Teknik | Unity 6.6 (6000.6.11f1), som repoet og CI kører. Ikke 6.3 LTS. | Besluttet | – |
 | Milepæl 1 | Skelet med 2 spillere over LAN/direkte IP og grå klodser. Netcode for GameObjects installeres her. 4 spillere kommer senere. | Besluttet | Demo |
+
+### 07 Milepæle
+
+Detaljer og begrundelser: `docs/milestone-1.md` og `docs/milestone-2.md` (afsnit 11).
+
+| Ref | Beslutning | Status | Hvornår |
+|---|---|---|---|
+| M1 | Milepæl 1 (gå rundt sammen over LAN/direkte IP) er færdig og testet med 2 spillere (#113). | Besluttet | Demo |
+| M2-1 | Stefans første nummer er "Skæg og stige" (7 beats). "Ja, vi prøver." | Besluttet | Demo |
+| M2-2 | Dommerne vægter en lille smule: deres gennemsnit flytter slutscoren højst ±5 point (tallet er et gæt). | Besluttet | Demo |
+| M2-3 | Et show er succesfuldt ved slutscore mindst 67. | Besluttet | Demo |
+| M2-4 | Højst 2 optrædende ad gangen. Resten dømmer eller ser på. | Besluttet | Demo |
+| M2-5 | Showet bygges i `Greybox.unity`. En særskilt show-scene bygges først i milepæl 5 (Braila-demoen). | Besluttet | Demo |
+| M2-6 | Ansigtsmaling og omklædning kommer ikke med i milepæl 2. | Besluttet | Senere |
+| M2-7 | Hjælpetekst som "Hold stigen!" er slået til som standard. | Besluttet | Demo |
+| M2-8 | Dommerne kan kaste tomater og tomme ølflasker mod scenen. Slapstick, ingen skade. | Besluttet | Demo |
+| M2-8+ | Dommerne kan drikke øl. En drukket øl giver en tom flaske at kaste. | Besluttet | Demo |
+| – | Tal i milepæl 2 (point, sekunder, antal tomater osv.) er gæt og tunes efter playtest. | Åben | Demo |
+| – | Rækkefølgen af milepæl 3 og 4: `CLAUDE.md` siger 3 = stage-builder, 4 = telefonbutik og pung, men `docs/milestone-2.md` siger 3 = Første nat, 4 = Koblingen. | Åben | Senere |
 
 ## Afstemning med repoet
 
