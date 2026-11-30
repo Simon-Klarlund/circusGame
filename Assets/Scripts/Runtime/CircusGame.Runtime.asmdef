@@ -2,6 +2,7 @@
     "name": "CircusGame.Runtime",
     "rootNamespace": "CircusGame",
     "references": [
+        "CircusGame.Logic",
         "Unity.Netcode.Runtime",
         "Unity.Networking.Transport",
         "Unity.Collections",

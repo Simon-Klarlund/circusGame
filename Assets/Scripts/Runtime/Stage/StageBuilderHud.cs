@@ -37,6 +37,7 @@ namespace CircusGame.Stage
                 return;
             }
 
+            CircusGame.UI.UiTheme.Apply();
             EnsureStyles();
             var scale = Mathf.Max(1f, Screen.height / k_ReferenceHeight);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
@@ -58,7 +59,7 @@ namespace CircusGame.Stage
             GUI.Label(new Rect(width * 0.5f - 10f, height * 0.5f - 12f, 20f, 24f), "+", m_Crosshair);
 
             var definition = StagePartCatalog.Get(m_Tool.SelectedKind);
-            const float panelHeight = 236f;
+            const float panelHeight = 256f;
             var area = new Rect(12f, height - panelHeight - 12f, k_Width, panelHeight);
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 10f, area.y + 6f, area.width - 20f, area.height - 12f));
@@ -96,9 +97,9 @@ namespace CircusGame.Stage
                 return;
             }
 
-            m_Label = new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true };
+            m_Label = new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true, fontSize = 13 };
             m_Warning = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 16, fontStyle = FontStyle.Bold };
-            m_Warning.normal.textColor = new Color(1f, 0.85f, 0.4f);
+            m_Warning.normal.textColor = CircusGame.UI.UiTheme.PrintYellow;
             m_Crosshair = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 18 };
             m_Swatch = new Texture2D(1, 1);
             m_Swatch.SetPixel(0, 0, Color.white);

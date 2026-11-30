@@ -2,6 +2,7 @@
     "name": "CircusGame.Tests.EditMode",
     "rootNamespace": "CircusGame.Tests",
     "references": [
+        "CircusGame.Logic",
         "CircusGame.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

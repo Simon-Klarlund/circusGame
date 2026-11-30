@@ -42,10 +42,38 @@ jobs:
       - name: Check layout, .meta files, ignored folders and LFS
         run: bash .github/scripts/repo-hygiene.sh
 
-  # Decides whether the Unity jobs need to run. Only changes to the Unity project
-  # (Assets, Packages, ProjectSettings) run them; docs, README, AGENTS.md and CI files
-  # skip them (a skipped job counts as passed). After a CI change, the push run on dev
-  # (or a manual workflow_dispatch run) still exercises the Unity jobs.
+  # Plain .NET tests for the engine-free game logic (Assets/Scripts/Logic, tested by
+  # Assets/Scripts/Tests/Logic). No Unity, no license, about a minute. Runs on every PR
+  # and push; it is the main test gate for PRs into dev.
+  logic:
+    name: Logic tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('DotNet/**/*.csproj') }}
+          restore-keys: nuget-
+      - name: dotnet test
+        run: >-
+          dotnet test DotNet/CircusGame.Logic.Tests/CircusGame.Logic.Tests.csproj
+          --logger "console;verbosity=normal" --logger "trx;LogFileName=logic-tests.trx"
+          --results-directory logic-test-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logic-test-results
+          path: logic-test-results
+
+  # Decides whether the Unity jobs need to run. They only run for PRs into main, pushes
+  # to main and manual runs (workflow_dispatch), and then only when the Unity project
+  # (Assets, Packages, ProjectSettings) changed; docs, README, AGENTS.md and CI files skip
+  # them. A skipped job counts as passed for the required checks.
   changes:
     name: Detect Unity changes
     runs-on: ubuntu-latest
@@ -66,7 +94,18 @@ jobs:
   tests:
     name: Unity tests
     needs: [hygiene, changes]
-    if: needs.changes.outputs.unity == 'true' || github.event_name == 'workflow_dispatch'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (needs.changes.outputs.unity == 'true' &&
+       ((github.event_name == 'pull_request' && github.base_ref == 'main') ||
+        (github.event_name == 'push' && github.ref_name == 'main')))
+    # The free Unity Personal license only allows a couple of activations at once, so
+    # Unity jobs queue instead of overlapping and failing with "did not grant a Personal
+    # seat". One group per job: at most one test run and one build run at a time.
+    # GitHub keeps only one waiting run per group; a newer one replaces it.
+    concurrency:
+      group: unity-license-tests
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -124,8 +163,8 @@ jobs:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Unity test results
 
-      # Only pushes to main/dev save a Library cache. PR caches would fill the
-      # repo's 10 GB cache limit and evict dev's cache, which every PR into dev restores.
+      # Only pushes to main save a Library cache. PR caches would fill the repo's
+      # 10 GB cache limit and evict main's cache, which every PR restores.
       - name: Save Library cache
         if: success() && github.event_name == 'push'
         uses: actions/cache/save@v4
@@ -139,14 +178,22 @@ jobs:
           name: test-results
           path: ${{ steps.tests.outputs.artifactsPath }}
 
-  # Runs in parallel with the tests. Skipped on PRs into dev to keep day-to-day PRs
-  # fast; it runs on PRs into main and on every push to dev and main.
+  # Runs in parallel with the Unity tests, on the same events.
   build:
     name: Build Windows
     needs: [hygiene, changes]
     if: >-
-      (needs.changes.outputs.unity == 'true' || github.event_name == 'workflow_dispatch') &&
-      !(github.event_name == 'pull_request' && github.base_ref == 'dev')
+      github.event_name == 'workflow_dispatch' ||
+      (needs.changes.outputs.unity == 'true' &&
+       ((github.event_name == 'pull_request' && github.base_ref == 'main') ||
+        (github.event_name == 'push' && github.ref_name == 'main')))
+    # The free Unity Personal license only allows a couple of activations at once, so
+    # Unity jobs queue instead of overlapping and failing with "did not grant a Personal
+    # seat". One group per job: at most one test run and one build run at a time.
+    # GitHub keeps only one waiting run per group; a newer one replaces it.
+    concurrency:
+      group: unity-license-build
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -202,8 +249,8 @@ jobs:
           cliVersion: ${{ env.GAMECI_CLI_VERSION }}
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-windows-mono-${{ env.GAMECI_IMAGE_VERSION }}
 
-      # Only pushes to main/dev save a Library cache. PR caches would fill the
-      # repo's 10 GB cache limit and evict dev's cache, which every PR into dev restores.
+      # Only pushes to main save a Library cache. PR caches would fill the repo's
+      # 10 GB cache limit and evict main's cache, which every PR restores.
       - name: Save Library cache
         if: success() && github.event_name == 'push'
         uses: actions/cache/save@v4

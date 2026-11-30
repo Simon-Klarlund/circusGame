@@ -21,7 +21,9 @@ to 4) walk around together in first person over LAN or direct IP. See
   **Unity Transport** (`com.unity.transport` 2.6.0), client-server topology, owner-authoritative
   player movement. Connections go through `IConnectionMethod` (`Assets/Scripts/Runtime/Networking/`);
   `DirectIpConnection` is the only one so far, and a Steam lobby method can be added beside it.
-- Tests: `com.unity.test-framework`. EditMode tests live in `Assets/Scripts/Tests/EditMode/`.
+- Tests: `com.unity.test-framework`. Tests of the engine-free logic live in `Assets/Scripts/Tests/Logic/`
+  and also run outside Unity with plain `dotnet test` (see "Logic tests" below); tests that need
+  Unity types live in `Assets/Scripts/Tests/EditMode/`.
 - UI: uGUI 2.6.0. IDE support for Rider and Visual Studio.
 - `com.unity.collab-proxy` (Unity Version Control) came with the template. It isn't used,
   because this repo uses git, and it can be removed.
@@ -37,6 +39,7 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 ├── CLAUDE.md            Claude notes: what the game is, code style, how to check work
 ├── .github/             CI workflow (workflows/ci.yml) and scripts/repo-hygiene.sh
 ├── README.md            human setup instructions
+├── DotNet/            .NET projects that compile Scripts/Logic and Tests/Logic for `dotnet test` (no Unity)
 ├── docs/                design docs: decision-tree.md (all design decisions) and milestone-N.md specs
 ├── .gitignore           Unity ignore rules (root-anchored)
 ├── .gitattributes       line endings, Unity YAML merge, Git LFS rules
@@ -46,8 +49,10 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 │   ├── Prefabs/         NetworkPlayer.prefab (networked first-person player), Truck.prefab (drivable truck)
 │   ├── Scenes/          Greybox.unity (milestone 1, first in build), SampleScene.unity (template)
 │   ├── Scripts/
-│   │   ├── Runtime/     CircusGame.Runtime assembly: Bootstrap/, DayNight/, Economy/, Networking/, Night/, Player/, Vehicles/, World/, UI/
-│   │   └── Tests/EditMode/  CircusGame.Tests.EditMode assembly
+│   │   ├── Logic/       CircusGame.Logic assembly: engine-free rules (no UnityEngine), same area folders and namespaces
+│   │   ├── Runtime/     CircusGame.Runtime assembly (references Logic): Bootstrap/, DayNight/, Economy/, Networking/, Night/, Player/, Vehicles/, World/, UI/
+│   │   ├── Tests/Logic/     CircusGame.Tests.Logic assembly: tests of Logic only, also run by `dotnet test`
+│   │   └── Tests/EditMode/  CircusGame.Tests.EditMode assembly: tests that need Unity types
 │   ├── Settings/        URP pipeline assets, renderers, volume profiles
 │   ├── TutorialInfo/    template readme assets; safe to delete later
 │   ├── InputSystem_Actions.inputactions
@@ -58,7 +63,9 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 
 These folders are created by Unity or the IDE and **must never be committed**:
 `Library/`, `Temp/`, `Obj/`, `Logs/`, `UserSettings/`, `Build/`, `Builds/`,
-`MemoryCaptures/`, `Recordings/`, `.vs/`, `.vscode/`, `.idea/`, `*.csproj`, `*.sln`, `*.slnx`.
+`MemoryCaptures/`, `Recordings/`, `.vs/`, `.vscode/`, `.idea/`, and the `*.csproj`, `*.sln`, `*.slnx` files Unity writes at the repo
+root. The only committed `.csproj` files are the hand-written ones under `DotNet/`; their `bin/` and
+`obj/` folders are ignored.
 `.gitignore` covers all of these. If `git status` ever shows one, fix `.gitignore`;
 don't commit it.
 
@@ -166,22 +173,23 @@ to `main` and `dev`, on every pull request into those branches, and by hand
 | Job (= status check name) | Runs | Needs | What it does |
 |---|---|---|---|
 | `Repo hygiene` | ubuntu, ~10 s | nothing | Runs `.github/scripts/repo-hygiene.sh`: the Unity project is at the repo root; no `Library/`, `Temp/`, `Logs/`, `UserSettings/`, IDE folders, `*.csproj`/`*.sln`/`*.slnx` are committed; every file and folder under `Assets/` has its `.meta` and no `.meta` is orphaned; every file that `.gitattributes` routes to LFS really is an LFS pointer. |
+| `Logic tests` | ubuntu, about 1 min | nothing | `dotnet test DotNet/CircusGame.Logic.Tests`: compiles `Assets/Scripts/Logic` as a netstandard2.1 / C# 9 library (what Unity 6 accepts) and runs the NUnit tests in `Assets/Scripts/Tests/Logic`. No Unity and no license. Runs on every PR and push; it is the test gate for PRs into `dev`. Results are uploaded as the `logic-test-results` artifact. |
 | `Detect Unity changes` | ubuntu, ~10 s | nothing | `dorny/paths-filter`: did the push or PR touch `Assets/`, `Packages/` or `ProjectSettings/`? If not, both Unity jobs are skipped. Changes to the CI workflow itself also skip them, so after editing `ci.yml` start a manual run (Actions → CI → Run workflow) to check the Unity jobs still work. |
-| `Unity tests` | ubuntu, GameCI `game-ci/unity-test-runner@v4` (game-ci CLI pinned to `v0.1.77` via `cliVersion`; `latest` gets rate-limited) | `Repo hygiene`, `Detect Unity changes` | Opens the project in the Editor version from `ProjectVersion.txt`, compiles, and runs all EditMode and PlayMode tests. Results are posted as a "Unity test results" check and uploaded as the `test-results` artifact. |
-| `Build Windows` | ubuntu, GameCI `game-ci/unity-builder@v6` | `Repo hygiene`, `Detect Unity changes` | Builds `StandaloneWindows64` (Mono), **in parallel with the tests**. Runs on PRs into `main` and on every push to `dev` and `main`, but is **skipped on PRs into `dev`**. On pushes to `main`, and on manual runs (`workflow_dispatch`, Actions → CI → Run workflow) on any branch, the build is uploaded as an artifact, `CircusAndCigarettes-Windows-<branch>-<short sha>` (slashes in the branch name become `-`), kept 14 days. Use a manual run to play-test a feature branch before merging it. This is the only "delivery" step so far; there is no Steam or other deploy yet. |
+| `Unity tests` | ubuntu, GameCI `game-ci/unity-test-runner@v4` (game-ci CLI pinned to `v0.1.77` via `cliVersion`; `latest` gets rate-limited) | `Repo hygiene`, `Detect Unity changes` | **Runs only on PRs into `main`, pushes to `main` and manual runs.** Opens the project in the Editor version from `ProjectVersion.txt`, compiles, and runs all EditMode and PlayMode tests (including the Logic tests). Results are posted as a "Unity test results" check and uploaded as the `test-results` artifact. |
+| `Build Windows` | ubuntu, GameCI `game-ci/unity-builder@v6` | `Repo hygiene`, `Detect Unity changes` | Builds `StandaloneWindows64` (Mono), **in parallel with the tests**. Runs on PRs into `main`, pushes to `main` and manual runs, like `Unity tests`. On pushes to `main`, and on manual runs (`workflow_dispatch`, Actions → CI → Run workflow) on any branch, the build is uploaded as an artifact, `CircusAndCigarettes-Windows-<branch>-<short sha>` (slashes in the branch name become `-`), kept 14 days. Use a manual run to play-test a feature branch before merging it. This is the only "delivery" step so far; there is no Steam or other deploy yet. |
 
 How long a run takes (measured 2026-11-30, warm `Library/` cache):
 
 | Change | Jobs that run | Wall time |
 |---|---|---|
-| Docs or CI only (`docs/`, `*.md`, `.github/`, anything outside the Unity folders) | hygiene, changes | under 1 min |
-| Unity change, PR into `dev` | + Unity tests | about 7 min |
-| Unity change, PR into `main`, or a push | + Unity tests and Build Windows in parallel | about 11 min |
+| Any PR into `dev`, or a push to `dev` | hygiene, logic, changes | about 1 min |
+| Unity change, PR into `main`, or a push to `main` | + Unity tests and Build Windows in parallel | about 11 min |
 
-A skipped job counts as passed for required status checks, so docs-only PRs and the
-skipped build on `dev` PRs never block merging. A merge into `dev` still triggers a push
-run with the build, so a broken Windows build shows up on `dev` right after the merge.
-`workflow_dispatch` always runs everything.
+A skipped job counts as passed for required status checks, so the skipped Unity jobs on `dev`
+never block merging. That also means **nothing on `dev` compiles the project in Unity**: a
+Unity compile error or a broken EditMode/PlayMode test first shows up on the PR from `dev` into
+`main`, or on a manual run. Run the Unity tests locally (or start a manual run on your branch)
+when a change touches Unity code, scenes or prefabs. `workflow_dispatch` always runs everything.
 
 The GameCI Docker images are pinned in `ci.yml` (`UNITY_VERSION`, `GAMECI_IMAGE_VERSION`),
 because the actions' default image version has no Unity 6.6 images. **When the Editor is
@@ -193,9 +201,11 @@ With the default `latest`, the action looks up the newest release through the Gi
 without a token and fails with "GitHub API returned 403" when shared runners hit the rate
 limit. Bump the pin on purpose, not by switching back to `latest`.
 
-A Unity Personal license only allows a couple of activations at once. If several CI runs
-overlap, a Unity job can fail with "Unity did not grant a Personal seat"; re-run it once
-the other runs finish.
+A Unity Personal license only allows a couple of activations at once, and overlapping runs
+failed with "Unity did not grant a Personal seat". So each Unity job has its own concurrency
+group (`unity-license-tests`, `unity-license-build`, `cancel-in-progress: false`): at most one
+test run and one build run hold a seat at a time, and the rest wait. GitHub keeps only one
+waiting run per group, so a third run replaces (cancels) the waiting one; re-run it if needed.
 
 Both Unity jobs start with a "Free disk space" step, because the Unity 6 images don't fit
 on a default GitHub runner disk (the job dies with "No space left on device").
@@ -203,10 +213,10 @@ on a default GitHub runner disk (the job dies with "No space left on device").
 The `Library/` folder is cached between runs with `actions/cache`, one cache per job
 (`Library-tests-*`, `Library-StandaloneWindows64-*`), keyed on a hash of `Assets/`,
 `Packages/` and `ProjectSettings/`. A changed hash falls back to the newest cache with the
-same prefix, so only changed assets reimport. **Only pushes to `main` and `dev` save a
+same prefix, so only changed assets reimport. **Only pushes to `main` save a
 cache**; PRs only restore, so PR caches don't fill the 10 GB repo limit and
-evict `dev`'s cache. The first run on a new key is slow (15 to
-30 min); later runs are much faster. Caches made on `dev` are visible to PRs into `dev`.
+evict `main`'s cache. The first run on a new key is slow (15 to
+30 min); later runs are much faster. Caches made on `main` are visible to every branch.
 Each Unity job spends about 1.5 min freeing disk space and about 2 min pulling the Unity
 Docker image; those can't be cached on GitHub-hosted runners.
 LFS files are cached in `.git/lfs` (keyed on the list of LFS object ids, saved only on pushes),
@@ -238,7 +248,7 @@ Without them `Unity tests` and `Build Windows` fail, and pull requests can't mer
 
 - Changes go in through a pull request; direct pushes are rejected. No approving review is
   required (solo project), so the author can merge their own PR once checks pass.
-- Required status checks: `Repo hygiene`, `Unity tests`, `Build Windows`. The PR branch must
+- Required status checks: `Repo hygiene`, `Logic tests`, `Unity tests`, `Build Windows`. The PR branch must
   be up to date with its target before merging.
 - Force pushes and deleting the branch are blocked.
 - Conversations on the PR must be resolved before merging.
@@ -251,7 +261,9 @@ Flow: feature branch → PR into `dev` → PR `dev` → `main`.
 
 - Hygiene: `bash .github/scripts/repo-hygiene.sh` from the repo root (Git Bash works on
   Windows). Exit code 0 means it passed.
-- Tests: in the Editor, Window → General → Test Runner, run EditMode and PlayMode.
+- Logic tests (no Unity needed, .NET 8 SDK): `dotnet test DotNet/CircusGame.Logic.Tests` from the
+  repo root. Takes seconds. The same tests also show up in Unity's Test Runner.
+- Unity tests: in the Editor, Window → General → Test Runner, run EditMode and PlayMode.
   Headless: `Unity.exe -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml`
   (repeat with `PlayMode`).
 - Build: File → Build Profiles → Windows, or headless with `-batchmode -quit -buildTarget Win64`

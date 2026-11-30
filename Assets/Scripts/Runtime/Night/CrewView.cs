@@ -1,0 +1,141 @@
+using System.Collections.Generic;
+using CircusGame.Player;
+using UnityEngine;
+
+namespace CircusGame.Night
+{
+    /// <summary>
+    /// Shows the crew (#33) as grey capsules: resting at the bunks along the west wall, standing at their post, or
+    /// walking a step behind the player they follow. Each capsule carries the crew member's
+    /// <see cref="FactoryTargetMarker"/>, so players call, dismiss and take them off a post with the interact key.
+    /// Purely visual and local; where each one is comes from the factory state <see cref="BackRoomNetwork"/> syncs.
+    /// Crew teleport between places instead of walking, which is good enough for the grey box.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class CrewView : MonoBehaviour
+    {
+        static readonly Vector3 k_CapsuleScale = new Vector3(0.55f, 0.9f, 0.55f);
+        static readonly Vector3 k_FollowOffset = new Vector3(-0.7f, 0f, -1.4f);
+        static readonly Vector3 k_BowlSpot = new Vector3(-4.5f, 0f, 22.1f);
+        static readonly Vector3 k_RollingSpot = new Vector3(1f, 0f, 22.1f);
+        static readonly int k_BaseColorId = Shader.PropertyToID("_BaseColor");
+
+        static readonly Color[] k_Colors =
+        {
+            new Color(0.55f, 0.20f, 0.25f), // Stefan: deep red dress
+            new Color(0.58f, 0.55f, 0.50f), // the mouse: grey
+            new Color(0.30f, 0.38f, 0.55f), // the blind man: faded blue
+        };
+
+        readonly List<Transform> m_Bodies = new List<Transform>();
+        readonly List<Collider> m_Colliders = new List<Collider>();
+        readonly List<CharacterController> m_IgnoredFor = new List<CharacterController>();
+
+        public void Initialize(Material baseMaterial)
+        {
+            var root = new GameObject("Crew (night factory)").transform;
+            var block = new MaterialPropertyBlock();
+            for (var i = 0; i < CrewDefinition.All.Count; i++)
+            {
+                var definition = CrewDefinition.All[i];
+                var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                body.name = $"Crew: {definition.Name}";
+                body.transform.SetParent(root, false);
+                body.transform.localScale = k_CapsuleScale;
+                body.AddComponent<FactoryTargetMarker>().Initialize(definition.Target);
+
+                var renderer = body.GetComponent<Renderer>();
+                if (baseMaterial != null)
+                {
+                    renderer.sharedMaterial = baseMaterial;
+                }
+
+                block.SetColor(k_BaseColorId, k_Colors[i % k_Colors.Length]);
+                renderer.SetPropertyBlock(block);
+
+                m_Bodies.Add(body.transform);
+                m_Colliders.Add(body.GetComponent<Collider>());
+                m_IgnoredFor.Add(null);
+                body.transform.position = BunkSpot(i);
+            }
+        }
+
+        void LateUpdate()
+        {
+            var network = BackRoomNetwork.Current;
+            var factory = network != null ? network.Factory : null;
+            for (var i = 0; i < m_Bodies.Count; i++)
+            {
+                var body = m_Bodies[i];
+                if (body == null)
+                {
+                    continue;
+                }
+
+                var crew = factory != null && i < factory.Crew.Count ? factory.Crew[i] : null;
+                var leader = crew != null && crew.IsFollowing ? FindPlayer(crew.Following) : null;
+                IgnoreCollisionsWith(i, leader);
+
+                if (leader != null)
+                {
+                    var leaderTransform = leader.transform;
+                    body.SetPositionAndRotation(leaderTransform.TransformPoint(k_FollowOffset) + Vector3.up * k_CapsuleScale.y,
+                        leaderTransform.rotation);
+                }
+                else if (crew != null && crew.Post == FactoryTarget.BlendBowl)
+                {
+                    body.SetPositionAndRotation(k_BowlSpot + Vector3.up * k_CapsuleScale.y, Quaternion.Euler(0f, 180f, 0f));
+                }
+                else if (crew != null && crew.Post == FactoryTarget.RollingTable)
+                {
+                    body.SetPositionAndRotation(k_RollingSpot + Vector3.up * k_CapsuleScale.y, Quaternion.Euler(0f, 180f, 0f));
+                }
+                else
+                {
+                    body.SetPositionAndRotation(BunkSpot(i), Quaternion.Euler(0f, 90f, 0f));
+                }
+            }
+        }
+
+        /// <summary>A follower walks right behind the leader: its collider must not push the leader around.</summary>
+        void IgnoreCollisionsWith(int index, FirstPersonPlayer leader)
+        {
+            var controller = leader != null ? leader.GetComponent<CharacterController>() : null;
+            var previous = m_IgnoredFor[index];
+            if (previous == controller)
+            {
+                return;
+            }
+
+            var collider = m_Colliders[index];
+            if (previous != null && collider != null)
+            {
+                Physics.IgnoreCollision(collider, previous, false);
+            }
+
+            if (controller != null && collider != null)
+            {
+                Physics.IgnoreCollision(collider, controller, true);
+            }
+
+            m_IgnoredFor[index] = controller;
+        }
+
+        static FirstPersonPlayer FindPlayer(ulong clientId)
+        {
+            foreach (var player in FirstPersonPlayer.Players)
+            {
+                if (player != null && player.OwnerClientId == clientId)
+                {
+                    return player;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>The bunks: a row along the west wall of the back room.</summary>
+        static Vector3 BunkSpot(int index) =>
+            new Vector3(-7.1f, k_CapsuleScale.y, 23f + index * 1.4f);
+    }
+}

@@ -35,5 +35,10 @@ namespace CircusGame.Night
         DropOffBaker = 10,
         DropOffChurch = 11,
         DropOffDocks = 12,
+
+        /// <summary>Crew members: E calls them to follow you, then E on a station puts them to work (#33).</summary>
+        CrewStefan = 13,
+        CrewMouse = 14,
+        CrewBlindMan = 15,
     }
 }
