@@ -1,6 +1,6 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet. LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet. LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. ØK-1–ØK-6 (priser og balance, #84) er Claudes valg 30. nov. 2026 under Simons natlige fuldmagt; tallene er gæt. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
@@ -47,6 +47,7 @@ flowchart TD
     B3 --> N1["Bland, rul, sælg, hvidvask"]:::demo
     B3 --> W82["Fælles pung: sorte og rene penge, styret af værten"]:::demo
     B3 --> W83["Telefonbutik: egen telefon, kun rene penge"]:::demo
+    B3 --> OK1["ØK-1–ØK-6 Priser og balance i Braila: klar til at rejse ca. dag 6"]:::demo
     B3 --> Q28["Q28/Q37 Salg fra lastbil ved drop-offs"]:::demo
     B3 --> Q38["Q38 Crewet bemander stationer"]:::demo
     B3 --> Q35b["Q35 Træthed, sov og skip natten"]:::demo
@@ -168,6 +169,13 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | #83 | Telefonen åbnes med Tab (Select på controller), og det man køber, ejes af hele crewet. Shoppen starter med de 6 varer fra M4-3. | Besluttet | Demo |
 | #83 | Flere sjove varer til shoppen senere (sømseng, menneskekanon, tomatparaply, honning til politibjørnen m.fl.): forslag i `docs/phone-shop.md`. | Venter | Senere |
 | – | Hvad der betales med sorte og rene penge, og hvidvaskens loft og gebyr: besvaret i M4-1, M4-2 og M4-10. Hvad politibjørnen tager af pungen er M3-5. | Besluttet | Demo |
+| ØK-1 | Tempo i Braila: et crew, der spiller godt (vellykkede shows, gode pakker af den rigtige blanding, alle kunder), har råd til alle opgraderinger i shoppen, lastbil niveau 2 og første afdrag omkring dag 6 (6 × 40 min ≈ 4 timer, Q35). Uden opgraderinger kan de rejse fra dag 4. Detaljer: `docs/economy.md`. (#84) | Besluttet (gæt) | Demo |
+| ØK-2 | Første afdrag til baronen er 800 lei og betales med rene penge, så hvidvasken (K1) også betyder noget for gælden. (#84) | Besluttet (gæt) | Demo |
+| ØK-3 | De nuværende priser beholdes, fordi de rammer ØK-1: shoppen 150/200/60/250 (×2)/300/40 lei, lastbil niveau 2 1.200 lei (LB-1), billetsalg 27 pladser × 8 lei × (0,5 + score/100), kunderne 30/40/35 lei pr. pakke (M3-T5). (#84) | Besluttet (gæt) | Demo |
+| ØK-4 | Hvidvask-loftet (M4-1) begrænser ikke et godt crew: efter et vellykket show kan hele nattens salg vaskes. Loftet mærkes kun efter mislykkede shows. Natten giver 1–2 gange så meget som showets billetsalg (K1). (#84) | Besluttet (gæt) | Demo |
+| ØK-5 | Pengetallene, der ikke hører til ét system (afdraget, hvidvask-loftet, måldagen), står i `BrailaEconomy`, og `EconomyProjection` regner en tur gennem Braila med spillets rigtige regler. Testene fejler, hvis en ændring gør Braila meget hurtigere eller langsommere. (#84) | Besluttet | Demo |
+| ØK-6 | Sjovt at fejle (Søjle): et crew, der kæmper (mislykkede shows, dårlige pakker af forkert blanding, få salg), kan stadig rejse uden opgraderinger, ca. dag 8 og senest dag 10. (#84) | Besluttet (gæt) | Demo |
+| – | Priser for leverandørkassen (M3-6), bjørnens bøde (M3-5), kaution (Q39) og crew-niveauer (#60) sættes, når de bygges, og lægges i `BrailaEconomy` og projektionen. | Åben | Demo |
 | Q28 · Q37 | Salg fra lastbilen ved drop-off points i byen. Erstatter morgensalget. | Besluttet | Demo |
 | Q38 | Crewet bemander stationerne. Rigtig artist på rigtig plads. | Besluttet | Demo |
 | Q35 | Nattevagter gør crewet træt. Man kan sove og skippe natten. | Besluttet | Demo |
