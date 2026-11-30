@@ -305,13 +305,14 @@ namespace CircusGame.Night
         void SendState(ulong clientId)
         {
             var factory = m_Factory;
-            var size = sizeof(int) * 5 + sizeof(byte) * 6 + k_ItemSize * 2
+            var size = sizeof(int) * 5 + sizeof(byte) * 7 + k_ItemSize * 2
                 + factory.Workbench.Count * k_ItemSize
                 + factory.Hands.Count * (sizeof(ulong) + k_ItemSize);
 
             var writer = new FastBufferWriter(size, Allocator.Temp);
             using (writer)
             {
+                writer.WriteValueSafe(factory.ForcedOpen ? (byte)1 : (byte)0);
                 writer.WriteValueSafe(factory.TobaccoStock);
                 writer.WriteValueSafe(factory.PaperStock);
 
@@ -354,6 +355,7 @@ namespace CircusGame.Night
                 return;
             }
 
+            reader.ReadValueSafe(out byte forcedOpen);
             reader.ReadValueSafe(out int tobacco);
             reader.ReadValueSafe(out int papers);
 
@@ -385,7 +387,8 @@ namespace CircusGame.Night
 
             m_Factory ??= new BackRoomFactory(0, 0);
             m_Factory.LoadRolling(rollingBlend, packCount, (Additive)packAdditive, packQualitySum, rolled, fellApart);
-            m_Factory.LoadState(tobacco, papers, workbench, hands, bowlTobacco, (Additive)bowlAdditive, bowlScoops);
+            m_Factory.LoadState(forcedOpen != 0, tobacco, papers, workbench, hands, bowlTobacco, (Additive)bowlAdditive,
+                bowlScoops);
             FactoryChanged?.Invoke();
         }
 

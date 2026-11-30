@@ -94,7 +94,7 @@ namespace CircusGame.Tests
             server.Interact(k_Host, FactoryTarget.ChiliJar);
 
             var mirror = new BackRoomFactory(0, 0);
-            mirror.LoadState(server.TobaccoStock, server.PaperStock, server.Workbench, server.Hands,
+            mirror.LoadState(server.ForcedOpen, server.TobaccoStock, server.PaperStock, server.Workbench, server.Hands,
                 server.Bowl.Tobacco, server.Bowl.Additive, server.Bowl.Scoops);
 
             Assert.IsTrue(mirror.Bowl.HasTobacco);
@@ -102,7 +102,7 @@ namespace CircusGame.Tests
             Assert.AreEqual(1, mirror.Bowl.Scoops);
             Assert.AreEqual(FactoryAction.TakeBlend, mirror.Plan(k_Client, FactoryTarget.BlendBowl));
 
-            mirror.LoadState(0, 0, new List<NightItem>(), new List<KeyValuePair<ulong, NightItem>>());
+            mirror.LoadState(false, 0, 0, new List<NightItem>(), new List<KeyValuePair<ulong, NightItem>>());
             Assert.IsFalse(mirror.Bowl.HasTobacco);
         }
     }
