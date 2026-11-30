@@ -101,14 +101,14 @@ namespace CircusGame.Night
             return root;
         }
 
-        static void Station(GameObject parent, FactoryTarget target, string name, Vector3 position, Vector3 size, Material material)
+        internal static void Station(GameObject parent, FactoryTarget target, string name, Vector3 position, Vector3 size, Material material)
         {
             var box = Box(parent, name, position, size, material);
             box.isStatic = false;
             box.AddComponent<FactoryTargetMarker>().Initialize(target);
         }
 
-        static GameObject Box(GameObject parent, string name, Vector3 position, Vector3 size, Material material)
+        internal static GameObject Box(GameObject parent, string name, Vector3 position, Vector3 size, Material material)
         {
             var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
             box.name = name;
@@ -124,7 +124,7 @@ namespace CircusGame.Night
             return box;
         }
 
-        static Material GetMaterial(Material baseMaterial, Dictionary<Color, Material> cache, Color color)
+        internal static Material GetMaterial(Material baseMaterial, Dictionary<Color, Material> cache, Color color)
         {
             if (baseMaterial == null)
             {

@@ -13,6 +13,7 @@ namespace CircusGame.Night
         public static void Install(GameObject host, NetworkManager networkManager, Material greyboxMaterial)
         {
             BackRoomLevel.Build(greyboxMaterial);
+            DropOffLevel.Build(greyboxMaterial);
             host.AddComponent<BackRoomNetwork>().Initialize(networkManager);
             host.AddComponent<NightDirector>();
             host.AddComponent<FactoryInteractor>();

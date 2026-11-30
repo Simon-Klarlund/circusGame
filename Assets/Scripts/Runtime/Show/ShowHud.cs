@@ -246,7 +246,7 @@ namespace CircusGame.Show
         static string Controls(ShowDirector director, ShowParticipant local)
         {
             var isHost = local.OwnerClientId == Unity.Netcode.NetworkManager.ServerClientId;
-            var host = isHost && director.InShow ? " · F8: stop showet" : string.Empty;
+            var host = isHost && director.InShow ? " · Backspace: stop showet" : string.Empty;
             if (local.Role == PerformerRole.Judge && director.InShow)
             {
                 return "Scroll: vælg tal · Venstre klik: løft kort · Hold R: drik øl · Højreklik: kast tomat/flaske · C: klap · B: buh" + host;
@@ -268,6 +268,10 @@ namespace CircusGame.Show
             text.AppendLine();
             text.AppendLine($"Slutscore: {results.Score} (succes ved {Mathf.RoundToInt(ShowDirector.Tuning.SuccessScore)})");
             text.AppendLine($"Publikum: {new string('★', results.Stars)}{new string('☆', 5 - results.Stars)}  (hype {results.AudienceHype})");
+            if (!string.IsNullOrEmpty(results.HypeBreakdown))
+            {
+                text.AppendLine($"Hype: {results.HypeBreakdown}");
+            }
             if (results.HadJudges)
             {
                 text.AppendLine($"Dommerne flyttede scoren {results.JudgeShift:+0.0;-0.0;0}");

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
+using CircusGame.Economy;
 using UnityEngine;
 
 namespace CircusGame.Night
@@ -153,6 +154,7 @@ namespace CircusGame.Night
             m_IsAuthority = true;
             m_Factory = new BackRoomFactory();
             m_Factory.Changed += OnServerFactoryChanged;
+            m_Factory.Sold += OnServerSold;
 
             var messaging = m_NetworkManager.CustomMessagingManager;
             if (messaging != null && !m_InteractHandlerRegistered)
@@ -302,10 +304,23 @@ namespace CircusGame.Night
             FactoryChanged?.Invoke();
         }
 
+        /// <summary>A sale on the host pays into the crew's shared wallet as dirty money (#82).</summary>
+        static void OnServerSold(ulong clientId, int price)
+        {
+            var wallet = SharedWalletNetwork.Current != null ? SharedWalletNetwork.Current.Wallet : null;
+            if (wallet == null)
+            {
+                Debug.LogWarning($"Sold a pack for {price} lei, but there is no shared wallet to pay into.");
+                return;
+            }
+
+            wallet.AddDirty(price);
+        }
+
         void SendState(ulong clientId)
         {
             var factory = m_Factory;
-            var size = sizeof(int) * 5 + sizeof(byte) * 7 + k_ItemSize * 2
+            var size = sizeof(int) * 7 + sizeof(byte) * (7 + CustomerDefinition.All.Count) + k_ItemSize * 2
                 + factory.Workbench.Count * k_ItemSize
                 + factory.Hands.Count * (sizeof(ulong) + k_ItemSize);
 
@@ -341,6 +356,14 @@ namespace CircusGame.Night
                 writer.WriteValueSafe(holder.QualitySum);
                 writer.WriteValueSafe(factory.CigarettesRolled);
                 writer.WriteValueSafe(factory.CigarettesFellApart);
+
+                for (var i = 0; i < CustomerDefinition.All.Count; i++)
+                {
+                    writer.WriteValueSafe((byte)factory.DemandLeft(i));
+                }
+
+                writer.WriteValueSafe(factory.PacksSoldTonight);
+                writer.WriteValueSafe(factory.EarnedTonight);
 
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer,
                     NetworkDelivery.ReliableFragmentedSequenced);
@@ -385,7 +408,18 @@ namespace CircusGame.Night
             reader.ReadValueSafe(out int rolled);
             reader.ReadValueSafe(out int fellApart);
 
+            var demand = new int[CustomerDefinition.All.Count];
+            for (var i = 0; i < demand.Length; i++)
+            {
+                reader.ReadValueSafe(out byte left);
+                demand[i] = left;
+            }
+
+            reader.ReadValueSafe(out int packsSold);
+            reader.ReadValueSafe(out int earned);
+
             m_Factory ??= new BackRoomFactory(0, 0);
+            m_Factory.LoadMarket(demand, packsSold, earned);
             m_Factory.LoadRolling(rollingBlend, packCount, (Additive)packAdditive, packQualitySum, rolled, fellApart);
             m_Factory.LoadState(forcedOpen != 0, tobacco, papers, workbench, hands, bowlTobacco, (Additive)bowlAdditive,
                 bowlScoops);
@@ -414,6 +448,7 @@ namespace CircusGame.Night
             if (m_Factory != null && m_IsAuthority)
             {
                 m_Factory.Changed -= OnServerFactoryChanged;
+                m_Factory.Sold -= OnServerSold;
             }
 
             m_Factory = null;
