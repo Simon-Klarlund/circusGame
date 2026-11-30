@@ -18,7 +18,9 @@ namespace CircusGame.Vehicles
         public const int DefaultUpgradedCapacity = 10;
 
         readonly List<NightItem> m_Packs = new List<NightItem>();
-        readonly int m_UpgradedCapacity;
+        int m_BaseCapacity;
+        int m_UpgradedCapacity;
+        bool m_Upgraded;
 
         public TruckStash(int capacity = DefaultCapacity, int upgradedCapacity = DefaultUpgradedCapacity)
         {
@@ -27,21 +29,21 @@ namespace CircusGame.Vehicles
                 throw new ArgumentOutOfRangeException(nameof(capacity), capacity, "The crate must hold at least one pack.");
             }
 
-            Capacity = capacity;
+            m_BaseCapacity = capacity;
             m_UpgradedCapacity = Math.Max(capacity, upgradedCapacity);
         }
 
         /// <summary>Raised after every change.</summary>
         public event Action Changed;
 
-        public int Capacity { get; private set; }
+        public int Capacity => m_Upgraded ? m_UpgradedCapacity : m_BaseCapacity;
 
         public int Count => m_Packs.Count;
 
         public bool IsFull => m_Packs.Count >= Capacity;
 
-        /// <summary>True once the crate can't grow any more.</summary>
-        public bool IsUpgraded => Capacity >= m_UpgradedCapacity;
+        /// <summary>True once the "Større gemt kasse" upgrade has been bought.</summary>
+        public bool IsUpgraded => m_Upgraded;
 
         /// <summary>The packs in the crate, oldest first.</summary>
         public IReadOnlyList<NightItem> Packs => m_Packs;
@@ -99,14 +101,30 @@ namespace CircusGame.Vehicles
         /// <summary>The one-time upgrade from the phone shop. False if it was already bought.</summary>
         public bool TryUpgrade()
         {
-            if (IsUpgraded)
+            if (m_Upgraded)
             {
                 return false;
             }
 
-            Capacity = m_UpgradedCapacity;
+            m_Upgraded = true;
             Changed?.Invoke();
             return true;
+        }
+
+        /// <summary>
+        /// New sizes for a bigger truck (#76). The shop upgrade carries over: an upgraded crate gets the new upgraded
+        /// size. Packs already inside stay, even if the crate is now smaller than what it holds.
+        /// </summary>
+        public void SetCapacities(int capacity, int upgradedCapacity)
+        {
+            if (capacity < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(capacity), capacity, "The crate must hold at least one pack.");
+            }
+
+            m_BaseCapacity = capacity;
+            m_UpgradedCapacity = Math.Max(capacity, upgradedCapacity);
+            Changed?.Invoke();
         }
 
         /// <summary>Empties the crate, for example when the bear confiscates it later on.</summary>

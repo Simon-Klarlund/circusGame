@@ -20,6 +20,9 @@ namespace CircusGame.Vehicles
         /// <summary>Signed speed in m/s along the truck's forward axis; negative is reversing.</summary>
         public float Speed { get; private set; }
 
+        /// <summary>Multiplies top speed forwards and backwards; a bigger truck (#76) is a bit faster.</summary>
+        public float TopSpeedScale { get; set; } = 1f;
+
         /// <summary>Current front-wheel angle in degrees; positive turns right.</summary>
         public float SteerAngle { get; private set; }
 
@@ -44,7 +47,7 @@ namespace CircusGame.Vehicles
 
             Speed = NextSpeed(throttle, handbrake, deltaTime);
 
-            var speedFraction = Mathf.Clamp01(Mathf.Abs(Speed) / m_Settings.MaxForwardSpeed);
+            var speedFraction = Mathf.Clamp01(Mathf.Abs(Speed) / MaxForwardSpeed);
             var maxAngle = Mathf.Lerp(m_Settings.MaxSteerAngle, m_Settings.SteerAngleAtTopSpeed, speedFraction);
             SteerAngle = Mathf.MoveTowards(SteerAngle, steer * maxAngle, m_Settings.SteerSpeed * deltaTime);
 
@@ -68,6 +71,10 @@ namespace CircusGame.Vehicles
             SteerAngle = 0f;
         }
 
+        float SpeedScale => Mathf.Max(0.1f, TopSpeedScale);
+
+        float MaxForwardSpeed => m_Settings.MaxForwardSpeed * SpeedScale;
+
         float NextSpeed(float throttle, bool handbrake, float deltaTime)
         {
             var speed = Speed;
@@ -88,7 +95,7 @@ namespace CircusGame.Vehicles
                 return Mathf.MoveTowards(speed, 0f, m_Settings.BrakeDeceleration * deltaTime);
             }
 
-            var target = throttle > 0f ? throttle * m_Settings.MaxForwardSpeed : throttle * m_Settings.MaxReverseSpeed;
+            var target = throttle > 0f ? throttle * MaxForwardSpeed : throttle * m_Settings.MaxReverseSpeed * SpeedScale;
             var rate = Mathf.Abs(speed) > Mathf.Abs(target) ? m_Settings.RollingDeceleration : m_Settings.Acceleration;
             return Mathf.MoveTowards(speed, target, rate * deltaTime);
         }

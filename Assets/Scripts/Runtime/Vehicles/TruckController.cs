@@ -43,11 +43,15 @@ namespace CircusGame.Vehicles
         // The hidden crate as seen by every machine: packs encoded with EncodeItem, and the current capacity.
         readonly NetworkList<int> m_StashedPacks = new NetworkList<int>();
         readonly NetworkVariable<int> m_StashCapacityValue = new NetworkVariable<int>(TruckStash.DefaultCapacity);
+
+        // The truck's level (#76), written by the server only.
+        readonly NetworkVariable<int> m_LevelValue = new NetworkVariable<int>(1);
         readonly FirstPersonPlayer[] m_SeatedPlayers = new FirstPersonPlayer[TruckLayout.SeatCount];
         readonly RaycastHit[] m_Hits = new RaycastHit[k_MaxHits];
 
         TruckSeats m_Seats;
         TruckStash m_Stash;
+        TruckLevels m_Levels;
         TruckDriveModel m_Model;
         TruckBody m_Body;
         TruckInput m_Input;
@@ -68,6 +72,18 @@ namespace CircusGame.Vehicles
 
         /// <summary>How many packs the hidden crate holds, on every machine.</summary>
         public int StashCapacity => m_StashCapacityValue.Value;
+
+        /// <summary>The truck's level on every machine: 1 is Stefan's rusty truck (#76).</summary>
+        public int Level => m_LevelValue.Value;
+
+        /// <summary>True on every machine once the truck is good enough to leave Braila (Q36).</summary>
+        public bool CanLeaveBraila => Level >= TruckLevels.RequiredToLeaveBraila;
+
+        /// <summary>
+        /// The level rules. Server only (null on clients). The phone shop reads <see cref="TruckLevels.IsMaxLevel"/> and
+        /// calls <see cref="TryLevelUp"/>; the "leave Braila" check reads <see cref="CanLeaveBraila"/>.
+        /// </summary>
+        public TruckLevels Levels => m_Levels;
 
         /// <summary>A pack in the hidden crate, oldest first, on every machine.</summary>
         public NightItem GetStashedPack(int index) => DecodeItem(m_StashedPacks[index]);
@@ -105,7 +121,13 @@ namespace CircusGame.Vehicles
                 m_Stash = new TruckStash(Mathf.Max(1, m_StashCapacity), m_UpgradedStashCapacity);
                 m_Stash.Changed += OnStashChanged;
                 OnStashChanged();
+
+                m_Levels = new TruckLevels();
+                m_LevelValue.Value = m_Levels.Level;
             }
+
+            m_LevelValue.OnValueChanged += OnLevelChanged;
+            ApplyLevel(m_LevelValue.Value);
 
             m_Input = new TruckInput();
             m_Input.Enable();
@@ -123,6 +145,9 @@ namespace CircusGame.Vehicles
                 m_Stash.Changed -= OnStashChanged;
                 m_Stash = null;
             }
+
+            m_LevelValue.OnValueChanged -= OnLevelChanged;
+            m_Levels = null;
 
             ReleaseAllRiders();
             m_Input?.Dispose();
@@ -263,6 +288,36 @@ namespace CircusGame.Vehicles
         /// has paid. False if it was already bought.
         /// </summary>
         public bool TryUpgradeStash() => m_Stash != null && m_Stash.TryUpgrade();
+
+        /// <summary>
+        /// Server only. Takes the truck up one level (#76), for the phone shop to call after the crew has paid.
+        /// False at the top level. The bigger crate keeps the "Større gemt kasse" upgrade and every pack inside.
+        /// </summary>
+        public bool TryLevelUp()
+        {
+            if (m_Levels == null || !m_Levels.TryLevelUp())
+            {
+                return false;
+            }
+
+            var spec = m_Levels.Current;
+            m_Stash?.SetCapacities(spec.StashCapacity, spec.UpgradedStashCapacity);
+            m_LevelValue.Value = m_Levels.Level;
+            return true;
+        }
+
+        void OnLevelChanged(int previous, int current)
+        {
+            ApplyLevel(current);
+        }
+
+        /// <summary>The parts of a level every machine needs: the look, and the top speed for whoever drives.</summary>
+        void ApplyLevel(int level)
+        {
+            var spec = (m_Levels ?? new TruckLevels()).Get(level);
+            m_Model.TopSpeedScale = spec.TopSpeedScale;
+            m_Body?.ShowLevel(level);
+        }
 
         [Rpc(SendTo.Server)]
         void UseStashRpc(RpcParams rpcParams = default)
