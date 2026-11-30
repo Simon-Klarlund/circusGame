@@ -97,6 +97,11 @@ to `main`, `staging` and `dev`, on every pull request into those branches, and b
 | `Unity tests` | ubuntu, GameCI `game-ci/unity-test-runner@v4` | `Repo hygiene` | Opens the project in the Editor version from `ProjectVersion.txt`, compiles, and runs all EditMode and PlayMode tests. Results are posted as a "Unity test results" check and uploaded as the `test-results` artifact. |
 | `Build Windows` | ubuntu, GameCI `game-ci/unity-builder@v4` | `Unity tests` | Builds `StandaloneWindows64` (Mono). On pushes to `staging` and `main` the build is uploaded as an artifact, `CircusAndCigarettes-Windows-<branch>-<sha>`, kept 14 days. This is the only "delivery" step so far; there is no Steam or other deploy yet. |
 
+The GameCI Docker images are pinned in `ci.yml` (`UNITY_VERSION`, `GAMECI_IMAGE_VERSION`),
+because the actions' default image version has no Unity 6.6 images. **When the Editor is
+upgraded, update `UNITY_VERSION` in `ci.yml` in the same PR**, and check that
+`unityci/editor:ubuntu-<version>-linux-il2cpp-4` and `-windows-mono-4` exist on Docker Hub.
+
 The `Library/` folder is cached between runs (keyed on `Assets/`, `Packages/`,
 `ProjectSettings/`), so the first run is slow (often 15 to 30 min) and later runs are faster.
 Checkout pulls LFS files, which counts against the GitHub LFS bandwidth quota.

@@ -15,6 +15,11 @@ env:
   UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
   UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
   UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+  # GameCI Docker images. The v4 actions default to image version 3, which has no
+  # Unity 6.6 images, so the images are pinned here. Keep UNITY_VERSION in sync with
+  # ProjectSettings/ProjectVersion.txt when the Editor is upgraded.
+  UNITY_VERSION: 6000.6.11f1
+  GAMECI_IMAGE_VERSION: "4"
 
 jobs:
   hygiene:
@@ -49,6 +54,7 @@ jobs:
         id: tests
         with:
           testMode: all
+          customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-linux-il2cpp-${{ env.GAMECI_IMAGE_VERSION }}
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Unity test results
 
@@ -81,6 +87,7 @@ jobs:
         with:
           targetPlatform: StandaloneWindows64
           buildName: CircusAndCigarettes
+          customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-windows-mono-${{ env.GAMECI_IMAGE_VERSION }}
 
       - name: Upload build (staging and main only)
         if: github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'staging')
