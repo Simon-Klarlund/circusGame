@@ -150,6 +150,11 @@ namespace CircusGame.Tests
             factory.SetForcedOpen(true);
             Assert.AreEqual(FactoryAction.TakeTobacco, factory.Interact(k_Host, FactoryTarget.TobaccoShelf));
 
+            // Closed again, but what you carry can always be dropped.
+            factory.SetForcedOpen(false);
+            Assert.AreEqual(FactoryAction.Drop, factory.Interact(k_Host, FactoryTarget.Hands));
+            factory.SetForcedOpen(true);
+
             factory.SetForcedOpen(false);
             factory.SetNight(true);
             Assert.IsTrue(factory.IsOpen);

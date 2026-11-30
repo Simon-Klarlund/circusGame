@@ -94,7 +94,8 @@ namespace CircusGame.Night
         /// <summary>What the interact key on <paramref name="target"/> would do for <paramref name="player"/> right now.</summary>
         public FactoryAction Plan(ulong player, FactoryTarget target)
         {
-            if (!IsOpen)
+            // By day the stations are closed, but you can always put down what you carry.
+            if (!IsOpen && target != FactoryTarget.Hands)
             {
                 return FactoryAction.None;
             }
@@ -489,7 +490,7 @@ namespace CircusGame.Night
         /// <summary>Danish reason why nothing happens on <paramref name="target"/>, or an empty string.</summary>
         public string ExplainNoAction(ulong player, FactoryTarget target)
         {
-            if (!IsOpen)
+            if (!IsOpen && target != FactoryTarget.Hands)
             {
                 return "Fabrikken åbner, når det bliver nat";
             }
