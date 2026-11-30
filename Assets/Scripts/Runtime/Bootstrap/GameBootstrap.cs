@@ -1,6 +1,7 @@
 using CircusGame.DayNight;
 using CircusGame.Economy;
 using CircusGame.Networking;
+using CircusGame.Night;
 using CircusGame.UI;
 using CircusGame.World;
 using Unity.Netcode;
@@ -53,6 +54,7 @@ namespace CircusGame.Bootstrap
 
             gameObject.AddComponent<SharedWalletNetwork>().Initialize(m_NetworkManager);
             gameObject.AddComponent<WalletHud>();
+            NightFactoryInstaller.Install(gameObject, m_NetworkManager, m_GreyboxMaterial);
         }
 
         void Start()
