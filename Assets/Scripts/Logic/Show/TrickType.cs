@@ -12,5 +12,12 @@ namespace CircusGame.Show
         Landing,
         SmokeRing,
         Bow,
+
+        // Tricks on parts from the stage builder (docs/stage-builder.md, SB-7). Appended so the byte values above
+        // stay the same.
+        TrampolineBounce,
+        RingDive,
+        SwingLeap,
+        RopeClimb,
     }
 }

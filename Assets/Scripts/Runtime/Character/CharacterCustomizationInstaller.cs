@@ -6,7 +6,8 @@ using UnityEngine;
 namespace CircusGame.Character
 {
     /// <summary>
-    /// Adds character customization (<see cref="CharacterAppearanceNetwork"/> and the <see cref="WardrobeMenu"/>) to
+    /// Adds character customization (<see cref="CharacterAppearanceNetwork"/>, the AD3 <see cref="SicknessDirector"/>
+    /// and the <see cref="WardrobeMenu"/>) to
     /// any scene that has a <see cref="GameBootstrap"/>, right after the scene loads.
     /// It installs itself instead of being added in <see cref="GameBootstrap"/> so it doesn't conflict with the
     /// other milestone work that edits that file at the same time; it can move into the bootstrap later.
@@ -35,7 +36,9 @@ namespace CircusGame.Character
             }
 
             var host = new GameObject("Character Customization");
-            host.AddComponent<CharacterAppearanceNetwork>().Initialize(networkManager);
+            var appearance = host.AddComponent<CharacterAppearanceNetwork>();
+            appearance.Initialize(networkManager);
+            host.AddComponent<SicknessDirector>().Initialize(networkManager, appearance);
             host.AddComponent<WardrobeMenu>();
         }
     }

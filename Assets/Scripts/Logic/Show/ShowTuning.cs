@@ -40,6 +40,12 @@ namespace CircusGame.Show
         /// <summary>Lower bounds of 2, 3, 4 and 5 stars.</summary>
         public float[] StarThresholds = { 20f, 40f, 67f, 85f };
 
+        /// <summary>
+        /// A performer standing at least this high on a built structure that sways counts as danger (SB-9), which
+        /// pays <see cref="DangerPerSecond"/> like standing on Stefan's swaying ladder.
+        /// </summary>
+        public float StageDangerHeightMeters = 3f;
+
         public int AudienceSize = 27;
         public float TicketPriceLei = 8f;
 
@@ -56,6 +62,10 @@ namespace CircusGame.Show
                 case TrickType.Landing: return 10f;
                 case TrickType.SmokeRing: return 12f;
                 case TrickType.Bow: return 3f;
+                case TrickType.TrampolineBounce: return 6f;
+                case TrickType.RingDive: return 14f;
+                case TrickType.SwingLeap: return 12f;
+                case TrickType.RopeClimb: return 7f;
                 default: return 0f;
             }
         }

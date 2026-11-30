@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using CircusGame.Character;
 using CircusGame.Player;
 using Unity.Netcode;
 using UnityEngine;
@@ -1168,6 +1169,8 @@ namespace CircusGame.Show
                 ReactionRpc(CrowdReaction.Cough);
             }
 
+            SicknessDirector.ReportShowMishap(sender.OwnerClientId, fail);
+
             ApplyFail(fail, $"{sender.DisplayName} {ShowTexts.FailVerb(fail)}");
         }
 
@@ -1181,6 +1184,9 @@ namespace CircusGame.Show
 
             direction = direction.sqrMagnitude > 0.001f ? direction.normalized : Vector3.forward;
             SmokeRingRpc(origin, direction);
+
+            // Every smoke ring is a cigarette's worth of smoke for the AD3 sickness rules (SY-1), in the act or not.
+            SicknessDirector.ReportSmoked(sender.OwnerClientId, SicknessDirector.ShowPackQuality);
 
             if (m_Phase.Value != ShowPhase.Act)
             {
@@ -1273,6 +1279,7 @@ namespace CircusGame.Show
             }
 
             target.HitRpc(kind);
+            SicknessDirector.ReportShowMishap(target.OwnerClientId, FailType.HitByProp);
             ReactionRpc(kind == ThrowableKind.Tomato ? CrowdReaction.Splat : CrowdReaction.Clonk);
 
             var what = kind == ThrowableKind.Tomato ? "en tomat" : "en tom ølflaske";
