@@ -27,6 +27,7 @@ namespace CircusGame.Stage
 
         NetworkManager m_NetworkManager;
         SessionService m_Session;
+        SessionState m_LastSessionState = SessionState.Offline;
         ConnectionMenu m_Menu;
 
         void Awake()
@@ -104,10 +105,15 @@ namespace CircusGame.Stage
 
         void OnSessionChanged()
         {
-            if (m_Session.State == SessionState.Offline)
+            // Only on the step back to the menu: Changed also fires for player list updates while already offline
+            // or in a game, and moving the camera then would rip it off the local player.
+            var state = m_Session.State;
+            if (state == SessionState.Offline && m_LastSessionState != SessionState.Offline)
             {
                 PlaceOverviewCamera();
             }
+
+            m_LastSessionState = state;
         }
 
         // Same setup as GameBootstrap.CreateNetworkManager. Kept as a copy for now because GameBootstrap is being
