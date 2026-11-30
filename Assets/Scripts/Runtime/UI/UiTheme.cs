@@ -41,7 +41,11 @@ namespace CircusGame.UI
         static GUIStyle s_Hint;
         static GUIStyle s_Center;
         static Texture2D s_SoftDot;
+        static Texture2D s_KeyChip;
+        static GUIStyle s_KeyStyle;
+        static GUIStyle s_KeyActionStyle;
         static AudioSource s_Audio;
+        static readonly string[] k_HintSeparator = { " · " };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -51,6 +55,8 @@ namespace CircusGame.UI
             s_Skin = null;
             s_Logo = s_Title = s_Heading = s_Body = s_Small = s_Hint = s_Center = null;
             s_SoftDot = null;
+            s_KeyChip = null;
+            s_KeyStyle = s_KeyActionStyle = null;
             s_Audio = null;
         }
 
@@ -136,6 +142,128 @@ namespace CircusGame.UI
             GUI.DrawTexture(rect, Texture2D.whiteTexture);
             GUI.color = new Color(color.r, color.g, color.b, color.a * previous.a);
             GUI.DrawTexture(new Rect(rect.x, rect.y, rect.width * Mathf.Clamp01(fill), rect.height), Texture2D.whiteTexture);
+            GUI.color = previous;
+        }
+
+        /// <summary>
+        /// Draws a control line like "E: brug · Q: posér" as key chips (yellow key, light action text), centred and
+        /// wrapped onto more rows when too wide. The rows end at <paramref name="bottom"/>. Returns the height used.
+        /// Parts without "key: " are drawn as plain text. Call after <see cref="Apply"/>.
+        /// </summary>
+        public static float KeyHints(float centerX, float bottom, float maxWidth, string hints)
+        {
+            if (string.IsNullOrEmpty(hints))
+            {
+                return 0f;
+            }
+
+            s_KeyChip ??= RoundedTexture(PrintYellow, Ink, 1, 4);
+            s_KeyStyle ??= new GUIStyle(MakeStyle(HeadingFont, 13, Ink, TextAnchor.MiddleCenter, false)) { padding = new RectOffset(0, 0, 0, 1) };
+            s_KeyActionStyle ??= MakeStyle(BodyFont, 13, Paper, TextAnchor.MiddleLeft, false);
+
+            const float rowHeight = 24f;
+            const float chipPadding = 10f;
+            const float gap = 16f;
+            var parts = hints.Split(k_HintSeparator, System.StringSplitOptions.RemoveEmptyEntries);
+            var keys = new string[parts.Length];
+            var actions = new string[parts.Length];
+            var widths = new float[parts.Length];
+            for (var i = 0; i < parts.Length; i++)
+            {
+                var part = parts[i].Trim();
+                var colon = part.IndexOf(": ", System.StringComparison.Ordinal);
+                if (colon > 0 && colon <= 22)
+                {
+                    keys[i] = part.Substring(0, colon);
+                    actions[i] = part.Substring(colon + 2);
+                }
+                else
+                {
+                    actions[i] = part;
+                }
+
+                var keyWidth = keys[i] != null ? s_KeyStyle.CalcSize(new GUIContent(keys[i])).x + chipPadding + 5f : 0f;
+                widths[i] = keyWidth + s_KeyActionStyle.CalcSize(new GUIContent(actions[i])).x;
+            }
+
+            // Greedy rows.
+            var rowStarts = new System.Collections.Generic.List<int> { 0 };
+            var rowWidths = new System.Collections.Generic.List<float> { 0f };
+            for (var i = 0; i < parts.Length; i++)
+            {
+                var row = rowWidths.Count - 1;
+                var add = (rowWidths[row] > 0f ? gap : 0f) + widths[i];
+                if (rowWidths[row] > 0f && rowWidths[row] + add > maxWidth)
+                {
+                    rowStarts.Add(i);
+                    rowWidths.Add(widths[i]);
+                }
+                else
+                {
+                    rowWidths[row] += add;
+                }
+            }
+
+            var total = rowStarts.Count * rowHeight;
+            var previous = GUI.color;
+            for (var row = 0; row < rowStarts.Count; row++)
+            {
+                var end = row + 1 < rowStarts.Count ? rowStarts[row + 1] : parts.Length;
+                var x = centerX - rowWidths[row] * 0.5f;
+                var y = bottom - total + row * rowHeight;
+                for (var i = rowStarts[row]; i < end; i++)
+                {
+                    if (keys[i] != null)
+                    {
+                        var keyWidth = s_KeyStyle.CalcSize(new GUIContent(keys[i])).x + chipPadding;
+                        var chip = new Rect(x, y + 2f, keyWidth, rowHeight - 4f);
+                        GUI.color = new Color(0f, 0f, 0f, 0.5f * previous.a);
+                        GUI.DrawTexture(new Rect(chip.x + 1f, chip.y + 2f, chip.width, chip.height), s_KeyChip);
+                        GUI.color = previous;
+                        GUI.DrawTexture(chip, s_KeyChip);
+                        GUI.Label(chip, keys[i], s_KeyStyle);
+                        x += keyWidth + 5f;
+                    }
+
+                    var actionWidth = s_KeyActionStyle.CalcSize(new GUIContent(actions[i])).x;
+                    Shadowed(new Rect(x, y, actionWidth + 4f, rowHeight), actions[i], s_KeyActionStyle, 1f);
+                    x += actionWidth + gap;
+                }
+            }
+
+            GUI.color = previous;
+            return total;
+        }
+
+        /// <summary>Draws a row of five rating stars (filled up to <paramref name="filled"/>), centred.</summary>
+        public static void Stars(float centerX, float y, int filled, float size)
+        {
+            var star = Assets != null ? Assets.Star : null;
+            var outline = Assets != null ? Assets.StarOutline : null;
+            var previous = GUI.color;
+            const int count = 5;
+            var gap = size * 0.25f;
+            var x = centerX - (count * size + (count - 1) * gap) * 0.5f;
+            for (var i = 0; i < count; i++)
+            {
+                var rect = new Rect(x + i * (size + gap), y, size, size);
+                var on = i < filled;
+                var texture = on ? star : outline;
+                if (texture != null)
+                {
+                    GUI.color = on ? new Color(PrintYellow.r, PrintYellow.g, PrintYellow.b, previous.a)
+                        : new Color(Paper.r, Paper.g, Paper.b, 0.45f * previous.a);
+                    GUI.DrawTexture(rect, texture, ScaleMode.ScaleToFit);
+                }
+                else
+                {
+                    // No icon asset: fall back to round dots.
+                    GUI.color = on ? new Color(PrintYellow.r, PrintYellow.g, PrintYellow.b, previous.a)
+                        : new Color(0f, 0f, 0f, 0.5f * previous.a);
+                    GUI.DrawTexture(rect, SoftDot);
+                }
+            }
+
             GUI.color = previous;
         }
 
