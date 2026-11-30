@@ -1,3 +1,4 @@
+using CircusGame.Economy;
 using CircusGame.Networking;
 using CircusGame.UI;
 using CircusGame.World;
@@ -45,6 +46,9 @@ namespace CircusGame.Bootstrap
 
             m_Menu = gameObject.AddComponent<ConnectionMenu>();
             m_Menu.Initialize(m_Session, m_DefaultPort);
+
+            gameObject.AddComponent<SharedWalletNetwork>().Initialize(m_NetworkManager);
+            gameObject.AddComponent<WalletHud>();
         }
 
         void Start()
