@@ -18,6 +18,7 @@ namespace CircusGame.Night
     {
         const string k_StateMessage = "CircusGame.Night.FactoryState";
         const string k_InteractMessage = "CircusGame.Night.FactoryInteract";
+        const string k_RollMessage = "CircusGame.Night.FactoryRoll";
         const int k_ItemSize = sizeof(byte) * 4;
 
         NetworkManager m_NetworkManager;
@@ -25,6 +26,7 @@ namespace CircusGame.Night
         bool m_IsAuthority;
         bool m_StateHandlerRegistered;
         bool m_InteractHandlerRegistered;
+        bool m_RollHandlerRegistered;
 
         /// <summary>The back room sync in the running scene.</summary>
         public static BackRoomNetwork Current { get; private set; }
@@ -116,6 +118,34 @@ namespace CircusGame.Night
             }
         }
 
+        /// <summary>
+        /// Sends the result of the local rolling minigame to the host, which uses up the paper and blend and makes the
+        /// cigarette. On the host it happens at once.
+        /// </summary>
+        public void SubmitRoll(float amount, float tempo, RollFailure failure)
+        {
+            if (m_NetworkManager == null || !m_NetworkManager.IsListening || failure == RollFailure.Cancelled)
+            {
+                return;
+            }
+
+            if (m_IsAuthority)
+            {
+                HandleRoll(m_NetworkManager.LocalClientId, amount, tempo, failure);
+                return;
+            }
+
+            var writer = new FastBufferWriter(sizeof(float) * 2 + sizeof(byte), Allocator.Temp);
+            using (writer)
+            {
+                writer.WriteValueSafe(amount);
+                writer.WriteValueSafe(tempo);
+                writer.WriteValueSafe((byte)failure);
+                m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_RollMessage, NetworkManager.ServerClientId,
+                    writer, NetworkDelivery.ReliableSequenced);
+            }
+        }
+
         void OnServerStarted()
         {
             // A new session starts with a fresh back room and Stefan's starting stock. Saving comes later.
@@ -129,6 +159,12 @@ namespace CircusGame.Night
             {
                 messaging.RegisterNamedMessageHandler(k_InteractMessage, ReceiveInteract);
                 m_InteractHandlerRegistered = true;
+            }
+
+            if (messaging != null && !m_RollHandlerRegistered)
+            {
+                messaging.RegisterNamedMessageHandler(k_RollMessage, ReceiveRoll);
+                m_RollHandlerRegistered = true;
             }
 
             FactoryChanged?.Invoke();
@@ -191,6 +227,32 @@ namespace CircusGame.Night
             HandleInteract(senderClientId, target);
         }
 
+        void ReceiveRoll(ulong senderClientId, FastBufferReader reader)
+        {
+            if (!m_IsAuthority)
+            {
+                return;
+            }
+
+            reader.ReadValueSafe(out float amount);
+            reader.ReadValueSafe(out float tempo);
+            reader.ReadValueSafe(out byte failure);
+            if (float.IsNaN(amount) || float.IsNaN(tempo) || failure > (byte)RollFailure.Cancelled)
+            {
+                return;
+            }
+
+            HandleRoll(senderClientId, Mathf.Clamp01(amount), Mathf.Clamp01(tempo), (RollFailure)failure);
+        }
+
+        void HandleRoll(ulong clientId, float amount, float tempo, RollFailure failure)
+        {
+            if (m_Factory != null && IsCloseEnough(clientId, FactoryTarget.RollingTable))
+            {
+                m_Factory.SubmitRoll(clientId, amount, tempo, failure);
+            }
+        }
+
         void HandleInteract(ulong clientId, FactoryTarget target)
         {
             if (m_Factory == null || !IsCloseEnough(clientId, target))
@@ -243,7 +305,7 @@ namespace CircusGame.Night
         void SendState(ulong clientId)
         {
             var factory = m_Factory;
-            var size = sizeof(int) * 2 + sizeof(byte) * 2
+            var size = sizeof(int) * 5 + sizeof(byte) * 6 + k_ItemSize * 2
                 + factory.Workbench.Count * k_ItemSize
                 + factory.Hands.Count * (sizeof(ulong) + k_ItemSize);
 
@@ -265,6 +327,19 @@ namespace CircusGame.Night
                     writer.WriteValueSafe(pair.Key);
                     WriteItem(ref writer, pair.Value);
                 }
+
+                var bowl = factory.Bowl;
+                WriteItem(ref writer, bowl.Tobacco);
+                writer.WriteValueSafe((byte)bowl.Additive);
+                writer.WriteValueSafe((byte)bowl.Scoops);
+
+                WriteItem(ref writer, factory.RollingBlend);
+                var holder = factory.PackHolder;
+                writer.WriteValueSafe((byte)holder.Count);
+                writer.WriteValueSafe((byte)holder.Additive);
+                writer.WriteValueSafe(holder.QualitySum);
+                writer.WriteValueSafe(factory.CigarettesRolled);
+                writer.WriteValueSafe(factory.CigarettesFellApart);
 
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer,
                     NetworkDelivery.ReliableFragmentedSequenced);
@@ -297,8 +372,20 @@ namespace CircusGame.Night
                 hands.Add(new KeyValuePair<ulong, NightItem>(clientId, ReadItem(ref reader)));
             }
 
+            var bowlTobacco = ReadItem(ref reader);
+            reader.ReadValueSafe(out byte bowlAdditive);
+            reader.ReadValueSafe(out byte bowlScoops);
+
+            var rollingBlend = ReadItem(ref reader);
+            reader.ReadValueSafe(out byte packCount);
+            reader.ReadValueSafe(out byte packAdditive);
+            reader.ReadValueSafe(out int packQualitySum);
+            reader.ReadValueSafe(out int rolled);
+            reader.ReadValueSafe(out int fellApart);
+
             m_Factory ??= new BackRoomFactory(0, 0);
-            m_Factory.LoadState(tobacco, papers, workbench, hands);
+            m_Factory.LoadRolling(rollingBlend, packCount, (Additive)packAdditive, packQualitySum, rolled, fellApart);
+            m_Factory.LoadState(tobacco, papers, workbench, hands, bowlTobacco, (Additive)bowlAdditive, bowlScoops);
             FactoryChanged?.Invoke();
         }
 
@@ -337,6 +424,12 @@ namespace CircusGame.Night
             {
                 m_StateHandlerRegistered = false;
                 messaging?.UnregisterNamedMessageHandler(k_StateMessage);
+            }
+
+            if (m_RollHandlerRegistered)
+            {
+                m_RollHandlerRegistered = false;
+                messaging?.UnregisterNamedMessageHandler(k_RollMessage);
             }
 
             if (m_InteractHandlerRegistered)

@@ -97,6 +97,12 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   the balance to clients as a named message, and clients have no way to change it. Game systems on
   the host change money through `SharedWalletNetwork.Current.Wallet`. The rules are in
   `SharedWallet` (EditMode tests); the placeholder `WalletHud` shows the balance bottom-right.
+- The phone shop (#83, `CircusGame.Economy`): `PhoneShopNetwork` takes buy requests from any
+  player as named messages; the server alone runs `PhoneShop.TryBuy` (clean money only), records
+  the crew's items in `CrewItems` and sends them to all clients. Items are in `ShopCatalog`
+  (EditMode tests). `PhoneMenu` (Tab) is the placeholder IMGUI phone. Both are added by
+  `PhoneShopInstaller` after the scene loads, not by `GameBootstrap`. Other systems read what the
+  crew owns with `PhoneShopNetwork.Current.Items`. Details: `docs/phone-shop.md`.
 - `Truck.prefab` = `NetworkObject` (`DontDestroyWithOwner` on) + `OwnerNetworkTransform` + `TruckController`
   (`Assets/Scripts/Runtime/Vehicles/`). `TruckSpawner` (added by `GameBootstrap`) registers it and spawns one
   truck on the server when a session starts. Hold E by the cab to drive or by the bed to ride (1 driver + 3 on

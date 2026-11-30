@@ -45,6 +45,7 @@ flowchart TD
 
     B3 --> N1["Bland, rul, sælg, hvidvask"]:::demo
     B3 --> W82["Fælles pung: sorte og rene penge, styret af værten"]:::demo
+    B3 --> W83["Telefonbutik: egen telefon, kun rene penge"]:::demo
     B3 --> Q28["Q28/Q37 Salg fra lastbil ved drop-offs"]:::demo
     B3 --> Q38["Q38 Crewet bemander stationer"]:::demo
     B3 --> Q35b["Q35 Træthed, sov og skip natten"]:::demo
@@ -148,7 +149,10 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 |---|---|---|---|
 | K1 | Bland, rul, sælg og hvidvask i baglokalet. | Besluttet | Demo |
 | #82 | Fælles pung: hele crewet deler én pung med sorte og rene penge (lei). Værten styrer den, så ingen spiller kan snyde. Man starter flad (0 lei), og en ny session starter med en tom pung. | Besluttet | Demo |
-| – | Hvad der skal betales med sorte og hvad med rene penge, om hvidvask koster noget eller har et loft (koden flytter indtil videre lei for lei), og hvad politibjørnen tager af pungen. | Åben | Demo |
+| #83 | Telefonen: alle spillere har deres egen. Butikken på telefonen tager kun rene penge (Simon, 30. nov. 2026). Detaljer: `docs/phone-shop.md`. | Besluttet | Demo |
+| #83 | Telefonen åbnes med Tab (Select på controller), og det man køber, ejes af hele crewet. Shoppen starter med de 6 varer fra M4-3. | Besluttet | Demo |
+| #83 | Flere sjove varer til shoppen senere (sømseng, menneskekanon, tomatparaply, honning til politibjørnen m.fl.): forslag i `docs/phone-shop.md`. | Venter | Senere |
+| – | Hvad der betales med sorte og rene penge, og hvidvaskens loft og gebyr: besvaret i M4-1, M4-2 og M4-10. Hvad politibjørnen tager af pungen er M3-5. | Besluttet | Demo |
 | Q28 · Q37 | Salg fra lastbilen ved drop-off points i byen. Erstatter morgensalget. | Besluttet | Demo |
 | Q38 | Crewet bemander stationerne. Rigtig artist på rigtig plads. | Besluttet | Demo |
 | Q35 | Nattevagter gør crewet træt. Man kan sove og skippe natten. | Besluttet | Demo |

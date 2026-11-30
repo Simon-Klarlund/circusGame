@@ -12,5 +12,16 @@ namespace CircusGame.Night
 
         /// <summary>Let go of what you carry: dried tobacco back on the shelf, anything else onto the workbench.</summary>
         Drop,
+
+        PutTobaccoInBowl,
+        ScoopAdditive,
+        TakeBlend,
+        PutBlendOnRollingTable,
+        TakeBlendFromRollingTable,
+
+        /// <summary>Starts the rolling minigame on this machine. Changes nothing on the host by itself.</summary>
+        StartRolling,
+        PutCigaretteInHolder,
+        TakePack,
     }
 }

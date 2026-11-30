@@ -68,6 +68,13 @@ namespace CircusGame.Night
 
         void Update()
         {
+            var minigame = RollingMinigame.Current;
+            if (minigame != null && minigame.IsActive)
+            {
+                LookedAt = FactoryTarget.None;
+                return;
+            }
+
             LookedAt = FindTarget();
 
             if (m_Drop.WasPressedThisFrame() && FirstPersonPlayer.Local != null && Cursor.lockState == CursorLockMode.Locked)
@@ -86,10 +93,24 @@ namespace CircusGame.Night
             }
 
             var network = BackRoomNetwork.Current;
-            if (network != null && network.Factory != null)
+            var factory = network != null ? network.Factory : null;
+            if (factory == null)
             {
-                network.RequestInteract(LookedAt);
+                return;
             }
+
+            // Rolling is a minigame on this machine; only its result goes to the host.
+            if (factory.Plan(network.LocalClientId, LookedAt) == FactoryAction.StartRolling)
+            {
+                if (minigame != null)
+                {
+                    minigame.Begin(factory.RollingBlend.Quality);
+                }
+
+                return;
+            }
+
+            network.RequestInteract(LookedAt);
         }
 
         static FactoryTarget FindTarget()
