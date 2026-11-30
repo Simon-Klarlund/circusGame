@@ -130,6 +130,14 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `TruckController.Levels`; the shop calls `TruckController.TryLevelUp()`. Level 2 grows the crate (12/16),
   raises top speed by 25 % and repaints the truck. Every machine reads `TruckController.Level` and
   `CanLeaveBraila` (Q36).
+- Truck, smoking and night factory sounds (#101, LY-1–LY-8, `Assets/Scripts/Runtime/Audio/`, namespace
+  `CircusGame.Audio`): all made in code (`SoundSynth` helpers, clips in `TruckSounds`, `SmokingSounds`,
+  `FactorySounds`; no audio files). `SoundEffectsInstaller` adds them after the scene loads. `TruckAudio` goes on the truck
+  on every machine and only reads its position and `SeatOf`, so it needs no sync; the engine and skid levels come from
+  the engine-free `EngineSoundModel` (`Logic/Audio`, with every number in `AudioTuning`). The horn (V) is the only synced
+  sound: a named message through `TruckAudioDirector`, checked on the host. `SmokingAudio` watches
+  `ShowParticipant.InhaleProgress` and `ShowDirector.SmokeRingBlown`; `FactoryAudio` diffs the factory state on
+  `BackRoomNetwork.FactoryChanged`. The settings volume (UI-5) is `AudioListener.volume`, so new sources need no code for it.
 
 ## Design decisions
 
