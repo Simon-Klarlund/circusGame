@@ -1,6 +1,6 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. M3-1–M3-10 er åbne.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
@@ -84,6 +84,8 @@ flowchart TD
     B7 --> M26["M2-6 Ansigtsmaling og omklædning venter"]:::later
     B7 --> M27["M2-7 Hjælpetekst slået til"]:::demo
     B7 --> M28["M2-8 Dommere drikker øl, kaster tomater og flasker"]:::demo
+    B7 --> M3S["M3 spec: første nat (docs/milestone-3.md)"]:::demo
+    B7 --> M3Q["M3-1 til M3-10 åbne"]:::o
 
     classDef d fill:#dcefe2,stroke:#2f7a4a,color:#1f1c1a
     classDef o fill:#f6dedb,stroke:#a8322a,color:#1f1c1a
@@ -179,7 +181,8 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 
 ### 07 Milepæle
 
-Detaljer og begrundelser: `docs/milestone-1.md` og `docs/milestone-2.md` (afsnit 11).
+Detaljer og begrundelser: `docs/milestone-1.md`, `docs/milestone-2.md` (afsnit 11) og
+`docs/milestone-3.md` (afsnit 11).
 
 | Ref | Beslutning | Status | Hvornår |
 |---|---|---|---|
@@ -194,6 +197,17 @@ Detaljer og begrundelser: `docs/milestone-1.md` og `docs/milestone-2.md` (afsnit
 | M2-8 | Dommerne kan kaste tomater og tomme ølflasker mod scenen. Slapstick, ingen skade. | Besluttet | Demo |
 | M2-8+ | Dommerne kan drikke øl. En drukket øl giver en tom flaske at kaste. | Besluttet | Demo |
 | – | Tal i milepæl 2 (point, sekunder, antal tomater osv.) er gæt og tunes efter playtest. | Åben | Demo |
+| M3 | Spec for milepæl 3 (Første nat) er skrevet: ét stationsloop (dyrk, tør, bland, rul, pak), crew på stationer, ryg din blanding, salg fra lastbilen og politibjørnen i grå klodser. Dag/nat-cyklussen (#7) bygges af den anden dev, og milepæl 3 kobler sig kun på dens hændelser. Se `docs/milestone-3.md`. | Besluttet | Demo |
+| M3-1 | Grå udgave af crew på stationer (#33), rygning (#40) og politibjørnen (#52) i milepæl 3? Anbefaling: ja. | Åben | Demo |
+| M3-2 | Crew i den grå nat: Stefan, musen og den blinde mand? Anbefaling: ja. | Åben | Demo |
+| M3-3 | Korte timere, så dyrk og tør kan nås på én nat? Anbefaling: ja. | Åben | Demo |
+| M3-4 | Tre tilsætninger: kirsebær (ro), chili (fart), troldmandsstøv (højt hop)? Anbefaling: ja. | Åben | Demo |
+| M3-5 | Politibjørnen ser kun spillere til fods med varer; fanget = mist det, man bærer, 20 % sorte penge, celle resten af natten? Anbefaling: ja. | Åben | Demo |
+| M3-6 | Leverandørkasse til frø, papir og tilsætninger for sorte penge? Anbefaling: ja. | Åben | Demo |
+| M3-7 | Rulning er minispil for spillere, crew ruller automatisk? Anbefaling: ja. | Åben | Demo |
+| M3-8 | Kobl på dag/nat-cyklussens hændelser (nat starter, nat slutter, spring til morgen)? Anbefaling: ja. | Åben | Demo |
+| M3-9 | Simpel bil-fysik, én fører og op til 3 på ladet? Anbefaling: ja. | Åben | Demo |
+| M3-10 | Natten bygges som prefabs i `Greybox.unity` for at undgå konflikter med milepæl 2? Anbefaling: ja. | Åben | Demo |
 | Milepæle | Rækkefølgen følger GitHub-milepælene: M1 Skelet over LAN, M2 Første succesfulde show med Stefan Lazar, M3 Første nat, M4 Koblingen, M5 Braila-demoen, M6 Efter demoen. Stage-editoren (Q41) kommer efter M2. | Besluttet | – |
 
 ## Afstemning med repoet
