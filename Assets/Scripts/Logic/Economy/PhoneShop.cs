@@ -57,7 +57,15 @@ namespace CircusGame.Economy
         }
 
         /// <summary>Says whether the crew could buy the item right now, without buying it.</summary>
-        public PurchaseResult Check(string itemId, WalletBalance balance, CrewItems items)
+        public PurchaseResult Check(string itemId, WalletBalance balance, CrewItems items) =>
+            Check(itemId, balance, items, true);
+
+        /// <summary>
+        /// Like <see cref="Check(string, WalletBalance, CrewItems)"/>, but with <paramref name="includeEffects"/> false
+        /// the item effects' <c>canApply</c> predicates are skipped. A client does that, because they read state that
+        /// only exists on the server (the truck's crate and level); the server still asks them when it buys.
+        /// </summary>
+        public PurchaseResult Check(string itemId, WalletBalance balance, CrewItems items, bool includeEffects)
         {
             if (!m_Catalog.TryGet(itemId, out var item))
             {
@@ -69,7 +77,7 @@ namespace CircusGame.Economy
                 return PurchaseResult.LimitReached;
             }
 
-            if (m_Effects.TryGetValue(item.Id, out var effect) && !effect.CanApply())
+            if (includeEffects && m_Effects.TryGetValue(item.Id, out var effect) && !effect.CanApply())
             {
                 return PurchaseResult.LimitReached;
             }
@@ -102,10 +110,24 @@ namespace CircusGame.Economy
                 return PurchaseResult.NotEnoughCleanMoney;
             }
 
-            if (m_Effects.TryGetValue(item.Id, out var effect) && !effect.Apply())
+            if (m_Effects.TryGetValue(item.Id, out var effect))
             {
-                wallet.AddClean(item.Price);
-                return PurchaseResult.LimitReached;
+                bool applied;
+                try
+                {
+                    applied = effect.Apply();
+                }
+                catch
+                {
+                    wallet.AddClean(item.Price);
+                    throw;
+                }
+
+                if (!applied)
+                {
+                    wallet.AddClean(item.Price);
+                    return PurchaseResult.LimitReached;
+                }
             }
 
             items.Add(item.Id);

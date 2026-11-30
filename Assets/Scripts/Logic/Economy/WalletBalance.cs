@@ -30,7 +30,8 @@ namespace CircusGame.Economy
         /// <summary>Clean money (rene penge).</summary>
         public long Clean { get; }
 
-        public long Total => Dirty + Clean;
+        /// <summary>Dirty plus clean; stops at <see cref="long.MaxValue"/> instead of wrapping around.</summary>
+        public long Total => Dirty > long.MaxValue - Clean ? long.MaxValue : Dirty + Clean;
 
         public static WalletBalance Empty => default;
 
