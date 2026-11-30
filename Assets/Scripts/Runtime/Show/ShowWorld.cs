@@ -28,6 +28,7 @@ namespace CircusGame.Show
 
             gameObject.AddComponent<LadderView>().Initialize(baseMaterial);
             gameObject.AddComponent<StefanView>().Initialize(baseMaterial);
+            gameObject.AddComponent<CigarettePackView>().Initialize(baseMaterial);
             m_Crowd = gameObject.AddComponent<AudienceCrowd>();
             m_Crowd.Initialize(baseMaterial);
             m_Audio = gameObject.AddComponent<ShowAudio>();
