@@ -1,0 +1,109 @@
+using System;
+using CircusGame.Character;
+using NUnit.Framework;
+
+namespace CircusGame.Tests
+{
+    public class CharacterAppearanceTests
+    {
+        [Test]
+        public void DefaultHasEverySliderInTheMiddle()
+        {
+            var appearance = CharacterAppearance.Default;
+            for (var i = 0; i < CharacterAppearance.SliderCount; i++)
+            {
+                Assert.AreEqual(0.5f, appearance.Get((AppearanceSlider)i), 0.01f);
+            }
+
+            Assert.AreEqual(HairStyle.Short, appearance.Hair);
+            Assert.AreEqual(FacialHair.None, appearance.Beard);
+        }
+
+        [Test]
+        public void ChangingOneSliderLeavesTheOthers()
+        {
+            var appearance = CharacterAppearance.Default.With(AppearanceSlider.NoseSize, 1f);
+
+            Assert.AreEqual(1f, appearance.Get(AppearanceSlider.NoseSize), 0.001f);
+            Assert.AreEqual(0.5f, appearance.Get(AppearanceSlider.Weight), 0.01f);
+            Assert.AreEqual(0.5f, appearance.Get(AppearanceSlider.EarSize), 0.01f);
+        }
+
+        [Test]
+        public void SlidersAreClamped()
+        {
+            var appearance = CharacterAppearance.Default.With(AppearanceSlider.Weight, 3f).With(AppearanceSlider.EarSize, -1f);
+
+            Assert.AreEqual(1f, appearance.Get(AppearanceSlider.Weight), 0.001f);
+            Assert.AreEqual(0f, appearance.Get(AppearanceSlider.EarSize), 0.001f);
+        }
+
+        [Test]
+        public void ChoicesOutOfRangeAreClamped()
+        {
+            var appearance = CharacterAppearance.Default.With(AppearanceChoice.HairStyle, 99).With(AppearanceChoice.SkinTone, -4);
+
+            Assert.AreEqual(HairStyle.Long, appearance.Hair);
+            Assert.AreEqual(0, appearance.GetChoice(AppearanceChoice.SkinTone));
+        }
+
+        [Test]
+        public void PackedRoundTripKeepsTheLook()
+        {
+            var appearance = CharacterAppearance.Default
+                .With(AppearanceSlider.BrowAngle, 0.9f)
+                .With(AppearanceChoice.FacialHair, (int)FacialHair.Beard);
+
+            var copy = CharacterAppearance.FromPacked(appearance.PackedSliders, appearance.PackedChoices);
+
+            Assert.AreEqual(appearance, copy);
+        }
+
+        [Test]
+        public void PackedDataFromABadClientIsClamped()
+        {
+            var appearance = CharacterAppearance.FromPacked(ulong.MaxValue, uint.MaxValue);
+
+            for (var i = 0; i < CharacterAppearance.ChoiceCount; i++)
+            {
+                var choice = (AppearanceChoice)i;
+                Assert.Less(appearance.GetChoice(choice), CharacterAppearance.OptionCount(choice));
+            }
+        }
+
+        [Test]
+        public void SerializeRoundTrip()
+        {
+            var appearance = CharacterAppearance.Random(new Random(42));
+
+            Assert.IsTrue(CharacterAppearance.TryDeserialize(appearance.Serialize(), out var copy));
+            Assert.AreEqual(appearance, copy);
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("garbage")]
+        [TestCase("2:0000000000000000:00000000")]
+        [TestCase("1:XYZ0000000000000:00000000")]
+        public void DeserializeRejectsBadTextAndGivesTheDefault(string text)
+        {
+            Assert.IsFalse(CharacterAppearance.TryDeserialize(text, out var appearance));
+            Assert.AreEqual(CharacterAppearance.Default, appearance);
+        }
+
+        [Test]
+        public void RandomStaysInRange()
+        {
+            var random = new Random(7);
+            for (var n = 0; n < 50; n++)
+            {
+                var appearance = CharacterAppearance.Random(random);
+                for (var i = 0; i < CharacterAppearance.ChoiceCount; i++)
+                {
+                    var choice = (AppearanceChoice)i;
+                    Assert.Less(appearance.GetChoice(choice), CharacterAppearance.OptionCount(choice));
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,402 @@
+using System;
+using System.Collections.Generic;
+using CircusGame.Player;
+using Unity.Collections;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace CircusGame.Character
+{
+    /// <summary>
+    /// Shares every player's look. Each player picks their own <see cref="CharacterAppearance"/> in the wardrobe and
+    /// sends it to the host; the host keeps one look per client, adds the <see cref="SicknessState"/> that only it
+    /// decides, and sends both to everyone (also to players who join later). Puts a <see cref="CharacterAvatar"/>
+    /// on each spawned player and keeps it up to date.
+    /// Uses named messages instead of a NetworkObject, like the day/night cycle, so the player prefab is unchanged.
+    /// The local look is saved in PlayerPrefs, so you keep your face between sessions.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class CharacterAppearanceNetwork : MonoBehaviour
+    {
+        const string k_SubmitMessage = "CircusGame.Character.Submit";
+        const string k_LookMessage = "CircusGame.Character.Look";
+        const string k_TestSicknessMessage = "CircusGame.Character.TestSickness";
+        const string k_PrefsKey = "CircusGame.Character.Appearance";
+        const float k_SendInterval = 0.15f;
+
+        readonly Dictionary<ulong, CharacterAppearance> m_Appearances = new Dictionary<ulong, CharacterAppearance>();
+        readonly Dictionary<ulong, SicknessState> m_Sickness = new Dictionary<ulong, SicknessState>();
+
+        NetworkManager m_NetworkManager;
+        bool m_ServerHandlersRegistered;
+        bool m_ClientHandlerRegistered;
+        bool m_SubmitPending;
+        float m_NextSendTime;
+        bool m_TestPending;
+        SicknessState m_TestSickness;
+
+        /// <summary>The component in the running scene, for the wardrobe and for game systems.</summary>
+        public static CharacterAppearanceNetwork Current { get; private set; }
+
+        /// <summary>
+        /// While true, any player can try sickness effects on themselves from the wardrobe (the host still applies
+        /// them). For grey-box testing only; turn it off before the demo, when the AD3 triggers exist.
+        /// </summary>
+        public static bool AllowSicknessTesting { get; set; } = true;
+
+        /// <summary>The look the local player picked in the wardrobe.</summary>
+        public CharacterAppearance LocalAppearance { get; private set; } = CharacterAppearance.Default;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            Current = null;
+            AllowSicknessTesting = true;
+        }
+
+        void Awake()
+        {
+            Current = this;
+            if (CharacterAppearance.TryDeserialize(PlayerPrefs.GetString(k_PrefsKey, string.Empty), out var saved))
+            {
+                LocalAppearance = saved;
+            }
+        }
+
+        /// <summary>Hooks into the session's network manager. Call once, right after adding the component.</summary>
+        public void Initialize(NetworkManager networkManager)
+        {
+            if (m_NetworkManager != null)
+            {
+                return;
+            }
+
+            m_NetworkManager = networkManager != null ? networkManager : throw new ArgumentNullException(nameof(networkManager));
+            m_NetworkManager.OnServerStarted += OnServerStarted;
+            m_NetworkManager.OnClientStarted += OnClientStarted;
+            m_NetworkManager.OnClientConnectedCallback += OnClientConnected;
+            m_NetworkManager.OnClientDisconnectCallback += OnClientDisconnected;
+            m_NetworkManager.OnServerStopped += OnStopped;
+            m_NetworkManager.OnClientStopped += OnStopped;
+        }
+
+        void OnDestroy()
+        {
+            if (m_NetworkManager != null)
+            {
+                m_NetworkManager.OnServerStarted -= OnServerStarted;
+                m_NetworkManager.OnClientStarted -= OnClientStarted;
+                m_NetworkManager.OnClientConnectedCallback -= OnClientConnected;
+                m_NetworkManager.OnClientDisconnectCallback -= OnClientDisconnected;
+                m_NetworkManager.OnServerStopped -= OnStopped;
+                m_NetworkManager.OnClientStopped -= OnStopped;
+                UnregisterHandlers();
+            }
+
+            if (Current == this)
+            {
+                Current = null;
+            }
+        }
+
+        /// <summary>
+        /// Changes the local player's look: shown at once on this machine and sent to everyone shortly after.
+        /// </summary>
+        public void SetLocalAppearance(CharacterAppearance appearance, bool save)
+        {
+            if (save)
+            {
+                PlayerPrefs.SetString(k_PrefsKey, appearance.Serialize());
+                PlayerPrefs.Save();
+            }
+
+            if (appearance == LocalAppearance)
+            {
+                return;
+            }
+
+            LocalAppearance = appearance;
+            m_SubmitPending = true;
+        }
+
+        /// <summary>A player's sickness as this machine knows it. Healthy when unknown.</summary>
+        public SicknessState GetSickness(ulong clientId)
+        {
+            return m_Sickness.TryGetValue(clientId, out var sickness) ? sickness : SicknessState.Healthy;
+        }
+
+        /// <summary>
+        /// Server only: sets how sick a player looks and tells everyone. This is the hook for the AD3 rules
+        /// (smoking a bad batch, too many cigarettes) once they are designed.
+        /// </summary>
+        public void SetSickness(ulong clientId, SicknessState sickness)
+        {
+            if (m_NetworkManager == null || !m_NetworkManager.IsServer)
+            {
+                Debug.LogWarning("Only the host can change how sick a player is.");
+                return;
+            }
+
+            m_Sickness[clientId] = sickness;
+            BroadcastLook(clientId);
+        }
+
+        /// <summary>
+        /// Wardrobe test panel: asks the host to make the local player sick. Ignored unless
+        /// <see cref="AllowSicknessTesting"/> is on.
+        /// </summary>
+        public void RequestTestSickness(SicknessState sickness)
+        {
+            if (!AllowSicknessTesting || m_NetworkManager == null || !m_NetworkManager.IsListening)
+            {
+                return;
+            }
+
+            m_TestSickness = sickness;
+            m_TestPending = true;
+        }
+
+        void Update()
+        {
+            if (m_NetworkManager == null || !m_NetworkManager.IsListening)
+            {
+                return;
+            }
+
+            if ((m_SubmitPending || m_TestPending) && Time.unscaledTime >= m_NextSendTime)
+            {
+                m_NextSendTime = Time.unscaledTime + k_SendInterval;
+                if (m_SubmitPending)
+                {
+                    m_SubmitPending = false;
+                    SubmitLocalAppearance();
+                }
+
+                if (m_TestPending)
+                {
+                    m_TestPending = false;
+                    SubmitTestSickness();
+                }
+            }
+
+            var localId = m_NetworkManager.LocalClientId;
+            foreach (var player in FirstPersonPlayer.Players)
+            {
+                if (player == null || !player.IsSpawned)
+                {
+                    continue;
+                }
+
+                if (!player.TryGetComponent<CharacterAvatar>(out var avatar))
+                {
+                    avatar = player.gameObject.AddComponent<CharacterAvatar>();
+                }
+
+                var owner = player.OwnerClientId;
+
+                // Your own look shows at once, without waiting for the host to echo it back.
+                var appearance = owner == localId ? LocalAppearance
+                    : m_Appearances.TryGetValue(owner, out var known) ? known : CharacterAppearance.Default;
+                avatar.Show(appearance, GetSickness(owner));
+            }
+        }
+
+        void OnServerStarted()
+        {
+            m_Appearances.Clear();
+            m_Sickness.Clear();
+            m_Appearances[NetworkManager.ServerClientId] = LocalAppearance;
+            RegisterServerHandlers();
+        }
+
+        void OnClientStarted()
+        {
+            if (m_NetworkManager.IsServer)
+            {
+                return;
+            }
+
+            m_Appearances.Clear();
+            m_Sickness.Clear();
+            RegisterClientHandler();
+        }
+
+        void OnClientConnected(ulong clientId)
+        {
+            if (m_NetworkManager.IsServer)
+            {
+                // Tell the newcomer how everyone already looks.
+                if (clientId != NetworkManager.ServerClientId)
+                {
+                    foreach (var owner in m_Appearances.Keys)
+                    {
+                        SendLook(clientId, owner);
+                    }
+                }
+            }
+            else if (clientId == m_NetworkManager.LocalClientId)
+            {
+                m_SubmitPending = true;
+            }
+        }
+
+        void OnClientDisconnected(ulong clientId)
+        {
+            if (m_NetworkManager.IsServer)
+            {
+                m_Appearances.Remove(clientId);
+                m_Sickness.Remove(clientId);
+            }
+        }
+
+        void OnStopped(bool wasHost)
+        {
+            UnregisterHandlers();
+            m_Appearances.Clear();
+            m_Sickness.Clear();
+            m_SubmitPending = false;
+            m_TestPending = false;
+        }
+
+        void SubmitLocalAppearance()
+        {
+            if (m_NetworkManager.IsServer)
+            {
+                m_Appearances[NetworkManager.ServerClientId] = LocalAppearance;
+                BroadcastLook(NetworkManager.ServerClientId);
+                return;
+            }
+
+            var writer = new FastBufferWriter(sizeof(ulong) + sizeof(uint), Allocator.Temp);
+            using (writer)
+            {
+                writer.WriteValueSafe(LocalAppearance.PackedSliders);
+                writer.WriteValueSafe(LocalAppearance.PackedChoices);
+                m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_SubmitMessage, NetworkManager.ServerClientId, writer, NetworkDelivery.ReliableSequenced);
+            }
+        }
+
+        void SubmitTestSickness()
+        {
+            if (m_NetworkManager.IsServer)
+            {
+                SetSickness(NetworkManager.ServerClientId, m_TestSickness);
+                return;
+            }
+
+            var writer = new FastBufferWriter(sizeof(ulong), Allocator.Temp);
+            using (writer)
+            {
+                writer.WriteValueSafe(m_TestSickness.Packed);
+                m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_TestSicknessMessage, NetworkManager.ServerClientId, writer, NetworkDelivery.ReliableSequenced);
+            }
+        }
+
+        void ReceiveSubmit(ulong senderClientId, FastBufferReader reader)
+        {
+            if (!m_NetworkManager.IsServer)
+            {
+                return;
+            }
+
+            reader.ReadValueSafe(out ulong sliders);
+            reader.ReadValueSafe(out uint choices);
+            m_Appearances[senderClientId] = CharacterAppearance.FromPacked(sliders, choices);
+            BroadcastLook(senderClientId);
+        }
+
+        void ReceiveTestSickness(ulong senderClientId, FastBufferReader reader)
+        {
+            if (!m_NetworkManager.IsServer || !AllowSicknessTesting)
+            {
+                return;
+            }
+
+            reader.ReadValueSafe(out ulong packed);
+            SetSickness(senderClientId, SicknessState.FromPacked(packed));
+        }
+
+        void ReceiveLook(ulong senderClientId, FastBufferReader reader)
+        {
+            // Only the host's word counts.
+            if (senderClientId != NetworkManager.ServerClientId || m_NetworkManager.IsServer)
+            {
+                return;
+            }
+
+            reader.ReadValueSafe(out ulong owner);
+            reader.ReadValueSafe(out ulong sliders);
+            reader.ReadValueSafe(out uint choices);
+            reader.ReadValueSafe(out ulong sickness);
+            m_Appearances[owner] = CharacterAppearance.FromPacked(sliders, choices);
+            m_Sickness[owner] = SicknessState.FromPacked(sickness);
+        }
+
+        void BroadcastLook(ulong owner)
+        {
+            foreach (var clientId in m_NetworkManager.ConnectedClientsIds)
+            {
+                if (clientId != NetworkManager.ServerClientId)
+                {
+                    SendLook(clientId, owner);
+                }
+            }
+        }
+
+        void SendLook(ulong targetClientId, ulong owner)
+        {
+            var appearance = m_Appearances.TryGetValue(owner, out var known) ? known : CharacterAppearance.Default;
+            var sickness = GetSickness(owner);
+
+            var writer = new FastBufferWriter(sizeof(ulong) * 3 + sizeof(uint), Allocator.Temp);
+            using (writer)
+            {
+                writer.WriteValueSafe(owner);
+                writer.WriteValueSafe(appearance.PackedSliders);
+                writer.WriteValueSafe(appearance.PackedChoices);
+                writer.WriteValueSafe(sickness.Packed);
+                m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_LookMessage, targetClientId, writer, NetworkDelivery.ReliableSequenced);
+            }
+        }
+
+        void RegisterServerHandlers()
+        {
+            if (m_ServerHandlersRegistered || m_NetworkManager.CustomMessagingManager == null)
+            {
+                return;
+            }
+
+            m_NetworkManager.CustomMessagingManager.RegisterNamedMessageHandler(k_SubmitMessage, ReceiveSubmit);
+            m_NetworkManager.CustomMessagingManager.RegisterNamedMessageHandler(k_TestSicknessMessage, ReceiveTestSickness);
+            m_ServerHandlersRegistered = true;
+        }
+
+        void RegisterClientHandler()
+        {
+            if (m_ClientHandlerRegistered || m_NetworkManager.CustomMessagingManager == null)
+            {
+                return;
+            }
+
+            m_NetworkManager.CustomMessagingManager.RegisterNamedMessageHandler(k_LookMessage, ReceiveLook);
+            m_ClientHandlerRegistered = true;
+        }
+
+        void UnregisterHandlers()
+        {
+            var messaging = m_NetworkManager != null ? m_NetworkManager.CustomMessagingManager : null;
+            if (m_ServerHandlersRegistered)
+            {
+                m_ServerHandlersRegistered = false;
+                messaging?.UnregisterNamedMessageHandler(k_SubmitMessage);
+                messaging?.UnregisterNamedMessageHandler(k_TestSicknessMessage);
+            }
+
+            if (m_ClientHandlerRegistered)
+            {
+                m_ClientHandlerRegistered = false;
+                messaging?.UnregisterNamedMessageHandler(k_LookMessage);
+            }
+        }
+    }
+}

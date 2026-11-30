@@ -85,6 +85,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   each player can sleep (`SetAsleep`, Z or the button in the placeholder `DayNightHud`); when
   every connected player sleeps, the server jumps to the next morning. Other systems can listen to
   `DayNightCycle.Current.PhaseChanged`.
+- Character customization (`Assets/Scripts/Runtime/Character/`, namespace `CircusGame.Character`):
+  `CharacterAppearance` (8 sliders + 4 choices, packed) and `SicknessState` (AD3 effects, 4 bits each) are
+  plain data; `CharacterLook.Resolve` combines them into numbers for the grey-box `CharacterRig` (data and Resolve are EditMode
+  tested). `CharacterAppearanceNetwork` syncs looks with named messages (owner sends its look, the host relays
+  it and alone sets sickness via `SetSickness`) and adds a `CharacterAvatar` to every spawned player, which hides
+  the milestone 1 capsule. `WardrobeMenu` (O key) is the placeholder IMGUI wardrobe. Both are added by
+  `CharacterCustomizationInstaller` after the scene loads, not by `GameBootstrap`, to avoid merge conflicts.
 
 ## Design decisions
 
