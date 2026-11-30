@@ -46,6 +46,7 @@ flowchart TD
     B3 --> Q28["Q28/Q37 Salg fra lastbil ved drop-offs"]:::demo
     B3 --> Q38["Q38 Crewet bemander stationer"]:::demo
     B3 --> Q35b["Q35 Træthed, sov og skip natten"]:::demo
+    B3 --> Q35s["Q35 Alle skal sove for at skippe (gæt)"]:::o
     B3 --> Q33["Q33 Troldmandsstøv-effekter"]:::demo
     B3 --> K6b["K6 Cigaretter, måske cigarer, ingen snus/stoffer"]:::d
     B3 --> O3["Flere effekter og navne"]:::o
@@ -137,6 +138,7 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | Q28 · Q37 | Salg fra lastbilen ved drop-off points i byen. Erstatter morgensalget. | Besluttet | Demo |
 | Q38 | Crewet bemander stationerne. Rigtig artist på rigtig plads. | Besluttet | Demo |
 | Q35 | Nattevagter gør crewet træt. Man kan sove og skippe natten. | Besluttet | Demo |
+| Q35-sov | I co-op springes natten først over, når alle tilsluttede spillere sover (Z). Solo: med det samme. Claudes gæt i #7, ikke bekræftet. | Åben | Demo |
 | Q33 | Troldmandsstøv (arbejdsnavn): hop højt, smeltende ansigt, bliv til bjørn, paranoia. | Besluttet | Demo |
 | K6 | Primært cigaretter, måske cigarer. Ingen snus, ingen stoffer. | Besluttet | – |
 | – | Flere effekter og bedre navne på blandinger. | Åben | Senere |
