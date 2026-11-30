@@ -214,6 +214,7 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | UI-2 | Loadingscreen i plakatstil med en brændende cigaret som fremskridtslinje og et tip, når man hoster, joiner eller skifter scene. Den vises mindst ca. 1 sekund og indtil ens spiller er spawnet, og kan annulleres, mens man forbinder. Lange teleports (fx ind i prep room) og respawn efter fald får en kort fade fra sort. | Besluttet (polish) | Demo |
 | UI-3 | Pungen blinker grønt eller rødt med beløbet, når de fælles penge ændrer sig, og der kommer en lyd ved indtægt. | Besluttet (polish) | Demo |
 | UI-4 | Når man tager noget op (vare i baglokalet, cigaretterne eller stigen i showet), kommer der en kort lyd og en lille tekst under sigtekornet, fx "Du har: Tørret tobak". Når man slipper, kommer en anden lyd. Rullebordet giver lyd for godt og dårligt resultat, og sweet spot vises som et grønt felt. | Besluttet (polish) | Demo |
+| UI-5 | Indstillinger for lydstyrke, musefølsomhed (0,2x til 3x) og fuld skærm. De ligger i hovedmenuen (knappen Indstillinger) og i panelet øverst til venstre, når man trykker Esc i spillet. De gemmes på maskinen (PlayerPrefs) og deles ikke med de andre spillere. | Besluttet (polish) | Demo |
 | Milepæl 1 | Skelet med 2 spillere over LAN/direkte IP og grå klodser. Netcode for GameObjects installeres her. 4 spillere kommer senere. | Besluttet | Demo |
 
 ### 07 Milepæle

@@ -227,7 +227,8 @@ namespace CircusGame.Player
 
             if (Cursor.lockState == CursorLockMode.Locked)
             {
-                Look(m_Input.ReadLookDegrees(m_MouseDegreesPerPixel, m_StickDegreesPerSecond, deltaTime));
+                var sensitivity = CircusGame.UI.GameSettings.Sensitivity;
+                Look(m_Input.ReadLookDegrees(m_MouseDegreesPerPixel * sensitivity, m_StickDegreesPerSecond * sensitivity, deltaTime));
             }
             else
             {

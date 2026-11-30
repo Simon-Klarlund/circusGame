@@ -21,6 +21,8 @@ namespace CircusGame.UI
         string m_InputError;
         string m_LocalAddresses;
         GUIStyle m_MessageStyle;
+        bool m_ShowSettings;
+        bool m_WasCursorFree;
 
         public void Initialize(SessionService session, ushort port)
         {
@@ -128,8 +130,17 @@ namespace CircusGame.UI
             }
 
             GUILayout.FlexibleSpace();
-            GUILayout.BeginHorizontal();
             GUILayout.Label($"Din IP: {m_LocalAddresses}", UiTheme.Small);
+            GUILayout.BeginHorizontal();
+            if (UiTheme.Button(m_ShowSettings ? "Skjul indstillinger" : "Indstillinger"))
+            {
+                m_ShowSettings = !m_ShowSettings;
+                if (!m_ShowSettings)
+                {
+                    GameSettings.Save();
+                }
+            }
+
             if (!Application.isEditor && UiTheme.Button("Afslut", GUILayout.Width(80f)))
             {
                 Application.Quit();
@@ -137,6 +148,23 @@ namespace CircusGame.UI
 
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
+
+            if (m_ShowSettings)
+            {
+                const float settingsWidth = 260f;
+                var settingsArea = new Rect(area.xMax + 12f, area.y, settingsWidth, 190f);
+                if (settingsArea.xMax > screenWidth - 8f)
+                {
+                    // Narrow window: put it under the menu instead.
+                    settingsArea = new Rect(area.x, Mathf.Min(area.yMax + 8f, screenHeight - 198f), width, 190f);
+                }
+
+                UiTheme.Panel(settingsArea);
+                GUILayout.BeginArea(new Rect(settingsArea.x + 14f, settingsArea.y + 10f, settingsArea.width - 28f, settingsArea.height - 20f));
+                GUILayout.Label("Indstillinger", UiTheme.Heading);
+                GameSettings.DrawControls();
+                GUILayout.EndArea();
+            }
         }
 
         void DrawHud()
@@ -150,7 +178,21 @@ namespace CircusGame.UI
             // Playtest: the in-game panel was big and cluttered. It is now two short lines; the leave button only
             // shows while the mouse is free (Esc), when the player actually can click it.
             var cursorFree = Cursor.lockState != CursorLockMode.Locked;
-            var area = new Rect(12f, 12f, 330f, cursorFree ? 100f : 58f);
+            if (WardrobeMenu.AnyOpen)
+            {
+                // The wardrobe fills the left side; the session panel would sit on top of it.
+                return;
+            }
+
+            // When the mouse is free this panel holds the settings, so it must draw over the show's status box.
+            GUI.depth = cursorFree ? -10 : 0;
+            if (m_WasCursorFree && !cursorFree)
+            {
+                GameSettings.Save();
+            }
+
+            m_WasCursorFree = cursorFree;
+            var area = new Rect(12f, 12f, 330f, cursorFree ? 270f : 58f);
             UiTheme.Panel(area);
             GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 7f, area.width - 24f, area.height - 14f));
 
@@ -165,6 +207,12 @@ namespace CircusGame.UI
                 var you = local != null ? $" · Du er {local.DisplayName}" : string.Empty;
                 GUILayout.Label($"<b>{role}</b> · {FirstPersonPlayer.Players.Count}/{m_Session.MaxPlayers} spillere{you}", UiTheme.Body);
                 GUILayout.Label(cursorFree ? m_Session.StatusMessage : "Esc: frigør musen (og vis menuen)", UiTheme.Hint);
+            }
+
+            if (cursorFree && m_Session.State != SessionState.Connecting)
+            {
+                GUILayout.Space(6f);
+                GameSettings.DrawControls();
             }
 
             if (cursorFree || m_Session.State == SessionState.Connecting)
