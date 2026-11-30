@@ -7,6 +7,11 @@ on:
     branches: [main, staging, dev]
   workflow_dispatch:
 
+# checks: write lets the test runner post the "Unity test results" check.
+permissions:
+  contents: read
+  checks: write
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true

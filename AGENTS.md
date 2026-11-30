@@ -114,10 +114,15 @@ Checkout pulls LFS files, which counts against the GitHub LFS bandwidth quota.
 The Unity jobs need these repository secrets (Settings → Secrets and variables → Actions).
 Never write their values anywhere in the repo.
 
-- `UNITY_LICENSE`: the full contents of a Unity Personal `.ulf` license file
-  (see GameCI's "activation" guide for how to get one).
 - `UNITY_EMAIL`: the Unity account email.
 - `UNITY_PASSWORD`: the Unity account password.
+
+This is a Unity Personal license: GameCI activates it on the runner from the email and
+password alone ("Licensing method: personal" in the job log), so no `UNITY_LICENSE` or
+`.ulf` file is needed. A Pro license would use `UNITY_SERIAL` instead.
+
+The workflow grants `GITHUB_TOKEN` `checks: write` so the test runner can post its
+"Unity test results" check.
 
 Without them `Unity tests` and `Build Windows` fail, and pull requests can't merge.
 `Repo hygiene` needs no secrets.
