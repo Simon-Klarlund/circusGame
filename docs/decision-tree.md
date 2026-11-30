@@ -67,8 +67,8 @@ flowchart TD
     B6 --> K12["K12 Low-poly, bløde kanter, varmt lys"]:::d
     B6 --> K13["K13 Realistisk rygning, komiske følger"]:::d
     B6 --> T1["Unity + Netcode for GameObjects, direkte IP"]:::d
-    B6 --> T2["Unity-version: 6.3 LTS eller 6.6?"]:::o
-    B6 --> M1["Milepæl 1: skelet over LAN, grå klodser"]:::demo
+    B6 --> T2["Unity 6.6 (6000.6.11f1), som repoet kører"]:::d
+    B6 --> M1["Milepæl 1: 2 spillere over LAN, grå klodser, Netcode installeres"]:::demo
 
     classDef d fill:#dcefe2,stroke:#2f7a4a,color:#1f1c1a
     classDef o fill:#f6dedb,stroke:#a8322a,color:#1f1c1a
@@ -156,21 +156,17 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | K12 | Grubby charm i low-poly med bløde kanter og varmt lys. Aldrig 8- eller 16-bit. | Besluttet | – |
 | K13 | Realistisk rygning med komiske konsekvenser. | Besluttet | – |
 | Teknik | Unity med Netcode for GameObjects, direkte IP nu, Steam senere. | Besluttet | – |
-| Teknik | Unity-version: scope-siden siger 6.3 LTS, repoet kører 6000.6.11f1 (6.6). Se afstemning nedenfor. | Åben | – |
-| Milepæl 1 | Skelet over LAN med grå klodser (2 eller 4 spillere, se nedenfor). | Besluttet | Demo |
+| Teknik | Unity 6.6 (6000.6.11f1), som repoet og CI kører. Ikke 6.3 LTS. | Besluttet | – |
+| Milepæl 1 | Skelet med 2 spillere over LAN/direkte IP og grå klodser. Netcode for GameObjects installeres her. 4 spillere kommer senere. | Besluttet | Demo |
 
 ## Afstemning med repoet
 
-Repoet og scope-siden er ikke helt enige endnu. Disse punkter skal Peter og Simown afgøre:
+Afgjort af Peter 30. nov. 2026:
 
-1. **Unity-version.** Scope-siden og handover siger Unity 6.3 LTS. Repoet er sat op med
-   Unity 6000.6.11f1 (6.6, ikke LTS), og CI er låst til den version. README siger "Unity 6 LTS".
-   Enten bliver vi på 6.6 og retter scope-siden og README, eller også nedgraderer vi repoet og
-   CI til 6.3 LTS, før der laves gameplay.
-2. **Netcode for GameObjects** er besluttet, men pakken er ikke i `Packages/manifest.json` endnu.
-   Den kommer på med milepæl 1.
-3. **Milepæl 1.** Beslutningstræet siger 2 spillere over LAN, handoveren siger 4 spillere.
-   Spillet er til 1–4 spillere (README og AGENTS.md).
-4. **Render pipeline.** Repoet bruger URP. Den gamle prototype (ikke fundament) brugte Built-in.
-   URP passer fint til varmt lys og bløde low-poly-flader, så der er ingen konflikt, bare noteret.
-5. Der er **intet gameplay** i repoet endnu. Det er stadig Unitys URP-skabelon plus CI.
+1. **Unity-version:** Vi bliver på Unity 6.6 (6000.6.11f1), som repoet og CI kører. Scope-siden og handoveren skal rettes fra 6.3 LTS.
+2. **Netcode for GameObjects** installeres som en del af milepæl 1.
+3. **Milepæl 1** er for 2 spillere først. Spillet er stadig til 1–4 spillere.
+
+Noter:
+
+- **Render pipeline:** Repoet bruger URP. Den gamle prototype brugte Built-in, men den er ikke fundamentet. URP passer til varmt lys og bløde low-poly-flader.
