@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CircusGame.Intro;
 using CircusGame.Player;
 using UnityEngine;
 
@@ -73,6 +74,7 @@ namespace CircusGame.Night
                     continue;
                 }
 
+                var definition = CrewDefinition.All[i];
                 var crew = factory != null && i < factory.Crew.Count ? factory.Crew[i] : null;
                 var leader = crew != null && crew.IsFollowing ? FindPlayer(crew.Following) : null;
                 IgnoreCollisionsWith(i, leader);
@@ -89,11 +91,29 @@ namespace CircusGame.Night
                     body.SetPositionAndRotation(spot + Vector3.up * k_CapsuleScale.y,
                         Quaternion.Euler(0f, 180f, 0f) * Slump(crew));
                 }
+                else if (definition.Id == CrewId.Stefan && IntroSpot(out var introSpot, out var introYaw))
+                {
+                    // Temporary intro position (near her truck, later in the back room); no second Stefan (IN-2).
+                    body.SetPositionAndRotation(introSpot + Vector3.up * k_CapsuleScale.y, Quaternion.Euler(0f, introYaw, 0f));
+                }
                 else
                 {
                     body.SetPositionAndRotation(BunkSpot(i), Quaternion.Euler(0f, 90f, 0f));
                 }
             }
+        }
+
+        static bool IntroSpot(out Vector3 position, out float yaw)
+        {
+            var intro = IntroNetwork.Current;
+            if (intro != null)
+            {
+                return intro.TryGetStefanSpot(out position, out yaw);
+            }
+
+            position = default;
+            yaw = 0f;
+            return false;
         }
 
         /// <summary>

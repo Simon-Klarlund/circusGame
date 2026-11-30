@@ -1,6 +1,6 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet. SC-1–SC-5 er Claudes valg, da blandinger fra natten kom på scenen (#40, #42). LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet. SC-1–SC-5 er Claudes valg, da blandinger fra natten kom på scenen (#40, #42). LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. ØK-1–ØK-6 (priser og balance, #84) er Claudes valg 30. nov. 2026 under Simons natlige fuldmagt; tallene er gæt. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
@@ -48,6 +48,7 @@ flowchart TD
     B3 --> N1["Bland, rul, sælg, hvidvask"]:::demo
     B3 --> W82["Fælles pung: sorte og rene penge, styret af værten"]:::demo
     B3 --> W83["Telefonbutik: egen telefon, kun rene penge"]:::demo
+    B3 --> OK1["ØK-1–ØK-6 Priser og balance i Braila: klar til at rejse ca. dag 6"]:::demo
     B3 --> Q28["Q28/Q37 Salg fra lastbil ved drop-offs"]:::demo
     B3 --> Q38["Q38 Crewet bemander stationer"]:::demo
     B3 --> Q35b["Q35 Træthed, sov og skip natten"]:::demo
@@ -125,6 +126,14 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | K11 | Gæld til en tobaksbaron. Afdrag i hver by, sidste betaling i Aarhus. | Besluttet | – |
 | K9 | Steam som mål, ingen deadline. | Besluttet | – |
 | Q35 | Hele spillet 20–30 timer. Braila-kapitlet cirka 4 timer. | Besluttet | Demo |
+| IN-1 | Introen er et grå kasse-forløb for en ny session (dag 1): find Stefans lastbil, tal med hende (E, én linje ad gangen), hun melder sig ind i holdet, vej til teltet/prep-rummet, og første nat viser hun bagrummets stationer. Værten bestemmer; klienter ser kun det aktuelle trin, så sene spillere bare ser, hvor holdet er. Se `Assets/Scripts/Logic/Intro/`. | Claudes valg (kan rettes) | Demo |
+| IN-2 | Stefan har ingen ny figur: introen låner crew-kapslen (`CrewView`) og giver hende en midlertidig plads 4–5 m fra lastbilen, senere midt i bagrummet under rundvisningen. Bagefter går hun tilbage til sin køje. | Claudes valg (kan rettes) | Demo |
+| IN-3 | Stefans replikker (grove, lidt sjove): hvem hun er, tobaksbaronens gæld (rate i hver by, sidste i Aarhus), at showet giver ry og natten giver penge. Teksten står i `IntroDialogue` og kan rettes frit. | Claudes valg (kan rettes) | Demo |
+| IN-4 | Dialogen er fælles: den, der trykker E inden for 3,5 m af Stefan, fører alle videre. Værten tjekker afstanden og har 0,35 s pause mellem tryk. "Stefan er med i holdet" vises i 4 s. | Claudes valg (kan rettes) | Demo |
+| IN-5 | Vejen til teltet er en markør (rude + meter) ved prep-rummets dør. Når en spiller kommer inden for 4 m, venter introen på natten. Kommer natten før teltet er fundet, starter rundvisningen alligevel. | Claudes valg (kan rettes) | Demo |
+| IN-6 | Rundvisningen første nat går i fast rækkefølge: bagrum, tobakshylde, blandebord, rullebord, pakkeholder. Trinnet går videre, når en spiller står inden for 3,2 m af stationen (ikke med E, så det ikke støder ind i fabrikkens E). Sidste replik står i 7 s. | Claudes valg (kan rettes) | Demo |
+| IN-7 | Spring over: værten trykker F10, eller starter med `-skipintro`. Klienter kan ikke springe over. Dag 2 afslutter en uafsluttet intro. | Claudes valg (kan rettes) | Demo |
+| IN-8 | Introen starter altid i en ny session; der er ingen gemte spil endnu. Alle tal står i `IntroTuning`. | Claudes valg (kan rettes) | Demo |
 | – | Hvordan finalen i Aarhus slutter. | Åben | Senere |
 | – | Simowns bekræftelse af alle beslutninger. | Venter | – |
 
@@ -166,6 +175,13 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | #83 | Telefonen åbnes med Tab (Select på controller), og det man køber, ejes af hele crewet. Shoppen starter med de 6 varer fra M4-3. | Besluttet | Demo |
 | #83 | Flere sjove varer til shoppen senere (sømseng, menneskekanon, tomatparaply, honning til politibjørnen m.fl.): forslag i `docs/phone-shop.md`. | Venter | Senere |
 | – | Hvad der betales med sorte og rene penge, og hvidvaskens loft og gebyr: besvaret i M4-1, M4-2 og M4-10. Hvad politibjørnen tager af pungen er M3-5. | Besluttet | Demo |
+| ØK-1 | Tempo i Braila: et crew, der spiller godt (vellykkede shows, gode pakker af den rigtige blanding, alle kunder), har råd til alle opgraderinger i shoppen, lastbil niveau 2 og første afdrag omkring dag 6 (6 × 40 min ≈ 4 timer, Q35). Uden opgraderinger kan de rejse fra dag 4. Detaljer: `docs/economy.md`. (#84) | Besluttet (gæt) | Demo |
+| ØK-2 | Første afdrag til baronen er 800 lei og betales med rene penge, så hvidvasken (K1) også betyder noget for gælden. (#84) | Besluttet (gæt) | Demo |
+| ØK-3 | De nuværende priser beholdes, fordi de rammer ØK-1: shoppen 150/200/60/250 (×2)/300/40 lei, lastbil niveau 2 1.200 lei (LB-1), billetsalg 27 pladser × 8 lei × (0,5 + score/100), kunderne 30/40/35 lei pr. pakke (M3-T5). (#84) | Besluttet (gæt) | Demo |
+| ØK-4 | Hvidvask-loftet (M4-1) begrænser ikke et godt crew: efter et vellykket show kan hele nattens salg vaskes. Loftet mærkes kun efter mislykkede shows. Natten giver 1–2 gange så meget som showets billetsalg (K1). (#84) | Besluttet (gæt) | Demo |
+| ØK-5 | Pengetallene, der ikke hører til ét system (afdraget, hvidvask-loftet, måldagen), står i `BrailaEconomy`, og `EconomyProjection` regner en tur gennem Braila med spillets rigtige regler. Testene fejler, hvis en ændring gør Braila meget hurtigere eller langsommere. (#84) | Besluttet | Demo |
+| ØK-6 | Sjovt at fejle (Søjle): et crew, der kæmper (mislykkede shows, dårlige pakker af forkert blanding, få salg), kan stadig rejse uden opgraderinger, ca. dag 8 og senest dag 10. (#84) | Besluttet (gæt) | Demo |
+| – | Priser for leverandørkassen (M3-6), bjørnens bøde (M3-5), kaution (Q39) og crew-niveauer (#60) sættes, når de bygges, og lægges i `BrailaEconomy` og projektionen. | Åben | Demo |
 | Q28 · Q37 | Salg fra lastbilen ved drop-off points i byen. Erstatter morgensalget. | Besluttet | Demo |
 | Q38 | Crewet bemander stationerne. Rigtig artist på rigtig plads. | Besluttet | Demo |
 | Q35 | Nattevagter gør crewet træt. Man kan sove og skippe natten. | Besluttet | Demo |
@@ -204,6 +220,13 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | Q30 | Alle starter ens og kan customizes med simple sliders. | Besluttet | Demo |
 | Q31 | Evner i et inventory med 12 pladser: common, rare, legendary. | Besluttet | Demo |
 | Q40 | Common fra NPC-snak, rare fra leveringer, legendary fra easter eggs og fængslet. | Besluttet | – |
+| EV-1 | Evne-menuen er et gitter med 12 pladser (4 × 3), man åbner ved at holde X (D-pad op; V er lastbilens horn). Peg på en evne og slip X for at bruge den, eller klik. Musen er fri, mens menuen er åben. Hver spiller har sit eget inventory, og kun værten bestemmer. | Claudes valg (kan rettes) | Demo |
+| EV-2 | Er inventoryet fuldt, når en ny evne kommer, venter den som et tilbud: spilleren klikker en plads for at bytte, eller smider den nye væk. Kun ét tilbud ad gangen; kommer et nyt, mens et venter, går det tabt. | Claudes valg (kan rettes) | Demo |
+| EV-3 | Rarity-regel: en ny evne må kun bytte en evne af samme eller lavere rarity ud, så en legendary aldrig tabes ved en fejl. | Claudes valg (kan rettes) | Demo |
+| EV-4 | Demo-puljen er 9 evner: 4 common (røgring, højt fløjt, jonglering, ekstra langt hop), 3 rare (maveplasker, sleske ord, håndstandstrick) og 2 legendary (røgsky-forsvinding, grande finale). Man kan få den samme evne to gange (egen plads og egen nedkøling), men evner, man ikke har, trækkes først. | Claudes valg (kan rettes) | Demo |
+| EV-5 | Levering giver en rare evne med 12 % chance pr. vellykket salg ved et afleveringspunkt (til sælgeren). NPC-snak, easter egg-huse og fængslet har ingen kilde endnu og har udviklertaster på værten (F5, F6, F7; kun i debug-builds). | Claudes valg (kan rettes) | Demo |
+| EV-6 | Evner har nedkøling efter rarity (30 / 90 / 180 s) og virker i 20–45 s. Bruges samme evne igen, forlænges effekten i stedet for at lægge sig oven på. Alle tal står i `AbilityTuning`. | Claudes valg (kan rettes) | Demo |
+| EV-7 | Evner med effekt på show, hop eller politi læses gennem statiske forespørgsler i `AbilityEffectQuery` (show-bonus, publikums-latter, hop-højde, politibjørn blind), så andre systemer selv kan koble på senere. Kun to ting er koblet: sleske ord hæver salgsprisen, og det høje fløjt vækker sovende crew. | Claudes valg (kan rettes) | Demo |
 | CC-1 | Karakteren kan customizes med 8 sliders (vægt, hovedbredde, næse, øjne, øjenafstand, bryn trist–vred, mund, ører) og 4 valg (hudfarve, hår, hårfarve, skæg). Ikke dybere end det. Alle starter ens (Q30). | Besluttet (grey-box) | Demo |
 | CC-2 | Omklædningen åbnes med O hvor som helst i spillet, og kameraet vender, så man ser sig selv. Den flytter ind i prep room og omklædningsrummet sammen med ansigtsmaling (M2-6). | Besluttet (grey-box) | Demo |
 | CC-3 | Hver spiller vælger selv sit udseende; værten deler det med alle, også dem der joiner senere. Udseendet gemmes lokalt mellem sessioner. Trøjen har spillerens farve, så man kan kende hinanden. | Besluttet (grey-box) | Demo |
@@ -239,6 +262,14 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | UI-5 | Indstillinger for lydstyrke, musefølsomhed (0,2x til 3x) og fuld skærm. De ligger i hovedmenuen (knappen Indstillinger) og i panelet øverst til venstre, når man trykker Esc i spillet. De gemmes på maskinen (PlayerPrefs) og deles ikke med de andre spillere. | Besluttet (polish) | Demo |
 | UI-6 | Show-HUD i plakat-tema: tasterne vises som gule tast-mærker (fx [E] brug) i stedet for én lang sætning, statuspanelet har fase og tid som overskrift, sigtekornet er en lille prik, og slutskærmen er en plakat med stor slutscore, fem stjerner (Kenney-ikoner) og billetsalg i grønt, plus en lyd for succes eller fiasko. Skiltene i manegen bruger Oswald. | Besluttet (polish) | Demo |
 | UI-7 | Telefon, omklædning og rullebord deler musen ordentligt: Esc lukker det åbne panel, musen låses kun igen, når intet andet panel er åbent, og telefon og omklædning kan ikke åbnes, mens man sover eller ruller. | Besluttet (polish) | Demo |
+| LY-1 | Claudes valg (kan rettes): Lyd til lastbil, rygning og natfabrik (#101) laves som kode i stedet for lydfiler, ligesom showets stedfortræder-lyde, så der ingen nye binære filer er. Motorlyden følger fart og gas (højere tone og højere lyd, når den speeder op), og kører, så længe nogen sidder bag rattet, med en start- og en stop-lyd. Tallene står i `AudioTuning` og kan justeres på gehør. | Claudes valg (kan rettes) | Demo |
+| LY-2 | Claudes valg (kan rettes): Håndbremse og hård opbremsning over gangfart giver dækvræl (bremser hårdere end 6 m/s² over 3 m/s). Det måles på lastbilens bevægelse, så alle hører det uden ekstra synk. | Claudes valg (kan rettes) | Demo |
+| LY-3 | Claudes valg (kan rettes): Hornet er tasten V (fri tast), kun for føreren, og afspilles for alle spillere som 3D-lyd fra lastbilen. Værten tjekker, at afsenderen sidder bag rattet. Der er en lille pause på 0,4 sek mellem to dyt. | Claudes valg (kan rettes) | Demo |
+| LY-4 | Claudes valg (kan rettes): Alle nye lyde er 3D (lineær aftagen), så man hører retning og afstand: lastbilen op til 60 m, rygning op til 25 m og fabrikken op til 30 m. Lastbilens dør (førersædet) og lad-bump (bagsædet) høres, når nogen stiger ind eller ud. Lydstyrken fra indstillingerne (UI-5) virker på dem alle uden mere kode. | Claudes valg (kan rettes) | Demo |
+| LY-5 | Claudes valg (kan rettes): Rygning i showet: lighter-klik og knitren, mens man holder røgen inde (kun den, der ryger, hører det), udåndingen for hver røgring høres af alle fra stedet, den blæses, og lader man røgen blive for længe (over 85 % af bjælken), hoster man. | Claudes valg (kan rettes) | Demo |
+| LY-6 | Claudes valg (kan rettes): Hoste fra sygdommen (SY-2) bruger de indspillede hostelyde, hvis der er nogen i `SicknessVfxAssets`, og ellers den hoste, der laves i kode. | Claudes valg (kan rettes) | Demo |
+| LY-7 | Claudes valg (kan rettes): Natfabrikken lyder ved skift i fabrikkens tilstand: ske i blandeskålen (en skefuld eller tobak i skålen), papirraslen når noget rulles, smæk når en pakke bliver fuld eller taget, og dunk på arbejdsbordet, når noget lægges. Alle spillere hører det som 3D fra stationen. | Claudes valg (kan rettes) | Demo |
+| LY-8 | Claudes valg (kan rettes): Kun hornet sendes over nettet. Resten ses ud fra tilstand, alle maskiner allerede har (lastbilens position og sæder, fabrikkens tilstand), så der ikke kommer nye beskeder eller ændringer i `ShowDirector`. | Claudes valg (kan rettes) | Demo |
 | Milepæl 1 | Skelet med 2 spillere over LAN/direkte IP og grå klodser. Netcode for GameObjects installeres her. 4 spillere kommer senere. | Besluttet | Demo |
 
 ### 07 Milepæle
