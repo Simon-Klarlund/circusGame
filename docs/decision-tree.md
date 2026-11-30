@@ -1,6 +1,6 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
@@ -56,6 +56,7 @@ flowchart TD
 
     B4 --> K7["K7 Demo = kun Braila"]:::demo
     B4 --> Q36["Q36 Forlad Braila: lastbil 2, crew 3, 1. afdrag"]:::demo
+    B4 --> LB1["LB-1–LB-4 Lastbil niveau 2: købes i shoppen, større kasse, hurtigere"]:::demo
     B4 --> Q35c["Q35 Dag 20 min, nat 20 min"]:::demo
     B4 --> K14["K14/Q32 Lommetyveri, politibjørn, fængsel"]:::demo
     B4 --> Q39["Q39 Kaution i co-op"]:::demo
@@ -76,6 +77,7 @@ flowchart TD
     B6 --> K13["K13 Realistisk rygning, komiske følger"]:::d
     B6 --> T1["Unity + Netcode for GameObjects, direkte IP"]:::d
     B6 --> T2["Unity 6.6 (6000.6.11f1), som repoet kører"]:::d
+    B6 --> T3["CI: .NET-logiktests på dev, Unity-tests kun mod main"]:::d
     B6 --> AD1["AD1 Art direction: A Braila i støv + plakat-2D fra C"]:::d
     B6 --> AD2["AD2 Egen palet og lys per by"]:::d
     B6 --> AD3["AD3 Komiske sygdomsfølger: grøn, fed, blod fra øjnene, diarré m.fl."]:::d
@@ -167,6 +169,10 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 |---|---|---|---|
 | K7 | Demoen er kun Braila. En ekstra by vurderes senere. | Besluttet | Demo |
 | Q36 | Forlad Braila med lastbil niveau 2, crew niveau 3 og første afdrag. | Besluttet | Demo |
+| LB-1 | Lastbil niveau 2 købes i telefonshoppen for rene penge, ca. 1.200 lei (prisen er et gæt og tunes i #84). Én gang. (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
+| LB-2 | Niveau 2 giver en større gemt kasse (6 → 12 pakker, 10 → 16 med "Større gemt kasse"), ca. 25 % højere topfart (ca. 40 → 50 km/t) og et nyt look: frisk rød maling og højere sider på ladet. "Større gemt kasse" følger med op. (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
+| LB-3 | Niveau 2 kræver kun pengene, ikke crew-niveau eller afdrag. Q36 tjekker de tre krav hver for sig. (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
+| LB-4 | Niveau 2 er det højeste i demoen. Koden kan have flere niveauer efter Braila. (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
 | Q35 | En dag er 20 minutter, en nat 20 minutter. | Besluttet | Demo |
 | K14 · Q32 | Lommetyveri. Fanget af politibjørnen: mist inventory og penge, fængsel natten over. | Besluttet | Demo |
 | Q39 | Vennerne kan betale kaution i co-op. | Besluttet | Demo |
@@ -201,6 +207,7 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | K13 | Realistisk rygning med komiske konsekvenser. | Besluttet | – |
 | Teknik | Unity med Netcode for GameObjects, direkte IP nu, Steam senere. | Besluttet | – |
 | Teknik | Unity 6.6 (6000.6.11f1), som repoet og CI kører. Ikke 6.3 LTS. | Besluttet | – |
+| Teknik | CI (Simon, 30. nov. 2026): motorfri spillogik ligger i `CircusGame.Logic` (`Assets/Scripts/Logic`) og testes med almindelig `dotnet test` uden Unity og licens. Det er testkravet for PR'er ind i `dev`. Unity-tests og Windows-build kører kun for PR'er ind i `main`, pushes til `main` og manuelle kørsler, og de står i kø, så de ikke slås om licensen. Se AGENTS.md. | Besluttet | – |
 | AD1 | Art direction inden for K12: retning A "Braila i støv" (malerisk low-poly) med lån fra C (alt 2D i plakatstil: UI, telefon, plakater, Steam-capsule). B "Gummi og ler" er valgt fra. Se `docs/art-direction.md` og https://claude.ai/artifact/9dYq8TQp9xP8nr8aS1ib8Y. Spillet forbliver grey-box til looperne er sjove; stilen skal være klar til M5. | Besluttet | Demo |
 | AD2 | Hver by får sin egen palet og sit eget lys. | Besluttet | – |
 | AD3 | Rygningen vises realistisk, med synlige, komiske sygdomsfølger som slapstick: skæve ansigter, grøn i hovedet, hosteanfald med røgsky, rystende hænder, rød hævet næse, hæs stemme, tand der falder ud, sved, blod fra øjnene, man bliver mega fed og man skider over det hele. Se `docs/art-direction.md`. | Besluttet | – |
@@ -211,6 +218,7 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | UI-1 | Alle IMGUI-skærme (menu, HUD, telefon, omklædning) bruger ét fælles plakat-tema (`UiTheme`): mørke kort med tobaksgul kant, plakatrøde knapper, Rye til logoet, Alfa Slab One til store overskrifter, Oswald til knapper og IBM Plex Sans til brødtekst, plus Kenneys interface-lyde. Det er stadig IMGUI; rigtig uGUI/UI Toolkit kommer, når UI'et designes. | Besluttet (polish) | Demo |
 | UI-2 | Loadingscreen i plakatstil med en brændende cigaret som fremskridtslinje og et tip, når man hoster, joiner eller skifter scene. Den vises mindst ca. 1 sekund og indtil ens spiller er spawnet, og kan annulleres, mens man forbinder. Lange teleports (fx ind i prep room) og respawn efter fald får en kort fade fra sort. | Besluttet (polish) | Demo |
 | UI-3 | Pungen blinker grønt eller rødt med beløbet, når de fælles penge ændrer sig, og der kommer en lyd ved indtægt. | Besluttet (polish) | Demo |
+| UI-4 | Når man tager noget op (vare i baglokalet, cigaretterne eller stigen i showet), kommer der en kort lyd og en lille tekst under sigtekornet, fx "Du har: Tørret tobak". Når man slipper, kommer en anden lyd. Rullebordet giver lyd for godt og dårligt resultat, og sweet spot vises som et grønt felt. | Besluttet (polish) | Demo |
 | Milepæl 1 | Skelet med 2 spillere over LAN/direkte IP og grå klodser. Netcode for GameObjects installeres her. 4 spillere kommer senere. | Besluttet | Demo |
 
 ### 07 Milepæle
@@ -255,10 +263,16 @@ Detaljer og begrundelser: `docs/milestone-1.md`, `docs/milestone-2.md` (afsnit 1
 | M3-T2 | Bygget (#140): én tilsætning pr. blanding. Sødt punkt: kirsebær 3, chili 2, troldmandsstøv 1 skefuld. Ramt +30 kvalitet, én ved siden +10, to ved siden −10, mere end to over = bad batch (kvalitet 15). Én skål giver 10 portioner = én pakke. Tilsætninger er gratis, indtil leverandørkassen (M3-6) bygges [gæt]. | Besluttet (bygget, tal er gæt) | Demo |
 | M3-T3 | Bygget (#143): cigaretkvalitet = blanding × 0,25 + mængde op til 35 + roligt tempo op til 40. Under 30 falder den fra hinanden, 70+ er topkvalitet. Revet papir koster papiret; for meget tobak koster også portionen. Færdige cigaretter går direkte i pakkeholderen, og 10 af samme blanding giver en pakke med gennemsnittets kvalitet [gæt]. | Besluttet (bygget, tal er gæt) | Demo |
 | M3-T4 | Bygget (#145): fabrikken virker kun om natten (`NightDirector` læser dag/nat-cyklussen, M3-8). Det, man bærer, kan altid smides. F9 på værten i udviklerbuilds holder fabrikken åben om dagen til test. | Besluttet (bygget) | Demo |
+| M3-T5 | Bygget (#32, #49): tre kunder ved drop-off points: den nervøse bager (alt, 2 pakker pr. nat, 30 lei), den gamle dame ved kirken (kirsebær, 2, 40 lei, ×1,5 for kirsebær) og havnearbejderen under broen (chili, 3, 35 lei, ×1,25 for chili). Pris = grundpris × (0,5 + kvalitet/100) × blandingsbonus; forkert blanding = halv pris og en sur replik. Efterspørgslen nulstilles hver ny nat. Man sælger med pakken i hænderne (E); salget går som sorte penge i den fælles pung. Kunderne står i gårdens hjørner, indtil byen (#48) findes [gæt]. | Besluttet (bygget, tal er gæt) | Demo |
+| M3-T6 | Bygget (#33): crew på stationerne i grå. Tre kapsler: Stefan Lazar (12 s pr. job, rul-kvalitet 90), Musen (5 s, 0–40: cirka halvdelen falder fra hinanden) og Den blinde mand (8 s, 65–85); cigaretkvalitet = ¾ crewets hænder + ¼ blandingen. E på en artist: "Kom med" (eller tag dem af en post); E på blandeskålen eller rullebordet med en artist i hælene sætter dem på posten; E igen sender dem til køjerne. Én artist pr. post og én følger pr. spiller. Ved skålen blander crew en bundt fra hylden efter den sidste opskrift, en spiller tog fra skålen (ellers ren tobak), og lægger blandingen på rullebordet, ellers arbejdsbordet. Ved rullebordet ruller de ned i pakkeholderen og lægger en fuld pakke på arbejdsbordet. Crew venter, når de mangler input eller plads, og arbejder kun om natten. De flytter sig ved at "teleportere" i stedet for at gå, og bærejob, plantekasser og tørrestativ kommer senere [gæt]. | Besluttet (bygget, tal er gæt) | Demo |
 | PT-1 | Efter første playtest: G smider det, man bærer i baglokalet. Varer ligger aldrig løst på gulvet: tørret tobak ryger tilbage på hylden, alt andet på arbejdsbordet. Ting på bordet vises nu som klodser. | Besluttet (playtest) | Demo |
 | PT-2 | FPS-tæller øverst på midten, slås til og fra med F3 og er tændt fra start. Viser gennemsnit, værste frame i sidste sekund og antal GC. | Besluttet (playtest) | Demo |
 | PT-3 | Spillet kører videre, når vinduet ikke har fokus (vigtigt for værten), og V-sync er slået til. | Besluttet (playtest) | Demo |
 | PT-4 | Førerhuset tegnes hult indefra (tag, døre, instrumentbræt, rat, åben forrude), og håndbremsen bremser blødere (8 m/s² i stedet for 16). | Besluttet (playtest) | Demo |
+| PT-5 | Efter playtest 2: værten stopper showet med Backspace (F8 virker stadig). FPS-tælleren kan også slås til og fra med tasten til venstre for 1. | Besluttet (playtest) | Demo |
+| PT-6 | Cigaretpakken ses i hånden, og man kan ryge og puste røgringe i hele showet (prep room og entré også). Kun røgringe i selve nummeret giver hype. | Besluttet (playtest) | Demo |
+| PT-7 | Stefan følger stigen, når den svajer, og klatrer hurtigt op (1,5 sek) i stedet for at teleportere op på toppen. At spillerne kan stå oppe på stigen er med vilje (frit nummer på toppen, M2 beat 4). | Besluttet (playtest) | Demo |
+| PT-8 | Resultattavlen viser, hvor hypen kom fra og forsvandt hen: start, tricks, fejl, kedsomhed og andet. | Besluttet (playtest) | Demo |
 | M4 | Spec for milepæl 4 (Koblingen) er skrevet: døgnet hænger sammen over flere dage, hvidvask gennem billetsalget, telefonshoppen, blandinger fra natten på scenen, grå træthed for crewet, grå ry for Braila og lastbilens kapacitet. Ændrer ikke dag/nat-cyklussen. Se `docs/milestone-4.md`. | Besluttet | Demo |
 | M4-1 | Hvidvask-loft = billetsalget × 2 ved succesfuldt show, × 1 ved mislykket; holdet vælger beløbet på dagtavlen. | Besluttet | Demo |
 | M4-2 | Sorte penge er kontanter. De kan bruges til cash-only-køb: mindre ting som gadgets og tobak købt personligt hos lyssky typer (leverandøren). Alt andet kræver rene penge, så de skal hvidvaskes først. | Besluttet | Demo |

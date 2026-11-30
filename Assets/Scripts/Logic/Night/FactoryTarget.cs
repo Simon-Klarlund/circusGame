@@ -30,5 +30,15 @@ namespace CircusGame.Night
 
         /// <summary>Collects cigarettes of one blend into packs of 10 (#30).</summary>
         PackHolder = 9,
+
+        /// <summary>Drop-off points with a customer each, where packs are sold for dirty money (#32, #49).</summary>
+        DropOffBaker = 10,
+        DropOffChurch = 11,
+        DropOffDocks = 12,
+
+        /// <summary>Crew members: E calls them to follow you, then E on a station puts them to work (#33).</summary>
+        CrewStefan = 13,
+        CrewMouse = 14,
+        CrewBlindMan = 15,
     }
 }

@@ -3,6 +3,24 @@ namespace CircusGame.Show
     /// <summary>Danish player-facing names for tricks, fails and phases.</summary>
     public static class ShowTexts
     {
+        /// <summary>
+        /// Danish one-liner for the result board on where the hype came from and went, rounded to whole points,
+        /// for example "start 30 · tricks +22 · fejl -15 (4) · kedsomhed -31 · andet -6".
+        /// </summary>
+        public static string HypeBreakdown(float start, float tricks, float fails, int failCount, float idle, float other)
+        {
+            return $"start {Round(start)} · tricks {Signed(tricks)} · fejl {Signed(fails)} ({failCount}) · " +
+                   $"kedsomhed {Signed(idle)} · andet {Signed(other)}";
+        }
+
+        static int Round(float value) => (int)System.Math.Round(value, System.MidpointRounding.AwayFromZero);
+
+        static string Signed(float value)
+        {
+            var rounded = Round(value);
+            return rounded > 0 ? $"+{rounded}" : rounded.ToString();
+        }
+
         public static string Trick(TrickType trick)
         {
             switch (trick)

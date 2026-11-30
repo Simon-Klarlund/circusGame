@@ -23,5 +23,17 @@ namespace CircusGame.Night
         StartRolling,
         PutCigaretteInHolder,
         TakePack,
+
+        /// <summary>Hand the pack you carry to a drop-off customer for dirty money.</summary>
+        SellPack,
+
+        /// <summary>A crew member starts following you (also takes them off their post).</summary>
+        CallCrew,
+
+        /// <summary>The crew member following you goes back to rest at the bunks.</summary>
+        DismissCrew,
+
+        /// <summary>The crew member following you starts working this station.</summary>
+        AssignCrew,
     }
 }

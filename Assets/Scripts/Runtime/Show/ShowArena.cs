@@ -229,6 +229,11 @@ namespace CircusGame.Show
             }
 
             Label(table, "DOMMERBORD", new Vector3(0f, 1.6f, 0.5f), 0.12f, Quaternion.Euler(0f, 180f, 0f));
+
+            // Playtest 2: the red tomato baskets read as buttons. Name the props, and say when they work.
+            Label(table, "TOMATER (højreklik)", new Vector3(0.5f, 1.32f, -0.1f), 0.035f, Quaternion.Euler(0f, 180f, 0f));
+            Label(table, "ØL (hold R)", new Vector3(-1.0f, 1.32f, -0.2f), 0.035f, Quaternion.Euler(0f, 180f, 0f));
+            Label(table, "virker kun under showet", new Vector3(0f, 1.45f, 0.5f), 0.04f, Quaternion.Euler(0f, 180f, 0f));
         }
 
         static void BuildPrepRoom(GameObject root, GreyboxLevel.Palette palette)
