@@ -1,0 +1,17 @@
+namespace CircusGame.Night
+{
+    /// <summary>
+    /// Something in the back room a player can use with the interact key. Clients send this to the server, which
+    /// decides what happens. Stored as a byte on the network; add new stations at the end.
+    /// </summary>
+    public enum FactoryTarget : byte
+    {
+        None = 0,
+
+        /// <summary>Shelf with the bundles of dried tobacco.</summary>
+        TobaccoShelf = 1,
+
+        /// <summary>Table where anything can be put down and picked up again.</summary>
+        Workbench = 2,
+    }
+}

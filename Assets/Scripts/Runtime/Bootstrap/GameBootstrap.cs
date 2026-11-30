@@ -1,4 +1,5 @@
 using CircusGame.Networking;
+using CircusGame.Night;
 using CircusGame.UI;
 using CircusGame.World;
 using Unity.Netcode;
@@ -45,6 +46,8 @@ namespace CircusGame.Bootstrap
 
             m_Menu = gameObject.AddComponent<ConnectionMenu>();
             m_Menu.Initialize(m_Session, m_DefaultPort);
+
+            NightFactoryInstaller.Install(gameObject, m_NetworkManager, m_GreyboxMaterial);
         }
 
         void Start()
