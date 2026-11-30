@@ -1,3 +1,5 @@
+using CircusGame.DayNight;
+using CircusGame.Economy;
 using CircusGame.Networking;
 using CircusGame.Show;
 using CircusGame.UI;
@@ -47,6 +49,12 @@ namespace CircusGame.Bootstrap
 
             m_Menu = gameObject.AddComponent<ConnectionMenu>();
             m_Menu.Initialize(m_Session, m_DefaultPort);
+
+            gameObject.AddComponent<DayNightCycle>().Initialize(m_NetworkManager);
+            gameObject.AddComponent<DayNightHud>();
+
+            gameObject.AddComponent<SharedWalletNetwork>().Initialize(m_NetworkManager);
+            gameObject.AddComponent<WalletHud>();
         }
 
         void Start()

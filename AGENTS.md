@@ -37,16 +37,15 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 ├── CLAUDE.md            Claude notes: what the game is, code style, how to check work
 ├── .github/             CI workflow (workflows/ci.yml) and scripts/repo-hygiene.sh
 ├── README.md            human setup instructions
-├── docs/                design docs (decision-tree.md = beslutningstræ, mirrors the scope page)
+├── docs/                design docs: decision-tree.md (all design decisions) and milestone-N.md specs
 ├── .gitignore           Unity ignore rules (root-anchored)
 ├── .gitattributes       line endings, Unity YAML merge, Git LFS rules
-├── docs/                design and milestone notes (docs/milestone-1.md)
 ├── Assets/              all game content (committed)
 │   ├── Art/Materials/   Greybox.mat (URP Lit base material for grey-box geometry)
 │   ├── Prefabs/         NetworkPlayer.prefab (the networked first-person player)
 │   ├── Scenes/          Greybox.unity (milestone 1, first in build), SampleScene.unity (template)
 │   ├── Scripts/
-│   │   ├── Runtime/     CircusGame.Runtime assembly: Bootstrap/, Networking/, Player/, World/, UI/
+│   │   ├── Runtime/     CircusGame.Runtime assembly: Bootstrap/, DayNight/, Economy/, Networking/, Player/, World/, UI/
 │   │   └── Tests/EditMode/  CircusGame.Tests.EditMode assembly
 │   ├── Settings/        URP pipeline assets, renderers, volume profiles
 │   ├── TutorialInfo/    template readme assets; safe to delete later
@@ -79,6 +78,25 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   position + yaw) + `FirstPersonPlayer` (CharacterController movement, camera, body). Input
   comes from the project-wide actions in `InputSystem_Actions.inputactions`.
 - Command-line switches for testing: `-host`, `-join <ip[:port]>`, `-port <n>`.
+- `DayNightCycle` (added by `GameBootstrap`, namespace `CircusGame.DayNight`) runs the shared
+  20 min day / 20 min night (Q35). Time of day = Netcode server time + an offset that only the
+  server sets and sends to clients as a named message, so it needs no NetworkObject. The pure
+  math is in `DayNightClock`, the sleep rule in `SleepRoster` (both EditMode tests). At night
+  each player can sleep (`SetAsleep`, Z or the button in the placeholder `DayNightHud`); when
+  every connected player sleeps, the server jumps to the next morning. Other systems can listen to
+  `DayNightCycle.Current.PhaseChanged`.
+- `SharedWalletNetwork` (added by `GameBootstrap`, namespace `CircusGame.Economy`) holds the
+  crew's shared wallet (#82): dirty and clean lei. Only the server has a `SharedWallet`; it sends
+  the balance to clients as a named message, and clients have no way to change it. Game systems on
+  the host change money through `SharedWalletNetwork.Current.Wallet`. The rules are in
+  `SharedWallet` (EditMode tests); the placeholder `WalletHud` shows the balance bottom-right.
+
+## Design decisions
+
+`docs/decision-tree.md` lists every design decision (decided, open or waiting; demo or later).
+Several devs work at the same time, so **whenever a new design decision is made, update
+`docs/decision-tree.md` in the same PR** that records it (for example a milestone doc). Give it a
+reference (like `M2-3`) and point to where the details are.
 
 ## Git rules for Unity
 

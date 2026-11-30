@@ -4,7 +4,7 @@ namespace CircusGame.Show
 {
     /// <summary>
     /// The local side of the show in the Greybox scene: builds the arena, the ladder, Stefan, the audience, sound,
-    /// lights and HUD, and turns the director's events into effects. Nothing here is networked.
+    /// spotlight and HUD (the sun belongs to DayNightCycle, so the show only adds a spotlight), and turns the director's events into effects. Nothing here is networked.
     /// </summary>
     public sealed class ShowWorld : MonoBehaviour
     {
@@ -15,8 +15,6 @@ namespace CircusGame.Show
         Material m_SmokeMaterial;
         AudienceCrowd m_Crowd;
         ShowAudio m_Audio;
-        Light m_Sun;
-        float m_SunIntensity = 1f;
         Light m_Spot;
         bool m_Subscribed;
 
@@ -34,18 +32,6 @@ namespace CircusGame.Show
             m_Crowd.Initialize(baseMaterial);
             m_Audio = gameObject.AddComponent<ShowAudio>();
             gameObject.AddComponent<ShowHud>();
-
-            m_Sun = RenderSettings.sun;
-            if (m_Sun == null)
-            {
-                var lights = Light.GetLights(LightType.Directional, 0);
-                m_Sun = lights.Length > 0 ? lights[0] : null;
-            }
-
-            if (m_Sun != null)
-            {
-                m_SunIntensity = m_Sun.intensity;
-            }
 
             var spotObject = new GameObject("Show spotlight");
             spotObject.transform.SetParent(transform, false);
@@ -83,12 +69,6 @@ namespace CircusGame.Show
             var director = ShowDirector.Instance;
             var phase = director != null ? director.Phase : ShowPhase.Lobby;
             var lightsDown = phase == ShowPhase.Entre || phase == ShowPhase.Act || phase == ShowPhase.Finale;
-
-            if (m_Sun != null)
-            {
-                var target = lightsDown ? m_SunIntensity * 0.25f : m_SunIntensity;
-                m_Sun.intensity = Mathf.MoveTowards(m_Sun.intensity, target, m_SunIntensity * Time.deltaTime);
-            }
 
             m_Spot.enabled = lightsDown;
             if (lightsDown)

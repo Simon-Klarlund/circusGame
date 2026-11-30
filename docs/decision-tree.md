@@ -1,11 +1,13 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8, plus de valg (M2-T1 til M2-T8), der blev truffet, da testshowet i milepæl 2 blev bygget.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M3-1–M3-10 og M4-1–M4-11 er åbne.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
 Den interaktive version af træet: https://claude.ai/artifact/N3Nfi4WaE1vgeRbxN3LyPU.
-Når en beslutning ændres, opdateres scope-siden først og derefter denne fil. Nye beslutninger, der tages under bygningen, skrives ind her i samme PR, så flere devs kan arbejde samtidig.
+**Regel (Peter, 30. nov. 2026):** Hver gang der tages en ny beslutning, opdateres denne fil i
+samme PR som beslutningen, så alle devs arbejder ud fra samme træ. Detaljer må gerne stå i en
+milepæls-doc (fx `docs/milestone-2.md`), men beslutningen skal også stå her med en reference.
 
 > **Om dagen et omrejsende freakshow. Om natten en ulovlig cigaretfabrik.**
 > Showet giver ry og hvidvasker pengene. Fabrikken betaler for at vokse.
@@ -22,6 +24,7 @@ flowchart TD
     ROOT --> B4["04 Byen og vejen"]
     ROOT --> B5["05 Crew og spillere"]
     ROOT --> B6["06 Look og teknik"]
+    ROOT --> B7["07 Milepæle"]
 
     B1 --> K1["K1 Show + fabrik, hvidvask som lim"]:::d
     B1 --> P1["Sjovt at fejle"]:::d
@@ -40,9 +43,11 @@ flowchart TD
     B2 --> O2["Flere tools end stigen"]:::o
 
     B3 --> N1["Bland, rul, sælg, hvidvask"]:::demo
+    B3 --> W82["Fælles pung: sorte og rene penge, styret af værten"]:::demo
     B3 --> Q28["Q28/Q37 Salg fra lastbil ved drop-offs"]:::demo
     B3 --> Q38["Q38 Crewet bemander stationer"]:::demo
     B3 --> Q35b["Q35 Træthed, sov og skip natten"]:::demo
+    B3 --> Q35s["Q35 Alle skal sove for at skippe (gæt)"]:::o
     B3 --> Q33["Q33 Troldmandsstøv-effekter"]:::demo
     B3 --> K6b["K6 Cigaretter, måske cigarer, ingen snus/stoffer"]:::d
     B3 --> O3["Flere effekter og navne"]:::o
@@ -68,8 +73,26 @@ flowchart TD
     B6 --> K13["K13 Realistisk rygning, komiske følger"]:::d
     B6 --> T1["Unity + Netcode for GameObjects, direkte IP"]:::d
     B6 --> T2["Unity 6.6 (6000.6.11f1), som repoet kører"]:::d
+    B6 --> AD1["AD1 Art direction: A Braila i støv + plakat-2D fra C"]:::d
+    B6 --> AD2["AD2 Egen palet og lys per by"]:::d
+    B6 --> AD3["AD3 Komiske sygdomsfølger: grøn, fed, blod fra øjnene, diarré m.fl."]:::d
     B6 --> M1["Milepæl 1: 2 spillere over LAN, grå klodser, Netcode installeres"]:::demo
-    B2 --> M2["Milepæl 2: testshow «Skæg og stige» i grå klodser"]:::demo
+
+    B7 --> MS0["Rækkefølge: M1 Skelet, M2 Første show, M3 Første nat, M4 Koblingen, M5 Braila-demoen, M6 Efter demoen"]:::d
+    B7 --> MS1["M1 Gå rundt sammen: færdig"]:::d
+    B7 --> M21["M2-1 Første nummer: Skæg og stige"]:::demo
+    B7 --> M22["M2-2 Dommere vægter lidt, ±5 point"]:::demo
+    B7 --> M23["M2-3 Succes ved slutscore 67"]:::demo
+    B7 --> M24["M2-4 Højst 2 optrædende"]:::demo
+    B7 --> M25["M2-5 Show i Greybox, egen scene i M5"]:::demo
+    B7 --> M26["M2-6 Ansigtsmaling og omklædning venter"]:::later
+    B7 --> M27["M2-7 Hjælpetekst slået til"]:::demo
+    B7 --> M28["M2-8 Dommere drikker øl, kaster tomater og flasker"]:::demo
+    B7 --> M2T["M2-T1–T8 Valg i testshowet, fx ét fælles prep room"]:::demo
+    B7 --> M3S["M3 spec: første nat (docs/milestone-3.md)"]:::demo
+    B7 --> M3Q["M3-1 til M3-10 åbne"]:::o
+    B7 --> M4S["M4 spec: koblingen (docs/milestone-4.md)"]:::demo
+    B7 --> M4Q["M4-1 til M4-11 åbne"]:::o
 
     classDef d fill:#dcefe2,stroke:#2f7a4a,color:#1f1c1a
     classDef o fill:#f6dedb,stroke:#a8322a,color:#1f1c1a
@@ -109,19 +132,6 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | K2 | Cigaretter er én ingrediens: røgringe, style points, karisma. | Besluttet | Demo |
 | K6 | Bad batch på scenen: du bliver smadret og mister hype. Topkvalitet gør publikum glade. | Besluttet | Demo |
 | Q41 | Fri stage-editor bygges efter milepæl 2, startende med få dele på et grid. | Besluttet | Senere |
-| M2-1 | Første nummer er "Skæg og stige" med Stefan Lazar. Milepæl 2 bygges som et testshow i grå klodser. | Besluttet | Demo |
-| M2-2 | Dommernes gennemsnit flytter slutscoren højst ±5 point. | Besluttet | Demo |
-| M2-3 | Et show er succesfuldt ved slutscore mindst 67. | Besluttet | Demo |
-| M2-4 | Højst 2 optrædende ad gangen. Resten dømmer eller ser på. | Besluttet | Demo |
-| M2-5 | Showet ligger i `Greybox.unity` indtil milepæl 5. | Besluttet | Demo |
-| M2-6 | Ansigtsmaling og omklædning venter til efter milepæl 2. | Besluttet | Senere |
-| M2-7 | Hjælpetekst nederst på skærmen er slået til som standard. | Besluttet | Demo |
-| M2-8 | Dommerne drikker øl og kaster tomater og tomme ølflasker, med cooldown. | Besluttet | Demo |
-| M2-T1 | Testshowet har ét fælles prep room til begge optrædende, med én stige og en cigaretbunke. Eget rum pr. optrædende (K5) kommer, når prep room bygges rigtigt. | Besluttet (testshow) | Demo |
-| M2-T2 | Uden stige: Stefan kaster spilleren op i luften med skægget (kort udgave). Uden cigaretter springes røgringen over. | Besluttet (testshow) | Demo |
-| M2-T3 | Vælter stigen, rejser Stefan den surt igen efter 2,5 sek, så nummeret aldrig går i stå. | Besluttet (testshow) | Demo |
-| M2-T4 | Rolle vælges ved to skilte foran manegen. Spillere uden rolle bliver optrædende (op til 2) og ellers dommere, når værten starter. | Besluttet (testshow) | Demo |
-| M2-T5 | Hver dommer har 3 tomater pr. show og højst 8 øl. Højreklik kaster tomater først, så tomme flasker. | Besluttet (testshow) | Demo |
 | – | Hvilke tools findes ud over stigen. | Åben | Senere |
 
 ### 03 Nat: Natskiftet
@@ -129,9 +139,12 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | Ref | Beslutning | Status | Hvornår |
 |---|---|---|---|
 | K1 | Bland, rul, sælg og hvidvask i baglokalet. | Besluttet | Demo |
+| #82 | Fælles pung: hele crewet deler én pung med sorte og rene penge (lei). Værten styrer den, så ingen spiller kan snyde. Man starter flad (0 lei), og en ny session starter med en tom pung. | Besluttet | Demo |
+| – | Hvad der skal betales med sorte og hvad med rene penge, om hvidvask koster noget eller har et loft (koden flytter indtil videre lei for lei), og hvad politibjørnen tager af pungen. | Åben | Demo |
 | Q28 · Q37 | Salg fra lastbilen ved drop-off points i byen. Erstatter morgensalget. | Besluttet | Demo |
 | Q38 | Crewet bemander stationerne. Rigtig artist på rigtig plads. | Besluttet | Demo |
 | Q35 | Nattevagter gør crewet træt. Man kan sove og skippe natten. | Besluttet | Demo |
+| Q35-sov | I co-op springes natten først over, når alle tilsluttede spillere sover (Z). Solo: med det samme. Claudes gæt i #7, ikke bekræftet. | Åben | Demo |
 | Q33 | Troldmandsstøv (arbejdsnavn): hop højt, smeltende ansigt, bliv til bjørn, paranoia. | Besluttet | Demo |
 | K6 | Primært cigaretter, måske cigarer. Ingen snus, ingen stoffer. | Besluttet | – |
 | – | Flere effekter og bedre navne på blandinger. | Åben | Senere |
@@ -171,10 +184,63 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | K13 | Realistisk rygning med komiske konsekvenser. | Besluttet | – |
 | Teknik | Unity med Netcode for GameObjects, direkte IP nu, Steam senere. | Besluttet | – |
 | Teknik | Unity 6.6 (6000.6.11f1), som repoet og CI kører. Ikke 6.3 LTS. | Besluttet | – |
+| AD1 | Art direction inden for K12: retning A "Braila i støv" (malerisk low-poly) med lån fra C (alt 2D i plakatstil: UI, telefon, plakater, Steam-capsule). B "Gummi og ler" er valgt fra. Se `docs/art-direction.md` og https://claude.ai/artifact/9dYq8TQp9xP8nr8aS1ib8Y. Spillet forbliver grey-box til looperne er sjove; stilen skal være klar til M5. | Besluttet | Demo |
+| AD2 | Hver by får sin egen palet og sit eget lys. | Besluttet | – |
+| AD3 | Rygningen vises realistisk, med synlige, komiske sygdomsfølger som slapstick: skæve ansigter, grøn i hovedet, hosteanfald med røgsky, rystende hænder, rød hævet næse, hæs stemme, tand der falder ud, sved, blod fra øjnene, man bliver mega fed og man skider over det hele. Se `docs/art-direction.md`. | Besluttet | – |
+| – | Hvordan sygdomsfølgerne udløses og eskalerer (AD3). | Åben | Senere |
 | Milepæl 1 | Skelet med 2 spillere over LAN/direkte IP og grå klodser. Netcode for GameObjects installeres her. 4 spillere kommer senere. | Besluttet | Demo |
+
+### 07 Milepæle
+
+Detaljer og begrundelser: `docs/milestone-1.md`, `docs/milestone-2.md` (afsnit 11) og
+`docs/milestone-3.md` (afsnit 11) og `docs/milestone-4.md` (afsnit 11).
+
+| Ref | Beslutning | Status | Hvornår |
+|---|---|---|---|
+| M1 | Milepæl 1 (gå rundt sammen over LAN/direkte IP) er færdig og testet med 2 spillere (#113). | Besluttet | Demo |
+| M2-1 | Stefans første nummer er "Skæg og stige" (7 beats). "Ja, vi prøver." | Besluttet | Demo |
+| M2-2 | Dommerne vægter en lille smule: deres gennemsnit flytter slutscoren højst ±5 point (tallet er et gæt). | Besluttet | Demo |
+| M2-3 | Et show er succesfuldt ved slutscore mindst 67. | Besluttet | Demo |
+| M2-4 | Højst 2 optrædende ad gangen. Resten dømmer eller ser på. | Besluttet | Demo |
+| M2-5 | Showet bygges i `Greybox.unity`. En særskilt show-scene bygges først i milepæl 5 (Braila-demoen). | Besluttet | Demo |
+| M2-6 | Ansigtsmaling og omklædning kommer ikke med i milepæl 2. | Besluttet | Senere |
+| M2-7 | Hjælpetekst som "Hold stigen!" er slået til som standard. | Besluttet | Demo |
+| M2-8 | Dommerne kan kaste tomater og tomme ølflasker mod scenen. Slapstick, ingen skade. | Besluttet | Demo |
+| M2-8+ | Dommerne kan drikke øl. En drukket øl giver en tom flaske at kaste. | Besluttet | Demo |
+| M2-T1 | Testshowet har ét fælles prep room til begge optrædende, med én stige og en cigaretbunke. Eget rum pr. optrædende (K5) kommer, når prep room bygges rigtigt. | Besluttet (testshow) | Demo |
+| M2-T2 | Uden stige: Stefan kaster spilleren op i luften med skægget (kort udgave). Uden cigaretter springes røgringen over. | Besluttet (testshow) | Demo |
+| M2-T3 | Vælter stigen, rejser Stefan den surt igen efter 2,5 sek, så nummeret aldrig går i stå. | Besluttet (testshow) | Demo |
+| M2-T4 | Rolle vælges ved to skilte foran manegen. Spillere uden rolle bliver optrædende (op til 2) og ellers dommere, når værten starter. | Besluttet (testshow) | Demo |
+| M2-T5 | Hver dommer har 3 tomater pr. show og højst 8 øl. Højreklik kaster tomater først, så tomme flasker. | Besluttet (testshow) | Demo |
 | M2-T6 | Showets netværkstilstand ligger på værtens spillerobjekt (ingen ekstra netværks-prefab), indtil spillet får rigtige scener. | Besluttet (testshow) | Demo |
 | M2-T7 | Lyd i testshowet er pladsholdere lavet i kode. Rigtige publikumslyde og musik er #100 og #99. | Besluttet (testshow) | Demo |
 | M2-T8 | Alle tal for hype og score ligger samlet i `ShowTuning` og justeres efter playtest. | Besluttet (testshow) | Demo |
+| M2-T9 | Showet dæmper ikke solen (den styres af dag/nat-cyklussen). Entréen markeres med spotlight og trommehvirvel. | Besluttet (testshow) | Demo |
+| – | Tal i milepæl 2 (point, sekunder, antal tomater osv.) er gæt og tunes efter playtest. | Åben | Demo |
+| M3 | Spec for milepæl 3 (Første nat) er skrevet: ét stationsloop (dyrk, tør, bland, rul, pak), crew på stationer, ryg din blanding, salg fra lastbilen og politibjørnen i grå klodser. Dag/nat-cyklussen (#7) bygges af den anden dev, og milepæl 3 kobler sig kun på dens hændelser. Se `docs/milestone-3.md`. | Besluttet | Demo |
+| M3-1 | Grå udgave af crew på stationer (#33), rygning (#40) og politibjørnen (#52) i milepæl 3? Anbefaling: ja. | Åben | Demo |
+| M3-2 | Crew i den grå nat: Stefan, musen og den blinde mand? Anbefaling: ja. | Åben | Demo |
+| M3-3 | Korte timere, så dyrk og tør kan nås på én nat? Anbefaling: ja. | Åben | Demo |
+| M3-4 | Tre tilsætninger: kirsebær (ro), chili (fart), troldmandsstøv (højt hop)? Anbefaling: ja. | Åben | Demo |
+| M3-5 | Politibjørnen ser kun spillere til fods med varer; fanget = mist det, man bærer, 20 % sorte penge, celle resten af natten? Anbefaling: ja. | Åben | Demo |
+| M3-6 | Leverandørkasse til frø, papir og tilsætninger for sorte penge? Anbefaling: ja. | Åben | Demo |
+| M3-7 | Rulning er minispil for spillere, crew ruller automatisk? Anbefaling: ja. | Åben | Demo |
+| M3-8 | Kobl på dag/nat-cyklussens hændelser (nat starter, nat slutter, spring til morgen)? Anbefaling: ja. | Åben | Demo |
+| M3-9 | Simpel bil-fysik, én fører og op til 3 på ladet? Anbefaling: ja. | Åben | Demo |
+| M3-10 | Natten bygges som prefabs i `Greybox.unity` for at undgå konflikter med milepæl 2? Anbefaling: ja. | Åben | Demo |
+| M4 | Spec for milepæl 4 (Koblingen) er skrevet: døgnet hænger sammen over flere dage, hvidvask gennem billetsalget, telefonshoppen, blandinger fra natten på scenen, grå træthed for crewet, grå ry for Braila og lastbilens kapacitet. Ændrer ikke dag/nat-cyklussen. Se `docs/milestone-4.md`. | Besluttet | Demo |
+| M4-1 | Hvidvask-loft = billetsalget × 2 ved succesfuldt show, × 1 ved mislykket; holdet vælger beløbet på dagtavlen? Anbefaling: ja. | Åben | Demo |
+| M4-2 | Sorte penge til leverandørkassen og bøder, rene penge til telefonshoppen? Anbefaling: ja. | Åben | Demo |
+| M4-3 | Telefonshoppens 6 første varer: stabil stige, høj stige, plakater, ekstra bænk, større gemt kasse, kaffe til crewet (ingen nye tools, #109 forbliver åben)? Anbefaling: ja. | Åben | Demo |
+| M4-4 | Pakker fra natten på en showhylde i prep room bliver valgbare tools (sælg eller brug på scenen)? Anbefaling: ja. | Åben | Demo |
+| M4-5 | Ryg op i prep room, så effekten varer hele nummeret; sceneudgaver af kirsebær, chili og troldmandsstøv? Anbefaling: ja. | Åben | Demo |
+| M4-6 | Grå ry for Braila (1–5 stjerner, gennemsnit af 3 shows) i M4; ry i flere byer (#104) bliver i M6? Anbefaling: ja. | Åben | Demo |
+| M4-7 | Crewets træthed tændes i M4 (grå udgave af #34); crew-niveauer bliver i M5? Anbefaling: ja. | Åben | Demo |
+| M4-8 | Ét show pr. dag, "Start show" låst i dagens sidste 3 min? Anbefaling: ja. | Åben | Demo |
+| M4-9 | Fanget af bjørnen: i cellen til middag, kan ikke optræde i dagens show (solo: intet show)? Anbefaling: ja. | Åben | Demo |
+| M4-10 | Gebyr eller mistanke-måler på hvidvask? Anbefaling: nej, ikke i M4. | Åben | Demo |
+| M4-11 | Lastbilens gemte kasse 6 pakker, én udvidelse til 10 i shoppen; niveauer (#76) i M5? Anbefaling: ja. | Åben | Demo |
+| Milepæle | Rækkefølgen følger GitHub-milepælene: M1 Skelet over LAN, M2 Første succesfulde show med Stefan Lazar, M3 Første nat, M4 Koblingen, M5 Braila-demoen, M6 Efter demoen. Stage-editoren (Q41) kommer efter M2. | Besluttet | – |
 
 ## Afstemning med repoet
 

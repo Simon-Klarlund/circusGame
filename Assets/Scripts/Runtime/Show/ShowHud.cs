@@ -155,7 +155,8 @@ namespace CircusGame.Show
 
             var text = lines.ToString();
             var size = m_Small.CalcHeight(new GUIContent(text), 330f);
-            var area = new Rect(screenWidth - 352f, 12f, 340f, size + 16f);
+            // Below the connection HUD (top left); the day/night HUD sits top right.
+            var area = new Rect(12f, 172f, 340f, size + 16f);
             GUI.Box(area, GUIContent.none);
             GUI.Label(new Rect(area.x + 8f, area.y + 8f, area.width - 16f, area.height - 16f), text, m_Small);
         }

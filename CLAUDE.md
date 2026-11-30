@@ -34,13 +34,17 @@ two developers (Peter and Simown) and aimed at Steam, with no deadline.
 - **Look:** grubby charm, low-poly with soft rounded edges and warm light. Never 8- or 16-bit
   pixel art.
 
-Milestones: 1) grey-box skeleton where players walk around together over LAN / direct IP,
-2) first successful show with Stefan Lazar (prep room, act, audience, score), 3) stage builder,
-4) phone shop, shared wallet and daily truck repair, 5) the full Braila intro (the demo),
-6) after the demo. The backlog is GitHub issues (epics with sub-issues, milestones M1 to M6) on
+Milestones (the GitHub milestones are the source of truth): M1) grey-box skeleton where
+players walk around together over LAN / direct IP (done), M2) first successful show with Stefan
+Lazar (prep room, act, audience, score; `docs/milestone-2.md`), M3) first night: roll and sell
+cigarettes in the back room and from the truck so money comes in, M4) the coupling: money from
+the night buys things that make the next show better, and a blend can be smoked on stage,
+M5) the Braila demo (the whole ~4-hour chapter), M6) after the demo. The stage editor (Q41)
+comes after M2. The backlog is GitHub issues (epics with sub-issues, milestones M1 to M6) on
 the "Circus & Cigarettes" GitHub Project board.
 
-Design decisions live outside the repo, on the scope page the team keeps. When a task touches
+Design decisions are listed in `docs/decision-tree.md` (details on the scope page the team
+keeps); update that file in the same PR as any new decision (see AGENTS.md). When a task touches
 game design and the issue doesn't say how it should work, ask instead of inventing it. Don't
 build features that the scope has cut: fairground stalls, customs checks and night raids.
 
