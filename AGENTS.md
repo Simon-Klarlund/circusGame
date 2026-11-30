@@ -87,7 +87,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
 - `NetworkPlayer.prefab` = `NetworkObject` + `OwnerNetworkTransform` (owner-authoritative,
   position + yaw) + `FirstPersonPlayer` (CharacterController movement, camera, body). Input
   comes from the project-wide actions in `InputSystem_Actions.inputactions`.
-- Command-line switches for testing: `-host`, `-join <ip[:port]>`, `-port <n>`.
+- Command-line switches for testing: `-host`, `-join <ip[:port]>`, `-port <n>`, `-skipintro`.
 - `DayNightCycle` (added by `GameBootstrap`, namespace `CircusGame.DayNight`) runs the shared
   20 min day / 20 min night (Q35). Time of day = Netcode server time + an offset that only the
   server sets and sends to clients as a named message, so it needs no NetworkObject. The pure
@@ -141,6 +141,29 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   with sales, and syncs with named messages (`CircusGame.Progress.State`, `PayRequest`, `PayResult`). The phone has a second
   page, `PhoneProgressPage` ("Gæld og afrejse"), with the pay button and the three requirements; the host's "Forlad Braila"
   shows `DemoEndScreen` to everyone. Numbers: `BrailaEconomy.TotalDebtLei`/`FirstDebtPaymentLei` and the constants in `CrewLevels`.
+- Abilities (#71, #72, EV-1–EV-7, `CircusGame.Abilities`): the engine-free rules are in `Assets/Scripts/Logic/Abilities/`
+  (`AbilityCatalog` with the 9 demo abilities, `AbilityInventory` with 12 slots, cooldowns and the swap-when-full rule,
+  `AbilityInventories` per client, `AbilityEffects` for timed effects, all numbers in `AbilityTuning`; dotnet-tested).
+  `AbilityNetwork` (added by `AbilityInstaller` after the scene loads) keeps the real inventories on the host and syncs each
+  owner's with named messages; the hold-X `AbilityMenu` is the IMGUI grid. Host-side systems hand out abilities with
+  `AbilityNetwork.Current.GrantAbility(clientId, AbilitySource)` (the source picks the rarity, Q40); the drop-off sale in
+  `BackRoomNetwork.OnServerSold` already calls it for rare abilities. Other systems read running effects through the static
+  `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F5/F6/F7 grant abilities on the host in debug builds.
+- Truck, smoking and night factory sounds (#101, LY-1–LY-8, `Assets/Scripts/Runtime/Audio/`, namespace
+  `CircusGame.Audio`): all made in code (`SoundSynth` helpers, clips in `TruckSounds`, `SmokingSounds`,
+  `FactorySounds`; no audio files). `SoundEffectsInstaller` adds them after the scene loads. `TruckAudio` goes on the truck
+  on every machine and only reads its position and `SeatOf`, so it needs no sync; the engine and skid levels come from
+  the engine-free `EngineSoundModel` (`Logic/Audio`, with every number in `AudioTuning`). The horn (V) is the only synced
+  sound: a named message through `TruckAudioDirector`, checked on the host. `SmokingAudio` watches
+  `ShowParticipant.InhaleProgress` and `ShowDirector.SmokeRingBlown`; `FactoryAudio` diffs the factory state on
+  `BackRoomNetwork.FactoryChanged`. The settings volume (UI-5) is `AudioListener.volume`, so new sources need no code for it.
+- The first-day intro (issue #4, IN-1–IN-8): the engine-free `IntroScript` state machine, `IntroDialogue` (Danish text) and
+  `IntroTuning` are in `Assets/Scripts/Logic/Intro/` (dotnet-tested). `IntroNetwork` (`CircusGame.Intro`, added with
+  `IntroHud` by `IntroInstaller` after the scene loads) runs it on the host, confirms events (player near Stefan, E near her,
+  tent reached, `DayNightCycle.PhaseChanged` night 1, station reached) and syncs step + line as a named message; clients
+  only send "talk" and late joiners get the current step. Stefan is not a new figure: `CrewView` asks
+  `IntroNetwork.TryGetStefanSpot` for a temporary position by the truck and in the back room. Host skips with F10 or
+  `-skipintro` (`LaunchOptions.SkipIntro`).
 
 ## Design decisions
 
