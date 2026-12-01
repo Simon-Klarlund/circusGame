@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
+using CircusGame.Night;
 using CircusGame.Vehicles;
 using UnityEngine;
 
@@ -66,7 +67,23 @@ namespace CircusGame.Economy
             m_Shop.SetEffect(ShopCatalog.TruckLevelTwoId,
                 () => TruckController.Current != null && TruckController.Current.Levels != null && !TruckController.Current.Levels.IsMaxLevel,
                 () => TruckController.Current != null && TruckController.Current.TryLevelUp());
+
+            RegisterCrewHires();
         }
+
+        /// <summary>Crew hires (CR-1): the back room's roster must have room, and hires the artist once the crew has paid.</summary>
+        void RegisterCrewHires()
+        {
+            for (var i = 1; i < CrewDefinition.All.Count; i++)
+            {
+                var id = (CrewId)i;
+                m_Shop.SetEffect(CrewRoster.ShopItemId(id),
+                    () => HireFactory() != null && HireFactory().Roster.Check(id) == HireResult.Hired,
+                    () => HireFactory() != null && HireFactory().HireCrew(id) == HireResult.Hired);
+            }
+        }
+
+        static BackRoomFactory HireFactory() => BackRoomNetwork.Current != null ? BackRoomNetwork.Current.Factory : null;
 
         /// <summary>Hooks the shop to the session's network manager. Call once, right after adding the component.</summary>
         public void Initialize(NetworkManager networkManager)

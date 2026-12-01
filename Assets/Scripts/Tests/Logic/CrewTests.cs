@@ -58,6 +58,7 @@ namespace CircusGame.Tests
         public void APlayerLeadsOneCrewMemberAndCannotTakeAnotherPlayersFollower()
         {
             var factory = new BackRoomFactory();
+            factory.Roster.HireAll();
             factory.Interact(k_Host, FactoryTarget.CrewStefan);
 
             Assert.AreEqual(FactoryAction.None, factory.Plan(k_Host, FactoryTarget.CrewMouse));
@@ -80,6 +81,7 @@ namespace CircusGame.Tests
         public void OnlyOneCrewMemberPerPost()
         {
             var factory = new BackRoomFactory();
+            factory.Roster.HireAll();
             PutStefanOn(factory, FactoryTarget.RollingTable);
             factory.Interact(k_Host, FactoryTarget.CrewMouse);
 
@@ -168,6 +170,7 @@ namespace CircusGame.Tests
         public void CrewAtTheRollingTablePacksAFullPackOntoTheWorkbench()
         {
             var factory = WithBlendOnRollingTable(30);
+            factory.Roster.HireAll();
             factory.Interact(k_Host, FactoryTarget.CrewBlindMan);
             factory.Interact(k_Host, FactoryTarget.RollingTable);
             var blindMan = CrewDefinition.Get(CrewId.BlindMan);
@@ -226,6 +229,7 @@ namespace CircusGame.Tests
         public void AFollowerGoesToRestWhenTheirPlayerLeaves()
         {
             var factory = new BackRoomFactory();
+            factory.Roster.HireAll();
             factory.Interact(k_Client, FactoryTarget.CrewMouse);
 
             factory.RemovePlayer(k_Client);

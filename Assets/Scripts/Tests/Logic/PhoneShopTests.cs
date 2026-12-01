@@ -70,11 +70,11 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void BrailaShopHasTheSixItemsFromM4_3AndTruckLevelTwo()
+        public void BrailaShopHasTheSixItemsFromM4_3TruckLevelTwoAndThreeHires()
         {
             var catalog = ShopCatalog.CreateBraila();
 
-            Assert.AreEqual(7, catalog.Items.Count);
+            Assert.AreEqual(10, catalog.Items.Count);
             Assert.IsTrue(catalog.TryGet(ShopCatalog.TruckLevelTwoId, out var truck));
             Assert.AreEqual(ShopItemKind.Upgrade, truck.Kind);
             Assert.AreEqual(1, truck.MaxCount);
