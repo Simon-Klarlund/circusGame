@@ -389,6 +389,68 @@ namespace CircusGame.Character
             }
         }
 
+        /// <summary>
+        /// The prison face tattoo (#55, FG-4): small dark-ink marks just proud of the skin on the face pivot, so a crooked
+        /// face twists them too. Placed where face paint mostly doesn't go, so both can be worn at once.
+        /// </summary>
+        void ApplyFaceTattoo(CharacterLook look, float head, float eye, float eyeX, float eyeY)
+        {
+            switch (look.Tattoo)
+            {
+                case FaceTattoo.Teardrop:
+                    // One drop under the right eye: a round bottom and a pointed top.
+                    var dropY = eyeY - 0.05f * eye - 0.022f;
+                    Place(Piece("Tattoo tear", PrimitiveType.Sphere, m_Face, m_Ink), new Vector3(eyeX, dropY, 0.136f), new Vector3(0.014f, 0.016f, 0.01f));
+                    Place(Piece("Tattoo tear tip", PrimitiveType.Cube, m_Face, m_Ink), new Vector3(eyeX, dropY + 0.01f, 0.137f),
+                        new Vector3(0.007f, 0.007f, 0.008f), new Vector3(0f, 0f, 45f));
+                    break;
+                case FaceTattoo.ThreeDots:
+                    // A small triangle of dots by the outer corner of the left eye.
+                    var dotX = -eyeX - 0.04f * eye - 0.01f;
+                    for (var i = 0; i < 3; i++)
+                    {
+                        var offset = i == 0 ? new Vector3(0f, 0.008f, 0f) : new Vector3(i == 1 ? -0.008f : 0.008f, -0.006f, 0f);
+                        Place(Piece($"Tattoo dot {i}", PrimitiveType.Sphere, m_Face, m_Ink),
+                            new Vector3(dotX, eyeY - 0.03f, 0.124f) + offset, Vector3.one * 0.008f);
+                    }
+
+                    break;
+                case FaceTattoo.CheekStar:
+                    // A little five-pointed star on the left cheek.
+                    var star = new Vector3(-0.07f * head, -0.035f, 0.126f);
+                    for (var i = 0; i < 5; i++)
+                    {
+                        var angle = 90f + 72f * i;
+                        var radians = angle * Mathf.Deg2Rad;
+                        Place(Piece($"Tattoo star {i}", PrimitiveType.Cube, m_Face, m_Ink),
+                            star + new Vector3(Mathf.Cos(radians), Mathf.Sin(radians), 0f) * 0.008f,
+                            new Vector3(0.016f, 0.004f, 0.008f), new Vector3(0f, 0f, angle));
+                    }
+
+                    break;
+                case FaceTattoo.Anchor:
+                    // A sailor's anchor on the right cheek: ring, stock, shank and two flukes.
+                    var anchor = new Vector3(0.072f * head, -0.035f, 0.126f);
+                    Place(Piece("Tattoo anchor ring", PrimitiveType.Sphere, m_Face, m_Ink), anchor + new Vector3(0f, 0.022f, 0f), Vector3.one * 0.008f);
+                    Place(Piece("Tattoo anchor stock", PrimitiveType.Cube, m_Face, m_Ink), anchor + new Vector3(0f, 0.014f, 0f), new Vector3(0.02f, 0.004f, 0.008f));
+                    Place(Piece("Tattoo anchor shank", PrimitiveType.Cube, m_Face, m_Ink), anchor, new Vector3(0.004f, 0.036f, 0.008f));
+                    Place(Piece("Tattoo anchor fluke L", PrimitiveType.Cube, m_Face, m_Ink), anchor + new Vector3(-0.007f, -0.016f, 0f),
+                        new Vector3(0.016f, 0.004f, 0.008f), new Vector3(0f, 0f, 35f));
+                    Place(Piece("Tattoo anchor fluke R", PrimitiveType.Cube, m_Face, m_Ink), anchor + new Vector3(0.007f, -0.016f, 0f),
+                        new Vector3(0.016f, 0.004f, 0.008f), new Vector3(0f, 0f, -35f));
+                    break;
+                case FaceTattoo.Lightning:
+                    // A zigzag bolt on the right temple, beside the eye.
+                    var bolt = new Vector3(eyeX + 0.04f * eye + 0.012f, eyeY + 0.012f, 0.12f);
+                    Place(Piece("Tattoo bolt 0", PrimitiveType.Cube, m_Face, m_Ink), bolt + new Vector3(0.002f, 0.012f, 0f),
+                        new Vector3(0.004f, 0.018f, 0.012f), new Vector3(0f, 0f, -25f));
+                    Place(Piece("Tattoo bolt 1", PrimitiveType.Cube, m_Face, m_Ink), bolt, new Vector3(0.012f, 0.004f, 0.012f));
+                    Place(Piece("Tattoo bolt 2", PrimitiveType.Cube, m_Face, m_Ink), bolt + new Vector3(-0.002f, -0.012f, 0f),
+                        new Vector3(0.004f, 0.018f, 0.012f), new Vector3(0f, 0f, -25f));
+                    break;
+            }
+        }
+
         /// <summary>A round frame of eight small cubes around a point on the face (glasses, monocle).</summary>
         void Ring(string name, float x, float y, float radius, float z, Material material)
         {

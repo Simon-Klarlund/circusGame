@@ -31,6 +31,7 @@ namespace CircusGame.Character
 
         static readonly Color k_EyeWhite = new Color(0.96f, 0.95f, 0.92f);
         static readonly Color k_Dark = new Color(0.10f, 0.08f, 0.08f);
+        static readonly Color k_Ink = new Color(0.13f, 0.17f, 0.30f);
         static readonly Color k_Tooth = new Color(0.97f, 0.95f, 0.85f);
         static readonly Color k_Blood = new Color(0.70f, 0.04f, 0.04f);
         static readonly Color k_SweatColor = new Color(0.55f, 0.80f, 0.95f);
@@ -58,6 +59,7 @@ namespace CircusGame.Character
         readonly Material m_HatMaterial;
         readonly Material m_Gold;
         readonly Material m_AccessoryMaterial;
+        readonly Material m_Ink;
         readonly SicknessVfx m_Vfx;
 
         // Hat, accessory and the newer hair, beard, paint and costume shapes (CU-1 to CU-3) are built on first use and
@@ -143,6 +145,7 @@ namespace CircusGame.Character
             m_HatMaterial = CreateMaterial("Hat", Color.black);
             m_Gold = CreateMaterial("Gold", CharacterPalette.CostumeGold);
             m_AccessoryMaterial = CreateMaterial("Accessory", Color.red);
+            m_Ink = CreateMaterial("Tattoo ink", k_Ink);
 
             var root = m_Root.transform;
             m_Torso = Part(PrimitiveType.Capsule, "Torso", root, m_Shirt);
@@ -313,6 +316,7 @@ namespace CircusGame.Character
             ApplyCostume(look, width, belly);
             ApplyHat(look, head);
             ApplyAccessory(look, head, width, eye, eyeX, eyeY);
+            ApplyFaceTattoo(look, head, eye, eyeX, eyeY);
             EndPieces();
 
             var bleeding = look.BleedLength > 0f;

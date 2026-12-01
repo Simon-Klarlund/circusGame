@@ -212,6 +212,15 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   a jailed local player is teleported into the grey-box cell (`PoliceCellLevel`) and pinned with
   `FirstPersonPlayer.MovementLocked`. Other systems read `PoliceJail.IsJailed(clientId)`; `ShowDirector` uses it to
   keep jailed players out of the show. Debug keys (dev builds): F11 bear by day, F12 jail the host.
+  Cellmates and face tattoos (#55, Q32, FG-1–FG-6): two grey-box NPCs stand in the cell (`CellmateFigures`, built from
+  `CharacterAvatar` with fixed looks). The engine-free rules are `CellmateRules` (one gift per cellmate per jail stay, facing and
+  reach, the artist's design pick), `CellmateTuning` and the English `CellmateTexts` in `Logic/Police/` (dotnet-tested in
+  `CellmateTests`). `CellmateNetwork` (added with `CellmateHud` by `PoliceInstaller`) works like the easter-egg houses: a jailed
+  player faces a cellmate and presses E, the host checks the roster and where they stand, then the old-timer grants a legendary
+  ability (`AbilityNetwork.GrantAbility(clientId, AbilitySource.Jail)`) and the tattoo artist a `FaceTattoo` through
+  `CharacterAppearanceNetwork.ServerGrantFaceTattoo`. The tattoo is the top byte of `AppearanceExtras` (save format 3 unchanged)
+  and travels in the existing look message; the host's `FaceTattooLedger` drops any tattoo a player wasn't given, and the
+  wardrobe can only remove it. `CharacterRig` draws it in ink on the face. Pranks (#73) are not wired; the hook is in `ServerTalk`.
 - Pickpocketing the audience (#51, LT-1–LT-4, `CircusGame.Pickpocket`): the engine-free rules are in `Assets/Scripts/Logic/Pickpocket/`
   (`PickpocketRules` reach, "is the audience member looking" and notice chance, `PickpocketLedger` tries per player and robbed
   seats per day, numbers in `PickpocketTuning`, Danish lines in `PickpocketTexts`; dotnet-tested). `PickpocketNetwork` (added with

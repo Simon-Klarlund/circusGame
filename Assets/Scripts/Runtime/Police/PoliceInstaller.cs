@@ -6,7 +6,7 @@ namespace CircusGame.Police
 {
     /// <summary>
     /// Adds the police bear, the cell and bail (<see cref="PoliceNetwork"/>, <see cref="PoliceBearView"/>,
-    /// <see cref="PoliceHud"/>) to any scene that has a <see cref="GameBootstrap"/>, right after the scene loads. Like
+    /// <see cref="PoliceHud"/>) and the cell's cellmates (<see cref="CellmateNetwork"/>, <see cref="CellmateHud"/>, #55) to any scene that has a <see cref="GameBootstrap"/>, right after the scene loads. Like
     /// the other installers it adds itself instead of editing <see cref="GameBootstrap"/>.
     /// </summary>
     public static class PoliceInstaller
@@ -39,11 +39,15 @@ namespace CircusGame.Police
             var material = renderer != null ? renderer.sharedMaterial : null;
 
             PoliceCellLevel.Build(material);
+            CellmateFigures.Build();
 
             var host = new GameObject("Police");
-            host.AddComponent<PoliceNetwork>().Initialize(networkManager);
+            var police = host.AddComponent<PoliceNetwork>();
+            police.Initialize(networkManager);
             host.AddComponent<PoliceBearView>().Initialize(material);
             host.AddComponent<PoliceHud>();
+            host.AddComponent<CellmateNetwork>().Initialize(networkManager, police.Roster);
+            host.AddComponent<CellmateHud>();
         }
     }
 }

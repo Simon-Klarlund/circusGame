@@ -53,7 +53,7 @@ namespace CircusGame.Tests
             Assert.AreEqual(AppearanceExtras.HatCount - 1, (int)extras.Hat);
             Assert.AreEqual(AppearanceExtras.ColorCount - 1, extras.HatColor);
             Assert.AreEqual(AppearanceExtras.AccessoryCount - 1, (int)extras.Accessory);
-            Assert.AreEqual(0UL, extras.Packed >> 56, "the spare byte stays empty");
+            Assert.AreEqual(AppearanceExtras.FaceTattooCount - 1, (int)extras.FaceTattoo);
         }
 
         [Test]

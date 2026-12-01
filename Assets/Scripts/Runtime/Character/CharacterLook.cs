@@ -66,6 +66,9 @@ namespace CircusGame.Character
         /// <summary>Accessory on the face or at the neck (CU-2).</summary>
         public Accessory Accessory { get; private set; }
 
+        /// <summary>Prison tattoo on the face (#55), always in dark ink.</summary>
+        public FaceTattoo Tattoo { get; private set; }
+
         /// <summary>How far the face is twisted sideways, in degrees (crooked face).</summary>
         public float FaceTilt { get; private set; }
 
@@ -142,6 +145,7 @@ namespace CircusGame.Character
             look.Hat = extras.Hat;
             look.HatColor = CharacterPalette.Accent(extras.HatColor);
             look.Accessory = extras.Accessory;
+            look.Tattoo = extras.FaceTattoo;
             if (look.Paint == FacePaint.ClownWhite)
             {
                 look.Nose = Color.Lerp(look.PaintColor, CharacterPalette.NoseRed, redNose);

@@ -13,6 +13,8 @@ namespace CircusGame.Character
     /// decides, and sends both to everyone (also to players who join later). Puts a <see cref="CharacterAvatar"/>
     /// on each spawned player and keeps it up to date.
     /// Uses named messages instead of a NetworkObject, like the day/night cycle, so the player prefab is unchanged.
+    /// Face tattoos (#55) are the one part of a look the owner can't choose: the host keeps a <see cref="FaceTattooLedger"/>,
+    /// strips any tattoo a player isn't allowed, and gives new ones through <see cref="ServerGrantFaceTattoo"/>.
     /// The local look is saved in PlayerPrefs, so you keep your face between sessions.
     /// </summary>
     [DisallowMultipleComponent]
@@ -31,6 +33,9 @@ namespace CircusGame.Character
         // (SicknessDirector), the test layer from the wardrobe's test sliders; players see the stronger of each.
         readonly Dictionary<ulong, SicknessState> m_TriggeredSickness = new Dictionary<ulong, SicknessState>();
         readonly Dictionary<ulong, SicknessState> m_TestLayer = new Dictionary<ulong, SicknessState>();
+
+        // Server only: which face tattoo each player may wear (#55).
+        readonly FaceTattooLedger m_Tattoos = new FaceTattooLedger();
 
         NetworkManager m_NetworkManager;
         bool m_ServerHandlersRegistered;
@@ -123,6 +128,51 @@ namespace CircusGame.Character
 
             LocalAppearance = appearance;
             m_SubmitPending = true;
+        }
+
+        /// <summary>
+        /// Host only (#55): gives a player a face tattoo, shows it to everyone through the usual look message and lets
+        /// the player keep wearing it. The host's own look changes at once; a client is told by the system that gave it
+        /// (the jail's reply), which calls <see cref="ApplyGrantedFaceTattoo"/> there. Returns false on a client.
+        /// </summary>
+        public bool ServerGrantFaceTattoo(ulong clientId, FaceTattoo tattoo)
+        {
+            if (m_NetworkManager == null || !m_NetworkManager.IsServer)
+            {
+                return false;
+            }
+
+            m_Tattoos.Grant(clientId, tattoo);
+            if (clientId == NetworkManager.ServerClientId)
+            {
+                ApplyGrantedFaceTattoo(tattoo);
+                return true;
+            }
+
+            var known = m_Appearances.TryGetValue(clientId, out var appearance) ? appearance : CharacterAppearance.Default;
+            m_Appearances[clientId] = known.With(known.Extras.WithFaceTattoo(tattoo));
+            BroadcastLook(clientId);
+            return true;
+        }
+
+        /// <summary>
+        /// The local player got a face tattoo from the host (#55): wears it from now on and saves it, like a wardrobe change.
+        /// Only call it when the host said so; the host ignores a tattoo it didn't give anyway.
+        /// </summary>
+        public void ApplyGrantedFaceTattoo(FaceTattoo tattoo)
+        {
+            SetLocalAppearance(LocalAppearance.With(LocalAppearance.Extras.WithFaceTattoo(tattoo)), true);
+        }
+
+        /// <summary>A player's look as this machine knows it: the local player's own pick, or the default when unknown.</summary>
+        public CharacterAppearance GetAppearance(ulong clientId)
+        {
+            if (m_NetworkManager != null && clientId == m_NetworkManager.LocalClientId)
+            {
+                return LocalAppearance;
+            }
+
+            return m_Appearances.TryGetValue(clientId, out var known) ? known : CharacterAppearance.Default;
         }
 
         /// <summary>A player's sickness as this machine knows it. Healthy when unknown.</summary>
@@ -233,6 +283,7 @@ namespace CircusGame.Character
             m_Sickness.Clear();
             m_TriggeredSickness.Clear();
             m_TestLayer.Clear();
+            m_Tattoos.Clear();
             m_Appearances[NetworkManager.ServerClientId] = LocalAppearance;
             RegisterServerHandlers();
         }
@@ -278,6 +329,7 @@ namespace CircusGame.Character
                 m_Sickness.Remove(clientId);
                 m_TriggeredSickness.Remove(clientId);
                 m_TestLayer.Remove(clientId);
+                m_Tattoos.Forget(clientId);
             }
         }
 
@@ -288,6 +340,7 @@ namespace CircusGame.Character
             m_Sickness.Clear();
             m_TriggeredSickness.Clear();
             m_TestLayer.Clear();
+            m_Tattoos.Clear();
             m_SubmitPending = false;
             m_TestPending = false;
         }
@@ -337,7 +390,9 @@ namespace CircusGame.Character
             reader.ReadValueSafe(out ulong sliders);
             reader.ReadValueSafe(out uint choices);
             reader.ReadValueSafe(out ulong extras);
-            m_Appearances[senderClientId] = CharacterAppearance.FromPacked(sliders, choices, extras);
+            var appearance = CharacterAppearance.FromPacked(sliders, choices, extras);
+            var tattoo = m_Tattoos.Accept(senderClientId, appearance.Extras.FaceTattoo);
+            m_Appearances[senderClientId] = appearance.With(appearance.Extras.WithFaceTattoo(tattoo));
             BroadcastLook(senderClientId);
         }
 
