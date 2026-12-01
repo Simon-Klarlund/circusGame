@@ -320,6 +320,12 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `Assets/Scripts/Logic/Onboarding/` (dotnet-tested in `OnboardingHintTests`). `OnboardingHud` (added by `OnboardingInstaller` after
   the scene loads) is local only: it reads state other systems already replicate, sends nothing, and draws one card bottom left.
   `OnboardingHints` keeps the seen set in PlayerPrefs; F1 dismisses, F2 turns all off, `GameSettings` has the toggle and reset.
+- Main menu and lobby (CH-2, CH-15, `CircusGame.Lobby` / `CircusGame.UI`): while offline `ConnectionMenu` draws `MainMenuScreen`
+  (New Game, greyed Continue until autosave exists, Join Game, Settings, Quit) on `MenuBackdrop` (poster treatment over the live shot,
+  which `MenuCameraDrift` swings slowly). Hosting opens the lobby: the engine-free `LobbyRoster` (players, Ready flags, Started; texts in
+  `MainMenuTexts`; dotnet-tested in `LobbyRosterTests`) is owned by the host's `LobbyNetwork` and synced as named messages (clients only send
+  Ready). `LobbyScreen` covers the game while `LobbyNetwork.InLobby` (`UiMenus.LobbyOpen` frees the mouse and blocks movement); Play calls
+  `DayNightCycle.RestartDayOne`. Late joiners after Play skip the lobby; `-host` skips it too. All three are added by `LobbyInstaller`.
 - The road between towns (#80, K3, VJ-1–VJ-6, `CircusGame.Travel`): the engine-free `RoadTrip` state machine (Leaving, Cutscene,
   Arriving, Arrived, Finished), `RoadTripTuning`, `RoadTripCaptions` (Danish cards) and `RoadTripRiders` (pull-back of anyone who
   leaves the truck) are in `Assets/Scripts/Logic/Travel/` (dotnet-tested). `RoadTripNetwork` (added with `RoadTripHud` and the

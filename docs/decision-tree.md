@@ -122,7 +122,8 @@ flowchart TD
     B8 --> CH4["CH-4 Plads i forstaden, større by, spredte NPCer"]:::demo
     B8 --> CH6["CH-5/CH-6 Mød Stefan, byg teltet selv, varevogn som baglokale"]:::demo
     B8 --> CH7["CH-7 til CH-10 Fuld skærm, små prompts, hotbar, ansigter"]:::demo
-    B8 --> CH11["CH-11 til CH-14 Rækkefølge, teltplads, gemt spil, varevogn"]:::o
+    B8 --> CH11["CH-11 til CH-14 Rækkefølge, frit teltvalg, autosave hver morgen, campingvogn"]:::demo
+    B8 --> CH15["CH-15 Lobby: Ready, Play, invite-adresse"]:::demo
 
     classDef d fill:#dcefe2,stroke:#2f7a4a,color:#1f1c1a
     classDef o fill:#f6dedb,stroke:#a8322a,color:#1f1c1a
@@ -554,10 +555,11 @@ Fra Peters playtest-feedback 1. dec. 2026. Detaljer: `docs/chapter-1.md`.
 | CH-8 | Interaktion vises som en kort prompt ved sigtekornet, fx "[E] Pick up", "[E] Interact", ikke som store tekstbokse. (Peter) | Besluttet | Demo |
 | CH-9 | Gamified UI med hotbar og inventory, objective-liste og få faste HUD-elementer, efter research i friend-slop-spil som Schedule I. (Peter) | Besluttet | Demo |
 | CH-10 | NPC'er og publikum skal have ansigter og ligne figurer, ikke blobs, og looket skal være mindre kantet polygon-agtigt. (Peter) | Besluttet | Demo |
-| CH-11 | Rækkefølge: 1) fuld skærm, skalering, små prompts, engelsk, 2) hovedmenu + lobby, 3) ankomst i lastbilen, 4) tom plads og byg teltet, 5) Stefan-scene og missionsliste, 6) hotbar og inventory, 7) større by og NPC-ansigter. Claudes forslag. | Åben | Demo |
-| CH-12 | Teltpladsen: frit valg inden for pladsens område, med et grønt/rødt spøgelsestelt der viser om det kan stå der. Claudes forslag (alternativ: 3 faste pladser). | Åben | Demo |
-| CH-13 | Load Game: værten gemmer automatisk hver morgen (én gemt run pr. værts-maskine), og Continue starter derfra. Claudes forslag (alternativ: Load Game vises grå, til spillet er længere). | Åben | Demo |
-| CH-14 | Varevognen/RV'en er en campingvogn hægtet på lastbilen, så der kun er én bil at køre, og den kan kobles af på bagpladsen. Claudes forslag (alternativ: en selvstændig varevogn som spiller nr. 2 kører). | Åben | Demo |
+| CH-11 | Rækkefølge: 1) fuld skærm, skalering, små prompts, engelsk, 2) hovedmenu + lobby, 3) ankomst i lastbilen, 4) tom plads og byg teltet, 5) Stefan-scene og missionsliste, 6) hotbar og inventory, 7) større by og NPC-ansigter. Claudes forslag, godkendt af Peter 1. dec. 2026. | Besluttet | Demo |
+| CH-12 | Teltpladsen: frit valg inden for pladsens område, med et grønt/rødt spøgelsestelt der viser om det kan stå der. Claudes forslag, godkendt af Peter 1. dec. 2026 (alternativ: 3 faste pladser). | Besluttet | Demo |
+| CH-13 | Load Game: værten gemmer automatisk hver morgen (én gemt run pr. værts-maskine), og Continue starter derfra. Claudes forslag, godkendt af Peter 1. dec. 2026 (alternativ: Load Game vises grå, til spillet er længere). | Besluttet | Demo |
+| CH-14 | Varevognen/RV'en er en campingvogn hægtet på lastbilen, så der kun er én bil at køre, og den kan kobles af på bagpladsen. Claudes forslag, godkendt af Peter 1. dec. 2026 (alternativ: en selvstændig varevogn som spiller nr. 2 kører). | Besluttet | Demo |
+| CH-15 | Lobbyen (første udgave): New Game åbner lobbyen med 4 pladser, Ready-markeringer, adressen vennerne skal skrive (med Copy-knap) og værtens prank-indstilling. Værten kan trykke Play, selv om ikke alle er klar (knappen siger det). Uret starter forfra på dag 1 morgen, når værten trykker Play, så tid i lobbyen ikke tæller. Garderoben (O) kan bruges i lobbyen. `-host` fra kommandolinjen springer lobbyen over. Continue er grå, til autosave (CH-13) er bygget. Claudes valg (kan rettes). | Besluttet (Claudes valg) | Demo |
 
 ## Afstemning med repoet
 
