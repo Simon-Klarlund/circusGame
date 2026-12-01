@@ -34,8 +34,10 @@ namespace CircusGame.Night
 
             if (factory != null)
             {
-                foreach (var player in FirstPersonPlayer.Players)
+                var players = FirstPersonPlayer.Players;
+                for (var i = 0; i < players.Count; i++)
                 {
+                    var player = players[i];
                     if (player == null)
                     {
                         continue;

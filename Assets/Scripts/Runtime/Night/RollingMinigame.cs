@@ -16,6 +16,8 @@ namespace CircusGame.Night
         const float k_ResultSeconds = 3f;
         const float k_PanelWidth = 380f;
         const float k_PanelHeight = 150f;
+        const string k_TobaccoLabel = " Tobak";
+        const string k_RolledLabel = " Rullet";
 
         RollingSession m_Session;
         InputAction m_Interact;
@@ -223,13 +225,18 @@ namespace CircusGame.Night
 
         void OnGUI()
         {
+            // Idle (the common case): nothing to draw, so skip the theme setup and everything else.
+            if (m_Session == null && (m_Result == null || Time.unscaledTime >= m_ResultUntil))
+            {
+                return;
+            }
+
             CircusGame.UI.UiTheme.Apply();
             CircusGame.UI.UiTheme.BeginScaled();
             m_Style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, wordWrap = true };
 
             if (m_Session == null)
             {
-                if (m_Result != null && Time.unscaledTime < m_ResultUntil)
                 {
                     var resultArea = new Rect((CircusGame.UI.UiTheme.Width - k_PanelWidth) * 0.5f, CircusGame.UI.UiTheme.Height * 0.3f, k_PanelWidth, 34f);
                     GUI.Box(resultArea, GUIContent.none);
@@ -250,9 +257,9 @@ namespace CircusGame.Night
 
             var barY = area.y + 74f;
             DrawBar(new Rect(area.x + 12f, barY, area.width - 24f, 18f), m_Session.Amount,
-                RollQuality.IdealAmountMin, RollQuality.IdealAmountMax, "Tobak");
+                RollQuality.IdealAmountMin, RollQuality.IdealAmountMax, k_TobaccoLabel);
             DrawBar(new Rect(area.x + 12f, barY + 26f, area.width - 24f, 18f), m_Session.RollProgress, -1f, -1f,
-                "Rullet");
+                k_RolledLabel);
             GUI.Label(new Rect(area.x + 12f, barY + 48f, area.width - 24f, 22f), "Esc: giv op", m_Style);
         }
 
@@ -291,7 +298,7 @@ namespace CircusGame.Night
             GUI.color = CircusGame.UI.UiTheme.Tobacco;
             GUI.DrawTexture(fill, Texture2D.whiteTexture);
             GUI.color = previous;
-            GUI.Label(rect, $" {label}");
+            GUI.Label(rect, label);
         }
 
         static void SetCursorLocked(bool locked)

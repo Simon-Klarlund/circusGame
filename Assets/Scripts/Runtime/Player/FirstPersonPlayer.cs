@@ -83,8 +83,10 @@ namespace CircusGame.Player
         /// <summary>The FirstPersonPlayer owned by <paramref name="clientId"/> on this machine, or null.</summary>
         public static FirstPersonPlayer ForClient(ulong clientId)
         {
-            foreach (var player in s_Players)
+            // Indexed loop: foreach over the list through this accessor would box an enumerator every call.
+            for (var i = 0; i < s_Players.Count; i++)
             {
+                var player = s_Players[i];
                 if (player != null && player.OwnerClientId == clientId)
                 {
                     return player;
