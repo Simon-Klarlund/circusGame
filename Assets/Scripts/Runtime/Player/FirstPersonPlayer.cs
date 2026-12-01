@@ -75,6 +75,7 @@ namespace CircusGame.Player
         bool m_Seated;
         string m_DisplayName;
         int m_DisplayNameSlot = int.MinValue;
+        int m_DisplayNameVersion = -1;
         float m_SeatYaw;
 
         /// <summary>All spawned players on this machine, local and remote.</summary>
@@ -106,12 +107,15 @@ namespace CircusGame.Player
         {
             get
             {
-                // Cached per slot: this is read from OnGUI every frame.
+                // Cached per slot and name version: this is read from OnGUI every frame. A picked name (ST-6) wins.
                 var slot = Slot;
-                if (m_DisplayName == null || m_DisplayNameSlot != slot)
+                var version = PlayerNameNetwork.Version;
+                if (m_DisplayName == null || m_DisplayNameSlot != slot || m_DisplayNameVersion != version)
                 {
                     m_DisplayNameSlot = slot;
-                    m_DisplayName = slot >= 0 ? $"Player {slot + 1}" : "Player";
+                    m_DisplayNameVersion = version;
+                    m_DisplayName = PlayerNameNetwork.TryGetName(OwnerClientId, out var picked) ? picked
+                        : slot >= 0 ? $"Player {slot + 1}" : "Player";
                 }
 
                 return m_DisplayName;

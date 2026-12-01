@@ -20,10 +20,10 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
 
 ## 1. Opstart og splash
 
-- [ ] **POL-1** Splash ca. 3 s (ST-1): sort skærm, en tændstik strikes (lyd + gnist), en cigaret gløder op og
+- [x] **POL-1** Splash ca. 3 s (ST-1): sort skærm, en tændstik strikes (lyd + gnist), en cigaret gløder op og
   røgen former titlen. Skip med ethvert tast/klik. Kun ved første opstart pr. session. *polish*
-- [ ] **POL-2** Ingen hvide/grå frames mellem Unitys splash, vores splash og menuen: alt fader via sort. *polish*
-- [ ] **POL-3** Første opstart spørger om spillernavn i en lille plakat-boks (ST-6), gemmes i indstillinger. *polish*
+- [x] **POL-2** Ingen hvide/grå frames mellem Unitys splash, vores splash og menuen: alt fader via sort. *polish*
+- [x] **POL-3** Første opstart spørger om spillernavn i en lille plakat-boks (ST-6), gemmes i indstillinger. *polish*
 
 ## 2. Hovedmenu
 

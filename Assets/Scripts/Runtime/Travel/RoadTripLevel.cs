@@ -30,7 +30,6 @@ namespace CircusGame.Travel
         static readonly Color k_Grass = new Color(0.30f, 0.38f, 0.22f);
         static readonly Color k_Kerb = new Color(0.55f, 0.52f, 0.46f);
         static readonly Color k_Post = new Color(0.85f, 0.80f, 0.62f);
-        static readonly Color k_House = new Color(0.62f, 0.50f, 0.40f);
         static readonly Color k_Gate = new Color(0.86f, 0.30f, 0.20f);
 
         static GameObject s_Root;
@@ -98,25 +97,19 @@ namespace CircusGame.Travel
                 GreyboxShapes.Part(PrimitiveType.Cube, "Post", root, new Vector3(side + 3f, 1.2f, z), new Vector3(0.3f, 2.4f, 0.3f), post);
             }
 
+            // Houses, fields, trees, lamp posts, billboards and the AR-6 landmarks along the whole way (AR-9).
+            RoadsideScenery.Build(root, length - k_Overrun, baseMaterial, withTown, withTown ? 7 : 3);
+
             if (withTown)
             {
                 BuildTownEdge(root, length - k_Overrun, baseMaterial);
             }
         }
 
-        /// <summary>Houses along the last 300 m and a gate banner where the road ends, so the arrival is something to drive towards.</summary>
+        /// <summary>A gate banner where the road ends, so the arrival is something to drive towards (the houses are <see cref="RoadsideScenery"/>).</summary>
         static void BuildTownEdge(Transform root, float gateZ, Material baseMaterial)
         {
-            var house = GreyboxShapes.Tinted(baseMaterial, k_House, "Town house");
             var gate = GreyboxShapes.Tinted(baseMaterial, k_Gate, "Town gate");
-
-            for (var i = 0; i < 12; i++)
-            {
-                var z = gateZ - 300f + i * 26f;
-                var height = 4f + (i % 3) * 1.5f;
-                GreyboxShapes.Part(PrimitiveType.Cube, "House left", root, new Vector3(-16f, height * 0.5f, z), new Vector3(7f, height, 12f), house, keepCollider: true);
-                GreyboxShapes.Part(PrimitiveType.Cube, "House right", root, new Vector3(16f, height * 0.5f, z + 9f), new Vector3(7f, height, 12f), house, keepCollider: true);
-            }
 
             GreyboxShapes.Part(PrimitiveType.Cube, "Gate post left", root, new Vector3(-9f, 3.5f, gateZ), new Vector3(1f, 7f, 1f), gate);
             GreyboxShapes.Part(PrimitiveType.Cube, "Gate post right", root, new Vector3(9f, 3.5f, gateZ), new Vector3(1f, 7f, 1f), gate);

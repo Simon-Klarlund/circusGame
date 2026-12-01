@@ -238,8 +238,10 @@ namespace CircusGame.UI
             var accent = LoadingPosterArt.MostSaturated(palette.Facades, UiTheme.PosterRed);
             var light = LoadingPosterArt.Lightest(palette.Facades, UiTheme.Paper);
 
-            // Background: the city's strongest colour, almost black, so every city's loading screen has its own tint.
-            var background = Color.Lerp(accent, new Color(0.05f, 0.04f, 0.035f), 0.8f);
+            // Background: velvet from the style lock, warmed by the city's strongest colour, so each city has its own tint
+            // without the screen going near-black (HUD-2).
+            var velvet = new Color(0.33f, 0.06f, 0.07f);
+            var background = Color.Lerp(velvet, accent, 0.18f);
             GUI.color = WithAlpha(background, alpha);
             GUI.DrawTexture(new Rect(0f, 0f, width, height), Texture2D.whiteTexture);
 
@@ -256,8 +258,10 @@ namespace CircusGame.UI
             DrawBeam(new Vector2(width * 0.9f, height + 10f), -24f + Mathf.Sin(time * 0.43f + 2f) * 10f, height, alpha);
             DrawDust(width, height, time, light, alpha);
 
-            // Halftone print vignette on the backdrop; the poster and text stay clean on top of it.
-            GUI.color = new Color(0f, 0f, 0f, 0.55f * alpha);
+            // A soft dark vignette towards the edges plus a faint halftone; the poster and text stay clean on top of it.
+            GUI.color = new Color(0f, 0f, 0f, 0.5f * alpha);
+            GUI.DrawTexture(new Rect(0f, 0f, width, height), MenuBackdrop.EdgeVignette);
+            GUI.color = new Color(0f, 0f, 0f, 0.14f * alpha);
             GUI.DrawTexture(new Rect(0f, 0f, width, height), LoadingPosterArt.Halftone);
 
             // The poster pops in like a stamp and lifts away while the screen fades out.
