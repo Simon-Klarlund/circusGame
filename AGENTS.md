@@ -52,7 +52,7 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 │   ├── Scenes/          Greybox.unity (milestone 1, first in build), SampleScene.unity (template)
 │   ├── Scripts/
 │   │   ├── Logic/       CircusGame.Logic assembly: engine-free rules (no UnityEngine), same area folders and namespaces
-│   │   ├── Runtime/     CircusGame.Runtime assembly (references Logic): Art/, Bootstrap/, DayNight/, Economy/, Networking/, Night/, Player/, Vehicles/, World/, UI/
+│   │   ├── Runtime/     CircusGame.Runtime assembly (references Logic): Art/, Bootstrap/, Coupling/, DayNight/, Economy/, Networking/, Night/, Player/, Vehicles/, World/, UI/
 │   │   ├── Tests/Logic/     CircusGame.Tests.Logic assembly: tests of Logic only, also run by `dotnet test`
 │   │   └── Tests/EditMode/  CircusGame.Tests.EditMode assembly: tests that need Unity types
 │   ├── Settings/        URP pipeline assets, renderers, volume profiles
@@ -122,6 +122,15 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   numbers (first debt payment, laundering cap M4-1, target day) and `EconomyProjection` runs a paper Braila with the
   real ticket, pack-price and shop rules; `BrailaEconomyTests` fail if tuning makes Braila far too fast or slow.
   Details: `docs/economy.md`.
+- The run, ticket sales and laundering (#35, milestone 4, HV-1–HV-6, `CircusGame.Coupling`): the engine-free rules are in
+  `Assets/Scripts/Logic/Coupling/` (`TicketSales` = seats × fill from reputation × price, the only ticket formula;
+  `LaunderingModel` caps at ticket sales × `BrailaEconomy` factor; `ReputationModel` = average stars of the last 3 shows;
+  `RunState` = day, one show a day, reputation, today's cap; numbers in `CouplingTuning`; dotnet-tested). The host-side
+  `RunDirector` (added with the `DayBoard` by `CouplingInstaller` after the scene loads) listens to
+  `DayNightCycle.PhaseChanged` and `ShowDirector.ShowFinished` (server, fills in the paid `TicketSalesLei` for the result
+  board), pays tickets as clean money, launders through `SharedWallet.TryLaunder`, sets `ShowDirector.StartLockedReason`
+  (M4-8) and the show's start hype, and syncs the run and the host's slider to clients as named messages. Other systems
+  read `RunDirector.Current.State`.
 - `Truck.prefab` = `NetworkObject` (`DontDestroyWithOwner` on) + `OwnerNetworkTransform` + `TruckController`
   (`Assets/Scripts/Runtime/Vehicles/`). `TruckSpawner` (added by `GameBootstrap`) registers it and spawns one
   truck on the server when a session starts. Hold E by the cab to drive or by the bed to ride (1 driver + 3 on
