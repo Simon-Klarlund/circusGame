@@ -16,6 +16,7 @@ namespace CircusGame.Audio
         static AudioClip s_Start;
         static AudioClip s_Stop;
         static AudioClip s_Horn;
+        static AudioClip s_CircusHorn;
         static AudioClip s_Skid;
         static AudioClip s_DoorOpen;
         static AudioClip s_DoorClose;
@@ -24,7 +25,7 @@ namespace CircusGame.Audio
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            s_Engine = s_Start = s_Stop = s_Horn = s_Skid = s_DoorOpen = s_DoorClose = s_SeatThump = null;
+            s_Engine = s_Start = s_Stop = s_Horn = s_CircusHorn = s_Skid = s_DoorOpen = s_DoorClose = s_SeatThump = null;
         }
 
         public static AudioClip EngineLoop => s_Engine != null ? s_Engine : s_Engine = MakeEngine();
@@ -34,6 +35,9 @@ namespace CircusGame.Audio
         public static AudioClip Stop => s_Stop != null ? s_Stop : s_Stop = MakeStop();
 
         public static AudioClip Horn => s_Horn != null ? s_Horn : s_Horn = MakeHorn();
+
+        /// <summary>The bought circus horn (#79, TR-4): a rising, slightly out-of-tune trumpet.</summary>
+        public static AudioClip CircusHorn => s_CircusHorn != null ? s_CircusHorn : s_CircusHorn = MakeCircusHorn();
 
         public static AudioClip SkidLoop => s_Skid != null ? s_Skid : s_Skid = MakeSkid();
 
@@ -110,6 +114,16 @@ namespace CircusGame.Audio
             SoundSynth.Harmonic(data, 0f, 0.65f, 330f, 0.35f, 9);
             SoundSynth.Harmonic(data, 0f, 0.65f, 416f, 0.35f, 9);
             return SoundSynth.Make("Truck horn", data);
+        }
+
+        static AudioClip MakeCircusHorn()
+        {
+            // Three quick notes going up, the last one held, each a little flat or sharp.
+            var data = SoundSynth.Buffer(0.9f);
+            SoundSynth.Harmonic(data, 0f, 0.18f, 392f, 0.35f, 6);
+            SoundSynth.Harmonic(data, 0.2f, 0.18f, 494f, 0.35f, 6);
+            SoundSynth.Harmonic(data, 0.4f, 0.5f, 598f, 0.35f, 6);
+            return SoundSynth.Make("Circus horn", data);
         }
 
         static AudioClip MakeSkid()

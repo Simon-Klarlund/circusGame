@@ -62,6 +62,12 @@ namespace CircusGame.Night
                 factory.StartNewNight();
             }
 
+            else if (!isNight && m_WasNight && network.IsAuthority)
+            {
+                // Morning: the crew expects a wage again (#36).
+                factory.StartNewMorning();
+            }
+
             m_WasNight = isNight;
 
             if (network.IsAuthority && m_ToggleForcedOpen != null && m_ToggleForcedOpen.WasPressedThisFrame())

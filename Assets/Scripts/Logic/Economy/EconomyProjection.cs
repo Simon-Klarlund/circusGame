@@ -39,7 +39,7 @@ namespace CircusGame.Economy
             var total = CleanNeededToLeave(catalog);
             foreach (var item in catalog.Items)
             {
-                if (item.Id == ShopCatalog.TruckLevelTwoId || !item.HasLimit || item.Kind == ShopItemKind.Crew || item.Kind == ShopItemKind.Expansion)
+                if (item.Id == ShopCatalog.TruckLevelTwoId || !item.HasLimit || item.Kind == ShopItemKind.Crew || item.Kind == ShopItemKind.Cosmetic || item.Kind == ShopItemKind.Expansion)
                 {
                     continue;
                 }

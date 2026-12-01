@@ -116,6 +116,31 @@ namespace CircusGame.Night
         /// <summary>Who of <see cref="Crew"/> is actually hired (CR-1). Only Stefan at the start; the others are not there yet.</summary>
         public CrewRoster Roster { get; } = new CrewRoster();
 
+        /// <summary>What the crew is paid and how they take it (#36, WG-1). Server decides, clients mirror it.</summary>
+        public CrewWages Wages { get; } = new CrewWages();
+
+        /// <summary>A new morning (#36): unpaid crew count one more unpaid day and everyone is due a wage again. Server only.</summary>
+        public void StartNewMorning()
+        {
+            Wages.StartNewDay(Roster);
+            Changed?.Invoke();
+        }
+
+        /// <summary>
+        /// Pays the crew's wages in cigarettes from the packs on the workbench (WG-6). Server only; returns what
+        /// was paid so the caller can tell the players.
+        /// </summary>
+        public WagePaymentResult PayWages()
+        {
+            var result = WagePayment.Pay(Wages, Roster, m_Workbench);
+            if (result.Paid.Count > 0)
+            {
+                Changed?.Invoke();
+            }
+
+            return result;
+        }
+
         /// <summary>Hires a crew member (server only; the shop has taken the money). Tells listeners when it worked.</summary>
         public HireResult HireCrew(CrewId id)
         {
@@ -750,12 +775,13 @@ namespace CircusGame.Night
             foreach (var crew in m_Crew)
             {
                 changed |= UpdateFatigue(crew, deltaTime);
-                if (crew.Post == FactoryTarget.None || crew.IsAsleep || !IsOpen || !CanWork(crew))
+                if (crew.Post == FactoryTarget.None || crew.IsAsleep || !IsOpen || !CanWork(crew)
+                    || !Wages.WillWork(crew.Definition.Id))
                 {
                     continue;
                 }
 
-                crew.Progress += deltaTime * CrewFatigue.Speed(crew.FatigueLevel);
+                crew.Progress += deltaTime * CrewFatigue.Speed(crew.FatigueLevel) * Wages.Speed(crew.Definition.Id);
                 if (crew.Progress < JobSecondsAt(crew))
                 {
                     continue;
@@ -806,7 +832,8 @@ namespace CircusGame.Night
             var before = crew.Fatigue;
             var wasAsleep = crew.IsAsleep;
             var working = IsNight && crew.Post != FactoryTarget.None;
-            crew.FatigueLevel = CrewFatigue.Step(crew.FatigueLevel, deltaTime, working);
+            crew.FatigueLevel = CrewFatigue.Step(crew.FatigueLevel,
+                working ? deltaTime * Wages.FatigueFactor(crew.Definition.Id) : deltaTime, working);
             if (working && CrewFatigue.IsExhausted(crew.FatigueLevel))
             {
                 crew.IsAsleep = true;
@@ -863,6 +890,11 @@ namespace CircusGame.Night
             if (crew.IsAsleep)
             {
                 return "sover ved stationen: væk med E";
+            }
+
+            if (crew.Post != FactoryTarget.None && !Wages.WillWork(crew.Definition.Id))
+            {
+                return "strejker: ingen løn";
             }
 
             if (crew.Post == FactoryTarget.None || CanWork(crew))
@@ -991,6 +1023,7 @@ namespace CircusGame.Night
                 quality = Math.Max(0, quality - CrewFatigue.TiredQualityPenalty);
             }
 
+            quality = Math.Max(0, quality - Wages.QualityPenalty(crew.Definition.Id));
             if (RollQuality.FallsApart(quality))
             {
                 CigarettesFellApart++;
@@ -999,6 +1032,9 @@ namespace CircusGame.Night
 
             m_PackHolder.Add(new NightItem(NightItemKind.Cigarette, blend.Additive, quality));
         }
+
+        /// <summary>Loads the wages part of a state received from the server (#36).</summary>
+        public void LoadWages(IReadOnlyList<int> missedDays, int paidMask) => Wages.Load(missedDays, paidMask);
 
         /// <summary>Loads the crew part of a state received from the server. Call before <see cref="LoadState"/>.</summary>
         public void LoadCrew(IReadOnlyList<FactoryTarget> posts, IReadOnlyList<ulong> following, Additive recipeAdditive,

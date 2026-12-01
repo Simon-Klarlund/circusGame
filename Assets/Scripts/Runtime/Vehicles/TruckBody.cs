@@ -21,6 +21,9 @@ namespace CircusGame.Vehicles
         readonly List<Material> m_Materials = new List<Material>();
         readonly Material m_Paint;
         readonly GameObject m_LevelTwoParts;
+        int m_Level = 1;
+        bool m_HasOverride;
+        Color m_Override;
 
         public TruckBody(Transform root, Material baseMaterial)
         {
@@ -102,7 +105,26 @@ namespace CircusGame.Vehicles
                 return;
             }
 
-            var color = level >= 2 ? k_FreshPaint : k_Paint;
+            m_Level = level;
+            ApplyPaint();
+        }
+
+        /// <summary>A bought paint job (#79, TR-1) beats the level's own paint; <paramref name="enabled"/> false goes back to it.</summary>
+        public void SetPaintOverride(bool enabled, Color color)
+        {
+            m_HasOverride = enabled;
+            m_Override = color;
+            ApplyPaint();
+        }
+
+        void ApplyPaint()
+        {
+            if (m_Paint == null)
+            {
+                return;
+            }
+
+            var color = m_HasOverride ? m_Override : m_Level >= 2 ? k_FreshPaint : k_Paint;
             if (m_Paint.HasProperty(k_BaseColorId))
             {
                 m_Paint.SetColor(k_BaseColorId, color);

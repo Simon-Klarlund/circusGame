@@ -149,6 +149,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `TruckController.Levels`; the shop calls `TruckController.TryLevelUp()`. Level 2 grows the crate (12/16),
   raises top speed by 25 % and repaints the truck. Every machine reads `TruckController.Level` and
   `CanLeaveBraila` (Q36).
+- Truck styling and cargo (#79, TR-1–TR-6, `CircusGame.Vehicles`): paint (3 colours), a circus sign, string lights and a circus horn are
+  `ShopItemKind.Cosmetic` items in `ShopCatalog` (prices in `TruckStyleTuning`). `TruckStyle.Resolve(CrewItems)` (Logic, dotnet-tested in
+  `TruckStyleTests`) works the look out from the crew's items, which are already synced, so `TruckStyleView` (added to the truck by
+  `TruckStyleDirector`, installed by `TruckStyleInstaller`) draws it on every machine with no new message; `TruckAudio.Honk` picks the
+  circus horn from `TruckStyleView.CurrentStyle`. The open cargo area for legal goods is `TruckCargo` (Logic, `TruckCargoTests`; slots from
+  `TruckLevelSpec.CargoSlots`: 4 / 8), separate from the hidden crate and never illegal. `TruckCargoNetwork` owns it on the server (rolling
+  paper in hands <-> cargo with Y near the bed, the crew's ladders ride along) and syncs it as named messages; `TruckCargoView` draws the goods.
 - Blends on stage (#40, #42, M4-4/M4-5, SC-1–SC-5, `CircusGame.Show`): the engine-free `StageBlendEffects` turns a
   pack's blend and quality into `StageBlendModifiers` (ladder sway, speed, jump height and points, coughs, ring hype, bad
   batch); numbers in `StageBlendTuning`, shelf rules in `ShowShelf`, Danish text in `StageBlendTexts` (all dotnet-tested).
@@ -244,6 +251,12 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   the secret room is `SecretStash` (4 packs, `FactoryTarget.SecretRoom`) plus a smaller fine (`PoliceRules.FinePercentFor`). All numbers in
   `ExpansionTuning`; tests in `ExpansionTests`. The state is appended at the very end of the back room state message (mask, 4 extra hooks, stash count
   and 4 item slots, fixed size). `ExpansionView` hides the machine and hatch until bought and widens the rack.
+- Crew wages in cigarettes (#36, WG-1–WG-7, `CircusGame.Night`): every morning each hired crew member expects a wage (`CrewWages`, `WagePayment`,
+  `WageMood`, all numbers in `WageTuning`; Logic, dotnet-tested in `CrewWagesTests`). The wage is taken from finished packs on the back room
+  workbench (lowest quality first, good cigarettes count double). Unpaid crew get grumpy (slower, sloppier, more tired) and strike after 3 unpaid
+  mornings. `BackRoomFactory.Wages` holds it (server decides; `StartNewMorning` is called by `NightDirector` at dawn, `PayWages` by the host through
+  `BackRoomNetwork.RequestPayWages`); the state travels at the end of the back room state message. `WagePanel` (added by `NightFactoryInstaller`)
+  shows what is owed by day on every machine; the host pays with its button or J.
 - The first-day intro (issue #4, IN-1–IN-8): the engine-free `IntroScript` state machine, `IntroDialogue` (Danish text) and
   `IntroTuning` are in `Assets/Scripts/Logic/Intro/` (dotnet-tested). `IntroNetwork` (`CircusGame.Intro`, added with
   `IntroHud` by `IntroInstaller` after the scene loads) runs it on the host, confirms events (player near Stefan, E near her,

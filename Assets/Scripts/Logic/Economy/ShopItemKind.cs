@@ -13,5 +13,7 @@ namespace CircusGame.Economy
         Crew,
         /// <summary>A one-time back room expansion (#38). Optional, so not counted in the "buy everything" balance target.</summary>
         Expansion,
+        /// <summary>Looks and sounds only, like truck paint (#79). Not counted in the "buy everything" balance target.</summary>
+        Cosmetic,
     }
 }
