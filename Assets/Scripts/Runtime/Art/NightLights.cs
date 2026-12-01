@@ -24,12 +24,16 @@ namespace CircusGame.Art
 
         readonly System.Collections.Generic.List<Light> m_NightOnly = new System.Collections.Generic.List<Light>();
         readonly System.Collections.Generic.List<Light> m_Festoon = new System.Collections.Generic.List<Light>();
+        readonly System.Collections.Generic.List<ParticleSystem> m_Moths = new System.Collections.Generic.List<ParticleSystem>();
+        ArtLibrary m_Art;
+        bool? m_MothsOn;
         Material m_Bulb;
         Light m_Fire;
         float m_FireBase;
 
         public void Initialize(ArtLibrary art)
         {
+            m_Art = art;
             BuildFestoon();
             BuildCampfire(art);
             SetNight(false);
@@ -78,6 +82,58 @@ namespace CircusGame.Art
                     light.enabled = night;
                 }
             }
+
+            // GFX-10: moths flutter around the festoon lights at night (not on Lav).
+            var moths = night && GraphicsOptions.Quality != GraphicsQuality.Low;
+            if (m_MothsOn != moths)
+            {
+                m_MothsOn = moths;
+                foreach (var swarm in m_Moths)
+                {
+                    if (moths)
+                    {
+                        swarm.Play();
+                    }
+                    else
+                    {
+                        swarm.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                    }
+                }
+            }
+        }
+
+        void AddMoths(Transform parent, Vector3 position)
+        {
+            if (m_Art == null || m_Art.DustParticle == null)
+            {
+                return;
+            }
+
+            var swarm = ParticleFx.Loop("Moths", parent, Vector3.zero, 3f, new ParticleFx.Settings
+            {
+                Texture = m_Art.DustParticle,
+                ColorA = new Color(1f, 0.92f, 0.75f, 0.9f),
+                ColorB = new Color(0.9f, 0.82f, 0.68f, 0.7f),
+                Lifetime = new Vector2(3f, 6f),
+                Speed = new Vector2(0.1f, 0.4f),
+                Size = new Vector2(0.03f, 0.05f),
+                Gravity = 0f,
+                Radius = 0.7f,
+                EndSize = 1f,
+            });
+            if (swarm == null)
+            {
+                return;
+            }
+
+            swarm.transform.position = position;
+            var noise = swarm.noise;
+            noise.enabled = true;
+            noise.strength = 1.4f;
+            noise.frequency = 1.6f;
+            noise.quality = ParticleSystemNoiseQuality.Low;
+            swarm.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            m_Moths.Add(swarm);
         }
 
         void BuildFestoon()
@@ -159,6 +215,7 @@ namespace CircusGame.Art
                     light.color = k_Bulb;
                     light.range = 11f;
                     m_Festoon.Add(light);
+                    AddMoths(root, lightObject.transform.position);
                     light.intensity = k_FestoonIntensity;
                     light.shadows = LightShadows.None;
                     m_NightOnly.Add(light);
