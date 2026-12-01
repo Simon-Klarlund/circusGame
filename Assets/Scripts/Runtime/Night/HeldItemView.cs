@@ -133,6 +133,10 @@ namespace CircusGame.Night
             {
                 case NightItemKind.DriedTobacco:
                     return new Color(0.45f, 0.30f, 0.16f);
+                case NightItemKind.Seed:
+                    return new Color(0.78f, 0.70f, 0.40f);
+                case NightItemKind.FreshLeaves:
+                    return new Color(0.30f, 0.62f, 0.22f);
                 case NightItemKind.RollingPaper:
                 case NightItemKind.Cigarette when item.Additive == Additive.None:
                     return new Color(0.95f, 0.94f, 0.90f);

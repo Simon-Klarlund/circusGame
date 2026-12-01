@@ -15,6 +15,7 @@ namespace CircusGame.Police
             switch (item.Kind)
             {
                 case NightItemKind.DriedTobacco:
+                case NightItemKind.FreshLeaves:
                 case NightItemKind.Blend:
                 case NightItemKind.Cigarette:
                 case NightItemKind.Pack:

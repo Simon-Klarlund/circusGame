@@ -38,5 +38,17 @@ namespace CircusGame.Night
 
         /// <summary>Wake a crew member who fell asleep at their post.</summary>
         WakeCrew,
+
+        /// <summary>Take a seed from the seed tray (#37).</summary>
+        TakeSeed,
+        PlantSeed,
+        WaterPlant,
+        HarvestPlant,
+
+        /// <summary>Hang one bundle of fresh leaves on a free hook of the drying rack.</summary>
+        HangLeaves,
+
+        /// <summary>Take a finished bundle from the drying rack as dried tobacco.</summary>
+        TakeDried,
     }
 }

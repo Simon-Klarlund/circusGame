@@ -181,6 +181,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `AbilityNetwork.Current.GrantAbility(clientId, AbilitySource)` (the source picks the rarity, Q40); the drop-off sale in
   `BackRoomNetwork.OnServerSold` already calls it for rare abilities. Other systems read running effects through the static
   `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F5/F6/F7 grant abilities on the host in debug builds.
+- Growing and drying tobacco (#37, GD-1–GD-6, `CircusGame.Night`): the engine-free rules are `PlantBox` (empty, growing, ready; watered on time, late
+  or never sets the leaf quality), `DryingRack` (6 hooks, dry, then brittle) and every number in `GrowTuning` (dotnet-tested in
+  `TobaccoGrowingTests`). They are owned by `BackRoomFactory` (`PlantBoxes`, `Rack`) and ticked in `BackRoomFactory.Tick` while the
+  factory is open. New `NightItemKind.Seed`/`FreshLeaves`, `FactoryTarget.SeedTray`/`PlantBox1`–`4`/`DryingRack` and the matching
+  `FactoryAction`s reuse the one-item-in-hands rule; the grown dried tobacco feeds the existing blending bowl. The state travels at the end
+  of the existing back room state message; `GardenView` (added by `NightFactoryInstaller`) draws the plants and hanging bundles. The
+  starter tobacco on the shelf stays; only starter-quality tobacco (`BackRoomFactory.GoesToShelf`) can go back on it.
 - Truck, smoking and night factory sounds (#101, LY-1–LY-8, `Assets/Scripts/Runtime/Audio/`, namespace
   `CircusGame.Audio`): all made in code (`SoundSynth` helpers, clips in `TruckSounds`, `SmokingSounds`,
   `FactorySounds`; no audio files). `SoundEffectsInstaller` adds them after the scene loads. `TruckAudio` goes on the truck
