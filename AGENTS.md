@@ -107,6 +107,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `Assets/Scripts/Logic/Character/` (with `SicknessState`, dotnet-tested). The host-side `SicknessDirector`
   (added by the same installer) runs them and feeds `SetSickness`; other systems report through its static
   `ReportSmoked(clientId, quality)` (quality ≤ 15 = bad batch) and `ReportShowMishap(clientId, FailType)`.
+  Face paint and costume (#19, FP-1–FP-6): `AppearanceExtras` (engine-free, `Logic/Character/`, dotnet-tested) packs paint, costume
+  and their colours into one `uint` carried as `CharacterAppearance.Extras` (save format 2; format 1 still loads). `CharacterRig`
+  draws them as quads and primitives on the head and over the torso. The changing room is a mirror corner in the prep room
+  (`ShowArena.ChangingMirror`): E there opens `WardrobeMenu` on the face paint tab (O still works anywhere). Numbers are in
+  `ChangingRoomTuning`. Show hook idea: `AppearanceExtras.IsDressedUp` for a first-entrance hype bonus (not wired, FP-6).
 - `SharedWalletNetwork` (added by `GameBootstrap`, namespace `CircusGame.Economy`) holds the
   crew's shared wallet (#82): dirty and clean lei. Only the server has a `SharedWallet`; it sends
   the balance to clients as a named message, and clients have no way to change it. Game systems on
