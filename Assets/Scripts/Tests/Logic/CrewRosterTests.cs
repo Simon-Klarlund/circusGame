@@ -43,13 +43,20 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void TheWholeDemoCrewFitsInTheMaximum()
+        public void TheWholeDemoCrewFitsInTheMaximumButNotEveryArtist()
         {
             var roster = new CrewRoster();
-            roster.HireAll();
-
-            Assert.AreEqual(CrewDefinition.All.Count, roster.Count);
+            Assert.AreEqual(HireResult.Hired, roster.TryHire(CrewId.Mouse));
+            Assert.AreEqual(HireResult.Hired, roster.TryHire(CrewId.BlindMan));
+            Assert.AreEqual(HireResult.Hired, roster.TryHire(CrewId.SnakeMan));
             Assert.LessOrEqual(roster.Count, CrewRoster.MaxCrew);
+
+            // AR-1: room for 5 artists besides Stefan, so the crew has to choose.
+            Assert.Greater(CrewDefinition.All.Count, CrewRoster.MaxCrew);
+            Assert.AreEqual(HireResult.Hired, roster.TryHire(CrewId.Bear));
+            Assert.AreEqual(HireResult.Hired, roster.TryHire(CrewId.Tiger));
+            Assert.AreEqual(CrewRoster.MaxCrew, roster.Count);
+            Assert.AreEqual(HireResult.CrewFull, roster.TryHire(CrewId.Dwarf));
         }
 
         [Test]

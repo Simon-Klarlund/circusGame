@@ -128,6 +128,37 @@ namespace CircusGame.Night
         /// <summary>What the crew is paid and how they take it (#36, WG-1). Server decides, clients mirror it.</summary>
         public CrewWages Wages { get; } = new CrewWages();
 
+        /// <summary>The hidden talents of the weak artists (#61, AR-7). Server decides, clients mirror the mask.</summary>
+        public CrewTalents Talents { get; } = new CrewTalents();
+
+        /// <summary>
+        /// True while the tiger guards the circus (#63, AR-3): hired and not on strike. The police bear then sees less far
+        /// (<see cref="ArtistTuning.TigerGuardSightRange"/>).
+        /// </summary>
+        public bool TigerOnGuard => Roster.IsHired(CrewId.Tiger) && Wages.WillWork(CrewId.Tiger);
+
+        /// <summary>Raised on the server when a hidden talent unlocks (#61), so the game can tell the players.</summary>
+        public event Action<CrewId> TalentUnlocked;
+
+        /// <summary>
+        /// Server: a top-quality blend was smoked on stage (#61, AR-7). Unlocks the fat man's talent if he is on the crew.
+        /// Returns true when it did.
+        /// </summary>
+        public bool ReportTopBlendSmokedOnStage()
+        {
+            if (!Talents.ReportTopBlendSmokedOnStage(Roster))
+            {
+                return false;
+            }
+
+            TalentUnlocked?.Invoke(CrewId.FatMan);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Loads the talents part of a state received from the server (#61).</summary>
+        public void LoadTalents(int mask) => Talents.Load(mask);
+
         /// <summary>A new morning (#36): unpaid crew count one more unpaid day and everyone is due a wage again. Server only.</summary>
         public void StartNewMorning()
         {

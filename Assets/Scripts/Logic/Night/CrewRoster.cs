@@ -20,8 +20,8 @@ namespace CircusGame.Night
     /// </summary>
     public sealed class CrewRoster
     {
-        /// <summary>The most crew at once, Stefan included.</summary>
-        public const int MaxCrew = 4;
+        /// <summary>The most crew at once, Stefan included (raised from 4 to 6 for the later artists, AR-1).</summary>
+        public const int MaxCrew = ArtistTuning.MaxCrew;
 
         public const int MousePrice = 120;
         public const int BlindManPrice = 350;
@@ -62,6 +62,14 @@ namespace CircusGame.Night
                     return BlindManPrice;
                 case CrewId.SnakeMan:
                     return SnakeManPrice;
+                case CrewId.Bear:
+                    return ArtistTuning.BearPrice;
+                case CrewId.Tiger:
+                    return ArtistTuning.TigerPrice;
+                case CrewId.Dwarf:
+                    return ArtistTuning.DwarfPrice;
+                case CrewId.FatMan:
+                    return ArtistTuning.FatManPrice;
                 default:
                     return 0;
             }
@@ -94,7 +102,7 @@ namespace CircusGame.Night
             return result;
         }
 
-        /// <summary>Hires everyone. For tests and debug; the game hires through the shop.</summary>
+        /// <summary>Hires everyone, past <see cref="MaxCrew"/>. For tests and debug; the game hires through the shop.</summary>
         public void HireAll() => m_Mask = (1 << CrewDefinition.All.Count) - 1;
 
         /// <summary>Copies the server's roster on a client. Unknown bits are dropped and Stefan is always there.</summary>

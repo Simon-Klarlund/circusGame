@@ -29,6 +29,9 @@ namespace CircusGame.Police
 
         public BearMode Mode { get; private set; }
 
+        /// <summary>How far the bear notices players right now. The server lowers it while the tiger guards (AR-3).</summary>
+        public float SightRange { get; set; } = PoliceTuning.SightRange;
+
         /// <summary>Who the bear chases. Only meaningful while <see cref="Mode"/> is <see cref="BearMode.Chasing"/>.</summary>
         public ulong ChaseTargetId { get; private set; }
 
@@ -107,7 +110,7 @@ namespace CircusGame.Police
             for (var i = 0; i < targets.Count; i++)
             {
                 var target = targets[i];
-                if (!PoliceRules.CanNotice(Position, target))
+                if (!PoliceRules.CanNotice(Position, target, SightRange))
                 {
                     continue;
                 }

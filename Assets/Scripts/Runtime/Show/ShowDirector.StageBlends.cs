@@ -41,6 +41,7 @@ namespace CircusGame.Show
         void OnPackSmoked(ShowParticipant sender, StageBlendModifiers blend)
         {
             SicknessDirector.ReportSmoked(sender.OwnerClientId, blend.Quality);
+            ReportTalentSmoke(blend);
             if (sender.HasSmoked)
             {
                 return;

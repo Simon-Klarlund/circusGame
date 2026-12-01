@@ -34,6 +34,14 @@ namespace CircusGame.Night
                     return WageTuning.BlindManWage;
                 case CrewId.SnakeMan:
                     return WageTuning.SnakeManWage;
+                case CrewId.Bear:
+                    return ArtistTuning.BearWage;
+                case CrewId.Tiger:
+                    return ArtistTuning.TigerWage;
+                case CrewId.Dwarf:
+                    return ArtistTuning.DwarfWage;
+                case CrewId.FatMan:
+                    return ArtistTuning.FatManWage;
                 default:
                     return WageTuning.StefanWage;
             }
@@ -143,6 +151,18 @@ namespace CircusGame.Night
                 case CrewId.SnakeMan:
                     return strike ? "The Contortionist has folded into a suitcase and refuses to come out."
                         : "The Contortionist hisses: \"Wages. Cigarettes. Now.\"";
+                case CrewId.Bear:
+                    return strike ? "The Bear has gone back to hibernating. No cigarettes, no paws on the table."
+                        : "The Bear growls at the empty workbench.";
+                case CrewId.Tiger:
+                    return strike ? "The Tiger lies in the sun and lets the police bear walk right past."
+                        : "The Tiger paces the yard, tail twitching: \"Where is my pay?\"";
+                case CrewId.Dwarf:
+                    return strike ? "The Dwarf has locked himself inside the rolling machine."
+                        : "The Dwarf mutters: \"Short man, short patience. Pay up.\"";
+                case CrewId.FatMan:
+                    return strike ? "The Very Fat Man has sat down on his bunk and will not get up."
+                        : "The Very Fat Man sighs: \"A man my size needs a lot of smoke.\"";
                 default:
                     return strike ? "Stefan Lazar sits down on his bunk: \"No cigarettes, no sweat.\""
                         : "Stefan Lazar mumbles into his beard: \"A man needs something to smoke, too.\"";

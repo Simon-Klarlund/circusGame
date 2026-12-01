@@ -36,9 +36,19 @@ namespace CircusGame.Police
         /// illegal goods, outside the tent yard and within sight range. Goods in the truck's hidden crate are never
         /// seen, because only what is in the player's hands counts.
         /// </summary>
-        public static bool CanNotice(PlanePoint bear, PoliceTarget target) =>
+        public static bool CanNotice(PlanePoint bear, PoliceTarget target) => CanNotice(bear, target, PoliceTuning.SightRange);
+
+        /// <summary>Like <see cref="CanNotice(PlanePoint, PoliceTarget)"/> with the bear's current sight range.</summary>
+        public static bool CanNotice(PlanePoint bear, PoliceTarget target, float sightRange) =>
             target.CarriesIllegalGoods && !target.IsSeated && (target.IsWanted || !InTentYard(target.Position)) &&
-            bear.DistanceTo(target.Position) <= PoliceTuning.SightRange;
+            bear.DistanceTo(target.Position) <= sightRange;
+
+        /// <summary>
+        /// How far the bear sees tonight: less while the crew's tiger guards the circus (#63, AR-3), because the bear
+        /// keeps its distance and looks less carefully.
+        /// </summary>
+        public static float SightRange(bool tigerOnGuard) =>
+            tigerOnGuard ? ArtistTuning.TigerGuardSightRange : PoliceTuning.SightRange;
 
         /// <summary>
         /// True when the bear gives up: time is up, the player got away, dropped the goods, hid in the truck or
