@@ -232,14 +232,14 @@ jobs:
           path: .git/lfs
           key: lfs-${{ hashFiles('.lfs-assets-id') }}
 
-      # Restore on every run, but save only on pushes (see the save step below).
-      - uses: actions/cache/restore@v4
+     # Restore on every run, but save only on pushes to main (and manual runs).
+      - name: Restore Library cache
+        uses: actions/cache/restore@v4
         with:
           path: Library
           key: Library-StandaloneWindows64-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
             Library-StandaloneWindows64-
-            Library-
 
       - name: Build StandaloneWindows64
         uses: game-ci/unity-builder@v6
@@ -249,10 +249,10 @@ jobs:
           cliVersion: ${{ env.GAMECI_CLI_VERSION }}
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-windows-mono-${{ env.GAMECI_IMAGE_VERSION }}
 
-      # Only pushes to main save a Library cache. PR caches would fill the repo's
-      # 10 GB cache limit and evict main's cache, which every PR restores.
+      # Only pushes to main (and manual runs) save a Library cache. PR caches would
+      # fill the repo's 10 GB cache limit and evict main's cache, which every PR restores.
       - name: Save Library cache
-        if: success() && github.event_name == 'push'
+        if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: actions/cache/save@v4
         with:
           path: Library
