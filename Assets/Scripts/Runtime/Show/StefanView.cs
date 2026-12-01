@@ -1,3 +1,4 @@
+using CircusGame.Character;
 using UnityEngine;
 
 namespace CircusGame.Show
@@ -47,6 +48,18 @@ namespace CircusGame.Show
 
             GreyboxShapes.Part(PrimitiveType.Capsule, "Dress", m_Body, new Vector3(0f, 0.85f, 0f), new Vector3(0.75f, 0.85f, 0.75f), dress);
             GreyboxShapes.Part(PrimitiveType.Sphere, "Head", m_Body, new Vector3(0f, 1.85f, 0f), new Vector3(0.42f, 0.45f, 0.42f), skin);
+
+            // A face, red lips and a hair bun, so the bearded lady reads as a person and not a pink ball (GFX-17).
+            NpcFace.Build(m_Body, new Vector3(0f, 1.86f, 0f), 0.215f, baseMaterial, new NpcFaceStyle
+            {
+                Skin = k_Skin,
+                Hair = k_Beard,
+                HasHair = true,
+                Hat = NpcHat.None,
+                Mouth = new Color(0.75f, 0.12f, 0.16f),
+                BrowTilt = -8f,
+            }, false);
+            GreyboxShapes.Part(PrimitiveType.Sphere, "Hair bun", m_Body, new Vector3(0f, 2.12f, -0.1f), Vector3.one * 0.2f, beard);
 
             m_ArmLeft = Arm("Arm L", -0.42f, skin);
             m_ArmRight = Arm("Arm R", 0.42f, skin);
