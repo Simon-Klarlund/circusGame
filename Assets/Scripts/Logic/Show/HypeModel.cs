@@ -186,6 +186,12 @@ namespace CircusGame.Show
 
         float Add(float amount)
         {
+            // A NaN would stick in Hype for the rest of the show (every comparison with it is false), so it counts as nothing.
+            if (float.IsNaN(amount))
+            {
+                return 0f;
+            }
+
             var before = Hype;
             Hype = Math.Max(0f, Math.Min(m_Tuning.MaxHype, Hype + amount));
             return Hype - before;

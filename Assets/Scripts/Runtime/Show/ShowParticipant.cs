@@ -338,6 +338,21 @@ namespace CircusGame.Show
 
         bool FromOwner(RpcParams rpcParams) => rpcParams.Receive.SenderClientId == OwnerClientId && ShowDirector.Instance != null;
 
+        // The server never trusts the numbers or enum values a client sends: NaN or infinity would poison the ladder, the
+        // smoke rings and the thrown props, and a made-up trick or fail would give hype the owner never earned.
+        static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+
+        static bool IsFinite(Vector3 value) => IsFinite(value.x) && IsFinite(value.y) && IsFinite(value.z);
+
+        /// <summary>The tricks the owner's own client detects and reports. Stage tricks and combos have their own checks; the rest are server-made.</summary>
+        internal static bool IsClientTrick(TrickType trick) =>
+            trick == TrickType.Pose || trick == TrickType.JumpFromLadder || trick == TrickType.Flip ||
+            trick == TrickType.Landing || trick == TrickType.Bow;
+
+        /// <summary>The fails the owner's own client detects and reports.</summary>
+        internal static bool IsClientFail(FailType fail) =>
+            fail == FailType.FellDown || fail == FailType.LandedBadly || fail == FailType.Coughed || fail == FailType.BowedWrong;
+
         [Rpc(SendTo.Server)]
         void InteractRpc(ShowInteraction interaction, RpcParams rpcParams = default)
         {
@@ -347,13 +362,13 @@ namespace CircusGame.Show
         [Rpc(SendTo.Server)]
         void PlaceLadderRpc(Vector3 position, float yaw, RpcParams rpcParams = default)
         {
-            if (FromOwner(rpcParams)) ShowDirector.Instance.HandlePlaceLadder(this, position, yaw);
+            if (FromOwner(rpcParams) && IsFinite(position) && IsFinite(yaw)) ShowDirector.Instance.HandlePlaceLadder(this, position, yaw);
         }
 
         [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable)]
         void SteadyRpc(float input, RpcParams rpcParams = default)
         {
-            if (rpcParams.Receive.SenderClientId != OwnerClientId) return;
+            if (rpcParams.Receive.SenderClientId != OwnerClientId || !IsFinite(input)) return;
             m_SteadyInput = Mathf.Clamp(input, -1f, 1f);
             m_SteadyInputTime = Time.time;
         }
@@ -361,7 +376,7 @@ namespace CircusGame.Show
         [Rpc(SendTo.Server)]
         void TrickRpc(TrickType trick, RpcParams rpcParams = default)
         {
-            if (FromOwner(rpcParams)) ShowDirector.Instance.HandleTrick(this, trick);
+            if (FromOwner(rpcParams) && IsClientTrick(trick)) ShowDirector.Instance.HandleTrick(this, trick);
         }
 
         /// <summary>Owner only: tells the server about a trick on a built stage part (SB-7). The server checks it.</summary>
@@ -382,13 +397,13 @@ namespace CircusGame.Show
         [Rpc(SendTo.Server)]
         void FailRpc(FailType fail, RpcParams rpcParams = default)
         {
-            if (FromOwner(rpcParams)) ShowDirector.Instance.HandleFail(this, fail);
+            if (FromOwner(rpcParams) && IsClientFail(fail)) ShowDirector.Instance.HandleFail(this, fail);
         }
 
         [Rpc(SendTo.Server)]
         void SmokeRingRpc(Vector3 origin, Vector3 direction, RpcParams rpcParams = default)
         {
-            if (FromOwner(rpcParams)) ShowDirector.Instance.HandleSmokeRing(this, origin, direction);
+            if (FromOwner(rpcParams) && IsFinite(origin) && IsFinite(direction)) ShowDirector.Instance.HandleSmokeRing(this, origin, direction);
         }
 
         [Rpc(SendTo.Server)]
@@ -412,7 +427,7 @@ namespace CircusGame.Show
         [Rpc(SendTo.Server)]
         void ThrowRequestRpc(Vector3 origin, Vector3 velocity, RpcParams rpcParams = default)
         {
-            if (FromOwner(rpcParams)) ShowDirector.Instance.HandleThrow(this, origin, velocity);
+            if (FromOwner(rpcParams) && IsFinite(origin) && IsFinite(velocity)) ShowDirector.Instance.HandleThrow(this, origin, velocity);
         }
 
         // ---------------------------------------------------------------- RPCs from the server to the owner
