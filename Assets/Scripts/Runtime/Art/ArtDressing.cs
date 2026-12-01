@@ -57,6 +57,7 @@ namespace CircusGame.Art
             gameObject.AddComponent<SkyAtmosphere>().Initialize(art, palette);
             gameObject.AddComponent<ScreenGrade>().Initialize(palette);
             gameObject.AddComponent<DustMotes>().Initialize(art, palette);
+            new GameObject("Ground mist").AddComponent<GroundMist>().Initialize(art);
             gameObject.AddComponent<ShowEffects>().Initialize(art, palette);
             gameObject.AddComponent<NightLights>().Initialize(art);
             gameObject.AddComponent<TownWindows>().Initialize(backdrop);
@@ -91,6 +92,11 @@ namespace CircusGame.Art
             if (truck != null && !truck.TryGetComponent<TruckLights>(out _))
             {
                 truck.gameObject.AddComponent<TruckLights>();
+            }
+
+            if (truck != null && !truck.TryGetComponent<TruckExhaust>(out _))
+            {
+                truck.gameObject.AddComponent<TruckExhaust>().Initialize(m_Art);
             }
         }
     }
