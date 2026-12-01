@@ -160,7 +160,7 @@ namespace CircusGame.UI
             if (m_ShowSettings)
             {
                 const float settingsWidth = 260f;
-                const float settingsHeight = 190f + GraphicsOptions.ControlsHeight;
+                const float settingsHeight = 190f + GraphicsOptions.ControlsHeight + GameSettings.HintControlsHeight;
                 var settingsArea = new Rect(area.xMax + 12f, area.y, settingsWidth, settingsHeight);
                 if (settingsArea.xMax > screenWidth - 8f)
                 {
@@ -201,7 +201,7 @@ namespace CircusGame.UI
             }
 
             m_WasCursorFree = cursorFree;
-            var area = new Rect(12f, 12f, 330f, cursorFree ? 270f + GraphicsOptions.ControlsHeight : 58f);
+            var area = new Rect(12f, 12f, 330f, cursorFree ? 270f + GraphicsOptions.ControlsHeight + GameSettings.HintControlsHeight : 58f);
             UiTheme.Panel(area);
             GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 7f, area.width - 24f, area.height - 14f));
 
