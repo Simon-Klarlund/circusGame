@@ -153,8 +153,8 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   called yet, because no town after Braila is playable.
 - `Truck.prefab` = `NetworkObject` (`DontDestroyWithOwner` on) + `OwnerNetworkTransform` + `TruckController`
   (`Assets/Scripts/Runtime/Vehicles/`). `TruckSpawner` (added by `GameBootstrap`) registers it and spawns one
-  truck on the server when a session starts. Hold E by the cab to drive or by the bed to ride (1 driver + 3 on
-  the bed); the server owns the seats (`TruckSeats`) and hands ownership of the truck to the driver.
+  truck on the server when a session starts. Hold E by the cab to drive or by the bed to ride (2 in the cab, driver + passenger,
+  and 2 on the bed, CH-3; `TruckSeats(count, cabSeats)`); the server owns the seats (`TruckSeats`) and hands ownership of the truck to the driver.
   Driving is the plain-C# `TruckDriveModel`; seated players are pinned with `FirstPersonPlayer.Sit`/`StandUp`.
   The hidden crate (#77) is `TruckStash` (6 packs, one upgrade to 10, M4-11), owned by the server as
   `TruckController.Stash`; tap E at the tailgate to load or unload a carried pack (through
@@ -334,6 +334,9 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   and at the arrival (`TruckController.DriveLocked`) and syncs phase, time and distance as a named message. `BrailaProgressNetwork.TryLeaveBraila`
   starts the trip first when `RoadTrip.Enabled` (default on, `-noroadtrip` switches it off) and shows `DemoEndScreen` when it is over.
   The host skips the cutscene with Enter.
+  The arrival in Braila (CH-3, CH-16): `RoadTrip.BeginArrival` starts straight in the cutscene with `IsArrival` set (sent at the end of the
+  state message); `RoadTripNetwork.TryBeginArrival` force-seats everyone (host at the wheel), plays the city flyover and English `ArrivalCaptions`
+  in `RoadTripHud`, and ends with the truck back at the lot. `ArrivalDirector` starts it on the host when `LobbyNetwork.Started` fires.
 - The finale (#9, FN-1–FN-6, `CircusGame.Progress`): the engine-free `FinaleRun` (phases `WaitingForShow`, `ShowWon`, `PaidOff`;
   the last instalment only after a successful show, all of it at once, clean money) and `FinaleTexts` (Danish epilogue and status
   lines) are in `Assets/Scripts/Logic/Progress/` (dotnet-tested in `FinaleTests`). `BrailaProgressNetwork` owns it on the server when
