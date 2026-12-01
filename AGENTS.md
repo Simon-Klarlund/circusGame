@@ -203,6 +203,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `AbilityNetwork.Current.GrantAbility(clientId, AbilitySource)` (the source picks the rarity, Q40); the drop-off sale in
   `BackRoomNetwork.OnServerSold` already calls it for rare abilities. Other systems read running effects through the static
   `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F5/F6/F7 grant abilities on the host in debug builds.
+- Phone map and marketing (#85, TM-1–TM-6): `PhoneMenu` has four pages (shop, `PhoneProgressPage`, `PhoneMarketingPage`, `PhoneMapPage`). The map
+  is local IMGUI over the grey-box positions (`MapProjector` and `MapVisibility` in `Logic/World/`, numbers in `MapTuning`; the bear is only drawn
+  within 20 m of a player). Marketing promotions (`Promotion`, `PromotionCatalog`, `MarketingCampaign`, numbers in `MarketingTuning`, `Logic/Coupling/`,
+  dotnet-tested in `MarketingTests`) are bought with clean money through `MarketingNetwork` (added by `MarketingInstaller`; named messages, server decides).
+  `RunDirector.OnShowFinished` asks it for the fill bonus (`TicketSales.Audience(..., fillBonus, ...)`, `RunState.TryRecordShow(..., fillBonus)`) and uses the promotion up.
 - Growing and drying tobacco (#37, GD-1–GD-6, `CircusGame.Night`): the engine-free rules are `PlantBox` (empty, growing, ready; watered on time, late
   or never sets the leaf quality), `DryingRack` (6 hooks, dry, then brittle) and every number in `GrowTuning` (dotnet-tested in
   `TobaccoGrowingTests`). They are owned by `BackRoomFactory` (`PlantBoxes`, `Rack`) and ticked in `BackRoomFactory.Tick` while the

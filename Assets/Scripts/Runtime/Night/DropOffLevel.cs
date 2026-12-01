@@ -23,6 +23,9 @@ namespace CircusGame.Night
             new Vector3(26.5f, 0f, 6f), // under the bridge
         };
 
+        /// <summary>Where each customer stands, in the order of <see cref="CustomerDefinition.All"/>, for the phone map (#85).</summary>
+        public static IReadOnlyList<Vector3> Spots => k_Spots;
+
         public static GameObject Build(Material baseMaterial)
         {
             var root = new GameObject("Drop-off points");

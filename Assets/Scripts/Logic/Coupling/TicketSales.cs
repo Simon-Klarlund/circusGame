@@ -29,6 +29,20 @@ namespace CircusGame.Coupling
             return tuning.MinFill + (tuning.MaxFill - tuning.MinFill) * t;
         }
 
+        /// <summary>
+        /// The fill with a promotion on top (#85, TM-6): the reputation's fill plus <paramref name="fillBonus"/>, never above
+        /// <see cref="CouplingTuning.MaxFill"/>. A negative bonus counts as none.
+        /// </summary>
+        public static double FillRate(double reputation, double fillBonus, CouplingTuning tuning)
+        {
+            var fill = FillRate(reputation, tuning) + Math.Max(0.0, fillBonus);
+            return Math.Min(fill, tuning.MaxFill);
+        }
+
+        /// <summary>How many come with a promotion's fill bonus: seats × fill, rounded down.</summary>
+        public static int Audience(int seats, double reputation, double fillBonus, CouplingTuning tuning) =>
+            Math.Max(0, (int)Math.Floor(Math.Max(0, seats) * FillRate(reputation, fillBonus, tuning) + 1e-9));
+
         /// <summary>How many come: seats × fill, rounded down (nobody comes in halves).</summary>
         public static int Audience(int seats, double reputation, CouplingTuning tuning)
         {
