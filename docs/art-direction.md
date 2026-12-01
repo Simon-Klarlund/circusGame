@@ -194,3 +194,63 @@ Det, vi tager med:
 
 Første skridt fra mappen er teltdugen (GFX-19). Billetbod, scene-portal, backstage-spejle og den malede
 vogn er oplagte næste skridt.
+
+## Stillås (reference-to-game, 1. dec. 2026)
+
+Peter bad om, at vi bruger workflowet fra `gokayfem/reference-to-game` til at føre inspo-mappen ind i spillet. Vi
+bruger kun den motorneutrale del (lås stilen, byg én lille poleret scene, sammenlign, ret den største forskel) og
+springer Three.js og fal over. Det her er låsen; nye ting i spillet skal holde sig inden for den.
+
+**Hvem bestemmer hvad:** inspo-mappen bestemmer stemning, farver og motiver. AD1 (low-poly, A + C) bestemmer
+formsproget, og scope-siden bestemmer alt om gameplay. Mappen er fotos og malerier; dem efterligner vi ikke, vi
+oversætter dem til polygoner.
+
+**Paletroller:**
+
+| Rolle | Farve | Bruges til |
+|---|---|---|
+| Cirkusrød | ca. `#B32621` | teltbaner, stolper, skilte, manegekant |
+| Creme | ca. `#EDDBB8` | de andre teltbaner, skiltefelter, kappe |
+| Fløjlsrød (mørk) | ca. `#851214` | forhæng, løber, sæder |
+| Guld | ca. `#F2B838` | stjerner, bindebånd, kanter, pærer |
+| Falmet blå | ca. `#40618C` | kun som accent (vimpler, enkelte vogne) |
+| Støv og træ | Brailas palet (AD2) | jorden, plankerne, lyset |
+
+Rød og creme står altid side om side (striber, ikke flader). Guld er lille og spredt. Blå er aldrig hovedfarve.
+
+**Ufravigelige kendetegn (dem, man skal kunne genkende teltet på):**
+
+1. Lodrette røde og cremefarvede baner på teltdugen med en takket kappe under kanten og flag på toppen.
+2. En tydelig indgang: røde forhæng bundet op, en rød løber og en guldstjerne.
+3. Vimpelsnore fra teltet ud i gården.
+4. Varmt lys: gyldent om dagen, lyskæder og pærer om aftenen (AD1, NightLights).
+5. Flade, kantede flader i lav polygon (ingen glatte, realistiske overflader og aldrig pixel art).
+
+**Materialer:** lærred (Hessian-tekstur tintet), slidte planker, rustent metal, savsmuld. Lidt glans på metal og
+glas, næsten ingen på stof.
+
+**Kamera og skala:** første person i øjenhøjde (ca. 1,7 m). Teltet skal kunne læses fra gården ved lastbilen,
+og indgangen skal ses, når man kommer gående derfra.
+
+**Ændringer, Peter vil have:** færre tomme flader, mere cirkus, figurer med ansigter og tøj (GFX-17, GFX-18), men
+stadig polygoner.
+
+### Den polerede scene: teltet set fra gården
+
+Scenen er det store telt set fra lastbilen ved dagslys, i øjenhøjde, med HUD'en på. Sammenligning med mappens
+billeder af teltet udefra:
+
+| Kendetegn | Før | Nu |
+|---|---|---|
+| Stribet teltdug, kappe, flag | mangler (kun stænger og reb) | GFX-19 |
+| Indgang med forhæng, løber, stjerne | mangler; teltet lignede et åbent skur | GFX-20 |
+| Vimpelsnore | mangler | GFX-20 |
+| Varmt lys og lyskæder | findes (GFX-1 og senere, NightLights) | uændret |
+
+Største forskel var teltdugen (rettet i GFX-19); den næststørste var, at teltet ikke havde nogen indgang, så det
+lignede et åbent skur på pæle (rettet i GFX-20). Vi har ikke kunnet tage billeder i Unity fra skyen, så
+sammenligningen er lavet ud fra koden og mappen; den skal tjekkes på et billede fra næste build.
+
+**Tilbageværende forskelle (næste skridt):** teltet har ingen sidevægge (bevidst, så man kan se ind og gå ind
+overalt), bænkene er lige planker uden rødt, der er ingen scene-portal eller stjernebannere inde i teltet, ingen
+billetbod og ingen malet cirkusvogn. Indefra er den største forskel bænke og portal.
