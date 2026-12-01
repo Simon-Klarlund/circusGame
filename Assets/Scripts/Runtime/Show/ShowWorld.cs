@@ -1,3 +1,4 @@
+using CircusGame.Night;
 using UnityEngine;
 
 namespace CircusGame.Show
@@ -12,7 +13,7 @@ namespace CircusGame.Show
 
         Material m_TomatoMaterial;
         Material m_BottleMaterial;
-        Material m_SmokeMaterial;
+        Material[] m_SmokeMaterials;
         AudienceCrowd m_Crowd;
         ShowAudio m_Audio;
         Light m_Spot;
@@ -24,11 +25,13 @@ namespace CircusGame.Show
 
             m_TomatoMaterial = GreyboxShapes.Tinted(baseMaterial, new Color(0.85f, 0.18f, 0.12f), "Tomato");
             m_BottleMaterial = GreyboxShapes.Tinted(baseMaterial, new Color(0.25f, 0.45f, 0.20f), "Bottle");
-            m_SmokeMaterial = GreyboxShapes.Tinted(baseMaterial, new Color(0.88f, 0.88f, 0.90f), "Smoke");
+            // The smoke ring shows the blend (SC-5): grey, pink, red, purple, or grey-green for a bad batch.
+            m_SmokeMaterials = StageBlendColors.Materials(baseMaterial, StageBlendColors.Smoke, "Smoke");
 
             gameObject.AddComponent<LadderView>().Initialize(baseMaterial);
             gameObject.AddComponent<StefanView>().Initialize(baseMaterial);
             gameObject.AddComponent<CigarettePackView>().Initialize(baseMaterial);
+            gameObject.AddComponent<ShowShelfView>().Initialize(baseMaterial);
             m_Crowd = gameObject.AddComponent<AudienceCrowd>();
             m_Crowd.Initialize(baseMaterial);
             m_Audio = gameObject.AddComponent<ShowAudio>();
@@ -46,7 +49,7 @@ namespace CircusGame.Show
             m_Spot.enabled = false;
 
             ShowDirector.ReactionPlayed += OnReaction;
-            ShowDirector.SmokeRingBlown += OnSmokeRing;
+            ShowDirector.SmokeRingBlended += OnSmokeRing;
             ShowDirector.PropThrown += OnPropThrown;
             ShowParticipant.LocalHit += OnLocalHit;
             m_Subscribed = true;
@@ -60,7 +63,7 @@ namespace CircusGame.Show
             }
 
             ShowDirector.ReactionPlayed -= OnReaction;
-            ShowDirector.SmokeRingBlown -= OnSmokeRing;
+            ShowDirector.SmokeRingBlended -= OnSmokeRing;
             ShowDirector.PropThrown -= OnPropThrown;
             ShowParticipant.LocalHit -= OnLocalHit;
         }
@@ -107,9 +110,9 @@ namespace CircusGame.Show
             m_Crowd.React(reaction);
         }
 
-        void OnSmokeRing(Vector3 origin, Vector3 direction)
+        void OnSmokeRing(Vector3 origin, Vector3 direction, Additive additive, int quality)
         {
-            SmokeRingEffect.Spawn(m_SmokeMaterial, origin, direction);
+            SmokeRingEffect.Spawn(m_SmokeMaterials[StageBlendColors.Index(additive, quality)], origin, direction);
         }
 
         void OnPropThrown(ThrowableKind kind, Vector3 origin, Vector3 velocity, ulong thrower, bool authoritative)

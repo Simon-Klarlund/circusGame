@@ -117,7 +117,17 @@ namespace CircusGame.Show
             return applied;
         }
 
-        public float ApplySmokeInHall() => AddOther(m_Tuning.SmokeInHallBonus);
+        /// <summary>
+        /// Smoke in the hall from a smoke ring. <paramref name="extraHype"/> is the pack's bonus on top (the blend and
+        /// top quality, see <see cref="StageBlendModifiers.RingBonusHype"/>).
+        /// </summary>
+        public float ApplySmokeInHall(float extraHype = 0f) => AddOther(m_Tuning.SmokeInHallBonus + extraHype);
+
+        /// <summary>
+        /// Hype from outside the act's own rules, such as the audience groaning at a performer wrecked by a bad batch
+        /// (K6). Negative takes hype away. Counted with the other hype on the result board.
+        /// </summary>
+        public float ApplyBonus(float amount) => AddOther(amount);
 
         /// <summary>A disturbance in the hall (a noticed pickpocket, #51) costs a little hype.</summary>
         public float ApplyDisturbance(float amount) => AddOther(-Math.Abs(amount));

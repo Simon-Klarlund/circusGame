@@ -300,11 +300,12 @@ namespace CircusGame.Character
                 return;
             }
 
-            var writer = new FastBufferWriter(sizeof(ulong) + sizeof(uint), Allocator.Temp);
+            var writer = new FastBufferWriter(sizeof(ulong) + sizeof(uint) * 2, Allocator.Temp);
             using (writer)
             {
                 writer.WriteValueSafe(LocalAppearance.PackedSliders);
                 writer.WriteValueSafe(LocalAppearance.PackedChoices);
+                writer.WriteValueSafe(LocalAppearance.PackedExtras);
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_SubmitMessage, NetworkManager.ServerClientId, writer, NetworkDelivery.ReliableSequenced);
             }
         }
@@ -334,7 +335,8 @@ namespace CircusGame.Character
 
             reader.ReadValueSafe(out ulong sliders);
             reader.ReadValueSafe(out uint choices);
-            m_Appearances[senderClientId] = CharacterAppearance.FromPacked(sliders, choices);
+            reader.ReadValueSafe(out uint extras);
+            m_Appearances[senderClientId] = CharacterAppearance.FromPacked(sliders, choices, extras);
             BroadcastLook(senderClientId);
         }
 
@@ -360,8 +362,9 @@ namespace CircusGame.Character
             reader.ReadValueSafe(out ulong owner);
             reader.ReadValueSafe(out ulong sliders);
             reader.ReadValueSafe(out uint choices);
+            reader.ReadValueSafe(out uint extras);
             reader.ReadValueSafe(out ulong sickness);
-            m_Appearances[owner] = CharacterAppearance.FromPacked(sliders, choices);
+            m_Appearances[owner] = CharacterAppearance.FromPacked(sliders, choices, extras);
             m_Sickness[owner] = SicknessState.FromPacked(sickness);
         }
 
@@ -381,12 +384,13 @@ namespace CircusGame.Character
             var appearance = m_Appearances.TryGetValue(owner, out var known) ? known : CharacterAppearance.Default;
             var sickness = GetSickness(owner);
 
-            var writer = new FastBufferWriter(sizeof(ulong) * 3 + sizeof(uint), Allocator.Temp);
+            var writer = new FastBufferWriter(sizeof(ulong) * 3 + sizeof(uint) * 2, Allocator.Temp);
             using (writer)
             {
                 writer.WriteValueSafe(owner);
                 writer.WriteValueSafe(appearance.PackedSliders);
                 writer.WriteValueSafe(appearance.PackedChoices);
+                writer.WriteValueSafe(appearance.PackedExtras);
                 writer.WriteValueSafe(sickness.Packed);
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_LookMessage, targetClientId, writer, NetworkDelivery.ReliableSequenced);
             }

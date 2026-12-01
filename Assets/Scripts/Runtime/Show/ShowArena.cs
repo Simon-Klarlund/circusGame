@@ -26,6 +26,10 @@ namespace CircusGame.Show
         public static readonly Vector3 PrepRoomSize = new Vector3(6f, 2.8f, 6f);
         public static readonly Vector3 LadderRack = new Vector3(-13.9f, 0f, 12f);
         public static readonly Vector3 CigaretteRack = new Vector3(-11.5f, 0f, 14.4f);
+
+        /// <summary>The changing room corner's mirror (south-west corner of the prep room); E here opens the face paint and costume wardrobe (Q29, FP-4).</summary>
+        public static readonly Vector3 ChangingMirror = PrepRoomCenter + new Vector3(-1.8f, 0f, -2.7f);
+
         public static readonly Vector3 PrepDoorOutside = new Vector3(-7.2f, 0f, 12f);
 
         /// <summary>Where Stefan waits backstage and where she stands in the ring.</summary>
@@ -72,6 +76,7 @@ namespace CircusGame.Show
         static readonly Color k_JudgePad = new Color(0.30f, 0.50f, 0.80f);
         static readonly Color k_Beer = new Color(0.55f, 0.33f, 0.10f);
         static readonly Color k_Tomato = new Color(0.85f, 0.18f, 0.12f);
+        static readonly Color k_MirrorGlass = new Color(0.72f, 0.85f, 0.90f);
         static readonly Color k_Pack = new Color(0.92f, 0.92f, 0.88f);
 
         /// <summary>Seat positions for the grey audience capsules, filled by <see cref="Build"/>.</summary>
@@ -275,6 +280,13 @@ namespace CircusGame.Show
             }
 
             Label(room, "CIGARETTER (E)", cigLocal + new Vector3(0f, 1.7f, 0.15f), 0.07f, Quaternion.identity);
+
+            // Changing room corner (Q29): a rug, a mirror on the south wall and a sign.
+            var mirrorLocal = ChangingMirror - PrepRoomCenter;
+            GreyboxLevel.Box(room, "Changing rug", mirrorLocal + new Vector3(0f, 0.02f, 0.8f), new Vector3(1.6f, 0.04f, 1.2f), palette.Get(k_Curb));
+            GreyboxLevel.Box(room, "Mirror frame", mirrorLocal + new Vector3(0f, 1.3f, -0.17f), new Vector3(1.1f, 1.7f, 0.04f), palette.Get(k_Table));
+            GreyboxLevel.Box(room, "Mirror glass", mirrorLocal + new Vector3(0f, 1.3f, -0.14f), new Vector3(0.9f, 1.5f, 0.02f), palette.Get(k_MirrorGlass));
+            Label(room, "OMKLÆDNING (E)", mirrorLocal + new Vector3(0f, 2.35f, -0.17f), 0.06f, Quaternion.Euler(0f, 180f, 0f));
         }
 
         static void BuildLobbyProps(GameObject root, GreyboxLevel.Palette palette)

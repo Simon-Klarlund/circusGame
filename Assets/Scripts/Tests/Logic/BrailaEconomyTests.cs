@@ -28,21 +28,23 @@ namespace CircusGame.Tests
         public void GoodCrewCanLaunderAllOfLastNightsMoney()
         {
             // ØK-4: with a good show the cap is no limit, so laundering is about choosing what to keep as cash.
-            var tickets = ScoreCalculator.TicketSalesLei(s_GoodDay.ShowScore, new ShowTuning());
+            var tickets = EconomyProjection.SettledTicketsLei(s_GoodDay.ShowScore);
             var night = EconomyProjection.NightSales(s_GoodDay.PacksSold, s_GoodDay.PackQuality, s_GoodDay.RightBlends);
 
             Assert.GreaterOrEqual(BrailaEconomy.LaunderCap(tickets, true), night);
         }
 
         [Test]
-        public void FirstShowPaysForTheCheapestToolButNotTheTruck()
+        public void FirstShowPaysForPostersButNotTheTruck()
         {
+            // HV-6: the first show plays at 1 star to a 40 % full tent, so day 1 buys the posters that fill tomorrow's
+            // tent, not a ladder.
             var catalog = ShopCatalog.CreateBraila();
             var firstDay = EconomyProjection.CleanByDay(EconomyProjection.Repeat(new EconomyDay(67, 0, 50, true), 1), new ShowTuning())[0];
-            catalog.TryGet(ShopCatalog.StableLadderId, out var ladder);
+            catalog.TryGet(ShopCatalog.PostersId, out var posters);
             catalog.TryGet(ShopCatalog.TruckLevelTwoId, out var truck);
 
-            Assert.GreaterOrEqual(firstDay, ladder.Price, "Day 1 should buy something, so the shop matters from the start.");
+            Assert.GreaterOrEqual(firstDay, posters.Price, "Day 1 should buy something, so the shop matters from the start.");
             Assert.Less(firstDay, truck.Price);
         }
 
@@ -86,7 +88,7 @@ namespace CircusGame.Tests
         {
             // K1: the show is what people see, the factory is what you earn. A good night should be worth at least
             // a good show's tickets, so the night isn't optional.
-            var tickets = ScoreCalculator.TicketSalesLei(s_GoodDay.ShowScore, new ShowTuning());
+            var tickets = EconomyProjection.SettledTicketsLei(s_GoodDay.ShowScore);
             var night = EconomyProjection.NightSales(s_GoodDay.PacksSold, s_GoodDay.PackQuality, s_GoodDay.RightBlends);
 
             Assert.That(night, Is.InRange(tickets, tickets * 2));

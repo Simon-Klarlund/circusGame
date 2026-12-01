@@ -1,6 +1,7 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet. LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. ØK-1–ØK-6 (priser og balance, #84) er Claudes valg 30. nov. 2026 under Simons natlige fuldmagt; tallene er gæt. LT-1–LT-4 (lommetyveri, #51) er Claudes valg 1. dec. 2026; tallene er gæt. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet. SC-1–SC-5 er Claudes valg, da blandinger fra natten kom på scenen (#40, #42). LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. ØK-1–ØK-6 (priser og balance, #84) er Claudes valg 30. nov. 2026 under Simons natlige fuldmagt; tallene er gæt. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet. LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. ØK-1–ØK-6 (priser og balance, #84) er Claudes valg 30. nov. 2026 under Simons natlige fuldmagt; tallene er gæt. HV-1–HV-6 (billetsalg, ry og hvidvask, #35) er Claudes valg 30. nov. 2026. LT-1–LT-4 (lommetyveri, #51) er Claudes valg 1. dec. 2026; tallene er gæt. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
@@ -41,6 +42,8 @@ flowchart TD
     B2 --> K6a["K6 Bad batch smadrer dig, topkvalitet hyper"]:::demo
     B2 --> Q41["Q41 Stage-editor efter milepæl 2"]:::later
     B2 --> SB1["SB-1 til SB-6 Første grå stage builder"]:::later
+    B2 --> SB7["SB-7 til SB-9 Byggede dele giver tricks i showet"]:::later
+    K6a --> SC1["SC-1 til SC-5 Showhylde og blandinger på scenen"]:::demo
     B2 --> SB7["SB-7 til SB-10 Byggede dele giver tricks i showet, scenen står i manegen"]:::later
     B2 --> O2["Flere tools end stigen"]:::o
 
@@ -48,6 +51,7 @@ flowchart TD
     B3 --> W82["Fælles pung: sorte og rene penge, styret af værten"]:::demo
     B3 --> W83["Telefonbutik: egen telefon, kun rene penge"]:::demo
     B3 --> OK1["ØK-1–ØK-6 Priser og balance i Braila: klar til at rejse ca. dag 6"]:::demo
+    B3 --> HV1["HV-1–HV-6 Billetsalg efter ry, hvidvask på dagtavlen, ét show om dagen"]:::demo
     B3 --> Q28["Q28/Q37 Salg fra lastbil ved drop-offs"]:::demo
     B3 --> Q38["Q38 Crewet bemander stationer"]:::demo
     B3 --> Q35b["Q35 Træthed, sov og skip natten"]:::demo
@@ -93,7 +97,7 @@ flowchart TD
     B7 --> M23["M2-3 Succes ved slutscore 67"]:::demo
     B7 --> M24["M2-4 Højst 2 optrædende"]:::demo
     B7 --> M25["M2-5 Show i Greybox, egen scene i M5"]:::demo
-    B7 --> M26["M2-6 Ansigtsmaling og omklædning venter"]:::later
+    B7 --> M26["M2-6 Ansigtsmaling og omklædning venter (kom senere som FP-1–FP-6)"]:::later
     B7 --> M27["M2-7 Hjælpetekst slået til"]:::demo
     B7 --> M28["M2-8 Dommere drikker øl, kaster tomater og flasker"]:::demo
     B7 --> M2T["M2-T1–T8 Valg i testshowet, fx ét fælles prep room"]:::demo
@@ -156,7 +160,16 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | SB-6 | Alle kan bygge og fjerne i co-op; kun værten kan rydde scenen. Byggeriet gemmes ikke endnu. | Besluttet | Senere |
 | SB-7 | Byggede dele giver tricks i showet: trampolin = *trampolinhop*, ring = *hop gennem ringen*, gynge = *spring fra gyngen*, reb og stige = *klatrede helt op*. Platform, stang, kasse og trappe giver kun højde: et hop fra 2,4 m eller højere tæller som *hop fra højden* ligesom fra Stefans stige. Stage-tricks tæller fuldt i frit nummer, ellers med off-beat-faktoren, og gentagelser keder publikum som alle andre tricks. Point i `ShowTuning`. Se `docs/stage-builder.md`. | Claudes valg (kan rettes) | Senere |
 | SB-8 | Trampolinen kaster ca. 2 m op. Hvert hop lige efter det forrige går lidt højere, op til ca. 5 m; holder man mellemrum nede, når man lander, går det ekstra højt. Lander man et andet sted, starter det forfra. Tal i `TrampolineBounce`. | Claudes valg (kan rettes) | Senere |
+| SC-1 | Showhylden står i prep room og rummer 6 pakker. Med en pakke fra natten i hænderne trykker man E for at lægge den på hylden, og med tomme hænder tager man den nyeste ned igen (fx for at sælge den). I prep room-fasen tager en optrædende med E den næste pakke fra hylden som sin showpakke; trykker man igen, går pakken tilbage, og man får den næste. Ved cigaretbordet kan man bytte tilbage til Stefans standardpakke. En pakke, der er røget af, er brugt; en pakke, der ikke blev røget af, kommer tilbage på hylden, når showet slutter. Serveren ejer hylden. Se `ShowShelf` og `ShowShelfNetwork`. | Claudes valg (kan rettes) | Demo |
+| SC-2 | Blandingen virker fra den første røgring fra pakken og resten af showet. Ryger man i prep room, virker den altså hele nummeret; ryger man først på scenen, virker den derfra (M4-5). Hver røgring er én cigaret for sygdomsreglerne med pakkens kvalitet (`SicknessDirector.ReportSmoked`). | Claudes valg (kan rettes) | Demo |
+| SC-3 | Sceneeffekterne: kirsebær får stigen til at svaje 30 % mindre, når man står på den eller holder den, og giver +3 hype pr. røgring. Chili giver 25 % hurtigere gang og klatring, et host hvert ca. 8. sek (svajer stigen, hvis man står på den eller holder den, men er ikke et fail) og 30 % risiko for at hoste midt i røgringen (et fail). Troldmandsstøv gør springet 3 gange så højt, når man hopper fra mindst 1,5 m, giver dobbelt point for springet fra stigen og +5 hype pr. røgring. Tal i `StageBlendTuning`. | Claudes valg (kan rettes) | Demo |
+| SC-4 | Kvalitet på scenen: topkvalitet er 70+ som om natten og giver +10 hype pr. røgring i salen i stedet for +5. Dårlig kvalitet (16–49) giver 50 % risiko for at hoste i røgringen. En bad batch (15 eller derunder) tager blandingens gode effekt: publikum mister 10 hype med det samme, man vælter (skub og kameraet tipper), vakler hvert ca. 7. sek, kameraet svajer, stigen svajer 50 % mere, og hver røgring er en bad batch for sygdomsreglerne (SY-3). De fald, der følger, dømmes efter de normale regler, så første fald giver stadig grin. | Claudes valg (kan rettes) | Demo |
+| SC-5 | Man kan se blandingen uden ny art: røgringen og pakken i hånden farves (grå ren tobak, lyserød kirsebær, rød/orange chili, lilla troldmandsstøv, grågrøn bad batch), HUD'en viser blanding og kvalitet på dansk ("Kirsebær, kvalitet 82 (topkvalitet)") og hvad den gør, når man har røget. | Claudes valg (kan rettes) | Demo |
 | SB-9 | Vælter et byggeri, mens en optræder står på det, er det et fail (*scenen væltede*), med de normale fail-regler: første fail giver grin og hype. At stå 3 m eller højere på et byggeri, der svajer, er fare og giver hype, ligesom på Stefans stige. | Claudes valg (kan rettes) | Senere |
+| HV-1 | Der er én formel for billetsalget: pladser (24 + 6 pr. ekstra bænk) × fyldning efter ryet (40 % ved 1 stjerne til 100 % ved 5) × 10 lei, rundet ned til hele tilskuere. Den gamle pladsholder fra milepæl 2 (27 × 8 lei × (0,5 + score/100)) er væk, og resultattavlen viser det beløb, der faktisk blev betalt i den fælles pung som rene penge. Se `TicketSales` og `CouplingTuning`. (#35) | Claudes valg (kan rettes) | Demo |
+| HV-2 | Billetterne sælges ved indgangen, så de regnes med ryet *før* showet; showets stjerner tæller først fra næste show. Plakater giver +1 stjerne (højst 5) til næste shows billetsalg og starthype og bruges op, når showet slutter; selve ryet ændres ikke af dem. Starthypen (30 + 2 pr. stjerne over 1) sættes ud fra ryet før showet. (#35) | Claudes valg (kan rettes) | Demo |
+| HV-3 | "Start show" er også låst om natten (ingen shows om natten), og teksten ved startknappen siger, hvorfor den er låst. Et show, der stopper før resultattavlen (ingen optrædende tilbage, eller værten stopper det), tæller ikke som dagens show og sælger ingen billetter. (#35, M4-8) | Claudes valg (kan rettes) | Demo |
+| HV-4 | Hver dag, der ender uden show, trækker ryet 0,5 ned, også dage der springes helt over. Efter næste show er ryet igen gennemsnittet af de sidste 3 shows (M4-6). (#35) | Claudes valg (kan rettes) | Demo |
 | SB-10 | Stage builderen står i manegen i teltet (Greybox): 6 × 6 m midt i manegen, 9 m høj, højst 80 dele. Man bygger med B, når man står inden for 6 m af scenen, og kun mellem shows: fra prep room til resultattavlen er byggeriet låst og bliver stående, så det kan bruges i nummeret. Midten (1 m omkring stigens plads) holdes fri til Stefans stige. `StageBuilder.unity` bliver som testbane. Serveren tjekker hvert stage-trick: delen skal findes, give det trick og stå inden for 4 m af optræderen. | Claudes valg (kan rettes) | Senere |
 | – | Hvilke tools findes ud over stigen. | Åben | Senere |
 
@@ -172,10 +185,13 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | – | Hvad der betales med sorte og rene penge, og hvidvaskens loft og gebyr: besvaret i M4-1, M4-2 og M4-10. Hvad politibjørnen tager af pungen er M3-5. | Besluttet | Demo |
 | ØK-1 | Tempo i Braila: et crew, der spiller godt (vellykkede shows, gode pakker af den rigtige blanding, alle kunder), har råd til alle opgraderinger i shoppen, lastbil niveau 2 og første afdrag omkring dag 6 (6 × 40 min ≈ 4 timer, Q35). Uden opgraderinger kan de rejse fra dag 4. Detaljer: `docs/economy.md`. (#84) | Besluttet (gæt) | Demo |
 | ØK-2 | Første afdrag til baronen er 800 lei og betales med rene penge, så hvidvasken (K1) også betyder noget for gælden. (#84) | Besluttet (gæt) | Demo |
-| ØK-3 | De nuværende priser beholdes, fordi de rammer ØK-1: shoppen 150/200/60/250 (×2)/300/40 lei, lastbil niveau 2 1.200 lei (LB-1), billetsalg 27 pladser × 8 lei × (0,5 + score/100), kunderne 30/40/35 lei pr. pakke (M3-T5). (#84) | Besluttet (gæt) | Demo |
+| ØK-3 | De nuværende priser beholdes, fordi de rammer ØK-1: shoppen 150/200/60/250 (×2)/300/40 lei, lastbil niveau 2 1.200 lei (LB-1), billetsalg 24 pladser × fyldning efter ry × 10 lei (fra milepæl 4, se HV-1; før 27 × 8 lei × (0,5 + score/100)), kunderne 30/40/35 lei pr. pakke (M3-T5). (#84) | Besluttet (gæt) | Demo |
 | ØK-4 | Hvidvask-loftet (M4-1) begrænser ikke et godt crew: efter et vellykket show kan hele nattens salg vaskes. Loftet mærkes kun efter mislykkede shows. Natten giver 1–2 gange så meget som showets billetsalg (K1). (#84) | Besluttet (gæt) | Demo |
 | ØK-5 | Pengetallene, der ikke hører til ét system (afdraget, hvidvask-loftet, måldagen), står i `BrailaEconomy`, og `EconomyProjection` regner en tur gennem Braila med spillets rigtige regler. Testene fejler, hvis en ændring gør Braila meget hurtigere eller langsommere. (#84) | Besluttet | Demo |
 | ØK-6 | Sjovt at fejle (Søjle): et crew, der kæmper (mislykkede shows, dårlige pakker af forkert blanding, få salg), kan stadig rejse uden opgraderinger, ca. dag 8 og senest dag 10. (#84) | Besluttet (gæt) | Demo |
+| HV-5 | Hvidvask efter showet: dagtavlen står i højre side ved siden af resultattavlen, og alle kan se den. Kun værten kan tage den (L, så musen bliver fri; V er lastbilens horn), flytte skyderen og trykke "Vask". Skyderen starter på det højeste beløb, går i trin af 10 lei, men toppen er præcis det, der må vaskes, så de sidste lei også kan komme med. Der er ét "Vask" pr. dag; resten af loftet forsvinder ved "Vask" eller når natten kommer. Slutter et show først efter mørkets frembrud, er loftet åbent til næste morgen. Loftets faktorer står i `BrailaEconomy` (M4-1). (#35) | Claudes valg (kan rettes) | Demo |
+| HV-6 | Med billetsalget efter ry (HV-1) giver første show kun ca. 90 lei, så pacing-testen kræver nu, at dag 1 kan købe plakaterne (60 lei), ikke stigen. Et godt crew kan rejse dag 5 og har alt købt dag 7; et crew, der kæmper, kan rejse dag 9. Det er stadig inden for ØK-1 og ØK-6. Se `docs/economy.md`. (#35, #84) | Claudes valg (kan rettes) | Demo |
+| – | Priser for leverandørkassen (M3-6), bjørnens bøde (M3-5), kaution (Q39) og crew-niveauer (#60) sættes, når de bygges, og lægges i `BrailaEconomy` og projektionen. | Åben | Demo |
 | – | Priser for leverandørkassen (M3-6), bjørnens bøde (M3-5) og kaution (Q39) sættes, når de bygges, og lægges i `BrailaEconomy` og projektionen. | Åben | Demo |
 | Q28 · Q37 | Salg fra lastbilen ved drop-off points i byen. Erstatter morgensalget. | Besluttet | Demo |
 | Q38 | Crewet bemander stationerne. Rigtig artist på rigtig plads. | Besluttet | Demo |
@@ -244,6 +260,12 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | CC-3 | Hver spiller vælger selv sit udseende; værten deler det med alle, også dem der joiner senere. Udseendet gemmes lokalt mellem sessioner. Trøjen har spillerens farve, så man kan kende hinanden. | Besluttet (grey-box) | Demo |
 | CC-4 | Sygdomsfølgerne (AD3) er et lag oven på udseendet med 16 trin pr. følge, og kun værten kan sætte dem. "Mega fed" kan gå ud over vægt-sliderens maks. Hvad der udløser dem, står i SY-1 til SY-6. | Besluttet (grey-box) | Demo |
 | CC-5 | Mens spillet er grey-box, har omklædningen test-sliders for alle sygdomsfølger. De slås fra før demoen (`CharacterAppearanceNetwork.AllowSicknessTesting`). Test-sliderne lægges oven på det, reglerne giver (det stærkeste vinder), så de ikke slås med SY-reglerne. | Besluttet (grey-box) | Demo |
+| FP-1 | Ansigtsmaling har seks valg i grå klodser: ingen, klovnehvid (hvidt ansigt, rød næse), trist pierrot (hvidt ansigt og en tåre), tigerstriber, tegnet overskæg og en stjerne om det ene øje. Hver har en farve at vælge mellem seks (rød, blå, sort, guld, grøn, lilla). Maling og farve sendes sammen med resten af udseendet (`AppearanceExtras`). Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
+| FP-2 | Kostume har fire valg: hverdag, direktørfrakke (guldknapper), stribet strongman og palietvest, med en hovedfarve af seks. Kostumet ligger ovenpå trøjen under skuldrene, så spillerfarven stadig ses ved halsen (CC-3). Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
+| FP-3 | Gamle gemte udseender indlæses uændret uden maling og i hverdagstøj (gemmeformat 2 er 1 plus et ekstra tal). Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
+| FP-4 | Omklædningsrummet er et hjørne i prep room (sydvest) med et spejl; E ved spejlet åbner omklædningen på fanen Ansigtsmaling. Omklædningen har tre faner: Udseende, Ansigtsmaling og Kostume. Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
+| FP-5 | O virker stadig hvor som helst (CC-2), så man kan teste uden at gå til prep room. Før demoen kan O begrænses til prep room og omklædningsrummet. Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
+| FP-6 | Åben idé: en lille første-entré-hype for optrædende med ansigtsmaling eller kostume (`AppearanceExtras.IsDressedUp`, tal i `ChangingRoomTuning.DressedUpEntranceHype`). Ikke koblet på showet endnu, fordi det kræver en ændring i `ShowDirector`. Claudes valg (kan rettes). | Åben | Demo |
 
 ### 06 Look og teknik
 
