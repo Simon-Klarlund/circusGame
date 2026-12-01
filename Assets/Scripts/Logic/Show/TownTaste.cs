@@ -56,14 +56,14 @@ namespace CircusGame.Show
             switch (townId)
             {
                 case "braila": return new TownTaste(townId, TrickFamily.Smoke, TrickFamily.Routine, "Braila loves smoke, but has seen enough beard and bowing.");
-                case "bukarest": return new TownTaste(townId, TrickFamily.Ladder, TrickFamily.Smoke, "Bukarest wants to see people fall off tall ladders. Smoke is everyday stuff here.");
+                case "bukarest": return new TownTaste(townId, TrickFamily.Ladder, TrickFamily.Smoke, "Bucharest wants to see people fall off tall ladders. Smoke is everyday stuff here.");
                 case "sofia": return new TownTaste(townId, TrickFamily.Stage, TrickFamily.Ladder, "Sofia loves the stage. A ladder alone impresses nobody.");
-                case "beograd": return new TownTaste(townId, TrickFamily.Ladder, TrickFamily.Routine, "Beograd wants daring on the ladder, not polite bows.");
+                case "beograd": return new TownTaste(townId, TrickFamily.Ladder, TrickFamily.Routine, "Belgrade wants daring on the ladder, not polite bows.");
                 case "sarajevo": return new TownTaste(townId, TrickFamily.Smoke, TrickFamily.Stage, "Sarajevo loves smoke art. Swings and trampolines are for children.");
-                case "venedig": return new TownTaste(townId, TrickFamily.Routine, TrickFamily.Stage, "Venedig loves elegance: beards, poses and a deep bow.");
+                case "venedig": return new TownTaste(townId, TrickFamily.Routine, TrickFamily.Stage, "Venice loves elegance: beards, poses and a deep bow.");
                 case "budapest": return new TownTaste(townId, TrickFamily.Stage, TrickFamily.Smoke, "Budapest wants trapeze and swings. Smoke rings bore them.");
-                case "wien": return new TownTaste(townId, TrickFamily.Smoke, TrickFamily.Ladder, "Wien loves smoke and magic. Ladder jumps are for peasants.");
-                case "prag": return new TownTaste(townId, TrickFamily.Routine, TrickFamily.Ladder, "Prag wants theatre: beards, bows and style.");
+                case "wien": return new TownTaste(townId, TrickFamily.Smoke, TrickFamily.Ladder, "Vienna loves smoke and magic. Ladder jumps are for peasants.");
+                case "prag": return new TownTaste(townId, TrickFamily.Routine, TrickFamily.Ladder, "Prague wants theatre: beards, bows and style.");
                 case "krakow": return new TownTaste(townId, TrickFamily.Ladder, TrickFamily.Routine, "Krakow wants jumps and flips from the top.");
                 case "kaunas": return new TownTaste(townId, TrickFamily.Stage, TrickFamily.Routine, "Kaunas wants the whole stage in use.");
                 case "aarhus": return new TownTaste(townId, TrickFamily.Smoke, TrickFamily.Routine, "Aarhus has seen it all. Smoke can still surprise them.");
