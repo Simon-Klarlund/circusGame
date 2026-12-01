@@ -8,7 +8,7 @@ namespace CircusGame.Art
 {
     /// <summary>
     /// Lays the free CC0 art (<see cref="ArtLibrary"/>) over the grey-box world in the Braila style (AD1/AD2): textures on
-    /// the yard and arena, the town backdrop, the sky and fog, a screen grade, night lights, show effects, footsteps, and the truck model once the networked truck spawns.
+    /// the yard and arena, the town backdrop, the sky and fog, a screen grade that follows the time of day, floating dust, night lights, show effects, footsteps, and the truck model once the networked truck spawns.
     /// It installs itself after the scene loads instead of being added in <see cref="GameBootstrap"/>, so it doesn't
     /// conflict with gameplay work in that file. All of it is local decoration; nothing here is networked.
     /// </summary>
@@ -55,7 +55,8 @@ namespace CircusGame.Art
             BrailaLandmarks.Build(palette);
             PropDressing.Apply(art, palette);
             gameObject.AddComponent<SkyAtmosphere>().Initialize(art, palette);
-            gameObject.AddComponent<ScreenGrade>().Initialize();
+            gameObject.AddComponent<ScreenGrade>().Initialize(palette);
+            gameObject.AddComponent<DustMotes>().Initialize(art, palette);
             gameObject.AddComponent<ShowEffects>().Initialize(art, palette);
             gameObject.AddComponent<NightLights>().Initialize(art);
         }
