@@ -206,7 +206,6 @@ namespace CircusGame.UI
 
             if (!m_Open)
             {
-                UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 28f, 260f, 22f), "O: Wardrobe", m_HintStyle, 1f);
                 if (NearMirror(FirstPersonPlayer.Local) && UiMenus.CanOpenPanel)
                 {
                     UiTheme.Shadowed(new Rect(UiTheme.Width * 0.5f - 130f, UiTheme.Height - 110f, 260f, 22f),

@@ -108,7 +108,7 @@ namespace CircusGame.Coupling
         void OnGUI()
         {
             var run = RunDirector.Current;
-            if (run == null || !run.IsReady)
+            if (run == null || !run.IsReady || CircusGame.UI.HudContext.Busy)
             {
                 return;
             }
