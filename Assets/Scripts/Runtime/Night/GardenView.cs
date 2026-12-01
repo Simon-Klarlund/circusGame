@@ -34,7 +34,7 @@ namespace CircusGame.Night
 
             for (var i = 0; i < m_Plants.Length; i++)
             {
-                var target = FactoryTarget.PlantBox1 + i;
+                var target = (FactoryTarget)((int)FactoryTarget.PlantBox1 + i);
                 var visible = factory != null && factory.PlantBoxes[i].State != PlantState.Empty &&
                               FactoryTargetMarker.TryGet(target, out _);
                 if (!visible)
