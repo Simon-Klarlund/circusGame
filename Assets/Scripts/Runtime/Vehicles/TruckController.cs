@@ -118,7 +118,7 @@ namespace CircusGame.Vehicles
 
             if (IsServer)
             {
-                m_Seats = new TruckSeats(TruckLayout.SeatCount);
+                m_Seats = new TruckSeats(TruckLayout.SeatCount, TruckLayout.CabSeats);
                 m_SeatOccupants.Clear();
                 for (var seat = 0; seat < TruckLayout.SeatCount; seat++)
                 {

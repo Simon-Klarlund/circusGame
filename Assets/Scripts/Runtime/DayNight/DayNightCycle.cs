@@ -203,6 +203,25 @@ namespace CircusGame.DayNight
             }
         }
 
+        /// <summary>
+        /// Server only. Puts the clock back to the first second of day 1 for everyone, so the time spent in the
+        /// pre-game lobby (CH-2) doesn't eat into the first day. Returns false on a client or outside a session.
+        /// </summary>
+        public bool RestartDayOne()
+        {
+            if (m_NetworkManager == null || !m_NetworkManager.IsListening || !m_NetworkManager.IsServer)
+            {
+                return false;
+            }
+
+            m_Offset = -m_NetworkManager.ServerTime.Time;
+            m_HasOffset = true;
+            m_Roster.Clear();
+            IsAsleep = false;
+            BroadcastState();
+            return true;
+        }
+
         /// <summary>Server only. Jumps everyone to the next morning once all connected players sleep.</summary>
         bool TrySkipNightIfEveryoneSleeps()
         {

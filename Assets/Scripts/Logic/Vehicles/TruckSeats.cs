@@ -3,7 +3,8 @@ using System;
 namespace CircusGame.Vehicles
 {
     /// <summary>
-    /// Who sits where in the truck. Seat <see cref="DriverSeat"/> drives; the other seats are on the bed.
+    /// Who sits where in the truck. Seat <see cref="DriverSeat"/> drives; the next <see cref="CabSeats"/> - 1 seats are
+    /// passenger seats in the cab (CH-3: two in the cab, two on the bed), and the rest are on the bed.
     /// The server owns this and mirrors it to clients. A client can only hold one seat at a time.
     /// </summary>
     public sealed class TruckSeats
@@ -16,16 +17,28 @@ namespace CircusGame.Vehicles
 
         readonly ulong[] m_Occupants;
 
-        public TruckSeats(int seatCount)
+        public TruckSeats(int seatCount, int cabSeats = 1)
         {
             if (seatCount < 1)
             {
                 throw new ArgumentOutOfRangeException(nameof(seatCount), seatCount, "A truck needs at least the driver's seat.");
             }
 
+            if (cabSeats < 1 || cabSeats > seatCount)
+            {
+                throw new ArgumentOutOfRangeException(nameof(cabSeats), cabSeats, "The cab holds the driver and at most every seat.");
+            }
+
             m_Occupants = new ulong[seatCount];
+            CabSeats = cabSeats;
             Clear();
         }
+
+        /// <summary>How many seats are in the cab, the driver's included. Seats from this index on are on the bed.</summary>
+        public int CabSeats { get; }
+
+        /// <summary>True for the driver's seat and the cab passenger seats.</summary>
+        public bool IsCabSeat(int seat) => seat >= 0 && seat < CabSeats;
 
         public int Count => m_Occupants.Length;
 
@@ -67,25 +80,14 @@ namespace CircusGame.Vehicles
                 return false;
             }
 
-            if (preferDriver && m_Occupants[DriverSeat] == Empty)
+            // Walking up to the cab: the wheel, then a cab passenger seat, then the bed. Walking up to the bed: the bed,
+            // then the cab passengers, then the wheel. Either way a free seat is never refused.
+            seat = preferDriver
+                ? FirstFree(DriverSeat, CabSeats, CabSeats, Count)
+                : FirstFree(CabSeats, Count, 1, CabSeats);
+            if (seat < 0 && m_Occupants[DriverSeat] == Empty)
             {
                 seat = DriverSeat;
-            }
-            else
-            {
-                for (var candidate = 1; candidate < m_Occupants.Length; candidate++)
-                {
-                    if (m_Occupants[candidate] == Empty)
-                    {
-                        seat = candidate;
-                        break;
-                    }
-                }
-
-                if (seat < 0 && m_Occupants[DriverSeat] == Empty)
-                {
-                    seat = DriverSeat;
-                }
             }
 
             if (seat < 0)
@@ -108,6 +110,28 @@ namespace CircusGame.Vehicles
 
             m_Occupants[seat] = Empty;
             return true;
+        }
+
+        /// <summary>The first free seat in [firstFrom, firstTo), then in [secondFrom, secondTo); -1 if none.</summary>
+        int FirstFree(int firstFrom, int firstTo, int secondFrom, int secondTo)
+        {
+            for (var candidate = firstFrom; candidate < firstTo; candidate++)
+            {
+                if (m_Occupants[candidate] == Empty)
+                {
+                    return candidate;
+                }
+            }
+
+            for (var candidate = secondFrom; candidate < secondTo; candidate++)
+            {
+                if (m_Occupants[candidate] == Empty)
+                {
+                    return candidate;
+                }
+            }
+
+            return -1;
         }
 
         public void Clear()

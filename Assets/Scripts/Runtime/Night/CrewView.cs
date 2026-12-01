@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CircusGame.Character;
 using CircusGame.Intro;
 using CircusGame.Player;
 using UnityEngine;
@@ -6,7 +7,7 @@ using UnityEngine;
 namespace CircusGame.Night
 {
     /// <summary>
-    /// Shows the crew (#33) as grey capsules: resting at the bunks along the west wall, standing at their post, or
+    /// Shows the crew (#33) as coloured capsules with faces (GFX-17): resting at the bunks along the west wall, standing at their post, or
     /// walking a step behind the player they follow. Each capsule carries the crew member's
     /// <see cref="FactoryTargetMarker"/>, so players call, dismiss and take them off a post with the interact key.
     /// Purely visual and local; where each one is comes from the factory state <see cref="BackRoomNetwork"/> syncs.
@@ -60,10 +61,45 @@ namespace CircusGame.Night
                 block.SetColor(k_BaseColorId, k_Colors[i % k_Colors.Length]);
                 renderer.SetPropertyBlock(block);
 
+                NpcFace.Build(body.transform, new Vector3(0f, 0.95f, 0f), 0.26f, baseMaterial, StyleFor(i), true);
+
                 m_Bodies.Add(body.transform);
                 m_Colliders.Add(body.GetComponent<Collider>());
                 m_IgnoredFor.Add(null);
                 body.transform.position = BunkSpot(i);
+            }
+        }
+
+        /// <summary>A fixed face per crew member (GFX-17), so they can be told apart at a glance in the back room.</summary>
+        static NpcFaceStyle StyleFor(int index)
+        {
+            switch (index)
+            {
+                case 0: // Stefan Lazar, the bearded lady
+                    return new NpcFaceStyle
+                    {
+                        Skin = CharacterPalette.SkinTone(1), Hair = CharacterPalette.HairColor(1), HasHair = true,
+                        Hat = NpcHat.None, Mouth = new Color(0.75f, 0.12f, 0.16f), Moustache = true, BrowTilt = -8f,
+                    };
+                case 1: // the mouse
+                    return new NpcFaceStyle
+                    {
+                        Skin = CharacterPalette.SkinTone(5), Hair = CharacterPalette.HairColor(4), HasHair = true,
+                        Hat = NpcHat.FlatCap, HatColor = new Color(0.45f, 0.43f, 0.40f), Mouth = new Color(0.10f, 0.08f, 0.08f), BrowTilt = -12f,
+                    };
+                case 2: // the blind man
+                    return new NpcFaceStyle
+                    {
+                        Skin = CharacterPalette.SkinTone(2), Hair = CharacterPalette.HairColor(5), HasHair = true,
+                        Hat = NpcHat.Bowler, HatColor = new Color(0.12f, 0.10f, 0.09f), Mouth = new Color(0.10f, 0.08f, 0.08f),
+                        Moustache = true, BrowTilt = 4f,
+                    };
+                default: // the snake man
+                    return new NpcFaceStyle
+                    {
+                        Skin = CharacterPalette.SkinTone(6), Hair = CharacterPalette.HairColor(0), HasHair = false,
+                        Hat = NpcHat.Fez, HatColor = new Color(0.70f, 0.14f, 0.12f), Mouth = new Color(0.10f, 0.08f, 0.08f), BrowTilt = 14f,
+                    };
             }
         }
 
