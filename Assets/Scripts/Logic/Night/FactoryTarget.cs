@@ -40,5 +40,6 @@ namespace CircusGame.Night
         CrewStefan = 13,
         CrewMouse = 14,
         CrewBlindMan = 15,
+        CrewSnakeMan = 16,
     }
 }

@@ -192,6 +192,7 @@ namespace CircusGame.UI
                 DrawKind(shop, ShopItemKind.Tool, "Udstyr til prep room");
                 DrawKind(shop, ShopItemKind.Upgrade, "Opgraderinger");
                 DrawKind(shop, ShopItemKind.Consumable, "Engangsting");
+                DrawKind(shop, ShopItemKind.Crew, "Ansæt crew");
                 GUILayout.EndScrollView();
             }
 

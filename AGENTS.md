@@ -107,6 +107,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `Assets/Scripts/Logic/Character/` (with `SicknessState`, dotnet-tested). The host-side `SicknessDirector`
   (added by the same installer) runs them and feeds `SetSickness`; other systems report through its static
   `ReportSmoked(clientId, quality)` (quality ≤ 15 = bad batch) and `ReportShowMishap(clientId, FailType)`.
+  Face paint and costume (#19, FP-1–FP-6): `AppearanceExtras` (engine-free, `Logic/Character/`, dotnet-tested) packs paint, costume
+  and their colours into one `uint` carried as `CharacterAppearance.Extras` (save format 2; format 1 still loads). `CharacterRig`
+  draws them as quads and primitives on the head and over the torso. The changing room is a mirror corner in the prep room
+  (`ShowArena.ChangingMirror`): E there opens `WardrobeMenu` on the face paint tab (O still works anywhere). Numbers are in
+  `ChangingRoomTuning`. Show hook idea: `AppearanceExtras.IsDressedUp` for a first-entrance hype bonus (not wired, FP-6).
 - `SharedWalletNetwork` (added by `GameBootstrap`, namespace `CircusGame.Economy`) holds the
   crew's shared wallet (#82): dirty and clean lei. Only the server has a `SharedWallet`; it sends
   the balance to clients as a named message, and clients have no way to change it. Game systems on
@@ -193,6 +198,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   sound: a named message through `TruckAudioDirector`, checked on the host. `SmokingAudio` watches
   `ShowParticipant.InhaleProgress` and `ShowDirector.SmokeRingBlown`; `FactoryAudio` diffs the factory state on
   `BackRoomNetwork.FactoryChanged`. The settings volume (UI-5) is `AudioListener.volume`, so new sources need no code for it.
+- Crew hiring (#58, #59, CR-1–CR-3, `CircusGame.Night`/`CircusGame.Economy`): the crew starts with Stefan only. `CrewRoster` (Logic, owned by
+  `BackRoomFactory.Roster`, with every price and `MaxCrew`) says who is hired; the mouse, the blind man and the new snake man
+  (`CrewId.SnakeMan`, `FactoryTarget.CrewSnakeMan`) are `ShopItemKind.Crew` items in the phone shop, bought with clean money.
+  `PhoneShopNetwork` hooks each hire to `BackRoomFactory.HireCrew` through `SetEffect`; the roster mask is sent in the back room state
+  message, so late joiners get it. `Plan` ignores unhired crew and `CrewView` hides them. Tests: `CrewRosterTests`.
 - The first-day intro (issue #4, IN-1–IN-8): the engine-free `IntroScript` state machine, `IntroDialogue` (Danish text) and
   `IntroTuning` are in `Assets/Scripts/Logic/Intro/` (dotnet-tested). `IntroNetwork` (`CircusGame.Intro`, added with
   `IntroHud` by `IntroInstaller` after the scene loads) runs it on the host, confirms events (player near Stefan, E near her,
