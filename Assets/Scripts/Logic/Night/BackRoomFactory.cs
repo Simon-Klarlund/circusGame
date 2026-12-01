@@ -59,6 +59,43 @@ namespace CircusGame.Night
         /// <summary>The drying rack (#37).</summary>
         public DryingRack Rack { get; } = new DryingRack();
 
+        /// <summary>The one-time expansions the crew has bought (#38).</summary>
+        public FactoryExpansions Expansions { get; } = new FactoryExpansions();
+
+        /// <summary>The secret room's hidden packs (#38). Only usable once <see cref="Expansion.SecretRoom"/> is bought.</summary>
+        public SecretStash Secret { get; } = new SecretStash();
+
+        float m_MachineCooldown;
+
+        /// <summary>Unlocks an expansion after the shop took the money (server only). Returns false if the crew had it.</summary>
+        public bool UnlockExpansion(Expansion expansion)
+        {
+            if (!Expansions.Unlock(expansion))
+            {
+                return false;
+            }
+
+            if (expansion == Expansion.BiggerRack)
+            {
+                Rack.MakeBigger();
+            }
+
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Loads the expansions part of a state received from the server. Clients only; call before the rack is loaded.</summary>
+        public void LoadExpansions(int mask, IEnumerable<NightItem> secretPacks)
+        {
+            Expansions.Load(mask);
+            if (Expansions.Has(Expansion.BiggerRack))
+            {
+                Rack.MakeBigger();
+            }
+
+            Secret.Load(secretPacks);
+        }
+
         /// <summary>Index of a plant box target in <see cref="PlantBoxes"/>, or -1 if the target is not a plant box.</summary>
         public static int PlantBoxIndex(FactoryTarget target)
         {
@@ -234,7 +271,7 @@ namespace CircusGame.Night
             }
 
             // With a crew member in tow, E on a free post puts them to work there (spec section 6).
-            if (CrewDefinition.IsPost(target) && CrewFollowing(player) != null && CrewAt(target) == null)
+            if (CrewDefinition.IsPost(target) && IsStationAvailable(target) && CrewFollowing(player) != null && CrewAt(target) == null)
             {
                 return FactoryAction.AssignCrew;
             }
@@ -343,6 +380,25 @@ namespace CircusGame.Night
 
                     return held.IsEmpty && Rack.HasFinished ? FactoryAction.TakeDried : FactoryAction.None;
 
+                case FactoryTarget.RollingMachine:
+                    // The machine rolls from the blend on the rolling table; the cigarette lands in the pack holder or your hands.
+                    return IsStationAvailable(target) && held.IsEmpty && !RollingBlend.IsEmpty && PaperStock > 0
+                        ? FactoryAction.MachineRoll
+                        : FactoryAction.None;
+
+                case FactoryTarget.SecretRoom:
+                    if (!IsStationAvailable(target))
+                    {
+                        return FactoryAction.None;
+                    }
+
+                    if (held.Kind == NightItemKind.Pack)
+                    {
+                        return Secret.IsFull ? FactoryAction.None : FactoryAction.StashPack;
+                    }
+
+                    return held.IsEmpty && Secret.Count > 0 ? FactoryAction.TakeStashedPack : FactoryAction.None;
+
                 default:
                     return FactoryAction.None;
             }
@@ -437,6 +493,25 @@ namespace CircusGame.Night
 
                 case FactoryAction.TakeDried:
                     SetHeld(player, Rack.TakeFinished());
+                    break;
+
+                case FactoryAction.MachineRoll:
+                    if (m_MachineCooldown > 0f)
+                    {
+                        return FactoryAction.None;
+                    }
+
+                    m_MachineCooldown = ExpansionTuning.MachineCooldownSeconds;
+                    RollByMachine(player);
+                    break;
+
+                case FactoryAction.StashPack:
+                    Secret.TryAdd(GetHeld(player));
+                    SetHeld(player, NightItem.Empty);
+                    break;
+
+                case FactoryAction.TakeStashedPack:
+                    SetHeld(player, Secret.TakeLast());
                     break;
 
                 case FactoryAction.CallCrew:
@@ -670,6 +745,7 @@ namespace CircusGame.Night
                 return;
             }
 
+            m_MachineCooldown = Math.Max(0f, m_MachineCooldown - deltaTime);
             var changed = false;
             foreach (var crew in m_Crew)
             {
@@ -680,7 +756,7 @@ namespace CircusGame.Night
                 }
 
                 crew.Progress += deltaTime * CrewFatigue.Speed(crew.FatigueLevel);
-                if (crew.Progress < crew.Definition.JobSeconds)
+                if (crew.Progress < JobSecondsAt(crew))
                 {
                     continue;
                 }
@@ -692,7 +768,7 @@ namespace CircusGame.Night
                 }
                 else
                 {
-                    RollByCrew(crew, random);
+                    RollByCrew(crew, random, crew.Post == FactoryTarget.RollingMachine);
                 }
 
                 changed = true;
@@ -827,7 +903,8 @@ namespace CircusGame.Night
                         && (RollingBlend.IsEmpty || m_Workbench.Count < WorkbenchCapacity);
 
                 case FactoryTarget.RollingTable:
-                    if (RollingBlend.IsEmpty || PaperStock <= 0)
+                case FactoryTarget.RollingMachine:
+                    if (!IsStationAvailable(crew.Post) || RollingBlend.IsEmpty || PaperStock <= 0)
                     {
                         return false;
                     }
@@ -856,7 +933,45 @@ namespace CircusGame.Night
             }
         }
 
-        void RollByCrew(CrewMemberState crew, Random random)
+        /// <summary>False for the stations that only exist after a purchase (#38) until the crew has bought them.</summary>
+        bool IsStationAvailable(FactoryTarget target)
+        {
+            switch (target)
+            {
+                case FactoryTarget.RollingMachine:
+                    return Expansions.Has(Expansion.RollingMachine);
+                case FactoryTarget.SecretRoom:
+                    return Expansions.Has(Expansion.SecretRoom);
+                default:
+                    return true;
+            }
+        }
+
+        float JobSecondsAt(CrewMemberState crew) =>
+            crew.Post == FactoryTarget.RollingMachine
+                ? crew.Definition.JobSeconds * ExpansionTuning.MachineCrewJobFactor
+                : crew.Definition.JobSeconds;
+
+        /// <summary>A player pressed the rolling machine: one steady cigarette, no minigame, no tearing (#38).</summary>
+        void RollByMachine(ulong player)
+        {
+            var blend = RollingBlend;
+            PaperStock--;
+            RollingBlend = blend.WithCount(blend.Count - 1);
+            CigarettesRolled++;
+
+            var cigarette = new NightItem(NightItemKind.Cigarette, blend.Additive, RollQuality.MachineQuality(blend.Quality));
+            if (m_PackHolder.CanAdd(cigarette))
+            {
+                m_PackHolder.Add(cigarette);
+            }
+            else
+            {
+                SetHeld(player, cigarette);
+            }
+        }
+
+        void RollByCrew(CrewMemberState crew, Random random, bool machine)
         {
             if (m_PackHolder.IsFull)
             {
@@ -869,8 +984,9 @@ namespace CircusGame.Night
             RollingBlend = blend.WithCount(blend.Count - 1);
             CigarettesRolled++;
 
-            var quality = crew.Definition.RollCigarette(blend.Quality, random);
-            if (CrewFatigue.IsTired(crew.FatigueLevel))
+            // The machine's steady quality does not depend on the crew member's hands (#38), so even the mouse rolls well.
+            var quality = machine ? RollQuality.MachineQuality(blend.Quality) : crew.Definition.RollCigarette(blend.Quality, random);
+            if (!machine && CrewFatigue.IsTired(crew.FatigueLevel))
             {
                 quality = Math.Max(0, quality - CrewFatigue.TiredQualityPenalty);
             }
@@ -996,6 +1112,10 @@ namespace CircusGame.Night
                     return $"Plantekasse {PlantBoxIndex(target) + 1}";
                 case FactoryTarget.DryingRack:
                     return "Tørrestativet";
+                case FactoryTarget.RollingMachine:
+                    return "Rullemaskinen";
+                case FactoryTarget.SecretRoom:
+                    return "Det hemmelige rum";
                 case FactoryTarget.CrewStefan:
                 case FactoryTarget.CrewMouse:
                 case FactoryTarget.CrewBlindMan:
@@ -1026,6 +1146,12 @@ namespace CircusGame.Night
                     return $"Høst bladene ({GrowTuning.BundlesPerHarvest} bundter)";
                 case FactoryAction.HangLeaves:
                     return $"Hæng et bundt blade op ({Rack.FreeHookCount} kroge fri)";
+                case FactoryAction.MachineRoll:
+                    return $"Tryk på rullemaskinen ({RollingBlend.Count} portioner, {PaperStock} papir)";
+                case FactoryAction.StashPack:
+                    return $"Skjul pakken i det hemmelige rum ({Secret.Count}/{ExpansionTuning.SecretRoomPacks})";
+                case FactoryAction.TakeStashedPack:
+                    return $"Tag den sidste skjulte pakke ({Secret.Count} skjult)";
                 case FactoryAction.TakeDried:
                     var finished = Rack.FinishedHook();
                     return Rack.StateOf(finished) == HookState.Crisp
@@ -1154,6 +1280,22 @@ namespace CircusGame.Night
                     return Rack.FreeHookCount == Rack.HookCount
                         ? "Hæng friske blade op her"
                         : "Bladene tørrer endnu (brun betyder færdig)";
+                case FactoryTarget.RollingMachine:
+                    if (held.IsEmpty)
+                    {
+                        return RollingBlend.IsEmpty ? "Læg en blanding på rullebordet først" : "Der er ikke mere rullepapir";
+                    }
+
+                    return "Du skal have hænderne fri til maskinen";
+                case FactoryTarget.SecretRoom:
+                    if (held.Kind == NightItemKind.Pack)
+                    {
+                        return "Det hemmelige rum er fyldt";
+                    }
+
+                    return held.IsEmpty
+                        ? "Tomt. Politibjørnen finder aldrig det, du gemmer her: kun pakker"
+                        : "Her kan man kun gemme pakker";
                 case FactoryTarget.Workbench:
                     return held.IsEmpty ? "Bordet er tomt" : "Bordet er fyldt";
                 case FactoryTarget.Hands:

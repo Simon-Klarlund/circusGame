@@ -50,5 +50,12 @@ namespace CircusGame.Night
 
         /// <summary>Take a finished bundle from the drying rack as dried tobacco.</summary>
         TakeDried,
+
+        /// <summary>Roll one cigarette at once with the rolling machine (#38).</summary>
+        MachineRoll,
+
+        /// <summary>Hide the pack you carry in the secret room, or take the last hidden one out (#38).</summary>
+        StashPack,
+        TakeStashedPack,
     }
 }

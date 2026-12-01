@@ -232,6 +232,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   (`CrewId.SnakeMan`, `FactoryTarget.CrewSnakeMan`) are `ShopItemKind.Crew` items in the phone shop, bought with clean money.
   `PhoneShopNetwork` hooks each hire to `BackRoomFactory.HireCrew` through `SetEffect`; the roster mask is sent in the back room state
   message, so late joiners get it. `Plan` ignores unhired crew and `CrewView` hides them. Tests: `CrewRosterTests`.
+- Back room expansions (#38, UD-1–UD-6, `CircusGame.Night`): three one-time phone shop items (`ShopItemKind.Expansion`, clean money, not in the
+  "buy everything" target). `FactoryExpansions` (flag enum `Expansion`) lives on `BackRoomFactory.Expansions`; the shop's `SetEffect` calls
+  `BackRoomFactory.UnlockExpansion`. The rolling machine is `FactoryTarget.RollingMachine` (`FactoryAction.MachineRoll`; steady quality 50–75 from
+  `RollQuality.MachineQuality`, 2 s cooldown, also a crew post at half job time), the bigger rack is `DryingRack.MakeBigger` (10 hooks, 25 % faster),
+  the secret room is `SecretStash` (4 packs, `FactoryTarget.SecretRoom`) plus a smaller fine (`PoliceRules.FinePercentFor`). All numbers in
+  `ExpansionTuning`; tests in `ExpansionTests`. The state is appended at the very end of the back room state message (mask, 4 extra hooks, stash count
+  and 4 item slots, fixed size). `ExpansionView` hides the machine and hatch until bought and widens the rack.
 - The first-day intro (issue #4, IN-1–IN-8): the engine-free `IntroScript` state machine, `IntroDialogue` (Danish text) and
   `IntroTuning` are in `Assets/Scripts/Logic/Intro/` (dotnet-tested). `IntroNetwork` (`CircusGame.Intro`, added with
   `IntroHud` by `IntroInstaller` after the scene loads) runs it on the host, confirms events (player near Stefan, E near her,

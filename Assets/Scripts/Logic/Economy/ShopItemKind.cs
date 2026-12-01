@@ -11,5 +11,7 @@ namespace CircusGame.Economy
         Consumable,
         /// <summary>A crew member to hire (CR-1). Not counted in the "buy everything" balance target.</summary>
         Crew,
+        /// <summary>A one-time back room expansion (#38). Optional, so not counted in the "buy everything" balance target.</summary>
+        Expansion,
     }
 }

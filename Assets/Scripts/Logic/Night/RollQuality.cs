@@ -59,6 +59,16 @@ namespace CircusGame.Night
             return Math.Max(0, Math.Min(NightItem.MaxQuality, (int)Math.Round(quality)));
         }
 
+        /// <summary>
+        /// The quality of a cigarette from the rolling machine (#38, UD-2): steady, so it ignores hands and only the blend
+        /// counts, and kept between <see cref="ExpansionTuning.MachineMinQuality"/> and
+        /// <see cref="ExpansionTuning.MachineMaxQuality"/>.
+        /// </summary>
+        public static int MachineQuality(int blendQuality) =>
+            Math.Max(ExpansionTuning.MachineMinQuality,
+                Math.Min(ExpansionTuning.MachineMaxQuality,
+                    Compute(blendQuality, ExpansionTuning.MachineAmount, ExpansionTuning.MachineTempo)));
+
         public static bool FallsApart(int quality) => quality < FallsApartBelow;
 
         public static bool IsTopQuality(int quality) => quality >= TopQualityFrom;

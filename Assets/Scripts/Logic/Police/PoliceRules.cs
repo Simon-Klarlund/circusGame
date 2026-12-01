@@ -51,18 +51,29 @@ namespace CircusGame.Police
             bear.DistanceTo(target.Position) <= PoliceTuning.CatchDistance;
 
         /// <summary>The fine for a catch: <see cref="PoliceTuning.FinePercent"/> of the dirty money, rounded down.</summary>
-        public static long FineFor(long dirtyMoney)
+        public static long FineFor(long dirtyMoney) => FineFor(dirtyMoney, PoliceTuning.FinePercent);
+
+        /// <summary>The fine at a given percent of the dirty money, rounded down.</summary>
+        public static long FineFor(long dirtyMoney, int percent)
         {
             if (dirtyMoney <= 0)
             {
                 return 0;
             }
 
-            return dirtyMoney / 100 * PoliceTuning.FinePercent + dirtyMoney % 100 * PoliceTuning.FinePercent / 100;
+            return dirtyMoney / 100 * percent + dirtyMoney % 100 * percent / 100;
         }
+
+        /// <summary>The fine percent for a crew with or without the secret room (#38, UD-6).</summary>
+        public static int FinePercentFor(bool hasSecretRoom) =>
+            hasSecretRoom ? ExpansionTuning.SecretRoomFinePercent : PoliceTuning.FinePercent;
 
         /// <summary>What a player loses when caught holding <paramref name="held"/> with <paramref name="dirtyMoney"/> in the wallet.</summary>
         public static CatchPenalty PenaltyFor(NightItem held, long dirtyMoney) => new CatchPenalty(held, FineFor(dirtyMoney));
+
+        /// <summary>Like <see cref="PenaltyFor(NightItem, long)"/>, with a smaller fine if the crew has the secret room (#38, UD-6).</summary>
+        public static CatchPenalty PenaltyFor(NightItem held, long dirtyMoney, bool hasSecretRoom) =>
+            new CatchPenalty(held, FineFor(dirtyMoney, FinePercentFor(hasSecretRoom)));
 
         /// <summary>
         /// The day on which someone caught at <paramref name="now"/> is released at noon: the next day if caught at

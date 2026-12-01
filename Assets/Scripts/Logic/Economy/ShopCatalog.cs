@@ -70,6 +70,10 @@ namespace CircusGame.Economy
             new ShopItem(CrewRoster.ShopItemId(CrewId.BlindMan), "Ansæt Den blinde mand", "Stabile hænder og jævnt arbejde ved stationerne.", CrewRoster.BlindManPrice, ShopItemKind.Crew, 1),
             new ShopItem(CrewRoster.ShopItemId(CrewId.SnakeMan), "Ansæt Slangemennesket", "Folder sig ind i hjørnerne: hurtig ved stationerne, lidt løse hænder.", CrewRoster.SnakeManPrice, ShopItemKind.Crew, 1),
             new ShopItem(TruckLevelTwoId, "Lastbil niveau 2", "Større gemt kasse (12 pakker, 16 udvidet), hurtigere og ny maling. Skal til for at forlade Braila.", 1200, ShopItemKind.Upgrade, 1),
+            // Back room expansions (#38, UD-1 to UD-3): clean money like everything in the shop (UD-4), bought once.
+            new ShopItem(RollingMachineId, "Rullemaskine", "Ny station ved rullebordet: ruller hurtigt og jævnt (kvalitet 50 til 75), også for crewet.", ExpansionTuning.MachinePrice, ShopItemKind.Expansion, 1),
+            new ShopItem(BiggerRackId, "Større tørrestativ", "4 kroge mere (10 i alt), og bladene tørrer 25 % hurtigere.", ExpansionTuning.BiggerRackPrice, ShopItemKind.Expansion, 1),
+            new ShopItem(SecretRoomId, "Hemmeligt rum", "En skjult hylde i bagrummet til 4 pakker, som politibjørnen aldrig tager. Bøden bliver mindre.", ExpansionTuning.SecretRoomPrice, ShopItemKind.Expansion, 1),
         });
 
         // Ids other systems look up to apply an item's effect.
@@ -80,5 +84,8 @@ namespace CircusGame.Economy
         public const string BiggerStashId = "bigger_stash";
         public const string CrewCoffeeId = "crew_coffee";
         public const string TruckLevelTwoId = "truck_level_2";
+        public const string RollingMachineId = "rolling_machine";
+        public const string BiggerRackId = "bigger_rack";
+        public const string SecretRoomId = "secret_room";
     }
 }
