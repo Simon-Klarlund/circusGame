@@ -4,7 +4,7 @@ namespace CircusGame.Economy
 {
     /// <summary>
     /// Money rules for Braila (issue #84) that don't belong to a single system: the first debt payment and the
-    /// laundering cap. Shop prices stay in <see cref="ShopCatalog"/>, ticket sales in the show's tuning and pack prices
+    /// laundering cap. Shop prices stay in <see cref="ShopCatalog"/>, ticket sales in <c>CouplingTuning</c>/<c>TicketSales</c> and pack prices
     /// with the night's customers; <see cref="EconomyProjection"/> ties them together and its tests check the pacing.
     /// All lei amounts are guesses to tune after playtest (see docs/economy.md and the decision tree, ØK-1 to ØK-6).
     /// </summary>

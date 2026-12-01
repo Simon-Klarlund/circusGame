@@ -154,7 +154,7 @@ namespace CircusGame.Show
                     if (participant.Role == PerformerRole.Performer) performers++;
                 }
 
-                lines.AppendLine($"Optrædende valgt: {performers}/2");
+                lines.AppendLine($"Optrædende valgt: {performers}/{ShowRules.MaxPerformers}");
                 lines.AppendLine("Gå til skiltene ved manegen for at vælge rolle.");
             }
 

@@ -101,6 +101,15 @@ namespace CircusGame.Show
         /// <summary>Raised on every machine when a judge throws something. The bool is true on the server, whose copy decides hits.</summary>
         public static event Action<ThrowableKind, Vector3, Vector3, ulong, bool> PropThrown;
 
+        /// <summary>
+        /// Raised on the server when a show reaches the result board (M4 "show slut"). The run pays the tickets and
+        /// sets <see cref="ShowOutcome.TicketSalesLei"/>, which the board then shows.
+        /// </summary>
+        public static event Action<ShowOutcome> ShowFinished;
+
+        /// <summary>Set on every machine by the run (M4-8): why "Start show" is locked now, or null when it is open.</summary>
+        public static string StartLockedReason { get; set; }
+
         public static ShowTuning Tuning => s_Tuning;
 
         public ShowPhase Phase => m_Phase.Value;
@@ -165,6 +174,8 @@ namespace CircusGame.Show
             Announced = null;
             SmokeRingBlown = null;
             PropThrown = null;
+            ShowFinished = null;
+            StartLockedReason = null;
         }
 
         public override void OnNetworkSpawn()
@@ -451,10 +462,13 @@ namespace CircusGame.Show
             var breakdown = ShowTexts.HypeBreakdown(s_Tuning.StartHype, m_Model.FromTricks, m_Model.FromFails, m_Model.FailCount,
                 m_Model.FromIdle, m_Model.FromOther);
 
+            var outcome = new ShowOutcome(score, stars, success);
+            ShowFinished?.Invoke(outcome);
+
             SetPhase(ShowPhase.Results, 0f);
             m_StefanPose.Value = StefanPose.Idle;
             ResultsRpc(score, Mathf.RoundToInt(m_Model.Hype), shift, stars, success, best, fail,
-                ScoreCalculator.TicketSalesLei(score, s_Tuning), judges.ToString(), cards.Count > 0, breakdown, RpcTarget.ClientsAndHost);
+                (int)outcome.TicketSalesLei, judges.ToString(), cards.Count > 0, breakdown, RpcTarget.ClientsAndHost);
         }
 
         void EndShow(string message)
@@ -1009,7 +1023,11 @@ namespace CircusGame.Show
                     if (AllJailed()) { AnnounceRpc("Alle sidder i fængsel. Der er intet show i dag."); break; }
 
                     var rider = SeatedParticipant();
-                    if (rider != null)
+                    if (!string.IsNullOrEmpty(StartLockedReason))
+                    {
+                        AnnounceRpc(StartLockedReason);
+                    }
+                    else if (rider != null)
                     {
                         // The truck pins seated players to their seat every frame, so the show's teleport into
                         // the prep room or onto a judge seat would not stick (PT-9).
