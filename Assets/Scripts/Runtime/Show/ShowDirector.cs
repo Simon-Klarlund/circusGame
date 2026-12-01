@@ -304,6 +304,7 @@ namespace CircusGame.Show
             m_StefanQuickClimb = false;
             m_RateLimits.Clear();
             ResetStageActs();
+            m_Audience.CancelShow();
         }
 
         static bool AllJailed()
@@ -320,6 +321,7 @@ namespace CircusGame.Show
         {
             ResetShowState();
             ClearResultsRpc();
+            BeginTownAudience();
 
             var all = ShowParticipant.All;
             var current = new PerformerRole[all.Count];
@@ -474,6 +476,11 @@ namespace CircusGame.Show
             // Playtest 2: a show with tricks ended on score 0 with no clue why. The board now shows where the hype went.
             var breakdown = ShowTexts.HypeBreakdown(s_Tuning.StartHype, m_Model.FromTricks, m_Model.FromFails, m_Model.FailCount,
                 m_Model.FromIdle, m_Model.FromOther, m_Model.FromCigaretteTricks);
+            var townNote = EndTownAudience();
+            if (!string.IsNullOrEmpty(townNote))
+            {
+                breakdown += "\n" + townNote;
+            }
 
             var outcome = new ShowOutcome(score, stars, success);
             ShowFinished?.Invoke(outcome);
@@ -507,7 +514,8 @@ namespace CircusGame.Show
 
         // ---------------------------------------------------------------- Helpers (server)
 
-        float ApplyTrick(TrickType trick, float timing, float extra = 1f) => m_Model.ApplyTrick(trick, timing, extra);
+        float ApplyTrick(TrickType trick, float timing, float extra = 1f) =>
+            m_Model.ApplyTrick(trick, timing, extra * TownTasteFactor(trick));
 
         void ApplyFail(FailType fail, string message)
         {

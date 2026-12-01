@@ -194,6 +194,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `Cannonball`, `SwingThroughRing`, `ClimbAndDive` and `BounceStreak` (numbers in `StageComboTuning`); `CrowdCues` decides the new
   `CrowdReaction`s (`Chant`, `Whistle`, `Wave`, `Faint`, `Encore`). Both are dotnet-tested. The server hooks are in
   `ShowDirector.StageActs.cs`; `AudienceCrowd`, `ProceduralSounds` and `ShowEffects` draw and play the reactions.
+- Town tastes and bored audiences (#105, TA-1–TA-5, `CircusGame.Show`): the engine-free `AudienceMemory` (per town, the tricks of its last 2
+  shows), `TownTaste` (each tour town loves one `TrickFamily` and finds one dull; `TrickFamilies` maps tricks), `AudienceTuning` and
+  `AudienceTexts` (dotnet-tested in `AudienceMemoryTests`). `ShowDirector.TownTaste.cs` multiplies every trick through
+  `ShowDirector.ApplyTrick` by `AudienceMemory.Multiplier` (taste × boredom × novelty), announces the town's taste at the start and the first
+  bored trick, and appends the town's note to the result board's hype line. The town is `RunDirector.Current.State.Towns.CurrentTownId` (#104).
 - The police bear, the cell and bail (#52, #53, #54, PB-1–PB-7, `CircusGame.Police`): the rules are plain C# in
   `Assets/Scripts/Logic/Police/` (`PoliceRules`, `PoliceBear`, `JailRoster`, `BailRules`, all numbers in
   `PoliceTuning`, dotnet-tested). `PoliceNetwork` (added by `PoliceInstaller` after the scene loads) ticks the bear on
