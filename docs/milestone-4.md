@@ -10,9 +10,10 @@ der har knoklet hele natten, er træt dagen efter.
 3 byggede fabrikken. Milepæl 4 er limen imellem dem: hvidvask, køb og konsekvenser fra den ene
 halvdel af døgnet til den anden.
 
-**Status:** spec. Der er ikke skrevet kode til milepæl 4. Milepæl 2 og 3 bygges sideløbende i
-andre tråde, så milepæl 4 starter med de rene C#-modeller og venter med at koble sig på showets
-og nattens kode, til den er merget (afsnit 10, "Parallelt med milepæl 2 og 3").
+**Status (1. dec. 2026):** bygget. Hvidvask og ry (#35), telefonshoppen (#83), blandinger på scenen
+(#40, #42), træthed (#34), lastbilens kasse (#77), cellen (PB-6) og morgentavlen (MB-1–MB-4) er i
+koden. Det, der mangler, er playtesten med 2 spillere over tre døgn (afsnit 12). Afsnittene herunder
+er den oprindelige spec.
 
 **Kilder:** scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7), beslutningstræet
 (`docs/decision-tree.md`), `docs/milestone-2.md`, `docs/milestone-3.md`, `CLAUDE.md`, dag/nat-
@@ -79,7 +80,7 @@ Morgen  →  Dagen (fri tid, telefonshop)  →  Showet  →  Dagtavle og hvidvas
 | **Showet** | Milepæl 2's show. Værten trykker "Start show". Kun **ét show pr. dag** [gæt, M4-8]. Knappen låses, når showet er spillet, og i de sidste 3 minutter af dagen, så showet kan nå at slutte, før natten starter [gæt]. | ca. 5 min |
 | **Dagtavle og hvidvask** | Resultattavlen fra milepæl 2 viser nu rigtige billetpenge, ry og hvidvask-loftet. Holdet vælger, hvor mange sorte penge der skal vaskes (afsnit 4). | Til værten trykker "Færdig" |
 | **Skumring og natten** | Milepæl 3's nat. Pakker fra natten kan sælges eller gemmes til showet. Crew ved stationer bliver trætte (afsnit 8). | 20 min, eller kortere hvis alle sover |
-| **Morgentavle** | Som i milepæl 3, plus træthed og hvem der sidder i cellen. | Til værten trykker "Ny dag" |
+| **Morgentavle** | Nattens sorte penge og erfaring, trætte crewmedlemmer, løn, hvem der sidder i cellen, kravene for at forlade Braila og ét næste skridt (MB-1–MB-4, `MorningBoard`). | Til man lukker den med N, eller 45 sek |
 
 **Ingen show i dag:** Hvis dagen slutter uden et show, er der intet billetsalg og ingen
 hvidvask den dag, og ryet falder lidt (afsnit 5). Man taber ikke spillet. Det er bare en
@@ -400,17 +401,18 @@ Tal i milepæl 4 (lei, minutter, procenter, hype) er gæt og tunes efter playtes
       succesfuldt show. (bygget i #35, ikke playtestet endnu)
 - [x] Ryet stiger efter gode shows, falder efter dårlige og uden show, og publikum starter varmere
       med højt ry. (bygget i #35, ikke playtestet endnu)
-- [ ] Telefonshoppen kan købe de 6 varer for rene penge, sorte penge tæller ikke, og varerne virker.
-- [ ] En pakke fra natten kan lægges på showhylden, vælges i prep room og ryges på scenen, og hver
-      blanding, topkvalitet og bad batch kan mærkes i nummeret.
+- [x] Telefonshoppen kan købe de 6 varer for rene penge, sorte penge tæller ikke, og varerne virker. (bygget i #83, ikke playtestet endnu)
+- [x] En pakke fra natten kan lægges på showhylden, vælges i prep room og ryges på scenen, og hver
+      blanding, topkvalitet og bad batch kan mærkes i nummeret. (bygget i #40, #42, ikke playtestet endnu)
 - [ ] Crewet bliver trætte af nattevagter, hviler om dagen og i køjen, og en træt Stefan kan ses
       og mærkes i showet.
-- [ ] Lastbilens gemte kasse rummer 6 pakker, og 10 efter købet.
-- [ ] En spiller, der blev fanget om natten, kan ikke optræde i næste dags show.
+- [x] Lastbilens gemte kasse rummer 6 pakker, og 10 efter købet. (bygget i #77)
+- [x] En spiller, der blev fanget om natten, kan ikke optræde i næste dags show. (bygget, PB-5, PB-6)
 - [x] Kun ét show pr. dag, og "Start show" er låst efter det. (bygget i #35, ikke playtestet endnu)
 - [ ] Hvis en spiller forlader spillet, går døgnet ikke i stå, og pungen, ryet og købene er der stadig.
 - [ ] EditMode-tests af `TicketSales`, `LaunderingModel`, `ReputationModel`, `FatigueModel`,
       `StageBlendEffects`, `RunState` og shop-reglerne er grønne i CI.
+- [x] Morgentavlen viser, hvad natten gav dagen, og hvad holdet skal gøre for at forlade Braila (MB-1–MB-4).
 - [ ] Playtest med 2 spillere: tre døgn spillet, og I har gjort noget andet på dag 2 end dag 1
       på grund af natten.
 
