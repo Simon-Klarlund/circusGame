@@ -104,6 +104,8 @@ namespace CircusGame.Economy
                     return $"Baronen vil have {amountLei} lei i rene penge. Vask flere sorte penge først.";
                 case DebtPaymentResult.NothingToPay:
                     return "Der er ikke mere at betale i Braila.";
+                case DebtPaymentResult.ShowFirst:
+                    return "Baronen vil se et vellykket finaleshow, før han tager imod pengene.";
                 default:
                     return "Du kan ikke betale lige nu.";
             }

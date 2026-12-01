@@ -46,6 +46,13 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void ParsesFinale()
+        {
+            Assert.IsFalse(LaunchOptions.Parse(new[] { "Game.exe", "-host" }).Finale);
+            Assert.IsTrue(LaunchOptions.Parse(new[] { "Game.exe", "-host", "-FINALE" }).Finale);
+        }
+
+        [Test]
         public void NullArgumentsAreSafe()
         {
             Assert.IsFalse(LaunchOptions.Parse(null).Host);

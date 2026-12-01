@@ -10,5 +10,7 @@ namespace CircusGame.Economy
         NothingToPay,
         /// <summary>No session, or the host isn't ready yet.</summary>
         NotAvailable,
+        /// <summary>The finale: the baron takes the last instalment only after a successful finale show (FN-3).</summary>
+        ShowFirst,
     }
 }

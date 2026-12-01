@@ -1,4 +1,5 @@
 using System;
+using CircusGame.Bootstrap;
 using CircusGame.DayNight;
 using CircusGame.Economy;
 using CircusGame.Progress;
@@ -18,6 +19,8 @@ namespace CircusGame.Progress
     /// A client can ask to pay an instalment (the server pays it from the shared clean money); only the host can leave
     /// Braila, and only when all three requirements are met. Crew XP comes from finished shows and from nights in
     /// which the crew sold at least one pack (BR-1).
+    /// A host started with <c>-finale</c> plays the finale instead (issue #9, FN-1 to FN-6): only the last instalment is
+    /// left, the baron takes it after a successful show (<see cref="FinaleRun"/>), and paying it ends the game.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class BrailaProgressNetwork : MonoBehaviour
@@ -28,6 +31,7 @@ namespace CircusGame.Progress
 
         readonly TobaccoDebt m_Debt = new TobaccoDebt();
         readonly CrewLevels m_Crew = new CrewLevels();
+        readonly FinaleRun m_Finale = new FinaleRun();
 
         NetworkManager m_NetworkManager;
         bool m_ServerHandlerRegistered;
@@ -49,6 +53,12 @@ namespace CircusGame.Progress
 
         /// <summary>The crew level. Authoritative on the server, a copy of the XP on clients. Read it, don't change it.</summary>
         public CrewLevels Crew => m_Crew;
+
+        /// <summary>The finale. Only used while <see cref="IsFinale"/>. Read it, don't change it.</summary>
+        public FinaleRun Finale => m_Finale;
+
+        /// <summary>True when this session plays the finale instead of Braila (host started with <c>-finale</c>).</summary>
+        public bool IsFinale { get; private set; }
 
         /// <summary>True once the host has left Braila: the demo is over.</summary>
         public bool HasLeft { get; private set; }
@@ -152,7 +162,7 @@ namespace CircusGame.Progress
         /// <summary>Host only: leaves Braila if all three requirements are met. Returns false otherwise.</summary>
         public bool TryLeaveBraila()
         {
-            if (!IsReady || !m_NetworkManager.IsServer || HasLeft || !GetRequirement().AllMet)
+            if (!IsReady || !m_NetworkManager.IsServer || HasLeft || IsFinale || !GetRequirement().AllMet)
             {
                 return false;
             }
@@ -201,6 +211,11 @@ namespace CircusGame.Progress
                 }
 
                 m_Crew.AwardShow(results.Success);
+                if (IsFinale)
+                {
+                    m_Finale.RecordShow(results.Success);
+                }
+
                 BroadcastState();
             }
 
@@ -249,6 +264,19 @@ namespace CircusGame.Progress
                 return DebtPaymentResult.NotAvailable;
             }
 
+            if (IsFinale)
+            {
+                var finalResult = m_Finale.TryPayFinal(m_Debt, walletNetwork.Wallet);
+                if (finalResult == DebtPaymentResult.Paid)
+                {
+                    var cycle = DayNightCycle.Current;
+                    DaysSpent = cycle != null && cycle.IsRunning ? cycle.State.DayNumber : 1;
+                    BroadcastState();
+                }
+
+                return finalResult;
+            }
+
             if (m_Debt.FirstPaymentMade)
             {
                 return DebtPaymentResult.NothingToPay;
@@ -269,6 +297,14 @@ namespace CircusGame.Progress
             // A new session starts with the whole debt unpaid and a level 1 crew.
             m_Debt.SetPaid(0);
             m_Crew.SetXp(0);
+            m_Finale.Reset();
+            IsFinale = LaunchOptions.Parse(Environment.GetCommandLineArgs()).Finale;
+            if (IsFinale)
+            {
+                FinaleRun.PrepareDebt(m_Debt);
+                Debug.Log("[Finale] Started with -finale: only the last instalment is left, the baron waits for a successful show.");
+            }
+
             HasLeft = false;
             ShowsPlayed = 0;
             ShowsWon = 0;
@@ -343,6 +379,10 @@ namespace CircusGame.Progress
                 writer.WriteValueSafe(ShowsWon);
                 writer.WriteValueSafe(NightsWorked);
                 writer.WriteValueSafe(DaysSpent);
+                writer.WriteValueSafe(IsFinale);
+                writer.WriteValueSafe((byte)m_Finale.Phase);
+                writer.WriteValueSafe(m_Finale.ShowsPlayed);
+                writer.WriteValueSafe(m_Finale.ShowsFailed);
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer, NetworkDelivery.ReliableSequenced);
             }
         }
@@ -361,6 +401,10 @@ namespace CircusGame.Progress
             reader.ReadValueSafe(out int showsWon);
             reader.ReadValueSafe(out int nights);
             reader.ReadValueSafe(out int days);
+            reader.ReadValueSafe(out bool isFinale);
+            reader.ReadValueSafe(out byte finalePhase);
+            reader.ReadValueSafe(out int finaleShows);
+            reader.ReadValueSafe(out int finaleFailed);
 
             m_Debt.SetPaid(paid);
             m_Crew.SetXp(xp);
@@ -369,6 +413,8 @@ namespace CircusGame.Progress
             ShowsWon = showsWon;
             NightsWorked = nights;
             DaysSpent = days;
+            IsFinale = isFinale;
+            m_Finale.SetState((FinalePhase)finalePhase, finaleShows, finaleFailed);
             m_HasState = true;
             Changed?.Invoke();
         }
