@@ -4,10 +4,10 @@ using System.Collections.Generic;
 namespace CircusGame.Coupling
 {
     /// <summary>
-    /// The grey-box reputation in Braila (docs/milestone-4.md, section 5, M4-6): 1.0 to 5.0 stars. After each show it
+    /// The grey-box reputation of one town (docs/milestone-4.md, section 5, M4-6): 1.0 to 5.0 stars. After each show it
     /// is the average of the audience stars of the last 3 shows, so one bad show pulls it down without ruining
     /// everything. A day without a show takes 0.5 off. It sets how many come (<see cref="TicketSales"/>) and the
-    /// audience's start hype. Reputation per city (#104) comes in milestone 6.
+    /// audience's start hype. There is one per town on the tour (#104, <see cref="TownReputation"/>).
     /// </summary>
     public sealed class ReputationModel
     {

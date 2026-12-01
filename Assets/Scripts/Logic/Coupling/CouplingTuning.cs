@@ -48,6 +48,12 @@ namespace CircusGame.Coupling
         /// <summary>How much reputation a day without a show costs.</summary>
         public double NoShowReputationDrop = 0.5;
 
+        /// <summary>
+        /// Word of mouth (#104, RY-2): the share of the last town's reputation above (or below) the start value that a
+        /// new town starts with. 0.5 means leaving Braila at 5 stars opens the next town at 3.
+        /// </summary>
+        public double WordOfMouthShare = 0.5;
+
         /// <summary>Extra reputation the posters from the phone shop give the next show.</summary>
         public double PosterReputationBonus = 1.0;
 

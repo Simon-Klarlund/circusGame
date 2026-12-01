@@ -12,12 +12,12 @@ namespace CircusGame.Coupling
     public sealed class RunState
     {
         readonly CouplingTuning m_Tuning;
-        readonly ReputationModel m_Reputation;
+        readonly TownReputation m_Towns;
 
         public RunState(CouplingTuning tuning)
         {
             m_Tuning = tuning ?? throw new ArgumentNullException(nameof(tuning));
-            m_Reputation = new ReputationModel(tuning);
+            m_Towns = new TownReputation(tuning);
         }
 
         public CouplingTuning Tuning => m_Tuning;
@@ -27,9 +27,16 @@ namespace CircusGame.Coupling
 
         public bool ShowPlayedToday { get; private set; }
 
-        public double Reputation => m_Reputation.Reputation;
+        /// <summary>The current town's reputation, 1.0 to 5.0.</summary>
+        public double Reputation => TownModel.Reputation;
 
-        public ReputationModel ReputationModel => m_Reputation;
+        /// <summary>The current town's reputation model.</summary>
+        public ReputationModel ReputationModel => TownModel;
+
+        /// <summary>Reputation per town on the tour (#104). Shows move only the current town.</summary>
+        public TownReputation Towns => m_Towns;
+
+        ReputationModel TownModel => m_Towns.Current;
 
         /// <summary>Clean money today's show took at the door. 0 before the show.</summary>
         public long TicketSalesLei { get; private set; }
@@ -67,7 +74,7 @@ namespace CircusGame.Coupling
                 var daysWithoutShow = (ShowPlayedToday ? 0 : 1) + (dayNumber - DayNumber - 1);
                 for (var i = 0; i < daysWithoutShow; i++)
                 {
-                    m_Reputation.DayWithoutShow();
+                    TownModel.DayWithoutShow();
                 }
             }
 
@@ -82,6 +89,12 @@ namespace CircusGame.Coupling
             LaunderedToday = 0;
             return true;
         }
+
+        /// <summary>
+        /// The crew arrives in another town on the tour (#104): from now on shows and days without a show move that
+        /// town's reputation. Returns false for an empty id or the town they are in.
+        /// </summary>
+        public bool ArriveIn(string townId) => m_Towns.ArriveIn(townId);
 
         /// <summary>Night falls: whatever is left of today's cap is lost (it can't be saved for tomorrow).</summary>
         public void CloseLaunderWindow()
@@ -118,7 +131,7 @@ namespace CircusGame.Coupling
                 return false;
             }
 
-            var playedAt = m_Reputation.ForNextShow(hasPosters);
+            var playedAt = TownModel.ForNextShow(hasPosters);
             Seats = TicketSales.Seats(extraBenches, m_Tuning);
             Audience = TicketSales.Audience(Seats, playedAt, fillBonus, m_Tuning);
             TicketSalesLei = TicketSales.SalesLei(Audience, m_Tuning);
@@ -127,7 +140,7 @@ namespace CircusGame.Coupling
             LaunderCap = LaunderingModel.Cap(TicketSalesLei, success);
             LaunderedToday = 0;
             ShowPlayedToday = true;
-            m_Reputation.RecordShow(stars);
+            TownModel.RecordShow(stars);
             return true;
         }
 
@@ -157,7 +170,7 @@ namespace CircusGame.Coupling
         {
             DayNumber = Math.Max(0, snapshot.DayNumber);
             ShowPlayedToday = snapshot.ShowPlayedToday;
-            m_Reputation.Restore(snapshot.Reputation);
+            TownModel.Restore(snapshot.Reputation);
             TicketSalesLei = Math.Max(0, snapshot.TicketSalesLei);
             Audience = Math.Max(0, snapshot.Audience);
             Seats = Math.Max(0, snapshot.Seats);

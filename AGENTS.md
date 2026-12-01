@@ -143,6 +143,10 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   board), pays tickets as clean money, launders through `SharedWallet.TryLaunder`, sets `ShowDirector.StartLockedReason`
   (M4-8) and the show's start hype, and syncs the run and the host's slider to clients as named messages. Other systems
   read `RunDirector.Current.State`.
+  Reputation per town (#104, RY-1–RY-4): `RunState.Towns` is a `TownReputation` (one `ReputationModel` per tour city id, word of mouth for a new
+  town from `CouplingTuning.WordOfMouthShare`, dotnet-tested in `TownReputationTests`); `RunState.Reputation` is always the current town's.
+  `RunDirector`'s state message ends with every visited town (tour index + reputation) and the current town's index. `RunState.ArriveIn` is not
+  called yet, because no town after Braila is playable.
 - `Truck.prefab` = `NetworkObject` (`DontDestroyWithOwner` on) + `OwnerNetworkTransform` + `TruckController`
   (`Assets/Scripts/Runtime/Vehicles/`). `TruckSpawner` (added by `GameBootstrap`) registers it and spawns one
   truck on the server when a session starts. Hold E by the cab to drive or by the bed to ride (1 driver + 3 on
