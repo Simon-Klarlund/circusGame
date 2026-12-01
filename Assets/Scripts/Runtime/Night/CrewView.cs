@@ -18,7 +18,10 @@ namespace CircusGame.Night
     {
         static readonly Vector3 k_CapsuleScale = new Vector3(0.55f, 0.9f, 0.55f);
         static readonly Vector3 k_FollowOffset = new Vector3(-0.7f, 0f, -1.4f);
-        static readonly Vector3 k_BowlSpot = new Vector3(-4.5f, 0f, 22.1f);
+        // At the west end of the blending table, facing the bowl, not between the bowl and the players: standing in
+        // front of it made E on the bowl hit the crew member and call them off their post (QA #6).
+        static readonly Vector3 k_BowlSpot = new Vector3(-6.5f, 0f, 20.65f);
+        const float k_BowlYaw = 90f;
         static readonly Vector3 k_MachineSpot = new Vector3(-1.2f, 0f, 22.1f);
         static readonly Vector3 k_RollingSpot = new Vector3(1f, 0f, 22.1f);
         static readonly int k_BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -103,8 +106,9 @@ namespace CircusGame.Night
                 else if (crew != null && (crew.Post == FactoryTarget.BlendBowl || crew.Post == FactoryTarget.RollingTable || crew.Post == FactoryTarget.RollingMachine))
                 {
                     var spot = crew.Post == FactoryTarget.BlendBowl ? k_BowlSpot : crew.Post == FactoryTarget.RollingMachine ? k_MachineSpot : k_RollingSpot;
+                    var yaw = crew.Post == FactoryTarget.BlendBowl ? k_BowlYaw : 180f;
                     body.SetPositionAndRotation(spot + Vector3.up * k_CapsuleScale.y,
-                        Quaternion.Euler(0f, 180f, 0f) * Slump(crew));
+                        Quaternion.Euler(0f, yaw, 0f) * Slump(crew));
                 }
                 else if (definition.Id == CrewId.Stefan && IntroSpot(out var introSpot, out var introYaw))
                 {
