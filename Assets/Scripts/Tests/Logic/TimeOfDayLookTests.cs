@@ -45,14 +45,16 @@ namespace CircusGame.Tests
         [Test]
         public void SmallStepsGiveSmallChanges()
         {
+            // Smoothstep's steepest slope is 1.5, so a 1/200 step over the 0.12 night fade can move up to 0.0625.
+            const float maxStep = 1.5f / 200f / (float)TimeOfDayLook.NightFadeWidth + 1e-4f;
             foreach (var night in new[] { false, true })
             {
                 var previous = TimeOfDayLook.For(night, 0.0);
                 for (var i = 1; i <= 200; i++)
                 {
                     var look = TimeOfDayLook.For(night, i / 200.0);
-                    Assert.Less(System.Math.Abs(look.Golden - previous.Golden), 0.05f);
-                    Assert.Less(System.Math.Abs(look.Night - previous.Night), 0.05f);
+                    Assert.Less(System.Math.Abs(look.Golden - previous.Golden), maxStep);
+                    Assert.Less(System.Math.Abs(look.Night - previous.Night), maxStep);
                     previous = look;
                 }
             }
