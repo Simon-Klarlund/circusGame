@@ -52,7 +52,7 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 │   ├── Scenes/          Greybox.unity (milestone 1, first in build), SampleScene.unity (template)
 │   ├── Scripts/
 │   │   ├── Logic/       CircusGame.Logic assembly: engine-free rules (no UnityEngine), same area folders and namespaces
-│   │   ├── Runtime/     CircusGame.Runtime assembly (references Logic): Art/, Bootstrap/, DayNight/, Economy/, Networking/, Night/, Player/, Vehicles/, World/, UI/
+│   │   ├── Runtime/     CircusGame.Runtime assembly (references Logic): Art/, Bootstrap/, Coupling/, DayNight/, Economy/, Networking/, Night/, Player/, Vehicles/, World/, UI/
 │   │   ├── Tests/Logic/     CircusGame.Tests.Logic assembly: tests of Logic only, also run by `dotnet test`
 │   │   └── Tests/EditMode/  CircusGame.Tests.EditMode assembly: tests that need Unity types
 │   ├── Settings/        URP pipeline assets, renderers, volume profiles
@@ -88,6 +88,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   position + yaw) + `FirstPersonPlayer` (CharacterController movement, camera, body). Input
   comes from the project-wide actions in `InputSystem_Actions.inputactions`.
 - Command-line switches for testing: `-host`, `-join <ip[:port]>`, `-port <n>`, `-skipintro`.
+- Testing with 3 to 4 players (#96): the manual checklist is [docs/multiplayer-testing.md](docs/multiplayer-testing.md); the engine-free rules with a full crew of four are in `FourPlayerTests`.
 - `DayNightCycle` (added by `GameBootstrap`, namespace `CircusGame.DayNight`) runs the shared
   20 min day / 20 min night (Q35). Time of day = Netcode server time + an offset that only the
   server sets and sends to clients as a named message, so it needs no NetworkObject. The pure
@@ -121,6 +122,15 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   numbers (first debt payment, laundering cap M4-1, target day) and `EconomyProjection` runs a paper Braila with the
   real ticket, pack-price and shop rules; `BrailaEconomyTests` fail if tuning makes Braila far too fast or slow.
   Details: `docs/economy.md`.
+- The run, ticket sales and laundering (#35, milestone 4, HV-1–HV-6, `CircusGame.Coupling`): the engine-free rules are in
+  `Assets/Scripts/Logic/Coupling/` (`TicketSales` = seats × fill from reputation × price, the only ticket formula;
+  `LaunderingModel` caps at ticket sales × `BrailaEconomy` factor; `ReputationModel` = average stars of the last 3 shows;
+  `RunState` = day, one show a day, reputation, today's cap; numbers in `CouplingTuning`; dotnet-tested). The host-side
+  `RunDirector` (added with the `DayBoard` by `CouplingInstaller` after the scene loads) listens to
+  `DayNightCycle.PhaseChanged` and `ShowDirector.ShowFinished` (server, fills in the paid `TicketSalesLei` for the result
+  board), pays tickets as clean money, launders through `SharedWallet.TryLaunder`, sets `ShowDirector.StartLockedReason`
+  (M4-8) and the show's start hype, and syncs the run and the host's slider to clients as named messages. Other systems
+  read `RunDirector.Current.State`.
 - `Truck.prefab` = `NetworkObject` (`DontDestroyWithOwner` on) + `OwnerNetworkTransform` + `TruckController`
   (`Assets/Scripts/Runtime/Vehicles/`). `TruckSpawner` (added by `GameBootstrap`) registers it and spawns one
   truck on the server when a session starts. Hold E by the cab to drive or by the bed to ride (1 driver + 3 on
@@ -134,6 +144,14 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `TruckController.Levels`; the shop calls `TruckController.TryLevelUp()`. Level 2 grows the crate (12/16),
   raises top speed by 25 % and repaints the truck. Every machine reads `TruckController.Level` and
   `CanLeaveBraila` (Q36).
+- Blends on stage (#40, #42, M4-4/M4-5, SC-1–SC-5, `CircusGame.Show`): the engine-free `StageBlendEffects` turns a
+  pack's blend and quality into `StageBlendModifiers` (ladder sway, speed, jump height and points, coughs, ring hype, bad
+  batch); numbers in `StageBlendTuning`, shelf rules in `ShowShelf`, Danish text in `StageBlendTexts` (all dotnet-tested).
+  `ShowParticipant` carries the pack's blend, quality and "has smoked" as NetworkVariables; the server-side hooks are in
+  `ShowDirector.StageBlends.cs` (a partial of the director, so `ShowDirector.cs` only has one-line hooks). Each smoke ring
+  reports the pack's quality to `SicknessDirector.ReportSmoked`. `ShowShelfNetwork` (added by `ShowShelfInstaller` after
+  the scene loads) is the server-owned shelf in the prep room, synced with named messages; packs move between the shelf
+  and hands through `BackRoomFactory.TryTakeHeld`/`TryGiveToHands`. `ShowShelfView` (added by `ShowWorld`) draws it.
 - The police bear, the cell and bail (#52, #53, #54, PB-1–PB-7, `CircusGame.Police`): the rules are plain C# in
   `Assets/Scripts/Logic/Police/` (`PoliceRules`, `PoliceBear`, `JailRoster`, `BailRules`, all numbers in
   `PoliceTuning`, dotnet-tested). `PoliceNetwork` (added by `PoliceInstaller` after the scene loads) ticks the bear on

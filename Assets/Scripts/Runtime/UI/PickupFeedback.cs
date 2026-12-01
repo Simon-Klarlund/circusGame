@@ -22,6 +22,7 @@ namespace CircusGame.UI
         FirstPersonPlayer m_TrackedPlayer;
         NightItem m_LastHeld;
         bool m_LastCigarettes;
+        int m_LastPack = -1;
         bool m_LastCarryingLadder;
         string m_Toast;
         float m_ToastStarted = -10f;
@@ -65,7 +66,11 @@ namespace CircusGame.UI
             }
 
             var held = ReadHeld(player);
-            var cigarettes = ShowParticipant.Local != null && ShowParticipant.Local.HasCigarettes;
+            var participant = ShowParticipant.Local;
+            var cigarettes = participant != null && participant.HasCigarettes;
+
+            // Which pack (blend and quality), so swapping packs at the show shelf also says what you got (#40).
+            var pack = cigarettes ? (int)participant.PackAdditive * 1000 + participant.PackQuality : -1;
             var director = ShowDirector.Instance;
             var ladder = director != null && director.LadderMode == LadderMode.Carried && director.LadderCarrier == player.OwnerClientId;
 
@@ -75,6 +80,7 @@ namespace CircusGame.UI
                 m_TrackedPlayer = player;
                 m_LastHeld = held;
                 m_LastCigarettes = cigarettes;
+                m_LastPack = pack;
                 m_LastCarryingLadder = ladder;
                 return;
             }
@@ -94,15 +100,16 @@ namespace CircusGame.UI
                 m_LastHeld = held;
             }
 
-            if (cigarettes != m_LastCigarettes)
+            if (cigarettes != m_LastCigarettes || pack != m_LastPack)
             {
                 if (cigarettes)
                 {
                     UiTheme.PlayPickup();
-                    Toast("Du har cigaretterne");
+                    Toast($"Du har: {StageBlendTexts.PackLabel(participant.Pack)}");
                 }
 
                 m_LastCigarettes = cigarettes;
+                m_LastPack = pack;
             }
 
             if (ladder != m_LastCarryingLadder)

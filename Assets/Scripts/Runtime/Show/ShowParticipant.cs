@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CircusGame.Character;
+using CircusGame.Night;
 using CircusGame.Player;
 using Unity.Netcode;
 using UnityEngine;
@@ -27,6 +28,10 @@ namespace CircusGame.Show
 
         readonly NetworkVariable<PerformerRole> m_Role = new NetworkVariable<PerformerRole>(PerformerRole.None);
         readonly NetworkVariable<bool> m_HasCigarettes = new NetworkVariable<bool>(false);
+        readonly NetworkVariable<Additive> m_PackAdditive = new NetworkVariable<Additive>(Additive.None);
+        readonly NetworkVariable<int> m_PackQuality = new NetworkVariable<int>(StageBlendEffects.DefaultPackQuality);
+        readonly NetworkVariable<bool> m_PackFromShelf = new NetworkVariable<bool>(false);
+        readonly NetworkVariable<bool> m_HasSmoked = new NetworkVariable<bool>(false);
         readonly NetworkVariable<int> m_Card = new NetworkVariable<int>(0);
         readonly NetworkVariable<int> m_Beers = new NetworkVariable<int>(0);
         readonly NetworkVariable<int> m_Tomatoes = new NetworkVariable<int>(0);
@@ -40,6 +45,7 @@ namespace CircusGame.Show
         // Server-side.
         float m_SteadyInput;
         float m_SteadyInputTime;
+        NightItem m_ShelfPack;
 
         // Owner-side.
         ShowInput m_Input;
@@ -53,6 +59,9 @@ namespace CircusGame.Show
         bool m_Inhaling;
         float m_LastThrowTime = -10f;
         float m_HitFlashUntil;
+        float m_JoltStarted = -10f;
+        float m_JoltSeconds = 1f;
+        float m_JoltDegrees;
 
         /// <summary>All participants on this machine.</summary>
         public static IReadOnlyList<ShowParticipant> All => s_All;
@@ -65,6 +74,25 @@ namespace CircusGame.Show
 
         public PerformerRole Role => m_Role.Value;
         public bool HasCigarettes => m_HasCigarettes.Value;
+
+        /// <summary>The blend of the pack this performer holds (#40). Stefan's standard pack is plain tobacco.</summary>
+        public Additive PackAdditive => m_PackAdditive.Value;
+
+        /// <summary>The quality (0 to 100) of the pack this performer holds. Stefan's standard pack is 50.</summary>
+        public int PackQuality => m_PackQuality.Value;
+
+        /// <summary>True when the pack came from the show shelf (a pack from the night), not Stefan's table.</summary>
+        public bool PackFromShelf => m_PackFromShelf.Value;
+
+        /// <summary>True once the performer has smoked from their pack this show; its stage effect lasts until the show ends (M4-5).</summary>
+        public bool HasSmoked => m_HasSmoked.Value;
+
+        /// <summary>What the pack does on stage, whether or not it has been smoked yet.</summary>
+        public StageBlendModifiers Pack => ShowDirector.Blends.For(PackAdditive, PackQuality);
+
+        /// <summary>What the pack does on stage right now: nothing until the performer has smoked from it.</summary>
+        public StageBlendModifiers ActiveBlend => HasCigarettes && HasSmoked ? Pack : StageBlendModifiers.None;
+
         public int Card => m_Card.Value;
         public int Beers => m_Beers.Value;
         public int Tomatoes => m_Tomatoes.Value;
@@ -130,6 +158,7 @@ namespace CircusGame.Show
 
         void Cleanup()
         {
+            ReturnShelfPackServer();
             s_All.Remove(this);
             if (Local == this)
             {
@@ -143,6 +172,8 @@ namespace CircusGame.Show
                 m_Player.MovementLocked = false;
                 m_Player.YawLocked = false;
                 m_Player.CameraRoll = 0f;
+                m_Player.MoveSpeedMultiplier = 1f;
+                m_Player.JumpHeightMultiplier = 1f;
                 m_Input.Dispose();
                 m_Input = null;
             }
@@ -152,13 +183,75 @@ namespace CircusGame.Show
 
         internal void SetRoleServer(PerformerRole role) => m_Role.Value = role;
 
-        internal void GiveCigarettesServer() => m_HasCigarettes.Value = true;
+        /// <summary>
+        /// Server: the performer takes Stefan's standard pack from the table. A shelf pack they had and haven't smoked
+        /// goes back on the shelf; once they have smoked, the pack can't be swapped.
+        /// </summary>
+        internal void GiveCigarettesServer()
+        {
+            if (m_HasCigarettes.Value && m_HasSmoked.Value)
+            {
+                return;
+            }
+
+            ReturnShelfPackServer();
+            SetPackServer(Additive.None, StageBlendEffects.DefaultPackQuality, false);
+        }
+
+        /// <summary>Server: the shelf pack this performer holds for the show, or empty.</summary>
+        internal NightItem ShelfPackServer => m_ShelfPack;
+
+        /// <summary>Server: the performer takes a pack from the show shelf (M4-4). The shelf has already taken back the old one.</summary>
+        internal void GiveShelfPackServer(NightItem pack)
+        {
+            m_ShelfPack = pack;
+            SetPackServer(pack.Additive, pack.Quality, true);
+        }
+
+        /// <summary>Server: the first cigarette from the pack is smoked; from now on its blend works until the show ends.</summary>
+        internal void MarkSmokedServer()
+        {
+            m_HasSmoked.Value = true;
+
+            // A smoked pack is used up: it never goes back on the shelf (one pack per show, SC-1).
+            m_ShelfPack = NightItem.Empty;
+        }
+
+        void SetPackServer(Additive additive, int quality, bool fromShelf)
+        {
+            m_PackAdditive.Value = additive;
+            m_PackQuality.Value = quality;
+            m_PackFromShelf.Value = fromShelf;
+            m_HasCigarettes.Value = true;
+        }
+
+        /// <summary>Server: an unsmoked pack from the shelf goes back there (show over, swapped, player left).</summary>
+        void ReturnShelfPackServer()
+        {
+            if (m_ShelfPack.IsEmpty)
+            {
+                return;
+            }
+
+            var pack = m_ShelfPack;
+            m_ShelfPack = NightItem.Empty;
+            var shelf = ShowShelfNetwork.Current;
+            if (shelf != null)
+            {
+                shelf.ReturnServer(pack);
+            }
+        }
 
         internal void SetCardServer(int value) => m_Card.Value = value;
 
         internal void ResetForShowServer(int tomatoes)
         {
+            ReturnShelfPackServer();
             m_HasCigarettes.Value = false;
+            m_PackAdditive.Value = Additive.None;
+            m_PackQuality.Value = StageBlendEffects.DefaultPackQuality;
+            m_PackFromShelf.Value = false;
+            m_HasSmoked.Value = false;
             m_Card.Value = 0;
             m_Beers.Value = 0;
             m_Bottles.Value = 0;
@@ -303,6 +396,19 @@ namespace CircusGame.Show
             m_Player.Launch(velocity);
         }
 
+        /// <summary>
+        /// The pack's blend shakes the owner (M4-5): a shove and a short roll of the view, for a bad batch toppling you,
+        /// a stumble or a chili cough.
+        /// </summary>
+        [Rpc(SendTo.Owner)]
+        internal void BlendJoltRpc(Vector3 push, float rollDegrees, float seconds)
+        {
+            m_Player.Push(push);
+            m_JoltStarted = Time.time;
+            m_JoltDegrees = rollDegrees;
+            m_JoltSeconds = Mathf.Max(0.1f, seconds);
+        }
+
         [Rpc(SendTo.Owner)]
         internal void HitRpc(ThrowableKind kind)
         {
@@ -389,6 +495,7 @@ namespace CircusGame.Show
                 roll += Mathf.Sin(Time.time * 60f) * 6f;
             }
 
+            roll += UpdateBlendFeel(director);
             m_Player.CameraRoll = roll;
         }
 
@@ -407,7 +514,11 @@ namespace CircusGame.Show
             {
                 if (Near(position, ShowArena.StartButton, k_Reach))
                 {
-                    if (isHost)
+                    if (!string.IsNullOrEmpty(ShowDirector.StartLockedReason))
+                    {
+                        Prompt = ShowDirector.StartLockedReason;
+                    }
+                    else if (isHost)
                     {
                         Set("E: Start showet", ShowInteraction.StartShow);
                     }
@@ -483,7 +594,11 @@ namespace CircusGame.Show
             {
                 if (!HasCigarettes)
                 {
-                    Set("E: Tag en pakke cigaretter", ShowInteraction.TakeCigarettes);
+                    Set("E: Tag Stefans standardpakke (ren tobak, kvalitet 50)", ShowInteraction.TakeCigarettes);
+                }
+                else if (PackFromShelf && !HasSmoked)
+                {
+                    Set("E: Byt til Stefans standardpakke (din pakke går tilbage på showhylden)", ShowInteraction.TakeCigarettes);
                 }
                 else
                 {
@@ -669,6 +784,35 @@ namespace CircusGame.Show
                     SmokeRingRpc(view.position + view.forward * 0.4f - view.up * 0.1f, ShakyAim(view));
                 }
             }
+        }
+
+        /// <summary>
+        /// Owner: the felt side of the pack's blend once smoked (M4-5): speed, the high jump from the ladder, a wrecked
+        /// wobble, and the short jolts the server sends. Returns the extra camera roll in degrees.
+        /// </summary>
+        float UpdateBlendFeel(ShowDirector director)
+        {
+            var blend = Role == PerformerRole.Performer && director.InShow && director.Phase != ShowPhase.Results
+                ? ActiveBlend
+                : StageBlendModifiers.None;
+
+            m_Player.MoveSpeedMultiplier = blend.MoveSpeedFactor;
+            m_Player.JumpHeightMultiplier = ShowDirector.Blends.JumpHeightFactorAt(blend, m_Player.transform.position.y);
+
+            var roll = 0f;
+            if (blend.WobbleDegrees > 0f)
+            {
+                roll += Mathf.Sin(Time.time * 0.9f) * blend.WobbleDegrees + Mathf.Sin(Time.time * 2.3f) * blend.WobbleDegrees * 0.3f;
+            }
+
+            var jolt = (Time.time - m_JoltStarted) / m_JoltSeconds;
+            if (jolt >= 0f && jolt < 1f)
+            {
+                // Tips over fast, then comes back up slowly.
+                roll += m_JoltDegrees * Mathf.Sin(Mathf.Min(1f, jolt * 4f) * Mathf.PI * 0.5f) * (1f - jolt);
+            }
+
+            return roll;
         }
 
         /// <summary>This player's AD3 sickness, as synced by the host.</summary>

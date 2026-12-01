@@ -147,6 +147,12 @@ namespace CircusGame.Player
         /// <summary>Owner only: extra camera roll in degrees (drunk judges sway).</summary>
         public float CameraRoll { get; set; }
 
+        /// <summary>Owner only: multiplies walking, running and climbing speed (a chili blend on stage, M4-5). 1 is normal.</summary>
+        public float MoveSpeedMultiplier { get; set; } = 1f;
+
+        /// <summary>Owner only: multiplies the jump height (the wizard-dust jump off the ladder, M4-5). 1 is normal.</summary>
+        public float JumpHeightMultiplier { get; set; } = 1f;
+
         /// <summary>Owner only: the camera this player looks through, or null.</summary>
         public Camera ViewCamera => m_Camera;
 
@@ -380,7 +386,8 @@ namespace CircusGame.Player
             var inputBlocked = MovementLocked || Cursor.lockState != CursorLockMode.Locked;
             var input = inputBlocked ? Vector2.zero : m_Input.Move;
             var direction = transform.right * input.x + transform.forward * input.y;
-            var speed = m_Input.Sprinting ? m_SprintSpeed : m_WalkSpeed;
+            var speed = (m_Input.Sprinting ? m_SprintSpeed : m_WalkSpeed) * MoveSpeedMultiplier;
+            var jumpSpeed = Mathf.Sqrt(2f * m_JumpHeight * Mathf.Max(0.1f, JumpHeightMultiplier) * -m_Gravity);
             var jumped = false;
 
             var inZone = (ClimbZoneQuery != null && ClimbZoneQuery(transform.position)) ||
@@ -393,12 +400,13 @@ namespace CircusGame.Player
             if (climbing)
             {
                 // On the ladder: forward climbs up, back climbs down, nothing hangs on.
-                m_VerticalVelocity = input.y > 0.1f ? m_ClimbSpeed : input.y < -0.1f ? -m_ClimbSpeed : 0f;
+                var climbSpeed = m_ClimbSpeed * MoveSpeedMultiplier;
+                m_VerticalVelocity = input.y > 0.1f ? climbSpeed : input.y < -0.1f ? -climbSpeed : 0f;
                 direction *= 0.5f;
                 if (!inputBlocked && m_Input.JumpPressed)
                 {
                     // Jump backwards off the ladder.
-                    m_VerticalVelocity = Mathf.Sqrt(2f * m_JumpHeight * -m_Gravity);
+                    m_VerticalVelocity = jumpSpeed;
                     m_ExternalVelocity = -transform.forward * 3f;
                     m_ClimbBlockedUntil = Time.time + k_ClimbLetGoSeconds;
                     // Climbing counts as grounded, so the take-off is only seen next frame; remember it was a jump.
@@ -418,7 +426,7 @@ namespace CircusGame.Player
 
                     if (!inputBlocked && m_Input.JumpPressed)
                     {
-                        m_VerticalVelocity = Mathf.Sqrt(2f * m_JumpHeight * -m_Gravity);
+                        m_VerticalVelocity = jumpSpeed;
                         jumped = true;
                     }
                 }
@@ -494,6 +502,20 @@ namespace CircusGame.Player
             Teleport(position, Quaternion.Euler(0f, yawDegrees, 0f));
             m_ExternalVelocity = Vector3.zero;
             m_WasGrounded = true;
+        }
+
+        /// <summary>
+        /// Owner only: a sideways shove that fades out like other pushes (a stumble from a bad batch on stage). Unlike
+        /// <see cref="Launch"/> it is not a jump, so it never counts as a trick.
+        /// </summary>
+        public void Push(Vector3 velocity)
+        {
+            if (!IsOwner)
+            {
+                return;
+            }
+
+            m_ExternalVelocity += new Vector3(velocity.x, 0f, velocity.z);
         }
 
         /// <summary>Owner only: throws the player (Stefan's beard throw, being dragged).</summary>
