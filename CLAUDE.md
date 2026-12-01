@@ -50,7 +50,7 @@ build features that the scope has cut: fairground stalls, customs checks and nig
 
 ## Language
 
-- Player-facing text (menus, status messages, dialogue) is **Danish**.
+- Player-facing text (menus, prompts, status messages, dialogue) is **English** (CH-1, Peter 2026-12-01). Older code still has Danish strings; translate them when you touch them.
 - Code, identifiers, comments, log messages, commit messages and repo docs (like this file) are
   **English**. Design and milestone notes in `docs/` may be Danish.
 

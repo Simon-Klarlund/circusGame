@@ -74,7 +74,7 @@ don't commit it.
 When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
 `Art/`, `Audio/` and `Scenes/`. Runtime code goes in the `CircusGame.Runtime` assembly
 (`Assets/Scripts/Runtime/`, namespaces `CircusGame.*`); tests go in a test assembly under
-`Assets/Scripts/Tests/`. Player-facing text is Danish; code, comments and logs are English.
+`Assets/Scripts/Tests/`. Player-facing text, code, comments and logs are English (CH-1).
 
 ### Code notes (milestone 1)
 
