@@ -30,6 +30,10 @@ niveau med det samme og kan kun købes, mens lastbilen ikke er på højeste nive
 | Større gemt kasse | 300 | Opgradering | 1 | Lastbilens gemte kasse fra 6 til 10 pakker |
 | Kaffe til crewet | 40 | Engangs | – | Hele crewet bliver mindre trætte |
 | Lastbil niveau 2 | 1.200 | Opgradering | 1 | Kasse 12 (16 udvidet), ca. 25 % hurtigere, ny maling (LB-1–LB-4) |
+| Maling (blå, grøn, gul) | 120 | Udseende | 1 hver | Lastbilens farve (TR-1) |
+| Håndmalet cirkusskilt | 90 | Udseende | 1 | Skilt på begge sider af lastbilen (TR-2) |
+| Lyskæde på ladet | 110 | Udseende | 1 | Glødende pærer langs ladet (TR-3) |
+| Cirkushorn | 80 | Udseende | 1 | Hornet (V) lyder som en cirkustrompet (TR-4) |
 | Ansæt Musen | 120 | Crew | 1 | Musen kan kaldes til stationerne (CR-1, CR-2) |
 | Ansæt Den blinde mand | 350 | Crew | 1 | Den blinde mand kan kaldes til stationerne |
 | Ansæt Slangemennesket | 450 | Crew | 1 | Slangemennesket kan kaldes til stationerne |

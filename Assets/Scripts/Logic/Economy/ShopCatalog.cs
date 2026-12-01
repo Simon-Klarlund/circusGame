@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CircusGame.Night;
+using CircusGame.Vehicles;
 
 namespace CircusGame.Economy
 {
@@ -70,6 +71,13 @@ namespace CircusGame.Economy
             new ShopItem(CrewRoster.ShopItemId(CrewId.BlindMan), "Ansæt Den blinde mand", "Stabile hænder og jævnt arbejde ved stationerne.", CrewRoster.BlindManPrice, ShopItemKind.Crew, 1),
             new ShopItem(CrewRoster.ShopItemId(CrewId.SnakeMan), "Ansæt Slangemennesket", "Folder sig ind i hjørnerne: hurtig ved stationerne, lidt løse hænder.", CrewRoster.SnakeManPrice, ShopItemKind.Crew, 1),
             new ShopItem(TruckLevelTwoId, "Lastbil niveau 2", "Større gemt kasse (12 pakker, 16 udvidet), hurtigere og ny maling. Skal til for at forlade Braila.", 1200, ShopItemKind.Upgrade, 1),
+            // Truck styling (#79, TR-1 to TR-4): looks and sound only, clean money like everything else.
+            new ShopItem(PaintBlueId, "Maling: tivoliblå", "Lastbilen får et lag blå maling. Den sidste farve på listen vinder.", TruckStyleTuning.PaintPrice, ShopItemKind.Cosmetic, 1),
+            new ShopItem(PaintGreenId, "Maling: flaskegrøn", "Lastbilen får et lag grøn maling. Den sidste farve på listen vinder.", TruckStyleTuning.PaintPrice, ShopItemKind.Cosmetic, 1),
+            new ShopItem(PaintYellowId, "Maling: sennepsgul", "Lastbilen får et lag gul maling. Den sidste farve på listen vinder.", TruckStyleTuning.PaintPrice, ShopItemKind.Cosmetic, 1),
+            new ShopItem(TruckSignId, "Håndmalet cirkusskilt", "Et skilt på begge sider af lastbilen. Pænt og lidt skævt.", TruckStyleTuning.SignPrice, ShopItemKind.Cosmetic, 1),
+            new ShopItem(TruckLightsId, "Lyskæde på ladet", "Små pærer langs ladet, så lastbilen ligner en fest.", TruckStyleTuning.LightsPrice, ShopItemKind.Cosmetic, 1),
+            new ShopItem(TruckHornId, "Cirkushorn", "Hornet (V) lyder som en gammel cirkustrompet.", TruckStyleTuning.HornPrice, ShopItemKind.Cosmetic, 1),
         });
 
         // Ids other systems look up to apply an item's effect.
@@ -80,5 +88,11 @@ namespace CircusGame.Economy
         public const string BiggerStashId = "bigger_stash";
         public const string CrewCoffeeId = "crew_coffee";
         public const string TruckLevelTwoId = "truck_level_2";
+        public const string PaintBlueId = "truck_paint_blue";
+        public const string PaintGreenId = "truck_paint_green";
+        public const string PaintYellowId = "truck_paint_yellow";
+        public const string TruckSignId = "truck_sign";
+        public const string TruckLightsId = "truck_lights";
+        public const string TruckHornId = "truck_horn";
     }
 }

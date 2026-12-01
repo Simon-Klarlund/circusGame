@@ -309,6 +309,9 @@ namespace CircusGame.Vehicles
             return true;
         }
 
+        /// <summary>Looks only, on every machine: a bought paint job (#79) beats the level's paint. Called by <see cref="TruckStyleView"/>.</summary>
+        public void SetPaintOverride(bool enabled, Color color) => m_Body?.SetPaintOverride(enabled, color);
+
         void OnLevelChanged(int previous, int current)
         {
             ApplyLevel(current);

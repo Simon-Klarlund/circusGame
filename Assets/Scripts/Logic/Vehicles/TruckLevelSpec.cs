@@ -3,12 +3,14 @@ namespace CircusGame.Vehicles
     /// <summary>What one truck level gives (#76). All numbers are guesses to tune after playtest (#84).</summary>
     public readonly struct TruckLevelSpec
     {
-        public TruckLevelSpec(int level, int stashCapacity, int upgradedStashCapacity, float topSpeedScale)
+        public TruckLevelSpec(int level, int stashCapacity, int upgradedStashCapacity, float topSpeedScale,
+            int cargoSlots = TruckStyleTuning.Level1CargoSlots)
         {
             Level = level;
             StashCapacity = stashCapacity;
             UpgradedStashCapacity = upgradedStashCapacity;
             TopSpeedScale = topSpeedScale;
+            CargoSlots = cargoSlots;
         }
 
         /// <summary>1 is Stefan's rusty truck you start with.</summary>
@@ -22,5 +24,8 @@ namespace CircusGame.Vehicles
 
         /// <summary>Multiplies the truck's top speed forwards and backwards.</summary>
         public float TopSpeedScale { get; }
+
+        /// <summary>Slots in the open cargo area for legal goods (#79, TR-5).</summary>
+        public int CargoSlots { get; }
     }
 }
