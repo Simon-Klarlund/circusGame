@@ -40,7 +40,7 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 ├── .github/             CI workflow (workflows/ci.yml) and scripts/repo-hygiene.sh
 ├── README.md            human setup instructions
 ├── DotNet/            .NET projects that compile Scripts/Logic and Tests/Logic for `dotnet test` (no Unity)
-├── docs/                design docs: decision-tree.md (all design decisions) and milestone-N.md specs
+├── docs/                design docs: HANDOVER.md (current state, start here), decision-tree.md (all design decisions) and milestone-N.md specs
 ├── .gitignore           Unity ignore rules (root-anchored)
 ├── .gitattributes       line endings, Unity YAML merge, Git LFS rules
 ├── Assets/              all game content (committed)
