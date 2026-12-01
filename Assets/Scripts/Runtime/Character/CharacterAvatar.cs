@@ -19,6 +19,8 @@ namespace CircusGame.Character
         SicknessState m_Sickness;
         int m_ShirtSlot = int.MinValue;
         bool m_ShadowsOnly;
+        float m_Melt;
+        bool m_BodyHidden;
 
         /// <summary>True while the local player looks at themselves in the wardrobe, so their own body is drawn.</summary>
         public bool Preview { get; set; }
@@ -29,6 +31,16 @@ namespace CircusGame.Character
         void Awake()
         {
             m_Player = GetComponent<FirstPersonPlayer>();
+        }
+
+        /// <summary>
+        /// Wizard dust (#41): how far the face has melted (0 to 1) and whether the human body is replaced by the bear body.
+        /// Applied every frame, so it survives the rig being rebuilt.
+        /// </summary>
+        public void SetWizardLook(float melt, bool bodyHidden)
+        {
+            m_Melt = melt;
+            m_BodyHidden = bodyHidden;
         }
 
         /// <summary>Shows a look. Does nothing when it hasn't changed.</summary>
@@ -70,6 +82,8 @@ namespace CircusGame.Character
                 m_Rig.SetShadowsOnly(shadowsOnly);
             }
 
+            m_Rig.SetMelt(m_Melt);
+            m_Rig.SetBodyHidden(m_BodyHidden);
             m_Rig.Tick(Time.time);
         }
 

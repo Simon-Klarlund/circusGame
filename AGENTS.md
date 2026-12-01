@@ -157,6 +157,14 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   reports the pack's quality to `SicknessDirector.ReportSmoked`. `ShowShelfNetwork` (added by `ShowShelfInstaller` after
   the scene loads) is the server-owned shelf in the prep room, synced with named messages; packs move between the shelf
   and hands through `BackRoomFactory.TryTakeHeld`/`TryGiveToHands`. `ShowShelfView` (added by `ShowWorld`) draws it.
+- Wizard dust (#41, Q33, TS-1–TS-6, `CircusGame.Show`): a wizard-dust cigarette rolls one of four effects. The engine-free rules are
+  `WizardDust` (weighted `Roll`, durations, melt curve), `WizardEffect`, `WizardDustTuning` (reached as `StageBlendTuning.Wizard`) and
+  `WizardDustTexts` (dotnet-tested in `WizardDustTests`). `ShowDirector.StageBlends.cs` rolls on the host at the first cigarette and
+  expires it; the result is `ShowParticipant.ActiveWizardEffect` (NetworkVariable). `StageBlendEffects.For(additive, quality, wizard)`
+  gives the jump only for mega jump and the slowdown for the bear. `WizardEffectView` (added by `WizardEffectInstaller`) draws it on
+  every machine: melting face through `CharacterAvatar.SetWizardLook`/`CharacterRig.SetMelt`, a grey-box bear body, and local-only
+  paranoia (sirens from `WizardSounds`, screen-edge flashes, whispers). `WizardEffectQuery.IsBear(clientId)` makes the police bear
+  ignore a bear. There is no night smoking action yet, so it works on stage and in the prep room only (TS-6).
 - Cigarette tricks (#43, CT-1–CT-6, `CircusGame.Show`): bonus tricks on top of a plain smoke ring (`TrickType.RingThroughRing`, `DoubleRing`,
   `SmokeFromTop`, `StefanHop`). The engine-free rules are in `Assets/Scripts/Logic/Show/`: `CigaretteTrickTracker` (one per performer,
   remembers the last ring), `CigaretteTrickRules` (ray through a `SmokeHoop`), `SmokeRingFlight` (mirrors `SmokeRingEffect`'s path) and

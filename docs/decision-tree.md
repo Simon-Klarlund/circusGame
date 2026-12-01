@@ -198,6 +198,12 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | Q35 | Nattevagter gør crewet træt. Man kan sove og skippe natten. | Besluttet | Demo |
 | Q35-sov | I co-op springes natten først over, når alle tilsluttede spillere sover (Z). Solo: med det samme. Claudes gæt i #7, ikke bekræftet. | Åben | Demo |
 | Q33 | Troldmandsstøv (arbejdsnavn): hop højt, smeltende ansigt, bliv til bjørn, paranoia. | Besluttet | Demo |
+| TS-1 | Én cigaret troldmandsstøv ruller én af fire effekter, vægtet (mega hop 3, smeltende ansigt 2, bjørn 2, paranoia 2). Værten ruller ved første cigaret i showet og synkroniserer. Tal i `WizardDustTuning`. Claudes valg (kan rettes), #41. | Besluttet | Demo |
+| TS-2 | Effekten varer et stykke tid (mega hop 90 s, smeltende ansigt 75 s, bjørn 60 s, paranoia 75 s) og ruller ikke igen af samme pakke. Før var højt hop hele showet. Claudes valg (kan rettes), #41. | Besluttet | Demo |
+| TS-3 | Smeltende ansigt: hovedet klemmes sammen, ansigtet glider ned og hudfarvede dråber løber af hagen. Alle ser det. Claudes valg (kan rettes), #41. | Besluttet | Demo |
+| TS-4 | Bjørn: en brun grey-box-bjørn erstatter kroppen for alle, 1,5 gange større og 30 % langsommere. Politibjørnen tror, du er en kollega, og ser dig ikke (selv med ulovlige varer). Claudes valg (kan rettes), #41. | Besluttet | Demo |
+| TS-5 | Paranoia: kun for spilleren selv. Falske sirener, blå/røde skygger i skærmkanten og hviskende tekst. Ingen straf i spillet. Claudes valg (kan rettes), #41. | Besluttet | Demo |
+| TS-6 | Effekterne virker kun på scenen og i prep room. Der er ingen ryge-handling om natten endnu, så troldmandsstøv kan ikke ryges i baglokalet. Kommer, når natten får en ryge-handling. Claudes valg (kan rettes), #41. | Åben | Demo |
 | K6 | Primært cigaretter, måske cigarer. Ingen snus, ingen stoffer. | Besluttet | – |
 | – | Flere effekter og bedre navne på blandinger. | Åben | Senere |
 

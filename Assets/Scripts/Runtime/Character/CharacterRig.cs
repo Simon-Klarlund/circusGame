@@ -100,6 +100,8 @@ namespace CircusGame.Character
         Vector3 m_HandRightHome;
         float m_NextCough = -1f;
         float m_NextSplat = -1f;
+        float m_Melt;
+        Transform[] m_MeltDrips;
         bool m_ShadowsOnly;
         bool m_HasAppliedLook;
 
@@ -476,6 +478,48 @@ namespace CircusGame.Character
             m_Vfx.SetHeadEffectsHidden(shadowsOnly);
         }
 
+        /// <summary>
+        /// Wizard dust, melting face (TS-3): 0 is normal, 1 is fully sagged. The head squashes, the face slides down it and
+        /// skin-coloured drips run off the chin. Uses only the head and face pivots, which the look never moves.
+        /// </summary>
+        public void SetMelt(float amount)
+        {
+            amount = Mathf.Clamp01(amount);
+            if (Mathf.Approximately(amount, m_Melt))
+            {
+                return;
+            }
+
+            m_Melt = amount;
+            m_Head.localScale = new Vector3(1f + 0.18f * amount, 1f - 0.22f * amount, 1f + 0.08f * amount);
+            m_Face.localPosition = new Vector3(0f, -0.07f * amount, 0f);
+            if (amount > 0f && m_MeltDrips == null)
+            {
+                m_MeltDrips = new Transform[3];
+                for (var i = 0; i < m_MeltDrips.Length; i++)
+                {
+                    m_MeltDrips[i] = Part(PrimitiveType.Sphere, $"Melt drip {i + 1}", m_Face, m_Skin);
+                }
+            }
+
+            if (m_MeltDrips != null)
+            {
+                foreach (var drip in m_MeltDrips)
+                {
+                    drip.gameObject.SetActive(amount > 0f);
+                }
+            }
+        }
+
+        /// <summary>Wizard dust, bear (TS-4): hides the whole human body while the bear body is drawn instead.</summary>
+        public void SetBodyHidden(bool hidden)
+        {
+            if (m_Root.activeSelf == hidden)
+            {
+                m_Root.SetActive(!hidden);
+            }
+        }
+
         /// <summary>Animates the sickness effects. Call once per frame.</summary>
         public void Tick(float time)
         {
@@ -492,6 +536,18 @@ namespace CircusGame.Character
                 var side = i % 2 == 0 ? -1f : 1f;
                 var x = side * (0.1f + 0.012f * i) * m_Look.HeadWidth;
                 m_SweatDrops[i].localPosition = new Vector3(x, Mathf.Lerp(0.1f, -0.06f, t), 0.095f);
+            }
+
+            if (m_Melt > 0f && m_MeltDrips != null)
+            {
+                for (var i = 0; i < m_MeltDrips.Length; i++)
+                {
+                    // Each drip grows at the chin and runs down, staggered so they don't fall together.
+                    var t = Mathf.Repeat(time / 2.2f + i * 0.33f, 1f);
+                    var x = (i - 1) * 0.07f * m_Look.HeadWidth;
+                    m_MeltDrips[i].localPosition = new Vector3(x, Mathf.Lerp(-0.07f, -0.34f, t), 0.09f);
+                    m_MeltDrips[i].localScale = Vector3.one * Mathf.Lerp(0.05f, 0.02f, t) * m_Melt;
+                }
             }
 
             TickCough(time);

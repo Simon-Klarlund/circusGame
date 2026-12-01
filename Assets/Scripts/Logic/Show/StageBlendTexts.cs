@@ -33,7 +33,7 @@ namespace CircusGame.Show
                     line = "Fart: du løber og klatrer hurtigere, men hoster";
                     break;
                 case Additive.WizardDust:
-                    line = "Højt hop: springet fra stigen bliver tre gange så højt";
+                    line = WizardDustTexts.PackLine;
                     break;
                 default:
                     line = "Ren tobak: ingen virkning";

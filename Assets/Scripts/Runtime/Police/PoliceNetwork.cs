@@ -335,8 +335,10 @@ namespace CircusGame.Police
 
                 var position = client.PlayerObject.transform.position;
                 var seated = client.PlayerObject.TryGetComponent<FirstPersonPlayer>(out var player) && player.IsSeated;
-                var wanted = m_Wanted.ContainsKey(clientId);
-                var carries = wanted || (factory != null && PoliceRules.IsIllegal(factory.GetHeld(clientId)));
+                // A wizard-dust bear is taken for a colleague, so the police bear lets them pass (#41, TS-4).
+                var isBear = CircusGame.Show.WizardEffectQuery.IsBear(clientId);
+                var wanted = !isBear && m_Wanted.ContainsKey(clientId);
+                var carries = !isBear && (wanted || (factory != null && PoliceRules.IsIllegal(factory.GetHeld(clientId))));
                 m_Targets.Add(new PoliceTarget(clientId, new PlanePoint(position.x, position.z), carries, seated, wanted));
             }
         }
