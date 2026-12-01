@@ -38,6 +38,14 @@ namespace CircusGame.Coupling
 
         ReputationModel TownModel => m_Towns.Current;
 
+        /// <summary>
+        /// The season's audience (#10, NS-3): fewer of the seats fill. Normal in the first season. The server sets it
+        /// with <see cref="SetDifficulty"/> when a season starts.
+        /// </summary>
+        public AudienceDifficulty Difficulty { get; private set; }
+
+        public void SetDifficulty(AudienceDifficulty difficulty) => Difficulty = difficulty;
+
         /// <summary>Clean money today's show took at the door. 0 before the show.</summary>
         public long TicketSalesLei { get; private set; }
 
@@ -133,7 +141,7 @@ namespace CircusGame.Coupling
 
             var playedAt = TownModel.ForNextShow(hasPosters);
             Seats = TicketSales.Seats(extraBenches, m_Tuning);
-            Audience = TicketSales.Audience(Seats, playedAt, fillBonus, m_Tuning);
+            Audience = TicketSales.Audience(Seats, playedAt, fillBonus, Difficulty, m_Tuning);
             TicketSalesLei = TicketSales.SalesLei(Audience, m_Tuning);
             ShowSuccess = success;
             ShowStars = stars;
