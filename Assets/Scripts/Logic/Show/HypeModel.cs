@@ -119,6 +119,9 @@ namespace CircusGame.Show
 
         public float ApplySmokeInHall() => AddOther(m_Tuning.SmokeInHallBonus);
 
+        /// <summary>A disturbance in the hall (a noticed pickpocket, #51) costs a little hype.</summary>
+        public float ApplyDisturbance(float amount) => AddOther(-Math.Abs(amount));
+
         /// <summary>A judge's clap (+1) or boo (−1). Cooldowns are handled by the caller.</summary>
         public float ApplyJudgeReaction(bool positive) => AddOther(positive ? m_Tuning.JudgeReactionHype : -m_Tuning.JudgeReactionHype);
 
