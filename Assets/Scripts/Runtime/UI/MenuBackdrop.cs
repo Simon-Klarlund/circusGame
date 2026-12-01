@@ -100,6 +100,9 @@ namespace CircusGame.UI
 
         static Texture2D s_Vignette;
 
+        /// <summary>The soft edge vignette, shared with the loading screen.</summary>
+        public static Texture2D EdgeVignette => Vignette;
+
         static Texture2D Vignette
         {
             get

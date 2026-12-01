@@ -75,6 +75,10 @@ namespace CircusGame.Travel
                 }
             }
 
+            // Typical Romanian roadside: poplars in rows, sunflower fields, wells, wayside crosses, utility poles with
+            // stork nests, a bus shelter and parked cars; plus concrete blocks (blocuri) where the town thickens.
+            Extras(parts, random, length, townStart, withTown);
+
             // Lamp posts down both sides, a little closer together in town (they are lit: the drive is at dusk).
             var lampSpacing = 48f;
             for (var z = 30f; z < length - 30f; z += lampSpacing)
@@ -104,6 +108,162 @@ namespace CircusGame.Travel
                 Landmark(parts, 1f, townStart + 260f, "BAR  CRAMA", k_Red, new Vector3(9f, 4.6f, 8f));
                 PoliceStation(parts, -1f, townStart + 360f);
                 Landmark(parts, -1f, length - 220f, "BRAILA  CENTRU", k_Blue, new Vector3(3f, 3f, 0.6f));
+            }
+        }
+
+        static void Extras(Parts parts, Random random, float length, float townStart, bool withTown)
+        {
+            // Lombardy poplars lining the road in straight rows, as they do along every Romanian road.
+            for (var z = 20f; z < length - 20f; z += 14f)
+            {
+                var jitter = (float)random.NextDouble() * 2f;
+                Poplar(parts, random, -(k_NearEdge - 3f) - jitter, z);
+                if (z % 28f < 14f)
+                {
+                    Poplar(parts, random, k_NearEdge - 3f + jitter, z + 5f);
+                }
+            }
+
+            // Utility poles with wires; every third one carries a stork nest.
+            var index = 0;
+            for (var z = 25f; z < length - 25f; z += 40f, index++)
+            {
+                UtilityPole(parts, 9.5f, z, index % 3 == 0);
+            }
+
+            // Sunflower fields, wells and wayside crosses in the open country.
+            for (var z = 90f; z < townStart; z += 110f)
+            {
+                var side = random.NextDouble() < 0.5 ? -1f : 1f;
+                Sunflowers(parts, random, side * (k_NearEdge + 28f), z);
+                Well(parts, side * (k_NearEdge + 4f), z + 30f);
+                WaysideCross(parts, -side * (k_NearEdge - 5f), z + 55f);
+            }
+
+            // A bus shelter and a parked Dacia now and then, mostly in the built-up part.
+            for (var z = townStart; z < length - 40f; z += 90f)
+            {
+                BusShelter(parts, z % 180f < 90f ? 1f : -1f, z + 20f);
+                ParkedCar(parts, random, z % 180f < 90f ? -1f : 1f, z + 55f);
+            }
+
+            if (withTown)
+            {
+                // Concrete apartment blocks near the end of the road: the grey skyline of every Romanian town.
+                for (var i = 0; i < 4; i++)
+                {
+                    Block(parts, random, i % 2 == 0 ? -1f : 1f, length - 120f - i * 55f);
+                }
+            }
+        }
+
+        static void Poplar(Parts parts, Random random, float x, float z)
+        {
+            var tree = parts.Group("Poplar");
+            tree.localPosition = new Vector3(x, 0f, z);
+            var height = 9f + (float)random.NextDouble() * 4f;
+            parts.Shape(PrimitiveType.Cylinder, tree, "Trunk", new Vector3(0f, 1.2f, 0f), new Vector3(0.3f, 1.2f, 0.3f), k_Trunk);
+            parts.Shape(PrimitiveType.Sphere, tree, "Crown", new Vector3(0f, height * 0.55f, 0f), new Vector3(1.9f, height * 0.9f, 1.9f), k_Leaves[random.Next(k_Leaves.Length)]);
+        }
+
+        static void UtilityPole(Parts parts, float x, float z, bool nest)
+        {
+            var pole = parts.Group("Utility pole");
+            pole.localPosition = new Vector3(x, 0f, z);
+            parts.Shape(PrimitiveType.Cylinder, pole, "Pole", new Vector3(0f, 4.2f, 0f), new Vector3(0.22f, 4.2f, 0.22f), k_Trunk);
+            parts.Box(pole, "Crossbar", new Vector3(0f, 7.6f, 0f), new Vector3(0.14f, 0.14f, 2.4f), k_Trunk);
+            parts.Box(pole, "Wire", new Vector3(0f, 7.45f, 20f), new Vector3(0.03f, 0.03f, 40f), k_Metal);
+            parts.Box(pole, "Wire", new Vector3(0.9f, 7.45f, 20f), new Vector3(0.03f, 0.03f, 40f), k_Metal);
+            if (nest)
+            {
+                parts.Shape(PrimitiveType.Cylinder, pole, "Stork nest", new Vector3(0f, 8f, 0f), new Vector3(1.6f, 0.25f, 1.6f), k_Hay * 0.7f);
+                parts.Box(pole, "Stork", new Vector3(0.1f, 8.7f, 0f), new Vector3(0.25f, 0.9f, 0.25f), k_Cream);
+                parts.Box(pole, "Stork beak", new Vector3(0.1f, 9.15f, 0.35f), new Vector3(0.08f, 0.08f, 0.6f), k_Red);
+            }
+        }
+
+        static void Sunflowers(Parts parts, Random random, float x, float z)
+        {
+            parts.Box(parts.Root, "Sunflower field", new Vector3(x, 0.03f, z), new Vector3(30f, 0.06f, 26f), k_Field2);
+            for (var i = 0; i < 28; i++)
+            {
+                var fx = x + ((float)random.NextDouble() - 0.5f) * 27f;
+                var fz = z + ((float)random.NextDouble() - 0.5f) * 23f;
+                parts.Box(parts.Root, "Stalk", new Vector3(fx, 0.9f, fz), new Vector3(0.1f, 1.8f, 0.1f), k_Leaves[0]);
+                parts.Shape(PrimitiveType.Cylinder, parts.Root, "Sunflower", new Vector3(fx, 1.85f, fz), new Vector3(0.6f, 0.06f, 0.6f), k_Gold).localRotation = Quaternion.Euler(80f, 0f, 0f);
+            }
+        }
+
+        static void Well(Parts parts, float x, float z)
+        {
+            var well = parts.Group("Well");
+            well.localPosition = new Vector3(x, 0f, z);
+            parts.Shape(PrimitiveType.Cylinder, well, "Ring", new Vector3(0f, 0.5f, 0f), new Vector3(1.4f, 0.5f, 1.4f), k_Walls[2]);
+            parts.Box(well, "Post", new Vector3(1.2f, 1.6f, 0f), new Vector3(0.18f, 3.2f, 0.18f), k_Trunk);
+            var sweep = parts.Box(well, "Sweep", new Vector3(0f, 3.4f, 0f), new Vector3(4.2f, 0.14f, 0.14f), k_Trunk);
+            sweep.localRotation = Quaternion.Euler(0f, 0f, 14f);
+            parts.Box(well, "Bucket", new Vector3(-1.7f, 1.8f, 0f), new Vector3(0.4f, 0.4f, 0.4f), k_Metal);
+        }
+
+        static void WaysideCross(Parts parts, float x, float z)
+        {
+            var cross = parts.Group("Wayside cross");
+            cross.localPosition = new Vector3(x, 0f, z);
+            parts.Box(cross, "Upright", new Vector3(0f, 1.3f, 0f), new Vector3(0.2f, 2.6f, 0.2f), k_Trunk);
+            parts.Box(cross, "Arm", new Vector3(0f, 1.9f, 0f), new Vector3(1.1f, 0.2f, 0.2f), k_Trunk);
+            parts.Box(cross, "Roof", new Vector3(0f, 2.75f, 0f), new Vector3(0.7f, 0.12f, 0.6f), k_Red);
+            parts.Box(cross, "Base", new Vector3(0f, 0.15f, 0f), new Vector3(0.9f, 0.3f, 0.9f), k_Walls[0]);
+        }
+
+        static void BusShelter(Parts parts, float side, float z)
+        {
+            var stop = parts.Group("Bus shelter");
+            stop.localPosition = new Vector3(side * 10f, 0f, z);
+            parts.Box(stop, "Roof", new Vector3(0f, 2.6f, 0f), new Vector3(1.8f, 0.15f, 3.6f), k_Blue);
+            parts.Box(stop, "Back", new Vector3(side * 0.85f, 1.3f, 0f), new Vector3(0.1f, 2.6f, 3.6f), k_Walls[3]);
+            parts.Box(stop, "Bench", new Vector3(side * 0.4f, 0.5f, 0f), new Vector3(0.5f, 0.1f, 2.6f), k_Fence);
+            parts.Box(stop, "Sign", new Vector3(-side * 1.2f, 1.6f, 2f), new Vector3(0.1f, 3.2f, 0.1f), k_Metal);
+            parts.Box(stop, "Sign board", new Vector3(-side * 1.2f, 3.2f, 2f), new Vector3(0.1f, 0.6f, 0.6f), k_Gold);
+        }
+
+        static void ParkedCar(Parts parts, Random random, float side, float z)
+        {
+            var colors = new[] { new Color(0.70f, 0.15f, 0.13f), new Color(0.88f, 0.84f, 0.74f), new Color(0.30f, 0.42f, 0.52f), new Color(0.55f, 0.52f, 0.20f) };
+            var color = colors[random.Next(colors.Length)];
+            var car = parts.Group("Parked car");
+            car.localPosition = new Vector3(side * 9.5f, 0f, z);
+            parts.Box(car, "Body", new Vector3(0f, 0.75f, 0f), new Vector3(1.7f, 0.8f, 4f), color);
+            parts.Box(car, "Cabin", new Vector3(0f, 1.45f, -0.2f), new Vector3(1.5f, 0.65f, 2.1f), color * 0.95f);
+            parts.Box(car, "Glass", new Vector3(0f, 1.5f, -0.2f), new Vector3(1.56f, 0.4f, 1.8f), k_Metal * 1.4f);
+            foreach (var wx in new[] { -0.85f, 0.85f })
+            {
+                foreach (var wz in new[] { -1.3f, 1.3f })
+                {
+                    parts.Shape(PrimitiveType.Cylinder, car, "Wheel", new Vector3(wx, 0.35f, wz), new Vector3(0.7f, 0.12f, 0.7f), k_Metal * 0.6f).localRotation = Quaternion.Euler(0f, 0f, 90f);
+                }
+            }
+        }
+
+        static void Block(Parts parts, Random random, float side, float z)
+        {
+            var block = parts.Group("Apartment block");
+            block.localPosition = new Vector3(side * (k_NearEdge + 22f), 0f, z);
+            var floors = 5 + random.Next(3);
+            var height = floors * 3f;
+            var concrete = new Color(0.66f, 0.64f, 0.60f);
+            parts.Box(block, "Walls", new Vector3(0f, height * 0.5f, 0f), new Vector3(10f, height, 30f), concrete);
+            parts.Box(block, "Roof", new Vector3(0f, height + 0.25f, 0f), new Vector3(10.6f, 0.5f, 30.6f), concrete * 0.7f);
+            // A grid of windows and balconies on the side facing the road, a few of them lit.
+            var face = -side * 5.03f;
+            for (var f = 0; f < floors; f++)
+            {
+                for (var w = 0; w < 7; w++)
+                {
+                    var lit = random.NextDouble() < 0.4;
+                    var wz = -12f + w * 4f;
+                    parts.Box(block, "Window", new Vector3(face, 1.7f + f * 3f, wz), new Vector3(0.08f, 1.2f, 1.4f), lit ? k_Window : k_Metal * 1.6f);
+                    parts.Box(block, "Balcony", new Vector3(face - side * 0.4f, 0.7f + f * 3f, wz), new Vector3(0.9f, 0.12f, 2f), concrete * 0.8f);
+                }
             }
         }
 
