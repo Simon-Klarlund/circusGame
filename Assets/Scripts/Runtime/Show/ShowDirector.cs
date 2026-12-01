@@ -1330,6 +1330,18 @@ namespace CircusGame.Show
             }
         }
 
+        /// <summary>Server only (#51): a pickpocket was noticed in the audience. The crowd gasps and a running act loses a little hype.</summary>
+        public void NotifyPickpocketNoticed(float hypePenalty)
+        {
+            if (!IsServer || m_Model == null || !InShow)
+            {
+                return;
+            }
+
+            m_Model.ApplyDisturbance(hypePenalty);
+            ReactionRpc(CrowdReaction.Gasp);
+        }
+
         internal void HandleJudgeCard(ShowParticipant sender, int value)
         {
             if (ShowRules.JudgeMayAct(m_Phase.Value, sender.Role))
