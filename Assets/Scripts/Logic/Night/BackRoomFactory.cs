@@ -1135,10 +1135,11 @@ namespace CircusGame.Night
         /// <summary>Replaces everything with a state received from the server. Clients only.</summary>
         public void LoadState(bool forcedOpen, int tobacco, int papers, IEnumerable<NightItem> workbench,
             IEnumerable<KeyValuePair<ulong, NightItem>> hands, NightItem bowlTobacco = default,
-            Additive bowlAdditive = Additive.None, int bowlScoops = 0)
+            Additive bowlAdditive = Additive.None, int bowlScoops = 0, bool isNight = true)
         {
             m_Bowl.Load(bowlTobacco, bowlAdditive, bowlScoops);
             ForcedOpen = forcedOpen;
+            IsNight = isNight;
             TobaccoStock = Math.Max(0, tobacco);
             PaperStock = Math.Max(0, papers);
 

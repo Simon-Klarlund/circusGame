@@ -160,6 +160,22 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void LoadStateMirrorsTheHostsNight()
+        {
+            // QA #8: a client takes night or day from the host's state, not from its own clock.
+            var server = new BackRoomFactory(2, 0);
+            server.SetNight(false);
+
+            var mirror = new BackRoomFactory(0, 0);
+            mirror.LoadState(server.ForcedOpen, server.TobaccoStock, server.PaperStock, server.Workbench, server.Hands,
+                isNight: server.IsNight);
+
+            Assert.IsFalse(mirror.IsNight);
+            Assert.IsFalse(mirror.IsOpen);
+            Assert.AreEqual("Fabrikken åbner, når det bliver nat", mirror.Prompt(k_Host, FactoryTarget.TobaccoShelf));
+        }
+
+        [Test]
         public void TheFactoryIsClosedByDay()
         {
             var factory = new BackRoomFactory(2, 0);
