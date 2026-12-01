@@ -68,6 +68,20 @@ namespace CircusGame.Show
         /// <summary>All participants on this machine.</summary>
         public static IReadOnlyList<ShowParticipant> All => s_All;
 
+        /// <summary>The ShowParticipant owned by <paramref name="clientId"/> on this machine, or null.</summary>
+        public static ShowParticipant ForClient(ulong clientId)
+        {
+            foreach (var participant in s_All)
+            {
+                if (participant != null && participant.OwnerClientId == clientId)
+                {
+                    return participant;
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>The local player's participant, or null.</summary>
         public static ShowParticipant Local { get; private set; }
 

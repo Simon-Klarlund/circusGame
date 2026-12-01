@@ -171,7 +171,7 @@ namespace CircusGame.Show
         ShelfAction PlanFor(ulong clientId, NightItem held)
         {
             var director = ShowDirector.Instance;
-            var participant = FindParticipant(clientId);
+            var participant = ShowParticipant.ForClient(clientId);
             var performerInShow = director != null && director.InShow && participant != null && participant.Role == PerformerRole.Performer;
             var prepPhase = director != null && director.Phase == ShowPhase.PrepRoom;
             return m_Shelf.Plan(performerInShow, prepPhase, participant != null && participant.HasSmoked, held);
@@ -195,7 +195,7 @@ namespace CircusGame.Show
         /// <summary>Server: a player pressed E at the shelf. Checks reach and decides what happens.</summary>
         void UseServer(ulong clientId)
         {
-            var player = FindPlayer(clientId);
+            var player = FirstPersonPlayer.ForClient(clientId);
             if (player == null || player.IsSeated || !InReach(player.transform.position))
             {
                 return;
@@ -225,7 +225,7 @@ namespace CircusGame.Show
 
                 case ShelfAction.ChooseForShow:
                 {
-                    var participant = FindParticipant(clientId);
+                    var participant = ShowParticipant.ForClient(clientId);
                     if (participant != null && m_Shelf.TryCycle(participant.ShelfPackServer, out var next))
                     {
                         participant.GiveShelfPackServer(next);
@@ -234,32 +234,6 @@ namespace CircusGame.Show
                     break;
                 }
             }
-        }
-
-        static ShowParticipant FindParticipant(ulong clientId)
-        {
-            foreach (var participant in ShowParticipant.All)
-            {
-                if (participant != null && participant.OwnerClientId == clientId)
-                {
-                    return participant;
-                }
-            }
-
-            return null;
-        }
-
-        static FirstPersonPlayer FindPlayer(ulong clientId)
-        {
-            foreach (var player in FirstPersonPlayer.Players)
-            {
-                if (player != null && player.OwnerClientId == clientId)
-                {
-                    return player;
-                }
-            }
-
-            return null;
         }
 
         // ---------------------------------------------------------------- Session and messages

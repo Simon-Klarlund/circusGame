@@ -538,16 +538,7 @@ namespace CircusGame.Stage
         /// <summary>Server: true when the sender's player is close enough to <paramref name="box"/> to have built or removed it.</summary>
         bool IsWithinReach(ulong senderClientId, GridBox box)
         {
-            FirstPersonPlayer sender = null;
-            foreach (var player in FirstPersonPlayer.Players)
-            {
-                if (player != null && player.OwnerClientId == senderClientId)
-                {
-                    sender = player;
-                    break;
-                }
-            }
-
+            var sender = FirstPersonPlayer.ForClient(senderClientId);
             if (sender == null)
             {
                 return false;
