@@ -32,6 +32,7 @@ namespace CircusGame.Show
         readonly NetworkVariable<int> m_PackQuality = new NetworkVariable<int>(StageBlendEffects.DefaultPackQuality);
         readonly NetworkVariable<bool> m_PackFromShelf = new NetworkVariable<bool>(false);
         readonly NetworkVariable<bool> m_HasSmoked = new NetworkVariable<bool>(false);
+        readonly NetworkVariable<WizardEffect> m_WizardEffect = new NetworkVariable<WizardEffect>(WizardEffect.None);
         readonly NetworkVariable<int> m_Card = new NetworkVariable<int>(0);
         readonly NetworkVariable<int> m_Beers = new NetworkVariable<int>(0);
         readonly NetworkVariable<int> m_Tomatoes = new NetworkVariable<int>(0);
@@ -46,6 +47,7 @@ namespace CircusGame.Show
         float m_SteadyInput;
         float m_SteadyInputTime;
         NightItem m_ShelfPack;
+        double m_WizardStartedAt;
 
         // Owner-side.
         ShowInput m_Input;
@@ -91,7 +93,11 @@ namespace CircusGame.Show
         public StageBlendModifiers Pack => ShowDirector.Blends.For(PackAdditive, PackQuality);
 
         /// <summary>What the pack does on stage right now: nothing until the performer has smoked from it.</summary>
-        public StageBlendModifiers ActiveBlend => HasCigarettes && HasSmoked ? Pack : StageBlendModifiers.None;
+        public StageBlendModifiers ActiveBlend =>
+            HasCigarettes && HasSmoked ? ShowDirector.Blends.For(PackAdditive, PackQuality, m_WizardEffect.Value) : StageBlendModifiers.None;
+
+        /// <summary>The wizard-dust effect running on this performer now (TS-1), or None. Replicated to every machine.</summary>
+        public WizardEffect ActiveWizardEffect => m_WizardEffect.Value;
 
         public int Card => m_Card.Value;
         public int Beers => m_Beers.Value;
@@ -242,6 +248,19 @@ namespace CircusGame.Show
             }
         }
 
+        /// <summary>Server: the rolled wizard-dust effect starts at <paramref name="now"/> (server time).</summary>
+        internal void StartWizardEffectServer(WizardEffect effect, double now)
+        {
+            m_WizardStartedAt = now;
+            m_WizardEffect.Value = effect;
+        }
+
+        /// <summary>Server: when the running wizard effect began (server time).</summary>
+        internal double WizardStartedAtServer => m_WizardStartedAt;
+
+        /// <summary>Server: the wizard effect has worn off or the show is over.</summary>
+        internal void ClearWizardEffectServer() => m_WizardEffect.Value = WizardEffect.None;
+
         internal void SetCardServer(int value) => m_Card.Value = value;
 
         internal void ResetForShowServer(int tomatoes)
@@ -252,6 +271,7 @@ namespace CircusGame.Show
             m_PackQuality.Value = StageBlendEffects.DefaultPackQuality;
             m_PackFromShelf.Value = false;
             m_HasSmoked.Value = false;
+            m_WizardEffect.Value = WizardEffect.None;
             m_Card.Value = 0;
             m_Beers.Value = 0;
             m_Bottles.Value = 0;

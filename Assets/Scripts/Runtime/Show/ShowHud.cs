@@ -133,7 +133,10 @@ namespace CircusGame.Show
                 {
                     var pack = local.Pack;
                     lines.AppendLine($"Cigaretter: {StageBlendTexts.PackLabel(pack)} (venstre klik)");
-                    lines.AppendLine(local.HasSmoked ? $"Virker: {StageBlendTexts.EffectLine(pack)}" : "Ryg i prep room, så virker den hele nummeret");
+                    var effectLine = pack.Additive == CircusGame.Night.Additive.WizardDust && !pack.IsBadBatch && local.ActiveWizardEffect != WizardEffect.None
+                        ? WizardDustTexts.EffectLine(local.ActiveWizardEffect)
+                        : StageBlendTexts.EffectLine(pack);
+                    lines.AppendLine(local.HasSmoked ? $"Virker: {effectLine}" : "Ryg i prep room, så virker den hele nummeret");
                 }
                 else
                 {

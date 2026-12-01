@@ -28,8 +28,11 @@ namespace CircusGame.Show
         /// <summary>Poor but not a bad batch (that has its own, worse rule).</summary>
         public bool IsPoorQuality(int quality) => quality < Tuning.PoorQualityBelow && !IsBadBatch(quality);
 
-        /// <summary>What a pack of this blend and quality does to its smoker on stage.</summary>
-        public StageBlendModifiers For(Additive additive, int quality)
+        /// <summary>
+        /// What a pack of this blend and quality does to its smoker on stage. For wizard dust, <paramref name="wizard"/> is the
+        /// effect the host rolled (TS-1): only mega jump gives the jump, the bear slows you down, the rest change only how it looks.
+        /// </summary>
+        public StageBlendModifiers For(Additive additive, int quality, WizardEffect wizard = WizardEffect.MegaJump)
         {
             quality = Math.Max(0, Math.Min(NightItem.MaxQuality, quality));
             var t = Tuning;
@@ -63,8 +66,16 @@ namespace CircusGame.Show
                     ringCough = Math.Max(ringCough, t.ChiliRingCoughChance);
                     break;
                 case Additive.WizardDust:
-                    jumpHeight = t.WizardJumpHeightFactor;
-                    jumpPoints = t.WizardJumpPointsFactor;
+                    if (wizard == WizardEffect.MegaJump)
+                    {
+                        jumpHeight = t.WizardJumpHeightFactor;
+                        jumpPoints = t.WizardJumpPointsFactor;
+                    }
+                    else if (wizard == WizardEffect.Bear)
+                    {
+                        move = t.Wizard.BearMoveFactor;
+                    }
+
                     break;
             }
 

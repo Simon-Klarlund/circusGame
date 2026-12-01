@@ -42,6 +42,9 @@ namespace CircusGame.Show
         public float WizardJumpPointsFactor = 2f;
         public float WizardRingHype = 5f;
 
+        /// <summary>Wizard dust rolls one of four effects (Q33, TS-1): weights, durations and the look of each.</summary>
+        public WizardDustTuning Wizard = new WizardDustTuning();
+
         /// <summary>The wizard-dust jump only works from this height (feet above the floor), so it is the jump off the ladder.</summary>
         public float HighJumpFromMeters = 1.5f;
 

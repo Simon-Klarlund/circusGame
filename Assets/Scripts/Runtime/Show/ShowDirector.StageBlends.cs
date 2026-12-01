@@ -16,6 +16,7 @@ namespace CircusGame.Show
         const float k_StumblePush = 2.2f;
 
         static readonly StageBlendEffects s_Blends = new StageBlendEffects();
+        static readonly WizardDust s_Wizard = new WizardDust(s_Blends.Tuning.Wizard);
 
         readonly Dictionary<ulong, float> m_BlendCoughAt = new Dictionary<ulong, float>();
         readonly Dictionary<ulong, float> m_BlendStumbleAt = new Dictionary<ulong, float>();
@@ -23,6 +24,9 @@ namespace CircusGame.Show
 
         /// <summary>The rules for blends on stage, shared by every machine (they hold no state).</summary>
         public static StageBlendEffects Blends => s_Blends;
+
+        /// <summary>The rules for the wizard-dust effects (Q33, TS-1 to TS-6), shared by every machine.</summary>
+        public static WizardDust Wizard => s_Wizard;
 
         /// <summary>
         /// Raised on every machine when a smoke ring is blown, with the pack's blend and quality, so the ring can be
@@ -46,7 +50,15 @@ namespace CircusGame.Show
             m_BlendCoughAt.Remove(sender.OwnerClientId);
             m_BlendStumbleAt.Remove(sender.OwnerClientId);
 
+            // Wizard dust rolls one of four effects on the host and lasts a while (TS-1, TS-2); a bad batch wrecks you instead.
             var line = StageBlendTexts.KickedIn(sender.DisplayName, blend);
+            if (blend.Additive == Additive.WizardDust && !blend.IsBadBatch)
+            {
+                var wizard = s_Wizard.Roll(Random.value);
+                sender.StartWizardEffectServer(wizard, Now);
+                line = WizardDustTexts.KickedIn(sender.DisplayName, wizard);
+            }
+
             if (!string.IsNullOrEmpty(line))
             {
                 AnnounceRpc(line);
@@ -98,6 +110,8 @@ namespace CircusGame.Show
         /// <summary>Server: chili coughs and bad-batch stumbles during the act.</summary>
         void UpdateStageBlends()
         {
+            ExpireWizardEffects();
+
             if (m_Phase.Value != ShowPhase.Act)
             {
                 m_BlendCoughAt.Clear();
@@ -135,6 +149,31 @@ namespace CircusGame.Show
                     {
                         m_SwayVelocity += (Random.value < 0.5f ? -1f : 1f) * s_Blends.Tuning.ChiliCoughSwayKick;
                     }
+                }
+            }
+        }
+
+        /// <summary>Server: wizard effects end after their duration, or when the show is over.</summary>
+        void ExpireWizardEffects()
+        {
+            foreach (var participant in ShowParticipant.All)
+            {
+                var effect = participant.ActiveWizardEffect;
+                if (effect == WizardEffect.None)
+                {
+                    continue;
+                }
+
+                if (InShow && s_Wizard.IsActive(effect, participant.WizardStartedAtServer, Now))
+                {
+                    continue;
+                }
+
+                participant.ClearWizardEffectServer();
+                var line = WizardDustTexts.WoreOff(participant.DisplayName, effect);
+                if (!string.IsNullOrEmpty(line) && InShow)
+                {
+                    AnnounceRpc(line);
                 }
             }
         }

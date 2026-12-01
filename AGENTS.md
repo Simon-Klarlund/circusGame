@@ -157,6 +157,20 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   reports the pack's quality to `SicknessDirector.ReportSmoked`. `ShowShelfNetwork` (added by `ShowShelfInstaller` after
   the scene loads) is the server-owned shelf in the prep room, synced with named messages; packs move between the shelf
   and hands through `BackRoomFactory.TryTakeHeld`/`TryGiveToHands`. `ShowShelfView` (added by `ShowWorld`) draws it.
+- Wizard dust (#41, Q33, TS-1–TS-6, `CircusGame.Show`): a wizard-dust cigarette rolls one of four effects. The engine-free rules are
+  `WizardDust` (weighted `Roll`, durations, melt curve), `WizardEffect`, `WizardDustTuning` (reached as `StageBlendTuning.Wizard`) and
+  `WizardDustTexts` (dotnet-tested in `WizardDustTests`). `ShowDirector.StageBlends.cs` rolls on the host at the first cigarette and
+  expires it; the result is `ShowParticipant.ActiveWizardEffect` (NetworkVariable). `StageBlendEffects.For(additive, quality, wizard)`
+  gives the jump only for mega jump and the slowdown for the bear. `WizardEffectView` (added by `WizardEffectInstaller`) draws it on
+  every machine: melting face through `CharacterAvatar.SetWizardLook`/`CharacterRig.SetMelt`, a grey-box bear body, and local-only
+  paranoia (sirens from `WizardSounds`, screen-edge flashes, whispers). `WizardEffectQuery.IsBear(clientId)` makes the police bear
+  ignore a bear. There is no night smoking action yet, so it works on stage and in the prep room only (TS-6).
+- Cigarette tricks (#43, CT-1–CT-6, `CircusGame.Show`): bonus tricks on top of a plain smoke ring (`TrickType.RingThroughRing`, `DoubleRing`,
+  `SmokeFromTop`, `StefanHop`). The engine-free rules are in `Assets/Scripts/Logic/Show/`: `CigaretteTrickTracker` (one per performer,
+  remembers the last ring), `CigaretteTrickRules` (ray through a `SmokeHoop`), `SmokeRingFlight` (mirrors `SmokeRingEffect`'s path) and
+  all numbers in `CigaretteTrickTuning` (dotnet-tested in `CigaretteTrickTests`). The server hook is `ShowDirector.CigaretteTricks.cs`
+  (called from `HandleSmokeRing`); tricks are scored through `HypeModel.ApplyTrick`, so repeats get boring, and
+  `HypeModel.FromCigaretteTricks` feeds the "røgtricks" note on the result board. `StefanView` hops on `ShowDirector.StefanHopped`.
 - The police bear, the cell and bail (#52, #53, #54, PB-1–PB-7, `CircusGame.Police`): the rules are plain C# in
   `Assets/Scripts/Logic/Police/` (`PoliceRules`, `PoliceBear`, `JailRoster`, `BailRules`, all numbers in
   `PoliceTuning`, dotnet-tested). `PoliceNetwork` (added by `PoliceInstaller` after the scene loads) ticks the bear on
@@ -166,6 +180,14 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   a jailed local player is teleported into the grey-box cell (`PoliceCellLevel`) and pinned with
   `FirstPersonPlayer.MovementLocked`. Other systems read `PoliceJail.IsJailed(clientId)`; `ShowDirector` uses it to
   keep jailed players out of the show. Debug keys (dev builds): F11 bear by day, F12 jail the host.
+- Pickpocketing the audience (#51, LT-1–LT-4, `CircusGame.Pickpocket`): the engine-free rules are in `Assets/Scripts/Logic/Pickpocket/`
+  (`PickpocketRules` reach, "is the audience member looking" and notice chance, `PickpocketLedger` tries per player and robbed
+  seats per day, numbers in `PickpocketTuning`, Danish lines in `PickpocketTexts`; dotnet-tested). `PickpocketNetwork` (added with
+  `PickpocketHud` by `PickpocketInstaller` after the scene loads) measures the E hold on the local player near a
+  `ShowArena.AudienceSeats` seat and sends the try as a named message; the server alone checks day, role, jail and reach, adds
+  dirty lei to `SharedWalletNetwork.Current.Wallet`, and on a noticed try calls `ShowDirector.NotifyPickpocketNoticed` (hype
+  penalty, gasp) and `PoliceNetwork.ReportThief` (bear sent from the yard's edge, thief is "wanted": `PoliceTarget.IsWanted`
+  lifts the tent yard's cover, `PoliceBear.SendAfter`).
 - Braila progress (#5, #6, #60, `CircusGame.Progress`/`CircusGame.Economy`): the engine-free rules are `TobaccoDebt` (debt,
   instalments paid with clean money), `CrewLevels` (shared crew XP, level 1–3, BR-1) and `LeaveTownRequirement` (truck 2, crew 3,
   first payment, each checked separately, Danish lines), tested in `BrailaProgressTests`. `BrailaProgressNetwork` (added by
@@ -186,6 +208,15 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   within 20 m of a player). Marketing promotions (`Promotion`, `PromotionCatalog`, `MarketingCampaign`, numbers in `MarketingTuning`, `Logic/Coupling/`,
   dotnet-tested in `MarketingTests`) are bought with clean money through `MarketingNetwork` (added by `MarketingInstaller`; named messages, server decides).
   `RunDirector.OnShowFinished` asks it for the fill bonus (`TicketSales.Audience(..., fillBonus, ...)`, `RunState.TryRecordShow(..., fillBonus)`) and uses the promotion up.
+- Easter-egg houses (#50, EE-1–EE-5, `CircusGame.EasterEggs`): three grey-box houses inside the yard's west and east edges, each
+  with a small secret and a legendary ability (`AbilitySource.EasterEgg`) once per player and session. The engine-free rules
+  are in `Assets/Scripts/Logic/EasterEggs/` (`EasterEggRules` with the claims and the three puzzles, `PressurePlate`,
+  `EasterEggLines` in Danish, numbers in `EasterEggTuning`; dotnet-tested): the owl house's door opens only at night, the
+  creaky house's hatch opens when someone stands on a hidden plate for 2.5 s, the fortune teller wants a top-quality pack.
+  `EasterEggNetwork` (added with `EasterEggLevel`, `EasterEggView` and `EasterEggHud` by `EasterEggInstaller` after the scene
+  loads) keeps the rules on the host only: players press E at a door and ask with a named message, the host checks where they
+  stand, the time of day and what they carry, grants through `AbilityNetwork.Current.GrantAbility` and answers; the plate's
+  state is synced to everyone. Positions are in `EasterEggLocations`.
 - Truck, smoking and night factory sounds (#101, LY-1–LY-8, `Assets/Scripts/Runtime/Audio/`, namespace
   `CircusGame.Audio`): all made in code (`SoundSynth` helpers, clips in `TruckSounds`, `SmokingSounds`,
   `FactorySounds`; no audio files). `SoundEffectsInstaller` adds them after the scene loads. `TruckAudio` goes on the truck
