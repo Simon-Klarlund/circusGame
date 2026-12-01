@@ -8,7 +8,8 @@ namespace CircusGame.Hire
 {
     /// <summary>
     /// The local side of the hire scene (LOT-1, LOT-3): the objective line, Stefan's sign text and speech line, and the
-    /// "E: Hire her" prompt. A tap of E near her sends the hire request (the host checks). Local only.
+    /// "E: Hire her" prompt. A tap of E near her sends the hire request (the host checks). After that, the landlord's rent
+    /// objective, his line and the "E: Pay the rent" prompt (LOT-4). Local only.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class HireHud : MonoBehaviour
@@ -24,6 +25,7 @@ namespace CircusGame.Hire
         string m_Banner;
         float m_BannerUntil;
         bool m_CanHire;
+        bool m_CanPay;
 
         void Awake()
         {
@@ -54,6 +56,7 @@ namespace CircusGame.Hire
             if (m_Network != null)
             {
                 m_Network.PhaseChanged -= OnPhaseChanged;
+                m_Network.RentPaid -= OnRentPaid;
                 m_Network = null;
             }
         }
@@ -67,6 +70,12 @@ namespace CircusGame.Hire
             }
         }
 
+        void OnRentPaid()
+        {
+            m_Banner = HireTexts.RentPaid;
+            m_BannerUntil = Time.unscaledTime + k_BannerSeconds;
+        }
+
         void Update()
         {
             var network = HireNetwork.Current;
@@ -77,15 +86,22 @@ namespace CircusGame.Hire
                 if (m_Network != null)
                 {
                     m_Network.PhaseChanged += OnPhaseChanged;
+                    m_Network.RentPaid += OnRentPaid;
                 }
             }
 
             var local = FirstPersonPlayer.Local;
-            m_CanHire = network != null && local != null && !local.MovementLocked && Cursor.lockState == CursorLockMode.Locked
-                && !PoliceJail.IsJailed(local.OwnerClientId) && network.LocalPlayerCanHire();
+            var free = network != null && local != null && !local.MovementLocked && Cursor.lockState == CursorLockMode.Locked
+                && !PoliceJail.IsJailed(local.OwnerClientId);
+            m_CanHire = free && network.LocalPlayerCanHire();
+            m_CanPay = free && network.LocalPlayerCanPayRent();
             if (m_CanHire && m_Interact.WasPressedThisFrame())
             {
                 network.RequestHire();
+            }
+            else if (m_CanPay && m_Interact.WasPressedThisFrame())
+            {
+                network.RequestPayRent();
             }
         }
 
@@ -99,7 +115,8 @@ namespace CircusGame.Hire
 
             var hire = network.Hire;
             var showBanner = !string.IsNullOrEmpty(m_Banner) && Time.unscaledTime < m_BannerUntil;
-            if (!hire.IsActive && !showBanner)
+            var rentDue = network.Rent.CanPay(hire);
+            if (!hire.IsActive && !rentDue && !showBanner)
             {
                 return;
             }
@@ -122,18 +139,46 @@ namespace CircusGame.Hire
                 UiTheme.Shadowed(new Rect(0f, UiTheme.Height * 0.28f, UiTheme.Width, 40f), m_Banner, UiTheme.Title);
             }
 
-            var objective = HireTexts.Objective(hire.Phase);
+            var objective = hire.Phase == HirePhase.Done && rentDue ? HireTexts.RentObjective : HireTexts.Objective(hire.Phase);
             if (!string.IsNullOrEmpty(objective))
             {
                 UiTheme.Shadowed(new Rect(0f, 46f, UiTheme.Width, 30f), objective, m_ObjectiveStyle);
             }
 
             DrawStefan(network);
+            if (rentDue)
+            {
+                DrawLine(HireSpots.Landlord + Vector3.up * 3.6f, HireTexts.LandlordLine);
+            }
 
             if (m_CanHire)
             {
                 InteractPrompt.Draw(HireTexts.HirePrompt, HireTexts.HireTitle);
             }
+            else if (m_CanPay)
+            {
+                InteractPrompt.Draw(HireTexts.PayPrompt, HireTexts.LandlordTitle);
+            }
+        }
+
+        void DrawLine(Vector3 world, string line)
+        {
+            var camera = Camera.main;
+            if (camera == null)
+            {
+                return;
+            }
+
+            var toPoint = world - camera.transform.position;
+            if (toPoint.magnitude > 9f || Vector3.Dot(camera.transform.forward, toPoint) <= 0f)
+            {
+                return;
+            }
+
+            var screen = camera.WorldToScreenPoint(world);
+            var x = screen.x / UiTheme.ScaleFactor;
+            var y = (Screen.height - screen.y) / UiTheme.ScaleFactor;
+            UiTheme.Shadowed(new Rect(x - 180f, y - 4f, 360f, 54f), line, m_LineStyle, 1f);
         }
 
         void DrawStefan(HireNetwork network)

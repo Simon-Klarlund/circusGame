@@ -1,5 +1,6 @@
 using System;
 using CircusGame.Bootstrap;
+using CircusGame.Economy;
 using CircusGame.Intro;
 using CircusGame.Lobby;
 using CircusGame.Player;
@@ -22,8 +23,11 @@ namespace CircusGame.Hire
     {
         const string k_StateMessage = "CircusGame.Hire.State";
         const string k_HireMessage = "CircusGame.Hire.Hire";
+        const byte k_RequestHire = 1;
+        const byte k_RequestPayRent = 2;
 
         readonly StefanHire m_Hire = new StefanHire();
+        readonly LandlordRent m_Rent = new LandlordRent();
         NetworkManager m_NetworkManager;
         LobbyNetwork m_Lobby;
         bool m_ServerHandler;
@@ -32,14 +36,19 @@ namespace CircusGame.Hire
         public static HireNetwork Current { get; private set; }
 
         public StefanHire Hire => m_Hire;
+        public LandlordRent Rent => m_Rent;
         public bool IsOnline => m_NetworkManager != null && m_NetworkManager.IsListening;
         public bool IsHost => IsOnline && m_NetworkManager.IsServer;
 
         /// <summary>True when the phone can be opened: no hire scene, or Stefan has handed them out.</summary>
         public static bool PhonesUnlocked => Current == null || !Current.IsOnline || Current.m_Hire.PhonesUnlocked;
 
-        /// <summary>True when the lot's crates may be handled: no hire scene, or Stefan has been hired.</summary>
-        public static bool LotOpen => Current == null || !Current.IsOnline || Current.m_Hire.IsHired || Current.m_Hire.Phase == HirePhase.Off;
+        /// <summary>True when the lot's crates may be handled: no hire scene, or Stefan is hired and the rent paid (LOT-4).</summary>
+        public static bool LotOpen => Current == null || !Current.IsOnline || Current.m_Hire.Phase == HirePhase.Off
+            || (Current.m_Hire.IsHired && !Current.m_Rent.IsOwed);
+
+        /// <summary>Raised on every machine when the rent has been paid.</summary>
+        public event Action RentPaid;
 
         /// <summary>Raised on every machine when the phase changes.</summary>
         public event Action<HirePhase> PhaseChanged;
@@ -150,7 +159,20 @@ namespace CircusGame.Hire
         }
 
         /// <summary>Asks the host to hire her. Works on the host too.</summary>
-        public void RequestHire()
+        public void RequestHire() => Send(k_RequestHire);
+
+        /// <summary>True when the local player stands close enough to the landlord to pay him.</summary>
+        public bool LocalPlayerCanPayRent()
+        {
+            var local = FirstPersonPlayer.Local;
+            return IsOnline && m_Rent.CanPay(m_Hire) && local != null && !local.IsSeated
+                && IntroLocations.FlatDistance(local.transform.position, HireSpots.Landlord) <= HireTuning.LandlordReach;
+        }
+
+        /// <summary>Asks the host to pay the rent from the crew's wallet. Works on the host too.</summary>
+        public void RequestPayRent() => Send(k_RequestPayRent);
+
+        void Send(byte request)
         {
             if (!IsOnline)
             {
@@ -159,14 +181,14 @@ namespace CircusGame.Hire
 
             if (IsHost)
             {
-                ServerHire(m_NetworkManager.LocalClientId);
+                ServerRequest(m_NetworkManager.LocalClientId, request);
                 return;
             }
 
             var writer = new FastBufferWriter(1, Allocator.Temp);
             using (writer)
             {
-                writer.WriteValueSafe((byte)1);
+                writer.WriteValueSafe(request);
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_HireMessage, NetworkManager.ServerClientId, writer, NetworkDelivery.ReliableSequenced);
             }
         }
@@ -201,6 +223,14 @@ namespace CircusGame.Hire
             // Stefan's first meeting is this scene now (LOT-1), so the old Danish intro by her truck doesn't run.
             IntroNetwork.Current?.SkipForEveryone();
             m_Hire.Start();
+            // The crew arrives broke: Viorel's envelope holds exactly the lot's rent (LOT-4b), so it costs Braila nothing.
+            var wallet = SharedWalletNetwork.Current != null ? SharedWalletNetwork.Current.Wallet : null;
+            if (wallet != null)
+            {
+                wallet.AddClean(HireTuning.RentLei);
+                m_Rent.Start();
+            }
+
             Broadcast();
             PhaseChanged?.Invoke(m_Hire.Phase);
         }
@@ -229,6 +259,33 @@ namespace CircusGame.Hire
             }
         }
 
+        void ServerRequest(ulong clientId, byte request)
+        {
+            if (request == k_RequestHire)
+            {
+                ServerHire(clientId);
+            }
+            else if (request == k_RequestPayRent)
+            {
+                ServerPayRent(clientId);
+            }
+        }
+
+        void ServerPayRent(ulong clientId)
+        {
+            var player = FirstPersonPlayer.ForClient(clientId);
+            var wallet = SharedWalletNetwork.Current != null ? SharedWalletNetwork.Current.Wallet : null;
+            if (player == null || player.IsSeated
+                || IntroLocations.FlatDistance(player.transform.position, HireSpots.Landlord) > HireTuning.LandlordReach + 1f
+                || !m_Rent.TryPay(m_Hire, wallet))
+            {
+                return;
+            }
+
+            Broadcast();
+            RentPaid?.Invoke();
+        }
+
         void ServerHire(ulong clientId)
         {
             var player = FirstPersonPlayer.ForClient(clientId);
@@ -248,9 +305,14 @@ namespace CircusGame.Hire
         void OnServerStarted()
         {
             m_Hire.Reset();
+            m_Rent.Reset();
             if (!m_ServerHandler && m_NetworkManager.CustomMessagingManager != null)
             {
-                m_NetworkManager.CustomMessagingManager.RegisterNamedMessageHandler(k_HireMessage, (sender, reader) => ServerHire(sender));
+                m_NetworkManager.CustomMessagingManager.RegisterNamedMessageHandler(k_HireMessage, (sender, reader) =>
+                {
+                    reader.ReadValueSafe(out byte request);
+                    ServerRequest(sender, request);
+                });
                 m_ServerHandler = true;
             }
         }
@@ -263,6 +325,7 @@ namespace CircusGame.Hire
             }
 
             m_Hire.Reset();
+            m_Rent.Reset();
             if (!m_ClientHandler && m_NetworkManager.CustomMessagingManager != null)
             {
                 m_NetworkManager.CustomMessagingManager.RegisterNamedMessageHandler(k_StateMessage, ReceiveState);
@@ -282,6 +345,7 @@ namespace CircusGame.Hire
         {
             Unregister();
             m_Hire.Reset();
+            m_Rent.Reset();
         }
 
         void Unregister()
@@ -313,11 +377,12 @@ namespace CircusGame.Hire
 
         void SendTo(ulong clientId)
         {
-            var writer = new FastBufferWriter(sizeof(byte) + sizeof(float), Allocator.Temp);
+            var writer = new FastBufferWriter(sizeof(byte) + sizeof(float) + sizeof(bool), Allocator.Temp);
             using (writer)
             {
                 writer.WriteValueSafe((byte)m_Hire.Phase);
                 writer.WriteValueSafe(m_Hire.PhaseSeconds);
+                writer.WriteValueSafe(m_Rent.IsOwed);
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer, NetworkDelivery.ReliableSequenced);
             }
         }
@@ -331,6 +396,14 @@ namespace CircusGame.Hire
 
             reader.ReadValueSafe(out byte phase);
             reader.ReadValueSafe(out float seconds);
+            reader.ReadValueSafe(out bool rentOwed);
+            var wasOwed = m_Rent.IsOwed;
+            m_Rent.SetState(rentOwed);
+            if (wasOwed && !rentOwed)
+            {
+                RentPaid?.Invoke();
+            }
+
             var before = m_Hire.Phase;
             m_Hire.SetState(phase <= (byte)HirePhase.Done ? (HirePhase)phase : HirePhase.Off, seconds);
             if (m_Hire.Phase != before)

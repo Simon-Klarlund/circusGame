@@ -12,6 +12,9 @@ namespace CircusGame.Hire
         /// <summary>Beside the truck's bed, a few metres off so E to hire doesn't clash with E (hold) to ride.</summary>
         public static readonly Vector3 Waiting = IntroLocations.StefanByTruck;
 
+        /// <summary>Where the landlord waits for his rent (LOT-4): by the lot's entrance, clear of Stefan and the truck.</summary>
+        public static readonly Vector3 Landlord = Entrance + new Vector3(3.5f, 0f, 2.5f);
+
         /// <summary>Far off the lot, where she waits before she turns up (the crew view still needs a spot for her).</summary>
         public static readonly Vector3 Hidden = new Vector3(-60f, -5f, -60f);
 
