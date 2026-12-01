@@ -83,5 +83,14 @@ namespace CircusGame.Tests
             Assert.AreNotEqual(FailType.StageCollapsed.ToString(), ShowTexts.Fail(FailType.StageCollapsed));
             StringAssert.EndsWith("!", ShowTexts.FailVerb(FailType.StageCollapsed));
         }
+
+        [Test]
+        public void LockAndReservedHaveDanishTexts()
+        {
+            var fallback = StageTexts.ForError((PlacementError)200);
+            Assert.AreNotEqual(fallback, StageTexts.ForError(PlacementError.Locked));
+            Assert.AreNotEqual(fallback, StageTexts.ForError(PlacementError.Reserved));
+            Assert.AreEqual(8, (int)PlacementError.Locked);
+        }
     }
 }

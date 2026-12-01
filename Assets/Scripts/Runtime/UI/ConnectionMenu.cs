@@ -20,6 +20,13 @@ namespace CircusGame.UI
         string m_PortText = NetworkDefaults.Port.ToString();
         string m_InputError;
         string m_LocalAddresses;
+        string m_LocalAddressesLabel;
+        // The in-game corner line is rebuilt only when what it shows changes (OnGUI runs at least twice per frame).
+        string m_HudLine;
+        string m_HudRole;
+        string m_HudYou;
+        int m_HudPlayerCount = -1;
+        int m_HudMaxPlayers = -1;
         GUIStyle m_MessageStyle;
         bool m_ShowSettings;
         bool m_WasCursorFree;
@@ -29,6 +36,7 @@ namespace CircusGame.UI
             m_Session = session;
             m_PortText = port.ToString();
             m_LocalAddresses = FindLocalAddresses();
+            m_LocalAddressesLabel = $"Din IP: {m_LocalAddresses}";
         }
 
         /// <summary>Called by the launch options so the fields show what was used.</summary>
@@ -130,7 +138,7 @@ namespace CircusGame.UI
             }
 
             GUILayout.FlexibleSpace();
-            GUILayout.Label($"Din IP: {m_LocalAddresses}", UiTheme.Small);
+            GUILayout.Label(m_LocalAddressesLabel, UiTheme.Small);
             GUILayout.BeginHorizontal();
             if (UiTheme.Button(m_ShowSettings ? "Skjul indstillinger" : "Indstillinger"))
             {
@@ -204,8 +212,20 @@ namespace CircusGame.UI
             {
                 var role = m_Session.State == SessionState.Hosting ? "Vært" : "Forbundet";
                 var local = FirstPersonPlayer.Local;
-                var you = local != null ? $" · Du er {local.DisplayName}" : string.Empty;
-                GUILayout.Label($"<b>{role}</b> · {FirstPersonPlayer.Players.Count}/{m_Session.MaxPlayers} spillere{you}", UiTheme.Body);
+                var you = local != null ? local.DisplayName : null;
+                var count = FirstPersonPlayer.Players.Count;
+                var max = m_Session.MaxPlayers;
+                if (m_HudLine == null || m_HudRole != role || m_HudYou != you || m_HudPlayerCount != count || m_HudMaxPlayers != max)
+                {
+                    m_HudRole = role;
+                    m_HudYou = you;
+                    m_HudPlayerCount = count;
+                    m_HudMaxPlayers = max;
+                    var youText = you != null ? $" · Du er {you}" : string.Empty;
+                    m_HudLine = $"<b>{role}</b> · {count}/{max} spillere{youText}";
+                }
+
+                GUILayout.Label(m_HudLine, UiTheme.Body);
                 GUILayout.Label(cursorFree ? m_Session.StatusMessage : "Esc: frigør musen (og vis menuen)", UiTheme.Hint);
             }
 

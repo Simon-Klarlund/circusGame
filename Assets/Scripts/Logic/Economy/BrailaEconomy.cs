@@ -16,6 +16,12 @@ namespace CircusGame.Economy
         /// </summary>
         public const long FirstDebtPaymentLei = 800;
 
+        /// <summary>
+        /// The whole debt to the tobacco baron (K11, BR-3). Paid in instalments of <see cref="FirstDebtPaymentLei"/>
+        /// town by town, with the last payment in Aarhus. Only the first instalment is payable in Braila.
+        /// </summary>
+        public const long TotalDebtLei = 20000;
+
         /// <summary>After a successful show the crew may launder up to this many times the ticket sales (M4-1).</summary>
         public const int LaunderCapSuccessFactor = 2;
 

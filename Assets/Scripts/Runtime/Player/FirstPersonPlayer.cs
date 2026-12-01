@@ -73,6 +73,8 @@ namespace CircusGame.Player
         Vector3 m_ExternalVelocity;
         Transform m_Seat;
         bool m_Seated;
+        string m_DisplayName;
+        int m_DisplayNameSlot = int.MinValue;
         float m_SeatYaw;
 
         /// <summary>All spawned players on this machine, local and remote.</summary>
@@ -84,7 +86,21 @@ namespace CircusGame.Player
         /// <summary>0-based player slot assigned by the host. -1 until it has arrived.</summary>
         public int Slot => m_Slot.Value;
 
-        public string DisplayName => Slot >= 0 ? $"Spiller {Slot + 1}" : "Spiller";
+        public string DisplayName
+        {
+            get
+            {
+                // Cached per slot: this is read from OnGUI every frame.
+                var slot = Slot;
+                if (m_DisplayName == null || m_DisplayNameSlot != slot)
+                {
+                    m_DisplayNameSlot = slot;
+                    m_DisplayName = slot >= 0 ? $"Spiller {slot + 1}" : "Spiller";
+                }
+
+                return m_DisplayName;
+            }
+        }
 
         /// <summary>True while pinned to a seat, for example in the truck. Walking and jumping are off.</summary>
         public bool IsSeated => m_Seated;
@@ -366,7 +382,9 @@ namespace CircusGame.Player
 
         void Move(float deltaTime)
         {
-            var input = MovementLocked ? Vector2.zero : m_Input.Move;
+            // A menu that has the cursor (wardrobe, phone, Esc) must not walk the player around.
+            var inputBlocked = MovementLocked || Cursor.lockState != CursorLockMode.Locked;
+            var input = inputBlocked ? Vector2.zero : m_Input.Move;
             var direction = transform.right * input.x + transform.forward * input.y;
             var speed = (m_Input.Sprinting ? m_SprintSpeed : m_WalkSpeed) * MoveSpeedMultiplier;
             var jumpSpeed = Mathf.Sqrt(2f * m_JumpHeight * Mathf.Max(0.1f, JumpHeightMultiplier) * -m_Gravity);
@@ -375,7 +393,7 @@ namespace CircusGame.Player
             var inZone = (ClimbZoneQuery != null && ClimbZoneQuery(transform.position)) ||
                          (ExtraClimbZoneQuery != null && ExtraClimbZoneQuery(transform.position));
             // Right after a jump or a throw the zone lets go, or it would catch the player again in the next frame.
-            var climbing = !MovementLocked && inZone && Time.time >= m_ClimbBlockedUntil &&
+            var climbing = !inputBlocked && inZone && Time.time >= m_ClimbBlockedUntil &&
                            (input.y > 0.1f || !m_Controller.isGrounded);
             IsClimbing = climbing;
 
@@ -385,7 +403,7 @@ namespace CircusGame.Player
                 var climbSpeed = m_ClimbSpeed * MoveSpeedMultiplier;
                 m_VerticalVelocity = input.y > 0.1f ? climbSpeed : input.y < -0.1f ? -climbSpeed : 0f;
                 direction *= 0.5f;
-                if (!MovementLocked && m_Input.JumpPressed)
+                if (!inputBlocked && m_Input.JumpPressed)
                 {
                     // Jump backwards off the ladder.
                     m_VerticalVelocity = jumpSpeed;
@@ -406,7 +424,7 @@ namespace CircusGame.Player
                         m_VerticalVelocity = -2f;
                     }
 
-                    if (!MovementLocked && m_Input.JumpPressed)
+                    if (!inputBlocked && m_Input.JumpPressed)
                     {
                         m_VerticalVelocity = jumpSpeed;
                         jumped = true;

@@ -26,13 +26,18 @@ namespace CircusGame.Stage
         const int k_PartBytes = sizeof(int) * 4 + 4;
         const float k_AnalyzeInterval = 0.2f;
 
+        // The builder tool's ray reach (StageBuilderTool.k_Reach) plus a little slack for lag and the eye-height offset.
+        const float k_ServerReach = 14f + 2f;
+        const float k_EyeHeight = 1.7f;
+
         [Tooltip("How long a structure may lean too far before it falls (seconds). A guess.")]
         [SerializeField] float m_ToppleGraceSeconds = 0.6f;
 
-        readonly StageLayout m_Layout = new StageLayout(StageLimits.Default);
+        StageLayout m_Layout = new StageLayout(StageLimits.Default);
         readonly List<Vector3> m_PlayerFeet = new List<Vector3>();
         readonly Dictionary<int, float> m_LeaningSince = new Dictionary<int, float>();
         readonly List<int> m_KeysSeen = new List<int>();
+        readonly List<int> m_StaleKeys = new List<int>();
         List<StageStructure> m_Structures = new List<StageStructure>();
         NetworkManager m_NetworkManager;
         float m_NextAnalyze;
@@ -63,6 +68,37 @@ namespace CircusGame.Stage
         /// <summary>Raised on the machine whose request was refused.</summary>
         public event Action<PlacementError> Rejected;
 
+        /// <summary>Server only: raised when a structure topples, before its parts leave the layout.</summary>
+        public event Action<StageStructure> ServerStructureToppled;
+
+        /// <summary>
+        /// When this returns true, building, removing and clearing are refused (for example while a show runs,
+        /// SB-10). Checked on the server for every request and on clients for the preview. Null = never locked.
+        /// </summary>
+        public Func<bool> LockedQuery { get; set; }
+
+        /// <summary>An extra placement rule for this stage, such as a reserved spot (SB-10). Null = none.</summary>
+        public Func<StagePart, PlacementError> ExtraRule { get; set; }
+
+        public bool IsLocked => LockedQuery != null && LockedQuery();
+
+        /// <summary>The full placement check: the layout's rules, the lock and the extra rule.</summary>
+        public PlacementError Validate(StagePart candidate)
+        {
+            if (IsLocked)
+            {
+                return PlacementError.Locked;
+            }
+
+            var error = m_Layout.Validate(candidate);
+            if (error == PlacementError.None && ExtraRule != null)
+            {
+                error = ExtraRule(candidate);
+            }
+
+            return error;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => Current = null;
 
@@ -71,11 +107,16 @@ namespace CircusGame.Stage
             Current = this;
         }
 
-        public void Initialize(NetworkManager networkManager)
+        public void Initialize(NetworkManager networkManager, StageLimits limits = null)
         {
             if (m_NetworkManager != null)
             {
                 return;
+            }
+
+            if (limits != null)
+            {
+                m_Layout = new StageLayout(limits);
             }
 
             m_NetworkManager = networkManager != null ? networkManager : throw new ArgumentNullException(nameof(networkManager));
@@ -175,7 +216,7 @@ namespace CircusGame.Stage
         /// <summary>Host only: empties the stage for everyone.</summary>
         public void ServerClearAll()
         {
-            if (!IsServer)
+            if (!IsServer || IsLocked)
             {
                 return;
             }
@@ -197,7 +238,14 @@ namespace CircusGame.Stage
 
         void ServerPlace(ulong senderClientId, StagePart candidate)
         {
-            var error = m_Layout.TryPlace(candidate, out var placed);
+            // Same checks as the builder's preview: the lock, the layout's rules and the extra rule.
+            var error = Validate(candidate.WithId(0));
+            var placed = default(StagePart);
+            if (error == PlacementError.None)
+            {
+                error = m_Layout.TryPlace(candidate, out placed);
+            }
+
             if (error != PlacementError.None)
             {
                 if (senderClientId == m_NetworkManager.LocalClientId)
@@ -231,7 +279,7 @@ namespace CircusGame.Stage
 
         void ServerRemove(int partId)
         {
-            if (!m_Layout.TryGet(partId, out _))
+            if (IsLocked || !m_Layout.TryGet(partId, out _))
             {
                 return;
             }
@@ -253,6 +301,7 @@ namespace CircusGame.Stage
         void ServerTopple()
         {
             m_KeysSeen.Clear();
+            var brokeEarly = false;
             foreach (var structure in m_Structures)
             {
                 if (!structure.WillTopple)
@@ -273,6 +322,7 @@ namespace CircusGame.Stage
                 }
 
                 m_LeaningSince.Remove(structure.Key);
+                ServerStructureToppled?.Invoke(structure);
                 ServerBroadcastRemoval(structure.PartIds, RemovalReason.Toppled, structure.LeanDirection);
 
                 // Anything another structure was resting on the toppled one now falls too.
@@ -284,20 +334,27 @@ namespace CircusGame.Stage
 
                 // The report is stale now; the next analysis picks up the rest.
                 m_NextAnalyze = 0f;
+                brokeEarly = true;
                 break;
             }
 
+            // Structures after the first topple were never added to m_KeysSeen, so don't forget them yet.
+            if (brokeEarly)
+            {
+                return;
+            }
+
             // Forget structures that stopped leaning (someone climbed down in time).
-            var stale = new List<int>();
+            m_StaleKeys.Clear();
             foreach (var key in m_LeaningSince.Keys)
             {
                 if (!m_KeysSeen.Contains(key))
                 {
-                    stale.Add(key);
+                    m_StaleKeys.Add(key);
                 }
             }
 
-            foreach (var key in stale)
+            foreach (var key in m_StaleKeys)
             {
                 m_LeaningSince.Remove(key);
             }
@@ -453,7 +510,13 @@ namespace CircusGame.Stage
                 return;
             }
 
-            ServerPlace(senderClientId, ReadPart(ref reader));
+            var part = ReadPart(ref reader);
+            if (!IsWithinReach(senderClientId, part.Box))
+            {
+                return;
+            }
+
+            ServerPlace(senderClientId, part);
         }
 
         void ReceiveRemove(ulong senderClientId, FastBufferReader reader)
@@ -464,7 +527,38 @@ namespace CircusGame.Stage
             }
 
             reader.ReadValueSafe(out int partId);
+            if (!m_Layout.TryGet(partId, out var target) || !IsWithinReach(senderClientId, target.Box))
+            {
+                return;
+            }
+
             ServerRemove(partId);
+        }
+
+        /// <summary>Server: true when the sender's player is close enough to <paramref name="box"/> to have built or removed it.</summary>
+        bool IsWithinReach(ulong senderClientId, GridBox box)
+        {
+            FirstPersonPlayer sender = null;
+            foreach (var player in FirstPersonPlayer.Players)
+            {
+                if (player != null && player.OwnerClientId == senderClientId)
+                {
+                    sender = player;
+                    break;
+                }
+            }
+
+            if (sender == null)
+            {
+                return false;
+            }
+
+            var bounds = new Bounds();
+            bounds.SetMinMax(
+                new Vector3(box.Min.x, box.Min.y, box.Min.z) * GridBox.MetersPerHalfUnit,
+                new Vector3(box.Max.x, box.Max.y, box.Max.z) * GridBox.MetersPerHalfUnit);
+            var eye = sender.transform.position + Vector3.up * k_EyeHeight;
+            return bounds.SqrDistance(eye) <= k_ServerReach * k_ServerReach;
         }
 
         void ReceiveSnapshot(ulong senderClientId, FastBufferReader reader)

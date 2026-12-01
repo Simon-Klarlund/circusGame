@@ -88,6 +88,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   position + yaw) + `FirstPersonPlayer` (CharacterController movement, camera, body). Input
   comes from the project-wide actions in `InputSystem_Actions.inputactions`.
 - Command-line switches for testing: `-host`, `-join <ip[:port]>`, `-port <n>`, `-skipintro`.
+- Testing with 3 to 4 players (#96): the manual checklist is [docs/multiplayer-testing.md](docs/multiplayer-testing.md); the engine-free rules with a full crew of four are in `FourPlayerTests`.
 - `DayNightCycle` (added by `GameBootstrap`, namespace `CircusGame.DayNight`) runs the shared
   20 min day / 20 min night (Q35). Time of day = Netcode server time + an offset that only the
   server sets and sends to clients as a named message, so it needs no NetworkObject. The pure
@@ -142,6 +143,22 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   reports the pack's quality to `SicknessDirector.ReportSmoked`. `ShowShelfNetwork` (added by `ShowShelfInstaller` after
   the scene loads) is the server-owned shelf in the prep room, synced with named messages; packs move between the shelf
   and hands through `BackRoomFactory.TryTakeHeld`/`TryGiveToHands`. `ShowShelfView` (added by `ShowWorld`) draws it.
+- The police bear, the cell and bail (#52, #53, #54, PB-1–PB-7, `CircusGame.Police`): the rules are plain C# in
+  `Assets/Scripts/Logic/Police/` (`PoliceRules`, `PoliceBear`, `JailRoster`, `BailRules`, all numbers in
+  `PoliceTuning`, dotnet-tested). `PoliceNetwork` (added by `PoliceInstaller` after the scene loads) ticks the bear on
+  the server at night, takes the carried item through the back room factory and 20 % of the dirty money through
+  `SharedWalletNetwork.Current.Wallet`, jails the player until noon of the next day and handles bail (100 dirty lei,
+  key K or the button in `PoliceHud`). Clients get the bear's pose, the roster and event messages as named messages;
+  a jailed local player is teleported into the grey-box cell (`PoliceCellLevel`) and pinned with
+  `FirstPersonPlayer.MovementLocked`. Other systems read `PoliceJail.IsJailed(clientId)`; `ShowDirector` uses it to
+  keep jailed players out of the show. Debug keys (dev builds): F11 bear by day, F12 jail the host.
+- Braila progress (#5, #6, #60, `CircusGame.Progress`/`CircusGame.Economy`): the engine-free rules are `TobaccoDebt` (debt,
+  instalments paid with clean money), `CrewLevels` (shared crew XP, level 1–3, BR-1) and `LeaveTownRequirement` (truck 2, crew 3,
+  first payment, each checked separately, Danish lines), tested in `BrailaProgressTests`. `BrailaProgressNetwork` (added by
+  `BrailaProgressInstaller`) holds them on the server, gives crew XP for finished shows (`ShowDirector.LastResults`) and nights
+  with sales, and syncs with named messages (`CircusGame.Progress.State`, `PayRequest`, `PayResult`). The phone has a second
+  page, `PhoneProgressPage` ("Gæld og afrejse"), with the pay button and the three requirements; the host's "Forlad Braila"
+  shows `DemoEndScreen` to everyone. Numbers: `BrailaEconomy.TotalDebtLei`/`FirstDebtPaymentLei` and the constants in `CrewLevels`.
 - Abilities (#71, #72, EV-1–EV-7, `CircusGame.Abilities`): the engine-free rules are in `Assets/Scripts/Logic/Abilities/`
   (`AbilityCatalog` with the 9 demo abilities, `AbilityInventory` with 12 slots, cooldowns and the swap-when-full rule,
   `AbilityInventories` per client, `AbilityEffects` for timed effects, all numbers in `AbilityTuning`; dotnet-tested).

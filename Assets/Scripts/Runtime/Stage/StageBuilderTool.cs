@@ -44,6 +44,15 @@ namespace CircusGame.Stage
         /// <summary>True while build mode is on.</summary>
         public bool IsActive { get; private set; }
 
+        /// <summary>True when the local player is close enough to the stage to build (always in the test scene).</summary>
+        public bool NearStage { get; private set; }
+
+        /// <summary>
+        /// How far outside the stage's edge the player may stand and still build, in metres. Infinite by default
+        /// (the test scene is all stage); the show ring sets a limit so B only builds near the ring.
+        /// </summary>
+        public float BuildReach { get; set; } = float.PositiveInfinity;
+
         public StagePartKind SelectedKind { get; private set; } = StagePartKind.Platform;
 
         public int Rotation { get; private set; }
@@ -152,6 +161,16 @@ namespace CircusGame.Stage
                 return;
             }
 
+            // Far from the stage (the stage in the show ring, SB-10) or while it is locked, B does nothing, so the
+            // key stays free for other things there (judges boo with B during a show).
+            NearStage = IsNearStage(player.transform.position);
+            if (m_Network.IsLocked || !NearStage)
+            {
+                IsActive = false;
+                HideGhost();
+                return;
+            }
+
             if (m_Toggle.WasPressedThisFrame())
             {
                 IsActive = !IsActive;
@@ -217,6 +236,18 @@ namespace CircusGame.Stage
                     ShowStatus("Kun værten kan rydde scenen.");
                 }
             }
+        }
+
+        bool IsNearStage(Vector3 position)
+        {
+            if (float.IsPositiveInfinity(BuildReach))
+            {
+                return true;
+            }
+
+            var local = StageGrid.ToLocal(position);
+            var half = m_Network.Layout.Limits.HalfWidthMeters + BuildReach;
+            return Mathf.Abs(local.x) <= half && Mathf.Abs(local.z) <= half;
         }
 
         void ReadSettings()
@@ -324,7 +355,7 @@ namespace CircusGame.Stage
             }
 
             Candidate = new StagePart(0, SelectedKind, cell, Rotation, Length, ColorIndex);
-            TargetError = m_Network.Layout.Validate(Candidate);
+            TargetError = m_Network.Validate(Candidate);
         }
 
         float HalfDepthAlong(Vector3Int size, Vector3 normal)

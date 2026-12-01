@@ -15,6 +15,8 @@ namespace CircusGame.Stage
                 case PlacementError.NotSupported: return "Skal stå på gulvet eller på noget, der kan bære.";
                 case PlacementError.NothingToHangFrom: return "Sigt på en platform for at hænge den op.";
                 case PlacementError.TooManyParts: return "Scenen er fuld.";
+                case PlacementError.Locked: return "Man kan ikke bygge, mens showet kører.";
+                case PlacementError.Reserved: return "Midten af manegen er til Stefans stige.";
                 default: return "Kan ikke sættes her.";
             }
         }
