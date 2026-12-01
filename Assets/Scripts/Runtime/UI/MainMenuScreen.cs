@@ -29,6 +29,7 @@ namespace CircusGame.UI
         string m_JoinAddress = NetworkDefaults.LoopbackAddress;
         string m_PortText;
         string m_InputError;
+        string m_NameText;
         Page m_Page;
         GUIStyle m_BigButton;
         GUIStyle m_BigButtonSelected;
@@ -109,7 +110,7 @@ namespace CircusGame.UI
             }
         }
 
-        float CardHeight => m_Page == Page.Settings ? 230f + GraphicsOptions.ControlsHeight + GameSettings.HintControlsHeight : 250f;
+        float CardHeight => m_Page == Page.Settings ? 270f + GraphicsOptions.ControlsHeight + GameSettings.HintControlsHeight : 250f;
 
         void Toggle(Page page)
         {
@@ -144,6 +145,7 @@ namespace CircusGame.UI
                     break;
                 case Page.Settings:
                     GUILayout.Label(MainMenuTexts.Settings, UiTheme.Heading);
+                    DrawNameField();
                     GameSettings.DrawControls();
                     break;
             }
@@ -182,6 +184,23 @@ namespace CircusGame.UI
             }
 
             DrawMessage();
+        }
+
+        // The name picked on first launch (ST-6); saved as soon as it is usable.
+        void DrawNameField()
+        {
+            m_NameText ??= PlayerProfile.Name;
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Your name", GUILayout.Width(90f));
+            var edited = GUILayout.TextField(m_NameText, PlayerNameRules.MaxLength);
+            GUILayout.EndHorizontal();
+            if (edited != m_NameText)
+            {
+                m_NameText = edited;
+                PlayerProfile.TrySetName(edited);
+            }
+
+            GUILayout.Space(6f);
         }
 
         void DrawPortField()

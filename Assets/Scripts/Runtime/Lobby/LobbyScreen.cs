@@ -219,7 +219,7 @@ namespace CircusGame.Lobby
             {
                 if (player != null && player.Slot >= 0)
                 {
-                    m_Names[player.OwnerClientId] = MainMenuTexts.PlayerName(player.Slot);
+                    m_Names[player.OwnerClientId] = player.DisplayName;
                 }
             }
         }
