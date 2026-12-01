@@ -51,7 +51,7 @@ namespace CircusGame.Art
             Palette = palette;
 
             YardDressing.Apply(art, palette);
-            BrailaBackdrop.Build(art, palette);
+            var backdrop = BrailaBackdrop.Build(art, palette);
             BrailaLandmarks.Build(palette);
             PropDressing.Apply(art, palette);
             gameObject.AddComponent<SkyAtmosphere>().Initialize(art, palette);
@@ -59,6 +59,7 @@ namespace CircusGame.Art
             gameObject.AddComponent<DustMotes>().Initialize(art, palette);
             gameObject.AddComponent<ShowEffects>().Initialize(art, palette);
             gameObject.AddComponent<NightLights>().Initialize(art);
+            gameObject.AddComponent<TownWindows>().Initialize(backdrop);
         }
 
         void Update()
