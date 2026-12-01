@@ -107,9 +107,17 @@ namespace CircusGame.Night
                 case FactoryTarget.DropOffBaker:
                 case FactoryTarget.DropOffChurch:
                 case FactoryTarget.DropOffDocks:
-                    return held.Kind == NightItemKind.Pack && DemandLeft(CustomerDefinition.IndexOf(target)) > 0
-                        ? FactoryAction.SellPack
-                        : FactoryAction.None;
+                    if (DemandLeft(CustomerDefinition.IndexOf(target)) <= 0)
+                    {
+                        return FactoryAction.None;
+                    }
+
+                    if (held.Kind == NightItemKind.Cigar)
+                    {
+                        return FactoryAction.SellCigar;
+                    }
+
+                    return held.Kind == NightItemKind.Pack ? FactoryAction.SellPack : FactoryAction.None;
 
                 case FactoryTarget.CherryJar:
                 case FactoryTarget.ChiliJar:
@@ -165,6 +173,31 @@ namespace CircusGame.Night
 
                     return held.IsEmpty && Secret.Count > 0 ? FactoryAction.TakeStashedPack : FactoryAction.None;
 
+                case FactoryTarget.CigarBench:
+                    return PlanCigarBench(target, held);
+
+                default:
+                    return FactoryAction.None;
+            }
+        }
+
+        /// <summary>The cigar bench (#46): lay a home-grown leaf on it, wrap it turn by turn, take the pressed cigar.</summary>
+        FactoryAction PlanCigarBench(FactoryTarget target, NightItem held)
+        {
+            if (!IsStationAvailable(target))
+            {
+                return FactoryAction.None;
+            }
+
+            switch (Cigars.State)
+            {
+                case CigarBenchState.Empty:
+                    return CigarBench.IsWrapLeaf(held) ? FactoryAction.PutLeafOnCigarBench : FactoryAction.None;
+                case CigarBenchState.Wrapping:
+                    // Wrapping needs both hands. The rest between turns is checked in Interact, so the prompt doesn't flicker.
+                    return held.IsEmpty ? FactoryAction.WrapCigar : FactoryAction.None;
+                case CigarBenchState.Ready:
+                    return held.IsEmpty ? FactoryAction.TakeCigar : FactoryAction.None;
                 default:
                     return FactoryAction.None;
             }

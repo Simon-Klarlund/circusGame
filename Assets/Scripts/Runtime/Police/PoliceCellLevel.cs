@@ -19,6 +19,16 @@ namespace CircusGame.Police
         /// <summary>Where a released player is put: outside the yard's south gate, next to the spawn area.</summary>
         public static readonly Vector3 ReleaseSpot = new Vector3(0f, 0.1f, -12f);
 
+        /// <summary>Where a cellmate (#55) stands, on the cell floor. The spots are in <see cref="CellmateTuning"/>.</summary>
+        public static Vector3 CellmateSpot(Cellmate cellmate)
+        {
+            var spot = CellmateRules.SpotOf(cellmate);
+            return Center + new Vector3(spot.X, 0f, spot.Z);
+        }
+
+        /// <summary>A position relative to the cell's centre on the ground plane, for <see cref="CellmateRules"/>.</summary>
+        public static PlanePoint ToCell(Vector3 position) => new PlanePoint(position.x - Center.x, position.z - Center.z);
+
         const float k_HalfWidth = 2.5f;
         const float k_HalfDepth = 2.5f;
         const float k_Height = 3f;

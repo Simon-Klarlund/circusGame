@@ -11,7 +11,8 @@ namespace CircusGame.UI
     /// sliders (decision Q30). The camera turns around so you see yourself. While the grey-box sickness test is on,
     /// the panel also has sliders for the comic AD3 effects. Tabs: ready-made looks and face sliders, hair and skin,
     /// face paint, costume, and hat with accessory (Q29, CU-1 to CU-5). E at the mirror in the prep room
-    /// (<see cref="ShowArena.ChangingMirror"/>) opens the same panel on the face paint tab (FP-4).
+    /// (<see cref="ShowArena.ChangingMirror"/>) opens the same panel on the face paint tab (FP-4). A face tattoo from the
+    /// jail (#55, FG-5) can only be taken off here: ready-made looks, "Tilfældig" and "Nulstil" keep it.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class WardrobeMenu : MonoBehaviour
@@ -45,6 +46,7 @@ namespace CircusGame.UI
         bool m_Open;
         Vector2 m_Scroll;
         CharacterAppearance m_Editing;
+        FaceTattoo m_KnownTattoo;
         SicknessState m_TestSickness;
         GUIStyle m_HintStyle;
         GUIStyle m_HeaderStyle;
@@ -146,6 +148,7 @@ namespace CircusGame.UI
             UiMenus.WardrobeOpen = true;
             UiTheme.PlayOpen();
             m_Editing = network.LocalAppearance;
+            m_KnownTattoo = m_Editing.Extras.FaceTattoo;
             m_TestSickness = network.GetSickness(player.OwnerClientId);
             m_Camera = Camera.main;
             if (player.TryGetComponent(out m_Avatar))
@@ -226,8 +229,17 @@ namespace CircusGame.UI
 
             m_Scroll = GUILayout.BeginScrollView(m_Scroll);
 
+            // A tattoo the host gave while the wardrobe is open (#55) joins the look being edited instead of being lost on close.
+            var granted = network.LocalAppearance.Extras.FaceTattoo;
+            if (granted != m_KnownTattoo)
+            {
+                m_KnownTattoo = granted;
+                m_Editing = m_Editing.With(m_Editing.Extras.WithFaceTattoo(granted));
+            }
+
             var edited = m_Editing;
             var extras = edited.Extras;
+            var removeTattoo = false;
             switch (m_Tab)
             {
                 case 0:
@@ -242,6 +254,13 @@ namespace CircusGame.UI
                     GUILayout.Label("Farve");
                     extras = extras.WithPaintColor(GUILayout.SelectionGrid(extras.PaintColor, AppearanceExtras.ColorNames, 4));
                     edited = edited.With(extras);
+                    if (extras.FaceTattoo != FaceTattoo.None)
+                    {
+                        GUILayout.Space(6f);
+                        GUILayout.Label(FaceTattooTexts.WardrobeLine(extras.FaceTattoo));
+                        removeTattoo = GUILayout.Button(FaceTattooTexts.RemoveButton);
+                    }
+
                     break;
                 case 3:
                     GUILayout.Label("Kostume");
@@ -275,9 +294,14 @@ namespace CircusGame.UI
 
             GUILayout.EndHorizontal();
 
+            // The wardrobe never puts a tattoo on (FG-5): every edit keeps the current one unless the button took it off.
+            var tattoo = removeTattoo ? FaceTattoo.None : m_Editing.Extras.FaceTattoo;
+            edited = edited.With(edited.Extras.WithFaceTattoo(tattoo));
+
             if (edited != m_Editing)
             {
                 m_Editing = edited;
+                m_KnownTattoo = tattoo;
                 network.SetLocalAppearance(edited, false);
             }
 

@@ -121,6 +121,8 @@ namespace CircusGame.Night
                     return new Vector3(0.02f, 0.02f, 0.18f);
                 case NightItemKind.Pack:
                     return new Vector3(0.12f, 0.16f, 0.05f);
+                case NightItemKind.Cigar:
+                    return new Vector3(0.035f, 0.035f, 0.2f);
                 case NightItemKind.RollingPaper:
                     return new Vector3(0.12f, 0.03f, 0.08f);
                 default:
@@ -139,6 +141,8 @@ namespace CircusGame.Night
                     return new Color(0.78f, 0.70f, 0.40f);
                 case NightItemKind.FreshLeaves:
                     return new Color(0.30f, 0.62f, 0.22f);
+                case NightItemKind.Cigar:
+                    return new Color(0.36f, 0.22f, 0.11f);
                 case NightItemKind.RollingPaper:
                 case NightItemKind.Cigarette when item.Additive == Additive.None:
                     return new Color(0.95f, 0.94f, 0.90f);

@@ -119,6 +119,10 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   First-person hands (#69, HD-1): `FirstPersonHands` (added by the same installer) builds two grey-box hands with sleeves under the
   local player's camera, coloured from `CharacterLook.Resolve(LocalAppearance, sickness)` (skin, sickness tint, costume colour), with a
   walk sway. Local only, no colliders or shadows; hidden when the camera leaves the player's head or when `Hidden` is set.
+  Yellow fingers (#44, GF-1–GF-6): `SicknessModel` also keeps a slow, almost permanent nicotine stain per smoker (`NicotineStainTuning`,
+  reached as `SicknessTuning.Stain`; every cigarette adds, only a tiny fade and a night's 3 % remove it; about 60 cigarettes = full). The host
+  sends it in bits 44–47 of the same `SicknessState` (`StainLevel`/`Stain`, not an effect, so `IsHealthy` ignores it), so it needs no new
+  message. `CharacterLook.HandSkin` tints the hands (`FirstPersonHands` and `CharacterRig`'s hand spheres, which have their own material).
 - `SharedWalletNetwork` (added by `GameBootstrap`, namespace `CircusGame.Economy`) holds the
   crew's shared wallet (#82): dirty and clean lei. Only the server has a `SharedWallet`; it sends
   the balance to clients as a named message, and clients have no way to change it. Game systems on
@@ -208,6 +212,15 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   a jailed local player is teleported into the grey-box cell (`PoliceCellLevel`) and pinned with
   `FirstPersonPlayer.MovementLocked`. Other systems read `PoliceJail.IsJailed(clientId)`; `ShowDirector` uses it to
   keep jailed players out of the show. Debug keys (dev builds): F11 bear by day, F12 jail the host.
+  Cellmates and face tattoos (#55, Q32, FG-1–FG-6): two grey-box NPCs stand in the cell (`CellmateFigures`, built from
+  `CharacterAvatar` with fixed looks). The engine-free rules are `CellmateRules` (one gift per cellmate per jail stay, facing and
+  reach, the artist's design pick), `CellmateTuning` and the English `CellmateTexts` in `Logic/Police/` (dotnet-tested in
+  `CellmateTests`). `CellmateNetwork` (added with `CellmateHud` by `PoliceInstaller`) works like the easter-egg houses: a jailed
+  player faces a cellmate and presses E, the host checks the roster and where they stand, then the old-timer grants a legendary
+  ability (`AbilityNetwork.GrantAbility(clientId, AbilitySource.Jail)`) and the tattoo artist a `FaceTattoo` through
+  `CharacterAppearanceNetwork.ServerGrantFaceTattoo`. The tattoo is the top byte of `AppearanceExtras` (save format 3 unchanged)
+  and travels in the existing look message; the host's `FaceTattooLedger` drops any tattoo a player wasn't given, and the
+  wardrobe can only remove it. `CharacterRig` draws it in ink on the face. Pranks (#73) are not wired; the hook is in `ServerTalk`.
 - Pickpocketing the audience (#51, LT-1–LT-4, `CircusGame.Pickpocket`): the engine-free rules are in `Assets/Scripts/Logic/Pickpocket/`
   (`PickpocketRules` reach, "is the audience member looking" and notice chance, `PickpocketLedger` tries per player and robbed
   seats per day, numbers in `PickpocketTuning`, Danish lines in `PickpocketTexts`; dotnet-tested). `PickpocketNetwork` (added with
@@ -282,6 +295,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   the secret room is `SecretStash` (4 packs, `FactoryTarget.SecretRoom`) plus a smaller fine (`PoliceRules.FinePercentFor`). All numbers in
   `ExpansionTuning`; tests in `ExpansionTests`. The state is appended at the very end of the back room state message (mask, 4 extra hooks, stash count
   and 4 item slots, fixed size). `ExpansionView` hides the machine and hatch until bought and widens the rack.
+- Cigars (#46, CG-1–CG-7, `CircusGame.Night`): a fourth one-time expansion, `Expansion.CigarBench` (`ShopCatalog.CigarBenchId`, clean money,
+  `ShopItemKind.Expansion`). `CigarBench` (Logic, on `BackRoomFactory.Cigars`) takes one home-grown dried leaf (`CigarBench.IsWrapLeaf`: dried
+  tobacco that `GoesToShelf` rejects), is wrapped in turns with a rest between them (`FactoryAction.WrapCigar`), presses while the factory is open
+  and gives a `NightItemKind.Cigar`. Drop-offs buy it with `FactoryAction.SellCigar` (`SalePricing.CigarPrice`, one of the customer's nightly sales);
+  it is illegal to carry and fits nowhere but hands and the workbench. All numbers in `CigarTuning`; tests in `CigarTests`. The bench state is 4 bytes
+  appended after the expansions in the back room state message. `ExpansionView` hides the bench until bought; `CigarBenchView` draws the leaf and cigar.
+  No crew post and no stage effect yet (CG-7).
 - Crew wages in cigarettes (#36, WG-1–WG-7, `CircusGame.Night`): every morning each hired crew member expects a wage (`CrewWages`, `WagePayment`,
   `WageMood`, all numbers in `WageTuning`; Logic, dotnet-tested in `CrewWagesTests`). The wage is taken from finished packs on the back room
   workbench (lowest quality first, good cigarettes count double). Unpaid crew get grumpy (slower, sloppier, more tired) and strike after 3 unpaid

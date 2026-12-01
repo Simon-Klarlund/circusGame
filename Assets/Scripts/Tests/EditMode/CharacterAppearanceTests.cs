@@ -131,6 +131,17 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void FaceTattooSurvivesSavingInFormatThree()
+        {
+            var appearance = CharacterAppearance.Default.With(AppearanceExtras.None.WithHat(Hat.Beanie).WithFaceTattoo(FaceTattoo.Anchor));
+
+            StringAssert.StartsWith("3:", appearance.Serialize());
+            Assert.IsTrue(CharacterAppearance.TryDeserialize(appearance.Serialize(), out var copy));
+            Assert.AreEqual(FaceTattoo.Anchor, copy.Extras.FaceTattoo);
+            Assert.AreEqual(appearance, copy);
+        }
+
+        [Test]
         public void VersionTwoSavesStillLoadWithoutHats()
         {
             var extras = AppearanceExtras.None.WithPaint(FacePaint.TigerStripes).WithCostume(Costume.RingmasterCoat);

@@ -347,6 +347,8 @@ namespace CircusGame.Night
                 + sizeof(byte) * (GrowTuning.PlantBoxCount * 3 + GrowTuning.DryingHooks * 3)
                 // Expansions (#38), appended at the end: mask, extra hooks (3 bytes each), stash count and its packs.
                 + sizeof(byte) * (2 + (ExpansionTuning.BiggerRackHooks - GrowTuning.DryingHooks) * 3) + ExpansionTuning.SecretRoomPacks * k_ItemSize
+                // Cigar bench (#46), appended after the expansions: state, leaf quality, wrap turns, press percent.
+                + sizeof(byte) * 4
                 + factory.Workbench.Count * k_ItemSize
                 + factory.Hands.Count * (sizeof(ulong) + k_ItemSize);
 
@@ -441,6 +443,13 @@ namespace CircusGame.Night
                 {
                     WriteItem(ref writer, i < factory.Secret.Count ? factory.Secret.Packs[i] : NightItem.Empty);
                 }
+
+                // Cigar bench (#46): fixed size, after the expansions.
+                var cigars = factory.Cigars;
+                writer.WriteValueSafe((byte)cigars.State);
+                writer.WriteValueSafe((byte)cigars.LeafQuality);
+                writer.WriteValueSafe((byte)cigars.Turns);
+                writer.WriteValueSafe((byte)cigars.PressPercent);
 
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer,
                     NetworkDelivery.ReliableFragmentedSequenced);
@@ -556,8 +565,14 @@ namespace CircusGame.Night
                 }
             }
 
+            reader.ReadValueSafe(out byte cigarState);
+            reader.ReadValueSafe(out byte cigarLeafQuality);
+            reader.ReadValueSafe(out byte cigarTurns);
+            reader.ReadValueSafe(out byte cigarPercent);
+
             m_Factory ??= new BackRoomFactory(0, 0);
             m_Factory.LoadExpansions(expansionMask, secretPacks);
+            m_Factory.LoadCigarBench((CigarBenchState)cigarState, cigarLeafQuality, cigarTurns, cigarPercent);
             for (var i = 0; i < GrowTuning.PlantBoxCount; i++)
             {
                 m_Factory.PlantBoxes[i].Load((PlantState)plantStates[i * 3], (WaterCare)plantStates[i * 3 + 1],

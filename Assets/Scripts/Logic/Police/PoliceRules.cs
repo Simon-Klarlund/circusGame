@@ -19,6 +19,7 @@ namespace CircusGame.Police
                 case NightItemKind.Blend:
                 case NightItemKind.Cigarette:
                 case NightItemKind.Pack:
+                case NightItemKind.Cigar:
                     return true;
                 default:
                     return false;

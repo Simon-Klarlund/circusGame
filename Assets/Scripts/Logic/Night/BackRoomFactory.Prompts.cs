@@ -46,6 +46,8 @@ namespace CircusGame.Night
                     return "Rullemaskinen";
                 case FactoryTarget.SecretRoom:
                     return "Det hemmelige rum";
+                case FactoryTarget.CigarBench:
+                    return "Cigar bench";
                 case FactoryTarget.CrewStefan:
                 case FactoryTarget.CrewMouse:
                 case FactoryTarget.CrewBlindMan:
@@ -82,6 +84,15 @@ namespace CircusGame.Night
                     return $"Skjul pakken i det hemmelige rum ({Secret.Count}/{ExpansionTuning.SecretRoomPacks})";
                 case FactoryAction.TakeStashedPack:
                     return $"Tag den sidste skjulte pakke ({Secret.Count} skjult)";
+                case FactoryAction.PutLeafOnCigarBench:
+                    return $"Lay the leaf on the bench (cigar quality {CigarBench.Quality(GetHeld(player).Quality)})";
+                case FactoryAction.WrapCigar:
+                    return $"Wrap the leaf (turn {Cigars.Turns + 1} of {CigarTuning.WrapTurns})";
+                case FactoryAction.TakeCigar:
+                    return $"Take the cigar (quality {Cigars.CigarQuality})";
+                case FactoryAction.SellCigar:
+                    var smoker = CustomerDefinition.All[CustomerDefinition.IndexOf(target)];
+                    return $"Sell the cigar for {SalePricing.CigarPrice(smoker, GetHeld(player))} lei";
                 case FactoryAction.TakeDried:
                     var finished = Rack.FinishedHook();
                     return Rack.StateOf(finished) == HookState.Crisp
@@ -163,6 +174,8 @@ namespace CircusGame.Night
                     return "Sæt cigaretten i pakkeholderen. 10 af samme blanding giver en pakke.";
                 case NightItemKind.Pack:
                     return "Sælg pakken til en kunde ved et drop-off point (bageriet, kirken, broen).";
+                case NightItemKind.Cigar:
+                    return "Sell the cigar at a drop-off point. Keep it away from the police bear: it only fits in your hands.";
                 case NightItemKind.None:
                     return string.Empty;
                 default:
@@ -228,6 +241,8 @@ namespace CircusGame.Night
                     return held.IsEmpty
                         ? "Tomt. Politibjørnen finder aldrig det, du gemmer her: kun pakker"
                         : "Her kan man kun gemme pakker";
+                case FactoryTarget.CigarBench:
+                    return ExplainCigarBench(held);
                 case FactoryTarget.Workbench:
                     return held.IsEmpty ? "Bordet er tomt" : "Bordet er fyldt";
                 case FactoryTarget.Hands:
@@ -264,7 +279,7 @@ namespace CircusGame.Night
                         return "\"Jeg har nok for i nat.\"";
                     }
 
-                    return $"Vil have: {buyer.Wish}. Kom med en pakke i hænderne.";
+                    return $"Wants: {buyer.Wish}. Bring a pack or a cigar in your hands.";
                 case FactoryTarget.CrewStefan:
                 case FactoryTarget.CrewMouse:
                 case FactoryTarget.CrewBlindMan:
@@ -292,6 +307,29 @@ namespace CircusGame.Night
                     return m_Bowl.Scoops >= BlendCalculator.MaxScoops
                         ? "Skålen er fuld"
                         : $"Der er allerede {NightItem.AdditiveName(m_Bowl.Additive)} i: én tilsætning pr. blanding";
+                default:
+                    return string.Empty;
+            }
+        }
+
+        /// <summary>Why nothing happens at the cigar bench (#46), in English (CH-1).</summary>
+        string ExplainCigarBench(NightItem held)
+        {
+            switch (Cigars.State)
+            {
+                case CigarBenchState.Empty:
+                    if (held.Kind == NightItemKind.DriedTobacco)
+                    {
+                        return "Shelf tobacco is cut for blending: a cigar needs a whole home-grown leaf from the drying rack";
+                    }
+
+                    return "Lay a home-grown dried leaf here (grow it, dry it on the rack)";
+                case CigarBenchState.Wrapping:
+                    return "You need both hands free to wrap the leaf";
+                case CigarBenchState.Pressing:
+                    return $"The cigar is in the press ({Cigars.PressPercent} %)";
+                case CigarBenchState.Ready:
+                    return "You need a free hand to take the cigar";
                 default:
                     return string.Empty;
             }

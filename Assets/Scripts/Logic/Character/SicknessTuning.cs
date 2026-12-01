@@ -24,6 +24,9 @@ namespace CircusGame.Character
         /// <summary>Load from a bad batch, on top of its acute flare.</summary>
         public float LoadPerBadBatch = 25f;
 
+        /// <summary>The nicotine stain on the fingers (GF-1..), kept apart from the sickness load.</summary>
+        public NicotineStainTuning Stain = new NicotineStainTuning();
+
         public int PoorQualityBelow = 30;
         public int TopQualityFrom = 80;
 

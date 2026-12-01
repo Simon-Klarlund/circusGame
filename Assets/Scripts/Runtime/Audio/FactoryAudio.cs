@@ -21,6 +21,7 @@ namespace CircusGame.Audio
         int m_Rolled;
         bool m_RollingHasBlend;
         bool m_PackFull;
+        int m_CigarTurns;
 
         void OnDestroy()
         {
@@ -67,6 +68,7 @@ namespace CircusGame.Audio
             var rolled = factory.CigarettesRolled;
             var rollingHasBlend = !factory.RollingBlend.IsEmpty;
             var packFull = factory.PackHolder.IsFull;
+            var cigarTurns = factory.Cigars.Turns;
 
             // A new session or the first state to arrive is a starting point, not something that just happened.
             if (m_Seeded && factory == m_Factory)
@@ -90,6 +92,12 @@ namespace CircusGame.Audio
                 {
                     PlayAt(FactoryTarget.PackHolder, FactorySounds.PackSnap);
                 }
+
+                // Each wrap turn at the cigar bench (#46) rustles like rolling paper.
+                if (cigarTurns > m_CigarTurns)
+                {
+                    PlayAt(FactoryTarget.CigarBench, FactorySounds.PaperRustle);
+                }
             }
 
             m_Factory = factory;
@@ -100,6 +108,7 @@ namespace CircusGame.Audio
             m_Rolled = rolled;
             m_RollingHasBlend = rollingHasBlend;
             m_PackFull = packFull;
+            m_CigarTurns = cigarTurns;
         }
 
         static void PlayAt(FactoryTarget target, AudioClip clip)

@@ -145,7 +145,8 @@ namespace CircusGame.Character
 
         /// <summary>
         /// Text form for saving the look between sessions (PlayerPrefs). Starts with a version number: 3 widened the extras to
-        /// 64 bits for hats and accessories, 2 added the extras, 1 had none. All three are still read.
+        /// 64 bits for hats and accessories, 2 added the extras, 1 had none. All three are still read. The face tattoo (#55)
+        /// sits in the top byte of the extras, which format 3 already stored (always zero before), so it needed no new format.
         /// </summary>
         public string Serialize() => $"3:{m_Sliders:X16}:{m_Choices:X8}:{m_Extras.Packed:X16}";
 

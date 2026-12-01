@@ -37,6 +37,12 @@ namespace CircusGame.Character
 
         public Color Skin { get; private set; }
         public Color Nose { get; private set; }
+
+        /// <summary>0..1, how stained with nicotine the fingers are (GF-1..).</summary>
+        public float NicotineStain { get; private set; }
+
+        /// <summary>Colour of the hands: <see cref="Skin"/> moving toward a yellow-brown with the nicotine stain.</summary>
+        public Color HandSkin { get; private set; }
         public Color HairColor { get; private set; }
         public HairStyle Hair { get; private set; }
         public FacialHair Beard { get; private set; }
@@ -59,6 +65,9 @@ namespace CircusGame.Character
 
         /// <summary>Accessory on the face or at the neck (CU-2).</summary>
         public Accessory Accessory { get; private set; }
+
+        /// <summary>Prison tattoo on the face (#55), always in dark ink.</summary>
+        public FaceTattoo Tattoo { get; private set; }
 
         /// <summary>How far the face is twisted sideways, in degrees (crooked face).</summary>
         public float FaceTilt { get; private set; }
@@ -121,6 +130,8 @@ namespace CircusGame.Character
             look.GreenFaceStrength = sickness.Get(SicknessEffect.GreenFace);
             look.Skin = Color.Lerp(skin, CharacterPalette.SickGreen, look.GreenFaceStrength * 0.8f);
             look.Nose = Color.Lerp(look.Skin, CharacterPalette.NoseRed, redNose);
+            look.NicotineStain = sickness.Stain;
+            look.HandSkin = Color.Lerp(look.Skin, CharacterPalette.NicotineStain, look.NicotineStain * NicotineStainTuning.MaxTint);
             look.HairColor = CharacterPalette.HairColor(appearance.GetChoice(AppearanceChoice.HairColor));
             look.Hair = appearance.Hair;
             look.Beard = appearance.Beard;
@@ -134,6 +145,7 @@ namespace CircusGame.Character
             look.Hat = extras.Hat;
             look.HatColor = CharacterPalette.Accent(extras.HatColor);
             look.Accessory = extras.Accessory;
+            look.Tattoo = extras.FaceTattoo;
             if (look.Paint == FacePaint.ClownWhite)
             {
                 look.Nose = Color.Lerp(look.PaintColor, CharacterPalette.NoseRed, redNose);

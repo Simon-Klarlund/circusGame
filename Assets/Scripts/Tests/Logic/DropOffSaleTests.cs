@@ -79,7 +79,7 @@ namespace CircusGame.Tests
 
             factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
             Assert.AreEqual(FactoryAction.None, factory.Plan(k_Host, FactoryTarget.DropOffDocks));
-            StringAssert.StartsWith("Vil have: chili", factory.Prompt(k_Host, FactoryTarget.DropOffDocks));
+            StringAssert.StartsWith("Wants: chili", factory.Prompt(k_Host, FactoryTarget.DropOffDocks));
         }
 
         [Test]

@@ -3,11 +3,14 @@ using System;
 namespace CircusGame.Character
 {
     /// <summary>
-    /// The dress-up part of a look: face paint, costume and hat (each with a colour) and one accessory. Packed into
-    /// one <see cref="ulong"/>, one byte each: paint, paint colour, costume, costume colour, hat, hat colour,
-    /// accessory and one spare byte. It travels beside the older slider and choice bits of <c>CharacterAppearance</c>.
+    /// The dress-up part of a look: face paint, costume and hat (each with a colour), one accessory and a face tattoo.
+    /// Packed into one <see cref="ulong"/>, one byte each: paint, paint colour, costume, costume colour, hat, hat colour,
+    /// accessory and face tattoo. It travels beside the older slider and choice bits of <c>CharacterAppearance</c>.
     /// The low four bytes are the original changing-room format (Q29), so a zero value or an old 32-bit value still
-    /// means the same look. Engine-free so the packing can be tested with plain dotnet.
+    /// means the same look. The face tattoo (#55, FG-4) took the last spare byte; save format 3 already stored all
+    /// 64 bits and that byte was always zero, so old saves read as "no tattoo" and the format number did not change.
+    /// The ulong is now full: a new field needs a wider value and a new save format. Engine-free so the packing can be
+    /// tested with plain dotnet.
     /// </summary>
     public readonly struct AppearanceExtras : IEquatable<AppearanceExtras>
     {
@@ -15,6 +18,7 @@ namespace CircusGame.Character
         public const int CostumeCount = 7;
         public const int HatCount = 8;
         public const int AccessoryCount = 7;
+        public const int FaceTattooCount = 6;
 
         /// <summary>How many accent colours paint, costume and hat can have (colours live in the runtime palette).</summary>
         public const int ColorCount = 8;
@@ -26,6 +30,7 @@ namespace CircusGame.Character
         const int k_HatByte = 4;
         const int k_HatColorByte = 5;
         const int k_AccessoryByte = 6;
+        const int k_FaceTattooByte = 7;
 
         /// <summary>Danish names for the wardrobe, in enum order.</summary>
         public static readonly string[] FacePaintNames =
@@ -82,6 +87,12 @@ namespace CircusGame.Character
         public Accessory Accessory => (Accessory)Byte(k_AccessoryByte);
 
         /// <summary>
+        /// The prison tattoo on the face (#55). Only the host hands one out (the jail's tattoo artist); the wardrobe can
+        /// take it off but never put one on, see <see cref="FaceTattooLedger"/>.
+        /// </summary>
+        public FaceTattoo FaceTattoo => (FaceTattoo)Byte(k_FaceTattooByte);
+
+        /// <summary>
         /// True when the player wears face paint, a costume or a circus hat. Show systems can ask this for a flavour
         /// bonus. Everyday hats (cap, beanie) and accessories don't count.
         /// </summary>
@@ -101,6 +112,7 @@ namespace CircusGame.Character
             clean = Set(clean, k_HatByte, Raw(packed, k_HatByte), HatCount);
             clean = Set(clean, k_HatColorByte, Raw(packed, k_HatColorByte), ColorCount);
             clean = Set(clean, k_AccessoryByte, Raw(packed, k_AccessoryByte), AccessoryCount);
+            clean = Set(clean, k_FaceTattooByte, Raw(packed, k_FaceTattooByte), FaceTattooCount);
             return new AppearanceExtras(clean);
         }
 
@@ -118,9 +130,11 @@ namespace CircusGame.Character
 
         public AppearanceExtras WithAccessory(Accessory accessory) => With(k_AccessoryByte, (int)accessory, AccessoryCount);
 
+        public AppearanceExtras WithFaceTattoo(FaceTattoo tattoo) => With(k_FaceTattooByte, (int)tattoo, FaceTattooCount);
+
         /// <summary>
         /// A random dress-up look, for the "Tilfældig" button. Half the time no hat and no accessory, so random
-        /// characters don't all look like walking costume shops.
+        /// characters don't all look like walking costume shops. Never a face tattoo: those only come from the jail.
         /// </summary>
         public static AppearanceExtras Random(System.Random random)
         {

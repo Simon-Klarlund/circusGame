@@ -59,5 +59,8 @@ namespace CircusGame.Night
 
         /// <summary>The secret room's hidden shelf for packs (#38). Only there once bought.</summary>
         SecretRoom = 24,
+
+        /// <summary>The cigar bench (#46): wrap a home-grown dried leaf into a cigar. Only there once bought.</summary>
+        CigarBench = 25,
     }
 }

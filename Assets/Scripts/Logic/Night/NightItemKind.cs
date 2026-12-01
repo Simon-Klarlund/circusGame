@@ -15,5 +15,8 @@ namespace CircusGame.Night
 
         /// <summary>Harvested green leaves; <see cref="NightItem.Count"/> is the bundles. Hung on the drying rack (#37).</summary>
         FreshLeaves = 7,
+
+        /// <summary>A hand-wrapped cigar from the cigar bench (#46). Sold one at a time at the drop-offs.</summary>
+        Cigar = 8,
     }
 }

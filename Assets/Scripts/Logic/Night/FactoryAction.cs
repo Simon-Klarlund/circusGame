@@ -57,5 +57,17 @@ namespace CircusGame.Night
         /// <summary>Hide the pack you carry in the secret room, or take the last hidden one out (#38).</summary>
         StashPack,
         TakeStashedPack,
+
+        /// <summary>Lay a home-grown dried leaf on the cigar bench (#46).</summary>
+        PutLeafOnCigarBench,
+
+        /// <summary>One wrap turn on the leaf on the cigar bench; the last turn puts the cigar in the press.</summary>
+        WrapCigar,
+
+        /// <summary>Take the finished cigar out of the press.</summary>
+        TakeCigar,
+
+        /// <summary>Hand the cigar you carry to a drop-off customer for dirty money.</summary>
+        SellCigar,
     }
 }
