@@ -353,7 +353,8 @@ namespace CircusGame.Night
             var writer = new FastBufferWriter(size, Allocator.Temp);
             using (writer)
             {
-                writer.WriteValueSafe(factory.ForcedOpen ? (byte)1 : (byte)0);
+                // Bit 0: the developer switch. Bit 1: whether it is night on the host (QA #8), so clients never guess.
+                writer.WriteValueSafe((byte)((factory.ForcedOpen ? 1 : 0) | (factory.IsNight ? 2 : 0)));
                 writer.WriteValueSafe(factory.TobaccoStock);
                 writer.WriteValueSafe(factory.PaperStock);
 
@@ -454,7 +455,9 @@ namespace CircusGame.Night
                 return;
             }
 
-            reader.ReadValueSafe(out byte forcedOpen);
+            reader.ReadValueSafe(out byte openFlags);
+            var forcedOpen = (openFlags & 1) != 0;
+            var isNight = (openFlags & 2) != 0;
             reader.ReadValueSafe(out int tobacco);
             reader.ReadValueSafe(out int papers);
 
@@ -576,8 +579,8 @@ namespace CircusGame.Night
             m_Factory.LoadCrew(posts, following, (Additive)recipeAdditive, recipeScoops, fatigue, asleep, rosterMask);
             m_Factory.LoadWages(missedDays, paidMask);
             m_Factory.LoadRolling(rollingBlend, packCount, (Additive)packAdditive, packQualitySum, rolled, fellApart);
-            m_Factory.LoadState(forcedOpen != 0, tobacco, papers, workbench, hands, bowlTobacco, (Additive)bowlAdditive,
-                bowlScoops);
+            m_Factory.LoadState(forcedOpen, tobacco, papers, workbench, hands, bowlTobacco, (Additive)bowlAdditive,
+                bowlScoops, isNight);
             FactoryChanged?.Invoke();
         }
 
