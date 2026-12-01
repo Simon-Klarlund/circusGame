@@ -511,6 +511,14 @@ namespace CircusGame.Stage
             }
 
             var part = ReadPart(ref reader);
+
+            // part.Box looks the kind up in the catalog, so a crafted byte outside it must be refused before the reach check.
+            if (!StagePartCatalog.IsKnown(part.Kind))
+            {
+                SendRejected(senderClientId, PlacementError.UnknownPart);
+                return;
+            }
+
             if (!IsWithinReach(senderClientId, part.Box))
             {
                 return;
