@@ -181,6 +181,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `AbilityNetwork.Current.GrantAbility(clientId, AbilitySource)` (the source picks the rarity, Q40); the drop-off sale in
   `BackRoomNetwork.OnServerSold` already calls it for rare abilities. Other systems read running effects through the static
   `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F5/F6/F7 grant abilities on the host in debug builds.
+- Phone map and marketing (#85, TM-1–TM-6): `PhoneMenu` has four pages (shop, `PhoneProgressPage`, `PhoneMarketingPage`, `PhoneMapPage`). The map
+  is local IMGUI over the grey-box positions (`MapProjector` and `MapVisibility` in `Logic/World/`, numbers in `MapTuning`; the bear is only drawn
+  within 20 m of a player). Marketing promotions (`Promotion`, `PromotionCatalog`, `MarketingCampaign`, numbers in `MarketingTuning`, `Logic/Coupling/`,
+  dotnet-tested in `MarketingTests`) are bought with clean money through `MarketingNetwork` (added by `MarketingInstaller`; named messages, server decides).
+  `RunDirector.OnShowFinished` asks it for the fill bonus (`TicketSales.Audience(..., fillBonus, ...)`, `RunState.TryRecordShow(..., fillBonus)`) and uses the promotion up.
 - Truck, smoking and night factory sounds (#101, LY-1–LY-8, `Assets/Scripts/Runtime/Audio/`, namespace
   `CircusGame.Audio`): all made in code (`SoundSynth` helpers, clips in `TruckSounds`, `SmokingSounds`,
   `FactorySounds`; no audio files). `SoundEffectsInstaller` adds them after the scene loads. `TruckAudio` goes on the truck

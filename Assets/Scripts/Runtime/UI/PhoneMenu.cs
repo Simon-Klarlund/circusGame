@@ -5,26 +5,36 @@ using UnityEngine.InputSystem;
 namespace CircusGame.UI
 {
     /// <summary>
-    /// Every player's phone (issue #81/#83), opened and closed with Tab (Select on a gamepad). For now it only holds
-    /// the shop: the shared wallet at the top and the items below, paid with clean money only. Drawn with IMGUI as a
+    /// Every player's phone (issue #81/#83), opened and closed with Tab (Select on a gamepad). Pages: the shop (default), debt and leaving, marketing and the map (#85). The shop page has
+    /// the shared wallet at the top and the items below, paid with clean money only. Drawn with IMGUI as a
     /// placeholder until the real phone UI is designed. Buying only sends a request; the host decides.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class PhoneMenu : MonoBehaviour
     {
-        const float k_Width = 420f;
+        const float k_Width = 460f;
         const float k_Height = 560f;
 
         InputAction m_Toggle;
         bool m_Open;
         bool m_UnlockedCursor;
         readonly PhoneProgressPage m_ProgressPage = new PhoneProgressPage();
-        bool m_ProgressTab;
+        readonly PhoneMarketingPage m_MarketingPage = new PhoneMarketingPage();
+        readonly PhoneMapPage m_MapPage = new PhoneMapPage();
+        PhoneTab m_Tab;
         Vector2 m_Scroll;
         string m_Message;
         GUIStyle m_TitleStyle;
         GUIStyle m_WrapStyle;
         GUIStyle m_SmallStyle;
+
+        enum PhoneTab
+        {
+            Shop,
+            Progress,
+            Marketing,
+            Map,
+        }
 
         public bool IsOpen => m_Open;
 
@@ -87,6 +97,7 @@ namespace CircusGame.UI
                 UiTheme.PlayOpen();
                 m_Message = null;
                 m_ProgressPage.Open();
+                m_MarketingPage.Open();
                 if (shop != null)
                 {
                     shop.PurchaseAnswered += OnPurchaseAnswered;
@@ -104,6 +115,7 @@ namespace CircusGame.UI
             {
                 UiTheme.PlayClose();
                 m_ProgressPage.Close();
+                m_MarketingPage.Close();
                 if (shop != null)
                 {
                     shop.PurchaseAnswered -= OnPurchaseAnswered;
@@ -152,19 +164,13 @@ namespace CircusGame.UI
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 10f, area.width - 24f, area.height - 20f));
 
-            GUILayout.Label(m_ProgressTab ? "Telefon · Gæld og afrejse" : "Telefon · Butik", UiTheme.Title);
+            GUILayout.Label("Telefon · " + TabTitle(m_Tab), UiTheme.Title);
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(m_ProgressTab ? "Butik" : "[ Butik ]"))
-            {
-                m_ProgressTab = false;
-            }
-
-            if (GUILayout.Button(m_ProgressTab ? "[ Gæld og afrejse ]" : "Gæld og afrejse"))
-            {
-                m_ProgressTab = true;
-            }
-
+            DrawTabButton(PhoneTab.Shop);
+            DrawTabButton(PhoneTab.Progress);
+            DrawTabButton(PhoneTab.Marketing);
+            DrawTabButton(PhoneTab.Map);
             GUILayout.EndHorizontal();
 
             var wallet = SharedWalletNetwork.Current;
@@ -173,10 +179,22 @@ namespace CircusGame.UI
                 GUILayout.Label($"Rene penge: {wallet.Balance.Clean} lei · Sorte penge: {wallet.Balance.Dirty} lei", m_WrapStyle);
             }
 
-            if (m_ProgressTab)
+            if (m_Tab != PhoneTab.Shop)
             {
                 m_Scroll = GUILayout.BeginScrollView(m_Scroll);
-                m_ProgressPage.Draw();
+                switch (m_Tab)
+                {
+                    case PhoneTab.Progress:
+                        m_ProgressPage.Draw();
+                        break;
+                    case PhoneTab.Marketing:
+                        m_MarketingPage.Draw();
+                        break;
+                    default:
+                        m_MapPage.Draw();
+                        break;
+                }
+
                 GUILayout.EndScrollView();
             }
             else
@@ -202,6 +220,26 @@ namespace CircusGame.UI
             }
 
             GUILayout.EndArea();
+        }
+
+        static string TabTitle(PhoneTab tab)
+        {
+            switch (tab)
+            {
+                case PhoneTab.Progress: return "Gæld og afrejse";
+                case PhoneTab.Marketing: return "Marketing";
+                case PhoneTab.Map: return "Kort";
+                default: return "Butik";
+            }
+        }
+
+        void DrawTabButton(PhoneTab tab)
+        {
+            var title = TabTitle(tab);
+            if (GUILayout.Button(m_Tab == tab ? $"[ {title} ]" : title))
+            {
+                m_Tab = tab;
+            }
         }
 
         void DrawKind(PhoneShopNetwork shop, ShopItemKind kind, string heading)
