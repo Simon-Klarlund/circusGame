@@ -22,7 +22,6 @@ namespace CircusGame.UI
         FactoryTarget m_TextTarget;
         NightItem m_TextHeld;
         bool m_TextForced;
-        bool m_TextNight;
         float m_TextBuiltAt = float.NegativeInfinity;
 
         void OnGUI()

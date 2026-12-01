@@ -257,9 +257,9 @@ namespace CircusGame.Night
 
             var barY = area.y + 74f;
             DrawBar(new Rect(area.x + 12f, barY, area.width - 24f, 18f), m_Session.Amount,
-                RollQuality.IdealAmountMin, RollQuality.IdealAmountMax, "Tobak");
+                RollQuality.IdealAmountMin, RollQuality.IdealAmountMax, k_TobaccoLabel);
             DrawBar(new Rect(area.x + 12f, barY + 26f, area.width - 24f, 18f), m_Session.RollProgress, -1f, -1f,
-                "Rullet");
+                k_RolledLabel);
             GUI.Label(new Rect(area.x + 12f, barY + 48f, area.width - 24f, 22f), "Esc: giv op", m_Style);
         }
 
@@ -298,7 +298,7 @@ namespace CircusGame.Night
             GUI.color = CircusGame.UI.UiTheme.Tobacco;
             GUI.DrawTexture(fill, Texture2D.whiteTexture);
             GUI.color = previous;
-            GUI.Label(rect, label == "Tobak" ? k_TobaccoLabel : k_RolledLabel);
+            GUI.Label(rect, label);
         }
 
         static void SetCursorLocked(bool locked)
