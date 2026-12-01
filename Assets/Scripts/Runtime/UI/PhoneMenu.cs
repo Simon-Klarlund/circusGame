@@ -65,7 +65,7 @@ namespace CircusGame.UI
         void Update()
         {
             var shop = PhoneShopNetwork.Current;
-            var available = shop != null && shop.IsReady;
+            var available = shop != null && shop.IsReady && CircusGame.Hire.HireNetwork.PhonesUnlocked;
             if (!available)
             {
                 SetOpen(false);

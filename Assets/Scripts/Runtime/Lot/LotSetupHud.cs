@@ -112,7 +112,7 @@ namespace CircusGame.Lot
                 UiTheme.Shadowed(new Rect(0f, UiTheme.Height * 0.28f, UiTheme.Width, 40f), m_Banner, UiTheme.Title);
             }
 
-            if (!setup.IsActive)
+            if (!setup.IsActive || !CircusGame.Hire.HireNetwork.LotOpen)
             {
                 return;
             }
