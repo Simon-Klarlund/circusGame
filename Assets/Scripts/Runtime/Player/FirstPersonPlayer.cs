@@ -73,6 +73,8 @@ namespace CircusGame.Player
         Vector3 m_ExternalVelocity;
         Transform m_Seat;
         bool m_Seated;
+        string m_DisplayName;
+        int m_DisplayNameSlot = int.MinValue;
         float m_SeatYaw;
 
         /// <summary>All spawned players on this machine, local and remote.</summary>
@@ -84,7 +86,21 @@ namespace CircusGame.Player
         /// <summary>0-based player slot assigned by the host. -1 until it has arrived.</summary>
         public int Slot => m_Slot.Value;
 
-        public string DisplayName => Slot >= 0 ? $"Spiller {Slot + 1}" : "Spiller";
+        public string DisplayName
+        {
+            get
+            {
+                // Cached per slot: this is read from OnGUI every frame.
+                var slot = Slot;
+                if (m_DisplayName == null || m_DisplayNameSlot != slot)
+                {
+                    m_DisplayNameSlot = slot;
+                    m_DisplayName = slot >= 0 ? $"Spiller {slot + 1}" : "Spiller";
+                }
+
+                return m_DisplayName;
+            }
+        }
 
         /// <summary>True while pinned to a seat, for example in the truck. Walking and jumping are off.</summary>
         public bool IsSeated => m_Seated;
