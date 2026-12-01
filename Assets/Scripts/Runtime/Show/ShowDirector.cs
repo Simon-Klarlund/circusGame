@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using CircusGame.Character;
+using CircusGame.Night;
 using CircusGame.Player;
 using CircusGame.Stage;
 using Unity.Netcode;
@@ -20,7 +21,7 @@ namespace CircusGame.Show
     /// </para>
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class ShowDirector : NetworkBehaviour
+    public sealed partial class ShowDirector : NetworkBehaviour
     {
         const float k_PrepRoomSeconds = 45f;
         const float k_EntreSeconds = 7f;
@@ -101,6 +102,15 @@ namespace CircusGame.Show
         /// <summary>Raised on every machine when a judge throws something. The bool is true on the server, whose copy decides hits.</summary>
         public static event Action<ThrowableKind, Vector3, Vector3, ulong, bool> PropThrown;
 
+        /// <summary>
+        /// Raised on the server when a show reaches the result board (M4 "show slut"). The run pays the tickets and
+        /// sets <see cref="ShowOutcome.TicketSalesLei"/>, which the board then shows.
+        /// </summary>
+        public static event Action<ShowOutcome> ShowFinished;
+
+        /// <summary>Set on every machine by the run (M4-8): why "Start show" is locked now, or null when it is open.</summary>
+        public static string StartLockedReason { get; set; }
+
         public static ShowTuning Tuning => s_Tuning;
 
         public ShowPhase Phase => m_Phase.Value;
@@ -164,7 +174,10 @@ namespace CircusGame.Show
             ReactionPlayed = null;
             Announced = null;
             SmokeRingBlown = null;
+            SmokeRingBlended = null;
             PropThrown = null;
+            ShowFinished = null;
+            StartLockedReason = null;
         }
 
         public override void OnNetworkSpawn()
@@ -230,6 +243,7 @@ namespace CircusGame.Show
             var deltaTime = Time.deltaTime;
             UpdateLadder(deltaTime);
             UpdateStefanOnLadder(deltaTime);
+            UpdateStageBlends();
 
             switch (m_Phase.Value)
             {
@@ -451,10 +465,13 @@ namespace CircusGame.Show
             var breakdown = ShowTexts.HypeBreakdown(s_Tuning.StartHype, m_Model.FromTricks, m_Model.FromFails, m_Model.FailCount,
                 m_Model.FromIdle, m_Model.FromOther);
 
+            var outcome = new ShowOutcome(score, stars, success);
+            ShowFinished?.Invoke(outcome);
+
             SetPhase(ShowPhase.Results, 0f);
             m_StefanPose.Value = StefanPose.Idle;
             ResultsRpc(score, Mathf.RoundToInt(m_Model.Hype), shift, stars, success, best, fail,
-                ScoreCalculator.TicketSalesLei(score, s_Tuning), judges.ToString(), cards.Count > 0, breakdown, RpcTarget.ClientsAndHost);
+                (int)outcome.TicketSalesLei, judges.ToString(), cards.Count > 0, breakdown, RpcTarget.ClientsAndHost);
         }
 
         void EndShow(string message)
@@ -764,7 +781,7 @@ namespace CircusGame.Show
             }
 
             var instability = climbing ? 1.3f : 0.5f;
-            var noise = holders > 0 ? 12f : climbing ? 30f : 8f + 4f * playersOnTop;
+            var noise = (holders > 0 ? 12f : climbing ? 30f : 8f + 4f * playersOnTop) * LadderBlendSwayFactor();
             var holderPush = 0f;
             foreach (var participant in ShowParticipant.All)
             {
@@ -1009,7 +1026,11 @@ namespace CircusGame.Show
                     if (AllJailed()) { AnnounceRpc("Alle sidder i fængsel. Der er intet show i dag."); break; }
 
                     var rider = SeatedParticipant();
-                    if (rider != null)
+                    if (!string.IsNullOrEmpty(StartLockedReason))
+                    {
+                        AnnounceRpc(StartLockedReason);
+                    }
+                    else if (rider != null)
                     {
                         // The truck pins seated players to their seat every frame, so the show's teleport into
                         // the prep room or onto a judge seat would not stick (PT-9).
@@ -1221,7 +1242,7 @@ namespace CircusGame.Show
                 return;
             }
 
-            var gain = ApplyTrick(trick, TimingFor(trick));
+            var gain = ApplyTrick(trick, TimingFor(trick), BlendTrickFactor(sender, trick));
             switch (trick)
             {
                 case TrickType.Flip:
@@ -1280,12 +1301,14 @@ namespace CircusGame.Show
                 origin = mouth;
             }
 
-            SmokeRingRpc(origin, direction);
+            SmokeRingRpc(origin, direction, sender.PackAdditive, sender.PackQuality);
 
-            // Every smoke ring is a cigarette's worth of smoke for the AD3 sickness rules (SY-1), in the act or not.
-            SicknessDirector.ReportSmoked(sender.OwnerClientId, SicknessDirector.ShowPackQuality);
+            // Every smoke ring is a cigarette from the performer's pack: it counts for the sickness rules (SY-1) and
+            // starts the pack's blend on stage, in the prep room or in the act (M4-5).
+            var blend = sender.Pack;
+            OnPackSmoked(sender, blend);
 
-            if (m_Phase.Value != ShowPhase.Act)
+            if (m_Phase.Value != ShowPhase.Act || RingCoughed(sender, blend))
             {
                 return;
             }
@@ -1295,7 +1318,7 @@ namespace CircusGame.Show
             var hit = m_StefanPose.Value != StefanPose.Hidden && toStefan.magnitude < 9f && Vector3.Angle(direction, toStefan) < 20f;
 
             ApplyTrick(TrickType.SmokeRing, TimingFor(TrickType.SmokeRing), hit ? s_Tuning.SmokeRingHitMultiplier : 1f);
-            m_Model.ApplySmokeInHall();
+            m_Model.ApplySmokeInHall(blend.RingBonusHype);
             ReactionRpc(hit ? CrowdReaction.Cheer : CrowdReaction.Ooh);
             AnnounceRpc(hit ? $"{sender.DisplayName} puster en røgring, og Stefan stikker skægget igennem!" : $"{sender.DisplayName} puster en røgring.");
 
@@ -1521,8 +1544,9 @@ namespace CircusGame.Show
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        void SmokeRingRpc(Vector3 origin, Vector3 direction)
+        void SmokeRingRpc(Vector3 origin, Vector3 direction, Additive additive, int quality)
         {
+            SmokeRingBlended?.Invoke(origin, direction, additive, quality);
             SmokeRingBlown?.Invoke(origin, direction);
         }
 

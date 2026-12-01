@@ -1,14 +1,16 @@
 using System;
 using System.Collections.Generic;
+using CircusGame.Coupling;
 using CircusGame.Night;
 using CircusGame.Show;
 
 namespace CircusGame.Economy
 {
     /// <summary>
-    /// A paper run through Braila with the game's real money rules (issue #84): ticket sales from
-    /// <see cref="ScoreCalculator.TicketSalesLei"/>, pack prices from <see cref="SalePricing"/> and the customers in
-    /// <see cref="CustomerDefinition.All"/>, and laundering capped by <see cref="BrailaEconomy.LaunderCap"/>.
+    /// A paper run through Braila with the game's real money rules (issue #84): the run's <see cref="RunState"/> (ticket
+    /// sales from <see cref="TicketSales"/> at Braila's reputation, which the show stars move, and laundering capped by
+    /// <see cref="BrailaEconomy.LaunderCap"/>), pack prices from <see cref="SalePricing"/> and the customers in
+    /// <see cref="CustomerDefinition.All"/>.
     /// Its tests check the pacing, so a change to any of those numbers that makes Braila far too quick or too slow
     /// fails a test instead of being found in a playtest.
     /// Order of a day: the show sells tickets (clean), the crew launders last night's dirty money up to the cap, then
@@ -70,8 +72,11 @@ namespace CircusGame.Economy
             return total;
         }
 
-        /// <summary>Clean money earned in total by the end of each day (purchases not taken off).</summary>
-        public static IReadOnlyList<long> CleanByDay(IReadOnlyList<EconomyDay> days, ShowTuning tuning)
+        /// <summary>
+        /// Clean money earned in total by the end of each day (purchases not taken off). No extra benches or posters,
+        /// so the pace doesn't depend on shopping.
+        /// </summary>
+        public static IReadOnlyList<long> CleanByDay(IReadOnlyList<EconomyDay> days, ShowTuning tuning, CouplingTuning coupling = null)
         {
             if (days == null)
             {
@@ -79,16 +84,21 @@ namespace CircusGame.Economy
             }
 
             tuning ??= new ShowTuning();
+            coupling ??= new CouplingTuning();
+            var run = new RunState(coupling);
             var result = new List<long>(days.Count);
             long clean = 0;
             long dirty = 0;
-            foreach (var day in days)
+            for (var i = 0; i < days.Count; i++)
             {
+                var day = days[i];
+                run.StartDay(i + 1);
                 if (day.HasShow)
                 {
-                    var tickets = ScoreCalculator.TicketSalesLei(day.ShowScore, tuning);
-                    clean += tickets;
-                    var laundered = Math.Min(dirty, BrailaEconomy.LaunderCap(tickets, ScoreCalculator.IsSuccess(day.ShowScore, tuning)));
+                    var score = Math.Min(100, day.ShowScore);
+                    run.TryRecordShow(ScoreCalculator.Stars(score, tuning), ScoreCalculator.IsSuccess(score, tuning), 0, false);
+                    clean += run.TicketSalesLei;
+                    var laundered = run.Launder(dirty, dirty);
                     dirty -= laundered;
                     clean += laundered;
                 }
@@ -98,6 +108,17 @@ namespace CircusGame.Economy
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Ticket sales of a show once Braila's reputation has settled at what shows with this score earn (the same
+        /// show every day), with no extra benches.
+        /// </summary>
+        public static long SettledTicketsLei(int showScore, ShowTuning tuning = null, CouplingTuning coupling = null)
+        {
+            tuning ??= new ShowTuning();
+            coupling ??= new CouplingTuning();
+            return TicketSales.Calculate(ScoreCalculator.Stars(showScore, tuning), 0, coupling);
         }
 
         /// <summary>The first day (1-based) on which the crew has earned at least <paramref name="cleanTarget"/>, or -1.</summary>
