@@ -24,8 +24,13 @@ namespace CircusGame.Art
             new Color(1f, 0.88f, 0.62f) * 1.6f,
         };
 
+        const float k_FlickerDepth = 0.14f;
+        const float k_FlickerSpeed = 1.7f;
+
         readonly List<(Renderer Renderer, float Threshold)> m_Windows = new List<(Renderer, float)>();
+        Material[] m_Materials = new Material[0];
         float m_NextUpdate;
+        float m_Night;
 
         public void Initialize(GameObject backdrop)
         {
@@ -42,6 +47,7 @@ namespace CircusGame.Art
                 materials[i] = new Material(baseMaterial) { name = $"Town window {i}", color = k_Warm[i] };
             }
 
+            m_Materials = materials;
             var root = new GameObject("Town windows").transform;
             root.SetParent(transform, false);
             var random = new System.Random(k_Seed);
@@ -134,11 +140,30 @@ namespace CircusGame.Art
                 m_NextUpdate = Time.unscaledTime + k_UpdateSeconds;
                 Refresh();
             }
+
+            if (m_Night > 0f)
+            {
+                Flicker(Time.time);
+            }
+        }
+
+        /// <summary>
+        /// Oil lamps and old bulbs: each window colour breathes a little on its own noise curve, so the town looks
+        /// lived in rather than switched on. The windows share a few materials, so this is a handful of colour sets.
+        /// </summary>
+        void Flicker(float time)
+        {
+            for (var i = 0; i < m_Materials.Length; i++)
+            {
+                var noise = Mathf.PerlinNoise(time * k_FlickerSpeed, i * 7.3f);
+                m_Materials[i].color = k_Warm[i] * (1f - k_FlickerDepth * noise);
+            }
         }
 
         void Refresh()
         {
             var night = ScreenGrade.CurrentLook().Night;
+            m_Night = night;
             foreach (var (renderer, threshold) in m_Windows)
             {
                 var lit = night > threshold;
