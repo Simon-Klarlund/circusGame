@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using CircusGame.Character;
 using CircusGame.Player;
+using CircusGame.Stage;
 using Unity.Netcode;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -864,7 +865,28 @@ namespace CircusGame.Show
 
         bool IsAnyoneInDanger()
         {
-            return Mathf.Abs(m_LadderSway.Value) > 4f && CountPlayersOnTop() > 0;
+            return (Mathf.Abs(m_LadderSway.Value) > 4f && CountPlayersOnTop() > 0) || IsAnyoneHighOnSwayingStage();
+        }
+
+        /// <summary>Someone stands high on a built structure that sways or leans (SB-9).</summary>
+        static bool IsAnyoneHighOnSwayingStage()
+        {
+            var stage = StageBuildNetwork.Current;
+            if (stage == null || !stage.IsServer)
+            {
+                return false;
+            }
+
+            foreach (var structure in stage.Structures)
+            {
+                if (structure.Riders > 0 && structure.HeightMeters >= s_Tuning.StageDangerHeightMeters &&
+                    (structure.Sway > 0.3f || structure.Lean > 0.6f))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         // ---------------------------------------------------------------- Stefan (server)
@@ -1110,9 +1132,64 @@ namespace CircusGame.Show
             }
         }
 
+        /// <summary>
+        /// A trick on a built stage part (SB-7). Only counts when the part is really there, gives that trick and is
+        /// near the performer, so a client can't make up tricks.
+        /// </summary>
+        internal void HandleStageTrick(ShowParticipant sender, TrickType trick, int partId)
+        {
+            var stage = StageBuildNetwork.Current;
+            if (sender.Role != PerformerRole.Performer || m_Phase.Value != ShowPhase.Act || !StageTricks.IsStageTrick(trick) ||
+                stage == null || !stage.Layout.TryGet(partId, out var part) || !StageTricks.Gives(part.Kind, trick) ||
+                !StagePlayZones.IsNear(part, sender.transform.position) || !PassRateLimit(sender, 300 + (int)trick, 0.4))
+            {
+                return;
+            }
+
+            var gain = ApplyTrick(trick, TimingFor(trick));
+            switch (trick)
+            {
+                case TrickType.RingDive:
+                case TrickType.SwingLeap:
+                    ReactionRpc(CrowdReaction.Ooh);
+                    AnnounceRpc($"{sender.DisplayName}: {ShowTexts.Trick(trick).ToLowerInvariant()}!");
+                    break;
+                default:
+                    if (gain > 1f)
+                    {
+                        ReactionRpc(CrowdReaction.Applause);
+                    }
+
+                    break;
+            }
+        }
+
+        /// <summary>A built structure toppled with someone on it (SB-9). Called on the server by the stage bridge.</summary>
+        internal void HandleStageCollapse()
+        {
+            if (!IsServer || m_Phase.Value != ShowPhase.Act || !PassGlobalRateLimit(400, 1.0))
+            {
+                return;
+            }
+
+            ApplyFail(FailType.StageCollapsed, "Scenen væltede med en optræder på!");
+        }
+
+        bool PassGlobalRateLimit(int key, double seconds)
+        {
+            var id = (ulong.MaxValue, key);
+            if (m_RateLimits.TryGetValue(id, out var last) && Now - last < seconds)
+            {
+                return false;
+            }
+
+            m_RateLimits[id] = Now;
+            return true;
+        }
+
         internal void HandleTrick(ShowParticipant sender, TrickType trick)
         {
-            if (sender.Role != PerformerRole.Performer || m_Phase.Value != ShowPhase.Act ||
+            if (sender.Role != PerformerRole.Performer || m_Phase.Value != ShowPhase.Act || StageTricks.IsStageTrick(trick) ||
                 trick == TrickType.HoldSteady || trick == TrickType.GrabBeard || trick == TrickType.LadderPlaced ||
                 trick == TrickType.SmokeRing || !PassRateLimit(sender, 100 + (int)trick, 0.4))
             {

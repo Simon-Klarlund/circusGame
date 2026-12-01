@@ -32,7 +32,7 @@ namespace CircusGame.Stage
 
         void OnGUI()
         {
-            if (m_Tool == null || m_Network == null || !m_Network.IsRunning)
+            if (m_Tool == null || m_Network == null || !m_Network.IsRunning || m_Network.IsLocked || !m_Tool.NearStage)
             {
                 return;
             }

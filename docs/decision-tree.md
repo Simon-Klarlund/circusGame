@@ -41,7 +41,7 @@ flowchart TD
     B2 --> K6a["K6 Bad batch smadrer dig, topkvalitet hyper"]:::demo
     B2 --> Q41["Q41 Stage-editor efter milepæl 2"]:::later
     B2 --> SB1["SB-1 til SB-6 Første grå stage builder"]:::later
-    B2 --> SB7["SB-7 til SB-9 Byggede dele giver tricks i showet"]:::later
+    B2 --> SB7["SB-7 til SB-10 Byggede dele giver tricks i showet, scenen står i manegen"]:::later
     B2 --> O2["Flere tools end stigen"]:::o
 
     B3 --> N1["Bland, rul, sælg, hvidvask"]:::demo
@@ -157,6 +157,7 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | SB-7 | Byggede dele giver tricks i showet: trampolin = *trampolinhop*, ring = *hop gennem ringen*, gynge = *spring fra gyngen*, reb og stige = *klatrede helt op*. Platform, stang, kasse og trappe giver kun højde: et hop fra 2,4 m eller højere tæller som *hop fra højden* ligesom fra Stefans stige. Stage-tricks tæller fuldt i frit nummer, ellers med off-beat-faktoren, og gentagelser keder publikum som alle andre tricks. Point i `ShowTuning`. Se `docs/stage-builder.md`. | Claudes valg (kan rettes) | Senere |
 | SB-8 | Trampolinen kaster ca. 2 m op. Hvert hop lige efter det forrige går lidt højere, op til ca. 5 m; holder man mellemrum nede, når man lander, går det ekstra højt. Lander man et andet sted, starter det forfra. Tal i `TrampolineBounce`. | Claudes valg (kan rettes) | Senere |
 | SB-9 | Vælter et byggeri, mens en optræder står på det, er det et fail (*scenen væltede*), med de normale fail-regler: første fail giver grin og hype. At stå 3 m eller højere på et byggeri, der svajer, er fare og giver hype, ligesom på Stefans stige. | Claudes valg (kan rettes) | Senere |
+| SB-10 | Stage builderen står i manegen i teltet (Greybox): 6 × 6 m midt i manegen, 9 m høj, højst 80 dele. Man bygger med B, når man står inden for 6 m af scenen, og kun mellem shows: fra prep room til resultattavlen er byggeriet låst og bliver stående, så det kan bruges i nummeret. Midten (1 m omkring stigens plads) holdes fri til Stefans stige. `StageBuilder.unity` bliver som testbane. Serveren tjekker hvert stage-trick: delen skal findes, give det trick og stå inden for 4 m af optræderen. | Claudes valg (kan rettes) | Senere |
 | – | Hvilke tools findes ud over stigen. | Åben | Senere |
 
 ### 03 Nat: Natskiftet
