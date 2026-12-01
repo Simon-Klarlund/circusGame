@@ -1,6 +1,7 @@
 using CircusGame.Bootstrap;
 using CircusGame.Player;
 using CircusGame.Vehicles;
+using CircusGame.World;
 using UnityEngine;
 
 namespace CircusGame.Art
@@ -18,7 +19,7 @@ namespace CircusGame.Art
         ArtLibrary m_Art;
         float m_NextTruckPoll;
 
-        /// <summary>The city whose look is applied. Only Braila exists so far.</summary>
+        /// <summary>The city whose look is applied. Only Braila is playable (K7).</summary>
         public CityPalette Palette { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -41,7 +42,7 @@ namespace CircusGame.Art
                 return;
             }
 
-            new GameObject("Art Dressing").AddComponent<ArtDressing>().Initialize(art, CityPalette.Braila);
+            new GameObject("Art Dressing").AddComponent<ArtDressing>().Initialize(art, CityPalette.For(TourRoute.BrailaId));
         }
 
         public void Initialize(ArtLibrary art, CityPalette palette)
@@ -51,6 +52,7 @@ namespace CircusGame.Art
 
             YardDressing.Apply(art, palette);
             BrailaBackdrop.Build(art, palette);
+            BrailaLandmarks.Build(palette);
             PropDressing.Apply(art, palette);
             gameObject.AddComponent<SkyAtmosphere>().Initialize(art, palette);
             gameObject.AddComponent<ScreenGrade>().Initialize();
