@@ -72,6 +72,7 @@ flowchart TD
     B4 --> Q32["Q32 Fængsels-NPC'er, tattoos, pranks"]:::later
     B4 --> K3["K3 Kør selv mellem byer"]:::later
     B4 --> K8["K8 Byer og rute efter Braila"]:::w
+    B4 --> RU["RU-1–RU-6 Udkast til ruten (12 byer, kun Braila i demoen), palet og vartegn pr. by"]:::later
 
     B5 --> Q34a["Q34 Stefan Lazar er første artist"]:::demo
     B5 --> Q34b["Q34 + 14 godkendte artister"]:::later
@@ -288,7 +289,13 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | VJ-5 | "Forlad Braila" starter turen først, når kontakten `RoadTrip.Enabled` er tændt (standard: tændt, logges ved start; `-noroadtrip` slukker). Slukket går værten direkte til demo-slutskærmen som før. Selve slutskærmen (#6) vises først, når turen er færdig. (Claudes valg, kan rettes) | Besluttet (bygget) | Senere |
 | VJ-6 | Når ankomstpladen er væk, flyttes lastbilen og crewet tilbage til Braila, før slutskærmen kommer, så "Bliv i Braila lidt endnu" passer. Dag/nat-uret og politibjørnen kører videre under turen (ingen pause). (Claudes valg, kan rettes) | Besluttet (bygget) | Senere |
 | K14 | Skåret: tivoliboder, toldkontrol og natlige raids. | Besluttet (skåret) | – |
-| K8 | Byer og rute efter Braila. | Venter | Senere |
+| K8 | Byer og rute efter Braila. Et udkast til ruten er bygget som data (RU-1–RU-6), men antallet af byer (12 eller 10) og rækkefølgen venter stadig. | Venter | Senere |
+| RU-1 | Rækkefølgen på touren i koden (`TourRoute.CreateTour`): Braila, Bukarest, Sofia, Beograd, Sarajevo, Venedig, Budapest, Wien, Prag, Krakow, Kaunas, Aarhus. Nordvest gennem Balkan, en afstikker til Venedig, op gennem Centraleuropa og færgen fra Litauen til finalen i Aarhus. Se `docs/cities.md`. Claudes forslag (kan rettes). | Besluttet (gæt) | Senere |
+| RU-2 | Venedig er markeret som "måske" (`Optional`), fordi den ligger for sig selv på ruten; hvis touren skal ned på 10 byer (K8), er den den første, der ryger. Claudes forslag (kan rettes). | Besluttet (gæt) | Senere |
+| RU-3 | Kun byer med `InDemo` kan spilles, og kun Braila har det (K7). Man rejser videre, når byens krav er opfyldt (Q35) og næste by kan spilles; i demoen slutter det derfor med afslutningsskærmen (BR-6), som nu siger "kørte mod Bukarest". Claudes valg (kan rettes). | Besluttet | Demo |
+| RU-4 | Afstanden mellem byerne er luftlinjen gange 1,3 (vejfaktor), ca. 230 km fra Braila til Bukarest og ca. 5.700 km for hele turen. Tallet er klar til kørsel og benzin senere (K3). Telefonens side "Gæld og afrejse" viser næste stop med km og hele ruten (fold ud). Claudes valg (kan rettes). | Besluttet (gæt) | Demo |
+| RU-5 | Hver by på ruten har en første palet og tåge i `CityPalette.For(id)` (AD2), fx Wien i Schönbrunn-gul og hvid med klar luft, Prag i røde tage og flodtåge, Aarhus i gule og røde mursten. Kun Braila bruges i demoen; de andre er gæt til at starte fra. Claudes forslag (kan rettes). | Besluttet (gæt) | Senere |
+| RU-6 | Hver by får et vartegn, man kan se fra gården. Braila: et grå-klods-ur-tårn (Turnul cu Ceas) bag nordgaden, ca. 36 m højt, i byens palet, uden kollision (`BrailaLandmarks`). Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
 
 ### 05 Crew og spillere
 

@@ -284,6 +284,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `FinaleRun.RecordShow`, the pay request goes through `FinaleRun.TryPayFinal`, "Forlad Braila" is off, and the state message carries
   the finale at its end. `PhoneProgressPage` shows the finale instead of the Braila requirements; `FinaleEndScreen` (added by
   `BrailaProgressInstaller`) draws the status line and the ending. When Aarhus exists, start the finale on arrival there instead.
+- The tour route and city looks (K8 draft, RU-1–RU-6, `docs/cities.md`): `TourRoute`/`TourCity` (`Assets/Scripts/Logic/World/`,
+  dotnet-tested in `TourRouteTests`) hold the 12 stops from Braila to Aarhus with NPC ideas, road kilometres and the demo rule (only
+  `InDemo` cities are playable, so only Braila). `CityPalette.For(id)` has a first palette per city (AD2); `BrailaLandmarks` builds
+  Braila's grey-box clock tower behind the north street. The route shows on the phone's "Gæld og afrejse" page, and `DemoEndScreen`
+  names the next city. `RoadTripCaptions` could later name `TourRoute.Next` instead of "næste by".
 
 ## Design decisions
 

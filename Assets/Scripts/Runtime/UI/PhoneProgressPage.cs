@@ -1,5 +1,6 @@
 using CircusGame.Economy;
 using CircusGame.Progress;
+using CircusGame.World;
 using UnityEngine;
 
 namespace CircusGame.UI
@@ -7,11 +8,15 @@ namespace CircusGame.UI
     /// <summary>
     /// The "Gæld og afrejse" page of the phone (#5, #6, #60): the debt to the baron with a pay button, the crew level and
     /// the three requirements for leaving Braila (Q36). The host gets the "Forlad Braila" button when all three are met.
+    /// At the bottom the tour (RU-1..RU-4) lists the stops from Braila to Aarhus; only Braila is playable in the demo.
     /// Drawn by <see cref="PhoneMenu"/>; all changes are requests to the host.
     /// </summary>
     public sealed class PhoneProgressPage
     {
+        static readonly TourRoute s_Tour = TourRoute.CreateTour();
+
         string m_Message;
+        bool m_ShowTour;
 
         /// <summary>Starts listening for payment answers while the phone is open.</summary>
         public void Open()
@@ -112,6 +117,41 @@ namespace CircusGame.UI
             {
                 GUILayout.Label("Kun værten kan forlade Braila.", UiTheme.Small);
             }
+
+            DrawTour();
+        }
+
+        void DrawTour()
+        {
+            GUILayout.Space(10f);
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Ruten", UiTheme.Heading);
+            if (GUILayout.Button(m_ShowTour ? "Skjul" : "Vis", GUILayout.Width(70f), GUILayout.Height(26f)))
+            {
+                m_ShowTour = !m_ShowTour;
+            }
+
+            GUILayout.EndHorizontal();
+
+            var next = s_Tour.Next;
+            GUILayout.Label(next != null
+                ? $"Næste stop: {next.Label}, cirka {s_Tour.LegKm(s_Tour.CurrentIndex):0} km ad vejen."
+                : "I er nået til finalen.", UiTheme.Small);
+            if (!m_ShowTour)
+            {
+                return;
+            }
+
+            for (var i = 0; i < s_Tour.Count; i++)
+            {
+                var city = s_Tour.Cities[i];
+                var marker = i == s_Tour.CurrentIndex ? "> " : i < s_Tour.CurrentIndex ? "[x] " : "    ";
+                var note = i == s_Tour.CurrentIndex ? " (her er I)" : city.InDemo ? string.Empty : " (efter demoen)";
+                var optional = city.Optional ? ", måske" : string.Empty;
+                GUILayout.Label($"{marker}{i + 1}. {city.Label}{note}{optional} · {city.Npc}: {city.Unlock}", UiTheme.Small);
+            }
+
+            GUILayout.Label($"Hele turen: cirka {s_Tour.TotalKm:0} km. Finalen og sidste betaling til baronen er i Aarhus.", UiTheme.Small);
         }
 
         /// <summary>The finale (#9, FN-3): the last instalment, which the baron takes after a successful finale show.</summary>

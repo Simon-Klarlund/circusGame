@@ -1,6 +1,7 @@
 using CircusGame.Economy;
 using CircusGame.Progress;
 using CircusGame.Vehicles;
+using CircusGame.World;
 using UnityEngine;
 
 namespace CircusGame.UI
@@ -14,6 +15,8 @@ namespace CircusGame.UI
     {
         const float k_Width = 520f;
         const float k_Height = 460f;
+
+        static readonly TourRoute s_Tour = TourRoute.CreateTour();
 
         bool m_Shown;
         bool m_Dismissed;
@@ -64,7 +67,8 @@ namespace CircusGame.UI
 
             GUILayout.Label("Tak for at spille demoen!", UiTheme.Title);
             GUILayout.Space(6f);
-            GUILayout.Label("Crewet forlod Braila og kørte videre mod Aarhus. Baronen venter stadig på resten af gælden.", UiTheme.Body);
+            var next = s_Tour.Next;
+            GUILayout.Label($"Crewet forlod Braila og kørte mod {next?.Name ?? "Aarhus"}. Ti byer mere og finalen i Aarhus venter, og baronen venter stadig på resten af gælden.", UiTheme.Body);
             GUILayout.Space(10f);
             GUILayout.Label("Jeres Braila i tal", UiTheme.Heading);
 
