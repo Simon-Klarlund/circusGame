@@ -75,3 +75,7 @@ Små PR'er ind i `dev`, hver kan playtestes for sig:
 
 Se CH-11 til CH-14 i `docs/decision-tree.md`. Kort: rækkefølgen, frit valgt teltplads eller faste pladser,
 gemt spil nu eller senere, og om Stefan skal ankomme til pladsen eller allerede være der.
+
+## Polish
+
+Tjeklisten for at åbningen føles færdig (POL-1 og frem) står i `docs/chapter-1-polish.md`.
