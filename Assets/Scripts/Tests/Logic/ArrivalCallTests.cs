@@ -41,6 +41,21 @@ namespace CircusGame.Tests.Logic
         }
 
         [Test]
+        public void Call_TracksLineIndexAndProgress()
+        {
+            var call = new ArrivalCall();
+            Assert.AreEqual(-1f, call.SecondsIn);
+            call.Tick(true, 0.5f, 0f);
+            Assert.AreEqual(-1, call.LineIndex, "ringing");
+            call.Tick(true, 0.5f, ArrivalCall.RingSeconds + ArrivalCall.LineSeconds * 0.5f);
+            Assert.AreEqual(0, call.LineIndex);
+            Assert.AreEqual(0.5f, call.LineProgress01, 1e-3f);
+            call.Tick(true, 0.5f, ArrivalCall.LineSeconds);
+            Assert.AreEqual(1, call.LineIndex);
+            Assert.AreEqual(ArrivalCall.Portrait, "UncleViorel");
+        }
+
+        [Test]
         public void ArrivalDrive_IsShort()
         {
             // The intro drive should take about a minute at the truck's 11 m/s top speed.

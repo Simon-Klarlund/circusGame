@@ -10,6 +10,9 @@ namespace CircusGame.Travel
         /// <summary>The caller's name on the call card.</summary>
         public const string Caller = "Uncle Viorel";
 
+        /// <summary>His poster portrait under <c>Resources/Portraits</c>.</summary>
+        public const string Portrait = "UncleViorel";
+
         /// <summary>Where on the drive the phone starts ringing, 0 to 1 of the road in.</summary>
         public const float RingAtProgress = 0.3f;
 
@@ -40,6 +43,27 @@ namespace CircusGame.Travel
 
         /// <summary>True once the whole call has played.</summary>
         public bool IsFinished => m_Done;
+
+        /// <summary>Seconds since the phone started ringing, or -1 outside the call.</summary>
+        public float SecondsIn => IsActive ? m_Seconds : -1f;
+
+        /// <summary>The index of the line shown now, or -1 while ringing or outside the call.</summary>
+        public int LineIndex
+        {
+            get
+            {
+                if (!IsActive || m_Seconds < RingSeconds)
+                {
+                    return -1;
+                }
+
+                var index = (int)((m_Seconds - RingSeconds) / LineSeconds);
+                return index < k_Lines.Length ? index : -1;
+            }
+        }
+
+        /// <summary>How far through the current line, 0 to 1 (for the typing effect).</summary>
+        public float LineProgress01 => LineIndex < 0 ? 0f : ((m_Seconds - RingSeconds) % LineSeconds) / LineSeconds;
 
         /// <summary>The line to show now, or null while ringing or outside the call.</summary>
         public string CurrentLine

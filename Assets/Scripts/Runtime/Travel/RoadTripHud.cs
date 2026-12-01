@@ -26,6 +26,7 @@ namespace CircusGame.Travel
         GUIStyle m_BigStyle;
         GUIStyle m_HintCenter;
         readonly ArrivalCall m_Call = new ArrivalCall();
+        CircusGame.Audio.CallVoice m_Voice;
 
         void OnDisable()
         {
@@ -102,6 +103,13 @@ namespace CircusGame.Travel
             if (Event.current.type == EventType.Repaint)
             {
                 m_Call.Tick(trip.IsArrival && trip.Phase == RoadTripPhase.Arriving, trip.Progress01, Time.unscaledDeltaTime);
+                if (m_Voice == null)
+                {
+                    m_Voice = gameObject.AddComponent<CircusGame.Audio.CallVoice>();
+                }
+
+                // The ring and his mumble follow the call; outside it this keeps the speaker quiet.
+                m_Voice.Show(m_Call.IsRinging, m_Call.CurrentLine, ArrivalCall.LineSeconds, m_Call.LineIndex);
             }
 
             UiTheme.Apply();
@@ -157,16 +165,8 @@ namespace CircusGame.Travel
                 return;
             }
 
-            // Top right, like a portrait popping up (AR-5): placeholder box with the caller and his line.
-            var area = new Rect(UiTheme.Width - 380f, 90f, 360f, 110f);
-            UiTheme.Panel(area);
-            GUI.Label(new Rect(area.x + 10f, area.y + 6f, area.width - 20f, 24f), m_Call.IsRinging ? "Phone ringing..." : ArrivalCall.Caller, UiTheme.Heading);
-            if (m_Call.CurrentLine != null)
-            {
-                m_CardStyle.fontSize = 16;
-                GUI.Label(new Rect(area.x + 10f, area.y + 34f, area.width - 20f, 70f), m_Call.CurrentLine, m_CardStyle);
-                m_CardStyle.fontSize = 20;
-            }
+            // His poster portrait pops up top right on every machine (AR-5), with the subtitle under it.
+            CallCard.Draw(ArrivalCall.Portrait, ArrivalCall.Caller, m_Call.CurrentLine, m_Call.LineProgress01, m_Call.IsRinging, m_Call.SecondsIn);
         }
 
         void DrawCutscene(RoadTripNetwork network, RoadTrip trip)
