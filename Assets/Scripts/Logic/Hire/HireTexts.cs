@@ -1,0 +1,34 @@
+namespace CircusGame.Hire
+{
+    /// <summary>English player text for the hire scene (CH-1, LOT-1, LOT-3).</summary>
+    public static class HireTexts
+    {
+        public const string SignText = "WILL WORK FOR CIGARETTES";
+        public const string HirePrompt = "E: Hire her";
+        public const string HireTitle = "Stefan Lazar";
+        public const string Hired = "You're hired!";
+
+        public static string Objective(HirePhase phase)
+        {
+            switch (phase)
+            {
+                case HirePhase.Walking: return "Someone is walking up to the truck…";
+                case HirePhase.Waiting: return "Talk to the bearded woman by the truck";
+                case HirePhase.Handout: return "Take the phone Stefan hands you";
+                default: return null;
+            }
+        }
+
+        public static string StefanLine(HirePhase phase)
+        {
+            switch (phase)
+            {
+                case HirePhase.Handout: return "Finally. Phones for everyone. Old, but they ring. Press Tab.";
+                case HirePhase.Waiting: return "I do hair, beards and tricks. Mostly beards. I work for cigarettes.";
+                default: return null;
+            }
+        }
+
+        public const string PhoneLocked = "You don't have a phone yet.";
+    }
+}

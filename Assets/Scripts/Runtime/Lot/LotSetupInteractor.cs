@@ -55,7 +55,7 @@ namespace CircusGame.Lot
             var network = LotSetupNetwork.Current;
             var local = FirstPersonPlayer.Local;
             var setup = network != null ? network.Setup : null;
-            var canAct = setup != null && setup.IsActive && local != null && !local.IsSeated && !local.MovementLocked
+            var canAct = setup != null && setup.IsActive && CircusGame.Hire.HireNetwork.LotOpen && local != null && !local.IsSeated && !local.MovementLocked
                 && Cursor.lockState == CursorLockMode.Locked && !PoliceJail.IsJailed(local.OwnerClientId);
             if (!canAct)
             {
