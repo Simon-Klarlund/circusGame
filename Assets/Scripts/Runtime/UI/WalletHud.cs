@@ -24,6 +24,11 @@ namespace CircusGame.UI
         bool m_HasLastTotal;
         float m_FlashUntil;
         long m_LastChange;
+        string m_ChangeText;
+        long m_ChangeTextValue;
+        // One cached "N lei" string per row (total, dirty, clean).
+        readonly long[] m_RowValues = { long.MinValue, long.MinValue, long.MinValue };
+        readonly string[] m_RowTexts = new string[3];
         GUIStyle m_HeaderStyle;
         GUIStyle m_RowStyle;
         GUIStyle m_AmountStyle;
@@ -33,6 +38,8 @@ namespace CircusGame.UI
             var network = SharedWalletNetwork.Current;
             if (network == null || !network.HasBalance)
             {
+                // Forget the old total so a new session doesn't flash a fake change.
+                m_HasLastTotal = false;
                 return;
             }
 
@@ -59,7 +66,13 @@ namespace CircusGame.UI
                 GUI.color = new Color(tint.r, tint.g, tint.b, 0.35f * flash);
                 GUI.Box(area, GUIContent.none);
                 GUI.color = previous;
-                var change = m_LastChange > 0 ? $"+{m_LastChange} lei" : $"{m_LastChange} lei";
+                if (m_ChangeText == null || m_ChangeTextValue != m_LastChange)
+                {
+                    m_ChangeTextValue = m_LastChange;
+                    m_ChangeText = m_LastChange > 0 ? $"+{m_LastChange} lei" : $"{m_LastChange} lei";
+                }
+
+                var change = m_ChangeText;
                 GUI.contentColor = tint;
                 UiTheme.Shadowed(new Rect(area.x, area.y - 26f - (1f - flash) * 14f, area.width - 10f, 24f), change, m_AmountStyle, 1f);
                 GUI.contentColor = Color.white;
@@ -67,9 +80,9 @@ namespace CircusGame.UI
 
             GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 7f, area.width - 24f, area.height - 14f));
 
-            Row("Fælles pung", balance.Total, m_HeaderStyle, Color.white);
-            Row("Sorte penge (kontanter)", balance.Dirty, m_RowStyle, k_DirtyColor);
-            Row("Rene penge", balance.Clean, m_RowStyle, k_CleanColor);
+            Row(0, "Fælles pung", balance.Total, m_HeaderStyle, Color.white);
+            Row(1, "Sorte penge (kontanter)", balance.Dirty, m_RowStyle, k_DirtyColor);
+            Row(2, "Rene penge", balance.Clean, m_RowStyle, k_CleanColor);
 
             if (showTestButtons)
             {
@@ -107,14 +120,20 @@ namespace CircusGame.UI
             m_HasLastTotal = true;
         }
 
-        void Row(string label, long amount, GUIStyle style, Color color)
+        void Row(int index, string label, long amount, GUIStyle style, Color color)
         {
             var previous = GUI.contentColor;
             GUI.contentColor = color;
             GUILayout.BeginHorizontal();
             GUILayout.Label(label, style);
             GUILayout.FlexibleSpace();
-            GUILayout.Label($"{amount} lei", style == m_HeaderStyle ? style : m_AmountStyle);
+            if (m_RowTexts[index] == null || m_RowValues[index] != amount)
+            {
+                m_RowValues[index] = amount;
+                m_RowTexts[index] = $"{amount} lei";
+            }
+
+            GUILayout.Label(m_RowTexts[index], style == m_HeaderStyle ? style : m_AmountStyle);
             GUILayout.EndHorizontal();
             GUI.contentColor = previous;
         }

@@ -469,8 +469,11 @@ namespace CircusGame.UI
         static void SetState(GUIStyleState state, Texture2D background, Color text)
         {
             state.background = background;
+#if UNITY_EDITOR
             // The built-in skin carries hi-DPI copies of its own textures; they would win over ours on scaled screens.
+            // scaledBackgrounds only exists in the Editor, so a player build can't compile it.
             state.scaledBackgrounds = new Texture2D[0];
+#endif
             state.textColor = text;
         }
 

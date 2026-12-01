@@ -44,6 +44,15 @@ namespace CircusGame.Stage
                 return PlacementError.TooManyParts;
             }
 
+            // Reject wild cells before computing the box: 2 * cell would overflow int for a crafted message.
+            var cell = candidate.Cell;
+            long cellLimit = Limits.HalfWidthUnits;
+            if (cell.x < -cellLimit || cell.x > cellLimit || cell.z < -cellLimit || cell.z > cellLimit ||
+                cell.y < 0 || cell.y > Limits.MaxHeightUnits)
+            {
+                return PlacementError.OutOfBounds;
+            }
+
             var box = candidate.Box;
             var half = 2 * Limits.HalfWidthUnits;
             if (box.Min.x < -half || box.Max.x > half || box.Min.z < -half || box.Max.z > half ||

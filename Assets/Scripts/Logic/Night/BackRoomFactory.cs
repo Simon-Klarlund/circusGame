@@ -633,6 +633,31 @@ namespace CircusGame.Night
             Changed?.Invoke();
         }
 
+        /// <summary>
+        /// The loud whistle ability (#72): wakes every sleeping crew member, like a player would, without a post visit.
+        /// Server only. Returns how many woke up.
+        /// </summary>
+        public int WakeAllCrew()
+        {
+            var woken = 0;
+            foreach (var crew in m_Crew)
+            {
+                if (crew.IsAsleep)
+                {
+                    crew.IsAsleep = false;
+                    crew.FatigueLevel = Math.Min(crew.FatigueLevel, CrewFatigue.AfterWakeUp);
+                    woken++;
+                }
+            }
+
+            if (woken > 0)
+            {
+                Changed?.Invoke();
+            }
+
+            return woken;
+        }
+
         /// <summary>Why the crew member at a post is idle, in Danish, or an empty string while they work.</summary>
         public string CrewWaitReason(CrewMemberState crew)
         {
