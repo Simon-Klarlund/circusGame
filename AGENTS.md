@@ -157,6 +157,12 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   reports the pack's quality to `SicknessDirector.ReportSmoked`. `ShowShelfNetwork` (added by `ShowShelfInstaller` after
   the scene loads) is the server-owned shelf in the prep room, synced with named messages; packs move between the shelf
   and hands through `BackRoomFactory.TryTakeHeld`/`TryGiveToHands`. `ShowShelfView` (added by `ShowWorld`) draws it.
+- Cigarette tricks (#43, CT-1–CT-6, `CircusGame.Show`): bonus tricks on top of a plain smoke ring (`TrickType.RingThroughRing`, `DoubleRing`,
+  `SmokeFromTop`, `StefanHop`). The engine-free rules are in `Assets/Scripts/Logic/Show/`: `CigaretteTrickTracker` (one per performer,
+  remembers the last ring), `CigaretteTrickRules` (ray through a `SmokeHoop`), `SmokeRingFlight` (mirrors `SmokeRingEffect`'s path) and
+  all numbers in `CigaretteTrickTuning` (dotnet-tested in `CigaretteTrickTests`). The server hook is `ShowDirector.CigaretteTricks.cs`
+  (called from `HandleSmokeRing`); tricks are scored through `HypeModel.ApplyTrick`, so repeats get boring, and
+  `HypeModel.FromCigaretteTricks` feeds the "røgtricks" note on the result board. `StefanView` hops on `ShowDirector.StefanHopped`.
 - The police bear, the cell and bail (#52, #53, #54, PB-1–PB-7, `CircusGame.Police`): the rules are plain C# in
   `Assets/Scripts/Logic/Police/` (`PoliceRules`, `PoliceBear`, `JailRoster`, `BailRules`, all numbers in
   `PoliceTuning`, dotnet-tested). `PoliceNetwork` (added by `PoliceInstaller` after the scene loads) ticks the bear on

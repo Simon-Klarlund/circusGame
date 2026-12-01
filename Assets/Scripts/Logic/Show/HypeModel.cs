@@ -34,6 +34,9 @@ namespace CircusGame.Show
         /// <summary>Hype actually added by tricks (after the 0..100 clamp). For the result board's breakdown.</summary>
         public float FromTricks { get; private set; }
 
+        /// <summary>The part of <see cref="FromTricks"/> that came from cigarette tricks (#43), for the result board.</summary>
+        public float FromCigaretteTricks { get; private set; }
+
         /// <summary>Net hype from fails: the first fail's bonus minus later penalties.</summary>
         public float FromFails { get; private set; }
 
@@ -53,6 +56,7 @@ namespace CircusGame.Show
             BestTrickHype = 0f;
             FirstFail = null;
             FromTricks = 0f;
+            FromCigaretteTricks = 0f;
             FromFails = 0f;
             FromIdle = 0f;
             FromOther = 0f;
@@ -85,6 +89,11 @@ namespace CircusGame.Show
             var gain = m_Tuning.BasePoints(trick) * timingMultiplier * variation * extraMultiplier * m_Tuning.TrickScale;
             var applied = Add(gain);
             FromTricks += applied;
+            if (CigaretteTrickTuning.IsCigaretteTrick(trick))
+            {
+                FromCigaretteTricks += applied;
+            }
+
             m_IdleSeconds = 0f;
 
             if (!ShowTuning.IsContinuous(trick) && applied > BestTrickHype)

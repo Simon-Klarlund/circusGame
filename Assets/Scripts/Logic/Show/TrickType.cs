@@ -19,5 +19,11 @@ namespace CircusGame.Show
         RingDive,
         SwingLeap,
         RopeClimb,
+
+        // Cigarette tricks (#43, CT-1 to CT-6): bonuses on top of a plain smoke ring, see CigaretteTrickTuning.
+        RingThroughRing,
+        DoubleRing,
+        SmokeFromTop,
+        StefanHop,
     }
 }
