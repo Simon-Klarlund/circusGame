@@ -3,7 +3,8 @@ using UnityEngine;
 namespace CircusGame.UI
 {
     /// <summary>
-    /// Per-machine player settings (UI-5): master volume, mouse sensitivity and fullscreen. Stored in PlayerPrefs
+    /// Per-machine player settings (UI-5): master volume, mouse sensitivity and fullscreen, plus the graphics settings
+    /// in <see cref="GraphicsOptions"/> (PERF-1). Stored in PlayerPrefs
     /// and applied at startup, so they survive restarts. Not networked: every player sets their own.
     /// </summary>
     public static class GameSettings
@@ -104,6 +105,9 @@ namespace CircusGame.UI
                     UiTheme.PlayClick();
                 }
             }
+
+            GUILayout.Space(6f);
+            GraphicsOptions.DrawControls();
         }
 
         static void EnsureLoaded()
