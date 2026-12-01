@@ -43,6 +43,7 @@ namespace CircusGame.Character
         readonly List<Renderer> m_Renderers = new List<Renderer>();
         readonly Material m_Base;
         readonly Material m_Skin;
+        readonly Material m_HandSkin;
         readonly Material m_Nose;
         readonly Material m_Shirt;
         readonly Material m_Hair;
@@ -122,6 +123,7 @@ namespace CircusGame.Character
             m_Root.transform.SetParent(owner, false);
 
             m_Skin = CreateMaterial("Skin", CharacterPalette.SkinTone(1));
+            m_HandSkin = CreateMaterial("Hand skin", CharacterPalette.SkinTone(1));
             m_Nose = CreateMaterial("Nose", CharacterPalette.SkinTone(1));
             m_Shirt = CreateMaterial("Shirt", Color.grey);
             m_Hair = CreateMaterial("Hair", CharacterPalette.HairColor(1));
@@ -151,8 +153,8 @@ namespace CircusGame.Character
             {
                 m_CostumeTrim[i] = Part(i < 3 ? PrimitiveType.Sphere : PrimitiveType.Cube, $"Costume trim {i + 1}", root, m_Trim);
             }
-            m_HandLeft = Part(PrimitiveType.Sphere, "Hand L", root, m_Skin);
-            m_HandRight = Part(PrimitiveType.Sphere, "Hand R", root, m_Skin);
+            m_HandLeft = Part(PrimitiveType.Sphere, "Hand L", root, m_HandSkin);
+            m_HandRight = Part(PrimitiveType.Sphere, "Hand R", root, m_HandSkin);
 
             m_Head = new GameObject("Head").transform;
             m_Head.SetParent(root, false);
@@ -220,6 +222,7 @@ namespace CircusGame.Character
             m_Look = look;
 
             SetColor(m_Skin, look.Skin);
+            SetColor(m_HandSkin, look.HandSkin);
             SetColor(m_Nose, look.Nose);
             SetColor(m_Hair, look.HairColor);
 

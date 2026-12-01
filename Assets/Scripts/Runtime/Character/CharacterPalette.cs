@@ -66,6 +66,9 @@ namespace CircusGame.Character
         /// <summary>The green a very sick smoker turns (AD3 "grøn i hovedet").</summary>
         public static readonly Color SickGreen = new Color(0.52f, 0.74f, 0.30f);
 
+        /// <summary>The yellow-brown that a heavy smoker's hands turn (GF-1..).</summary>
+        public static readonly Color NicotineStain = new Color(0.66f, 0.46f, 0.12f);
+
         /// <summary>The red of a swollen smoker's nose (AD3).</summary>
         public static readonly Color NoseRed = new Color(0.86f, 0.18f, 0.16f);
 

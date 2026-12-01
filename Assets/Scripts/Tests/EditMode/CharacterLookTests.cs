@@ -21,6 +21,20 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void NicotineStainYellowsOnlyTheHands()
+        {
+            var clean = CharacterLook.Resolve(CharacterAppearance.Default, SicknessState.Healthy);
+            var stained = CharacterLook.Resolve(CharacterAppearance.Default, SicknessState.Healthy.WithStainLevel(SicknessState.MaxLevel));
+
+            Assert.AreEqual(0f, clean.NicotineStain);
+            Assert.AreEqual(clean.Skin, clean.HandSkin);
+            Assert.AreEqual(1f, stained.NicotineStain, 0.001f);
+            Assert.AreEqual(clean.Skin, stained.Skin, "the face stays as it was");
+            Assert.AreNotEqual(stained.Skin, stained.HandSkin);
+            Assert.Less(stained.HandSkin.b, clean.HandSkin.b, "yellow has less blue");
+        }
+
+        [Test]
         public void HeavierSliderGivesAWiderBody()
         {
             var thin = CharacterLook.Resolve(CharacterAppearance.Default.With(AppearanceSlider.Weight, 0f), SicknessState.Healthy);

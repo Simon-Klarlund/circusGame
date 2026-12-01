@@ -156,9 +156,10 @@ namespace CircusGame.Character
             var look = CharacterLook.Resolve(appearance, sickness);
             var sleeve = look.Costume == Costume.Everyday ? k_EverydaySleeve : look.CostumeColor;
 
-            if (look.Skin != m_SkinColor)
+            // The hands take the nicotine stain (GF-1..) on top of the skin colour.
+            if (look.HandSkin != m_SkinColor)
             {
-                m_SkinColor = look.Skin;
+                m_SkinColor = look.HandSkin;
                 SetColor(m_Skin, m_SkinColor);
             }
 

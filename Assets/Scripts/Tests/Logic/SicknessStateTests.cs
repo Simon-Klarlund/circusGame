@@ -57,7 +57,7 @@ namespace CircusGame.Tests
 
             Assert.AreEqual(SicknessState.MaxLevel, state.GetLevel(SicknessEffect.Diarrhea));
             Assert.AreEqual(state, SicknessState.FromPacked(state.Packed));
-            Assert.AreEqual(0UL, state.Packed >> (SicknessState.EffectCount * 4));
+            Assert.AreEqual(0UL, state.Packed >> (SicknessState.EffectCount * 4 + 4));
         }
     }
 }

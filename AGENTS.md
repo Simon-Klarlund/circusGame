@@ -119,6 +119,10 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   First-person hands (#69, HD-1): `FirstPersonHands` (added by the same installer) builds two grey-box hands with sleeves under the
   local player's camera, coloured from `CharacterLook.Resolve(LocalAppearance, sickness)` (skin, sickness tint, costume colour), with a
   walk sway. Local only, no colliders or shadows; hidden when the camera leaves the player's head or when `Hidden` is set.
+  Yellow fingers (#44, GF-1–GF-6): `SicknessModel` also keeps a slow, almost permanent nicotine stain per smoker (`NicotineStainTuning`,
+  reached as `SicknessTuning.Stain`; every cigarette adds, only a tiny fade and a night's 3 % remove it; about 60 cigarettes = full). The host
+  sends it in bits 44–47 of the same `SicknessState` (`StainLevel`/`Stain`, not an effect, so `IsHealthy` ignores it), so it needs no new
+  message. `CharacterLook.HandSkin` tints the hands (`FirstPersonHands` and `CharacterRig`'s hand spheres, which have their own material).
 - `SharedWalletNetwork` (added by `GameBootstrap`, namespace `CircusGame.Economy`) holds the
   crew's shared wallet (#82): dirty and clean lei. Only the server has a `SharedWallet`; it sends
   the balance to clients as a named message, and clients have no way to change it. Game systems on

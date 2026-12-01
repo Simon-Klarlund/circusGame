@@ -9,7 +9,8 @@ namespace CircusGame.Character
     /// Each player has a <em>load</em> that every cigarette raises and that wears off slowly and overnight; effects
     /// fade in one after another as the load climbs (<see cref="SicknessTuning.EffectStart"/>). On top of that come
     /// short <em>flares</em>: a bad batch, chain smoking, coughing on stage, falling or being hit in the show.
-    /// The result per player is a <see cref="SicknessState"/> that the host sends to everyone.
+    /// The result per player is a <see cref="SicknessState"/> that the host sends to everyone. The permanent nicotine stain on the fingers
+    /// (GF-1..) is tracked beside the load and travels in the same state.
     /// Plain C# with no Unity, so it can be tested with dotnet. Times are seconds on any steady clock.
     /// </summary>
     public sealed class SicknessModel
@@ -19,6 +20,7 @@ namespace CircusGame.Character
             public float Load;
             public int ObesityLevel;
             public bool ToothLost;
+            public float Stain;
             public readonly List<double> RecentCigarettes = new List<double>();
             public readonly int[] FlareLevel = new int[SicknessState.EffectCount];
             public readonly double[] FlareUntil = new double[SicknessState.EffectCount];
@@ -38,6 +40,12 @@ namespace CircusGame.Character
         /// <summary>Players the model knows about (anyone who has smoked or had a mishap).</summary>
         public IEnumerable<ulong> Players => m_Smokers.Keys;
 
+        /// <summary>
+        /// How yellow the player's fingers are, from 0 to <see cref="NicotineStainTuning.MaxStain"/> (GF-1..).
+        /// Unlike the load it hardly ever wears off.
+        /// </summary>
+        public float GetStain(ulong player) => m_Smokers.TryGetValue(player, out var smoker) ? smoker.Stain : 0f;
+
         /// <summary>How much the player has smoked lately, from 0 to <see cref="SicknessTuning.MaxLoad"/>.</summary>
         public float GetLoad(ulong player) => m_Smokers.TryGetValue(player, out var smoker) ? smoker.Load : 0f;
 
@@ -48,6 +56,7 @@ namespace CircusGame.Character
         public void Smoke(ulong player, int quality, double now)
         {
             var smoker = Get(player);
+            AddStain(smoker, quality);
             if (quality <= m_Tuning.BadBatchQualityAtMost)
             {
                 AddLoad(smoker, m_Tuning.LoadPerBadBatch);
@@ -125,10 +134,13 @@ namespace CircusGame.Character
         {
             if (!double.IsNaN(m_LastTick) && now > m_LastTick)
             {
-                var decay = (float)((now - m_LastTick) / 60.0) * m_Tuning.LoadDecayPerMinute;
+                var minutes = (float)((now - m_LastTick) / 60.0);
+                var decay = minutes * m_Tuning.LoadDecayPerMinute;
+                var stainFade = minutes * m_Tuning.Stain.FadePerMinute;
                 foreach (var smoker in m_Smokers.Values)
                 {
                     smoker.Load = Math.Max(0f, smoker.Load - decay);
+                    smoker.Stain = Math.Max(0f, smoker.Stain - stainFade);
                 }
             }
 
@@ -141,6 +153,7 @@ namespace CircusGame.Character
             foreach (var smoker in m_Smokers.Values)
             {
                 smoker.Load *= m_Tuning.LoadKeptOverNight;
+                smoker.Stain *= m_Tuning.Stain.KeptOverNight;
                 smoker.ObesityLevel = (int)Math.Round(smoker.ObesityLevel * m_Tuning.ObesityKeptOverNight, MidpointRounding.AwayFromZero);
                 smoker.RecentCigarettes.Clear();
                 Array.Clear(smoker.FlareLevel, 0, smoker.FlareLevel.Length);
@@ -192,7 +205,7 @@ namespace CircusGame.Character
                 state = state.WithLevel(effect, level);
             }
 
-            return state;
+            return state.WithStainLevel(m_Tuning.Stain.LevelFromStain(smoker.Stain));
         }
 
         /// <summary>The level (0..15) an effect has at a given load, before flares.</summary>
@@ -228,6 +241,13 @@ namespace CircusGame.Character
         void AddLoad(Smoker smoker, float amount)
         {
             smoker.Load = Math.Min(m_Tuning.MaxLoad, smoker.Load + amount);
+        }
+
+        void AddStain(Smoker smoker, int quality)
+        {
+            var stain = m_Tuning.Stain;
+            var amount = quality >= m_Tuning.TopQualityFrom ? stain.StainPerTopCigarette : stain.StainPerCigarette;
+            smoker.Stain = Math.Min(stain.MaxStain, smoker.Stain + amount);
         }
 
         void UpdateSticky(Smoker smoker)
