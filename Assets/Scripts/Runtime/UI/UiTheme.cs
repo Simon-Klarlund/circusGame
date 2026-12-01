@@ -83,6 +83,25 @@ namespace CircusGame.UI
         static Font TitleFont => Assets != null && Assets.TitleFont != null ? Assets.TitleFont : HeadingFont;
         static Font LogoFont => Assets != null && Assets.LogoFont != null ? Assets.LogoFont : TitleFont;
 
+        /// <summary>Virtual screen width after <see cref="BeginScaled"/> (720 px tall reference).</summary>
+        public static float Width { get; private set; } = 1280f;
+
+        /// <summary>Virtual screen height after <see cref="BeginScaled"/>.</summary>
+        public static float Height { get; private set; } = 720f;
+
+        /// <summary>
+        /// Scales the rest of this OnGUI call to a 720 px tall reference like the show HUD and menus, so every panel
+        /// keeps the same size relative to the screen on 1080p and 4K. Lay out with <see cref="Width"/> and
+        /// <see cref="Height"/> instead of Screen.width/height.
+        /// </summary>
+        public static void BeginScaled()
+        {
+            var scale = Mathf.Max(1f, Screen.height / 720f);
+            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+            Width = Screen.width / scale;
+            Height = Screen.height / scale;
+        }
+
         /// <summary>Uses the circus skin for the rest of this OnGUI call. Only valid inside OnGUI.</summary>
         public static void Apply()
         {

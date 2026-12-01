@@ -122,7 +122,7 @@ namespace CircusGame.Stage
             {
                 if (player != null)
                 {
-                    m_PlayerFeet.Add(player.transform.position);
+                    m_PlayerFeet.Add(StageGrid.ToLocal(player.transform.position));
                 }
             }
 

@@ -100,9 +100,10 @@ namespace CircusGame.UI
             }
 
             UiTheme.Apply();
+            UiTheme.BeginScaled();
             m_Style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 12 };
 
-            var rect = new Rect((Screen.width - 260f) * 0.5f, 52f, 260f, 22f);
+            var rect = new Rect((UiTheme.Width - 260f) * 0.5f, 52f, 260f, 22f);
             var previous = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.6f);
             GUI.Label(new Rect(rect.x + 1f, rect.y + 1f, rect.width, rect.height), m_Text, m_Style);

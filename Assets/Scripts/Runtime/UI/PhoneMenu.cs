@@ -1,5 +1,4 @@
 using CircusGame.Economy;
-using CircusGame.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -19,6 +18,8 @@ namespace CircusGame.UI
         InputAction m_Toggle;
         bool m_Open;
         bool m_UnlockedCursor;
+        readonly PhoneProgressPage m_ProgressPage = new PhoneProgressPage();
+        bool m_ProgressTab;
         Vector2 m_Scroll;
         string m_Message;
         GUIStyle m_TitleStyle;
@@ -60,26 +61,15 @@ namespace CircusGame.UI
                 return;
             }
 
-            if (m_Toggle.WasPressedThisFrame())
+            if (m_Toggle.WasPressedThisFrame() && (m_Open || UiMenus.CanOpenPanel))
             {
                 SetOpen(!m_Open);
             }
             else if (m_Open && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
+                // Esc closes the phone instead of locking the mouse under it.
                 SetOpen(false);
             }
-        }
-
-        void LateUpdate()
-        {
-            if (!m_Open)
-            {
-                return;
-            }
-
-            // Keep the cursor free even if the player pressed Esc (which also toggles the cursor lock).
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
         }
 
         void SetOpen(bool open)
@@ -90,11 +80,13 @@ namespace CircusGame.UI
             }
 
             m_Open = open;
+            UiMenus.PhoneOpen = open;
             var shop = PhoneShopNetwork.Current;
             if (open)
             {
                 UiTheme.PlayOpen();
                 m_Message = null;
+                m_ProgressPage.Open();
                 if (shop != null)
                 {
                     shop.PurchaseAnswered += OnPurchaseAnswered;
@@ -111,18 +103,18 @@ namespace CircusGame.UI
             else
             {
                 UiTheme.PlayClose();
+                m_ProgressPage.Close();
                 if (shop != null)
                 {
                     shop.PurchaseAnswered -= OnPurchaseAnswered;
                 }
 
-                // Only re-lock while a player exists; after the session ended the main menu needs the cursor.
-                var relock = m_UnlockedCursor && FirstPersonPlayer.Local != null;
-                m_UnlockedCursor = false;
-                if (relock)
+                // Only re-lock if the phone freed the mouse; RelockCursor also skips it when the session ended
+                // (no player) or another panel is still open.
+                if (m_UnlockedCursor)
                 {
-                    Cursor.lockState = CursorLockMode.Locked;
-                    Cursor.visible = false;
+                    m_UnlockedCursor = false;
+                    UiMenus.RelockCursor();
                 }
             }
         }
@@ -152,14 +144,28 @@ namespace CircusGame.UI
             }
 
             UiTheme.Apply();
+            UiTheme.BeginScaled();
             EnsureStyles();
 
-            var height = Mathf.Min(k_Height, Screen.height - 24f);
-            var area = new Rect((Screen.width - k_Width) * 0.5f, (Screen.height - height) * 0.5f, k_Width, height);
+            var height = Mathf.Min(k_Height, UiTheme.Height - 24f);
+            var area = new Rect((UiTheme.Width - k_Width) * 0.5f, (UiTheme.Height - height) * 0.5f, k_Width, height);
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 10f, area.width - 24f, area.height - 20f));
 
-            GUILayout.Label("Telefon · Butik", UiTheme.Title);
+            GUILayout.Label(m_ProgressTab ? "Telefon · Gæld og afrejse" : "Telefon · Butik", UiTheme.Title);
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(m_ProgressTab ? "Butik" : "[ Butik ]"))
+            {
+                m_ProgressTab = false;
+            }
+
+            if (GUILayout.Button(m_ProgressTab ? "[ Gæld og afrejse ]" : "Gæld og afrejse"))
+            {
+                m_ProgressTab = true;
+            }
+
+            GUILayout.EndHorizontal();
 
             var wallet = SharedWalletNetwork.Current;
             if (wallet != null && wallet.HasBalance)
@@ -167,18 +173,27 @@ namespace CircusGame.UI
                 GUILayout.Label($"Rene penge: {wallet.Balance.Clean} lei · Sorte penge: {wallet.Balance.Dirty} lei", m_WrapStyle);
             }
 
-            GUILayout.Label("Butikken tager kun rene penge. Det, du køber, deles af hele crewet.", m_SmallStyle);
-
-            if (!string.IsNullOrEmpty(m_Message))
+            if (m_ProgressTab)
             {
-                GUILayout.Label(m_Message, m_WrapStyle);
+                m_Scroll = GUILayout.BeginScrollView(m_Scroll);
+                m_ProgressPage.Draw();
+                GUILayout.EndScrollView();
             }
+            else
+            {
+                GUILayout.Label("Butikken tager kun rene penge. Det, du køber, deles af hele crewet.", m_SmallStyle);
 
-            m_Scroll = GUILayout.BeginScrollView(m_Scroll);
-            DrawKind(shop, ShopItemKind.Tool, "Udstyr til prep room");
-            DrawKind(shop, ShopItemKind.Upgrade, "Opgraderinger");
-            DrawKind(shop, ShopItemKind.Consumable, "Engangsting");
-            GUILayout.EndScrollView();
+                if (!string.IsNullOrEmpty(m_Message))
+                {
+                    GUILayout.Label(m_Message, m_WrapStyle);
+                }
+
+                m_Scroll = GUILayout.BeginScrollView(m_Scroll);
+                DrawKind(shop, ShopItemKind.Tool, "Udstyr til prep room");
+                DrawKind(shop, ShopItemKind.Upgrade, "Opgraderinger");
+                DrawKind(shop, ShopItemKind.Consumable, "Engangsting");
+                GUILayout.EndScrollView();
+            }
 
             if (GUILayout.Button("Læg telefonen væk (Tab)"))
             {

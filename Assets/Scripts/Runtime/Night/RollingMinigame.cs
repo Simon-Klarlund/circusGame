@@ -204,13 +204,14 @@ namespace CircusGame.Night
         void OnGUI()
         {
             CircusGame.UI.UiTheme.Apply();
+            CircusGame.UI.UiTheme.BeginScaled();
             m_Style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, wordWrap = true };
 
             if (m_Session == null)
             {
                 if (m_Result != null && Time.unscaledTime < m_ResultUntil)
                 {
-                    var resultArea = new Rect((Screen.width - k_PanelWidth) * 0.5f, Screen.height * 0.3f, k_PanelWidth, 34f);
+                    var resultArea = new Rect((CircusGame.UI.UiTheme.Width - k_PanelWidth) * 0.5f, CircusGame.UI.UiTheme.Height * 0.3f, k_PanelWidth, 34f);
                     GUI.Box(resultArea, GUIContent.none);
                     GUI.Label(resultArea, m_Result, m_Style);
                 }
@@ -218,7 +219,7 @@ namespace CircusGame.Night
                 return;
             }
 
-            var area = new Rect((Screen.width - k_PanelWidth) * 0.5f, (Screen.height - k_PanelHeight) * 0.5f,
+            var area = new Rect((CircusGame.UI.UiTheme.Width - k_PanelWidth) * 0.5f, (CircusGame.UI.UiTheme.Height - k_PanelHeight) * 0.5f,
                 k_PanelWidth, k_PanelHeight);
             GUI.Box(area, GUIContent.none);
             m_TitleStyle ??= new GUIStyle(CircusGame.UI.UiTheme.Heading) { alignment = TextAnchor.MiddleCenter };
@@ -275,8 +276,15 @@ namespace CircusGame.Night
 
         static void SetCursorLocked(bool locked)
         {
-            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = !locked;
+            // Through UiMenus, so finishing a roll doesn't lock the mouse under an open phone or wardrobe.
+            if (locked)
+            {
+                CircusGame.UI.UiMenus.RelockCursor();
+            }
+            else
+            {
+                CircusGame.UI.UiMenus.FreeCursor();
+            }
         }
     }
 }

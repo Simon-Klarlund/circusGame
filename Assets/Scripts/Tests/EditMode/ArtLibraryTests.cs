@@ -33,6 +33,27 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void EverySoundListHasClips()
+        {
+            var art = Library();
+            var lists = typeof(ArtLibrary).GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.PropertyType == typeof(AudioClip[])).ToList();
+            Assert.That(lists, Is.Not.Empty);
+            foreach (var property in lists)
+            {
+                var clips = (AudioClip[])property.GetValue(art);
+                Assert.That(clips, Is.Not.Empty, property.Name);
+                Assert.That(clips, Has.None.Null, property.Name);
+            }
+        }
+
+        [Test]
+        public void ParticlesHaveAMaterial()
+        {
+            Assert.IsNotNull(ParticleFx.MaterialFor(Library().SmokeParticle), "the Sprites/Default shader is missing");
+        }
+
+        [Test]
         public void SkiesAreCubemapHdris()
         {
             var art = Library();
@@ -48,7 +69,8 @@ namespace CircusGame.Tests
         public void EveryModelIsAssignedAndHasMeshes()
         {
             var art = Library();
-            var models = new[] { art.Truck, art.TruckWheel }.Concat(art.Buildings).Concat(art.Trees).ToList();
+            var models = new[] { art.Truck, art.TruckWheel }.Concat(art.Buildings).Concat(art.Trees).Concat(art.StreetCars)
+                .Concat(art.Props.Select(p => p.Model)).ToList();
             Assert.That(art.Buildings.Length, Is.GreaterThan(4));
             Assert.That(art.Trees.Length, Is.GreaterThan(2));
             foreach (var model in models)
@@ -57,6 +79,18 @@ namespace CircusGame.Tests
                 Assert.That(model.GetComponentsInChildren<Renderer>(true), Is.Not.Empty, model.name);
                 Assert.That(ModelPlacer.LocalBounds(model.transform).size.y, Is.GreaterThan(0f), model.name);
             }
+        }
+
+        [Test]
+        public void EveryPropNameIsInTheLibrary()
+        {
+            var art = Library();
+            foreach (var name in PropNames.All)
+            {
+                Assert.IsNotNull(art.Prop(name), name);
+            }
+
+            Assert.IsNull(art.Prop("no such prop"));
         }
 
         [Test]

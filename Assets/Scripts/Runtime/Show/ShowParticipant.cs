@@ -755,6 +755,12 @@ namespace CircusGame.Show
                 return;
             }
 
+            // Landing on a built trampoline is the start of a bounce, not a landing to judge (SB-8).
+            if (CircusGame.Stage.StagePlayground.IsOnTrampoline(m_Player.transform.position))
+            {
+                return;
+            }
+
             if (!m_Tricks.TryEvaluateLanding(fallHeight, m_Player.Pitch, m_Player.JumpedThisAir,
                     director.LadderMode == LadderMode.Fallen, out var isFail, out var trick, out var fail))
             {
