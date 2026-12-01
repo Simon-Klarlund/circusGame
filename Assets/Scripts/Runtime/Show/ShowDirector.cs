@@ -749,7 +749,7 @@ namespace CircusGame.Show
         {
             if (m_LadderMode.Value == LadderMode.Carried)
             {
-                var carrier = FindParticipant(m_LadderCarrier.Value);
+                var carrier = ShowParticipant.ForClient(m_LadderCarrier.Value);
                 var present = carrier != null && carrier.Role == PerformerRole.Performer;
                 if (present)
                 {
@@ -1421,8 +1421,8 @@ namespace CircusGame.Show
         /// <summary>Called by the server's copy of a thrown prop when it hits a player.</summary>
         internal void HandlePropHit(ulong targetClientId, ThrowableKind kind, ulong throwerClientId)
         {
-            var target = FindParticipant(targetClientId);
-            var thrower = FindParticipant(throwerClientId);
+            var target = ShowParticipant.ForClient(targetClientId);
+            var thrower = ShowParticipant.ForClient(throwerClientId);
             if (target == null)
             {
                 return;
@@ -1521,19 +1521,6 @@ namespace CircusGame.Show
             foreach (var participant in ShowParticipant.All)
             {
                 if (participant.Player != null && participant.Player.IsSeated)
-                {
-                    return participant;
-                }
-            }
-
-            return null;
-        }
-
-        static ShowParticipant FindParticipant(ulong clientId)
-        {
-            foreach (var participant in ShowParticipant.All)
-            {
-                if (participant.OwnerClientId == clientId)
                 {
                     return participant;
                 }

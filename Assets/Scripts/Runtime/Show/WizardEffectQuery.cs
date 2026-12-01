@@ -11,15 +11,8 @@ namespace CircusGame.Show
         /// <summary>True while this player is a wizard-dust bear. The police bear takes them for a colleague.</summary>
         public static bool IsBear(ulong clientId)
         {
-            foreach (var participant in ShowParticipant.All)
-            {
-                if (participant != null && participant.OwnerClientId == clientId)
-                {
-                    return participant.ActiveWizardEffect == WizardEffect.Bear;
-                }
-            }
-
-            return false;
+            var participant = ShowParticipant.ForClient(clientId);
+            return participant != null && participant.ActiveWizardEffect == WizardEffect.Bear;
         }
     }
 }

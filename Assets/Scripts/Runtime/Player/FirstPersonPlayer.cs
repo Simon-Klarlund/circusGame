@@ -80,6 +80,20 @@ namespace CircusGame.Player
         /// <summary>All spawned players on this machine, local and remote.</summary>
         public static IReadOnlyList<FirstPersonPlayer> Players => s_Players;
 
+        /// <summary>The FirstPersonPlayer owned by <paramref name="clientId"/> on this machine, or null.</summary>
+        public static FirstPersonPlayer ForClient(ulong clientId)
+        {
+            foreach (var player in s_Players)
+            {
+                if (player != null && player.OwnerClientId == clientId)
+                {
+                    return player;
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>The player controlled on this machine, or null when not in a game.</summary>
         public static FirstPersonPlayer Local { get; private set; }
 

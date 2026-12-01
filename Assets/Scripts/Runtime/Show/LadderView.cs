@@ -94,7 +94,7 @@ namespace CircusGame.Show
                     break;
 
                 case LadderMode.Carried:
-                    var carrier = FindPlayer(director.LadderCarrier);
+                    var carrier = FirstPersonPlayer.ForClient(director.LadderCarrier);
                     if (carrier != null)
                     {
                         var body = carrier.transform;
@@ -124,19 +124,6 @@ namespace CircusGame.Show
         {
             if (m_Platform != null && m_Platform.enabled != enabled) m_Platform.enabled = enabled;
             if (m_Wall != null && m_Wall.enabled != enabled) m_Wall.enabled = enabled;
-        }
-
-        static FirstPersonPlayer FindPlayer(ulong clientId)
-        {
-            foreach (var player in FirstPersonPlayer.Players)
-            {
-                if (player.OwnerClientId == clientId)
-                {
-                    return player;
-                }
-            }
-
-            return null;
         }
     }
 }
