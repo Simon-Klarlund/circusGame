@@ -1,4 +1,6 @@
 using CircusGame.DayNight;
+using CircusGame.Settings;
+using CircusGame.UI;
 using UnityEngine;
 
 namespace CircusGame.Art
@@ -38,6 +40,13 @@ namespace CircusGame.Art
             if (m_Fire != null && m_Fire.enabled)
             {
                 m_Fire.intensity = m_FireBase * (0.8f + 0.35f * Mathf.PerlinNoise(Time.time * 6f, 0.3f));
+
+                // GFX-5: the fire throws soft, flickering shadows on Høj and Ultra; cheaper presets keep it shadowless.
+                var shadows = GraphicsOptions.Quality >= GraphicsQuality.High ? LightShadows.Soft : LightShadows.None;
+                if (m_Fire.shadows != shadows)
+                {
+                    m_Fire.shadows = shadows;
+                }
             }
         }
 
@@ -201,6 +210,7 @@ namespace CircusGame.Art
             m_Fire.range = 9f;
             m_Fire.intensity = 4f;
             m_Fire.shadows = LightShadows.None;
+            m_Fire.shadowStrength = 0.75f;
             m_FireBase = m_Fire.intensity;
             m_NightOnly.Add(m_Fire);
         }
