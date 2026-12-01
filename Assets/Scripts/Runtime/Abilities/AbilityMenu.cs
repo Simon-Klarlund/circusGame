@@ -103,8 +103,7 @@ namespace CircusGame.Abilities
                 m_Hover = -1;
                 if (Cursor.lockState == CursorLockMode.Locked)
                 {
-                    Cursor.lockState = CursorLockMode.None;
-                    Cursor.visible = true;
+                    UiMenus.FreeCursor();
                     m_UnlockedCursor = true;
                 }
             }
