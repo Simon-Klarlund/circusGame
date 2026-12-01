@@ -203,6 +203,15 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `AudienceTexts` (dotnet-tested in `AudienceMemoryTests`). `ShowDirector.TownTaste.cs` multiplies every trick through
   `ShowDirector.ApplyTrick` by `AudienceMemory.Multiplier` (taste × boredom × novelty), announces the town's taste at the start and the first
   bored trick, and appends the town's note to the result board's hype line. The town is `RunDirector.Current.State.Towns.CurrentTownId` (#104).
+- Show replay and highlight reel (#20, #21, RP-1–RP-8, `CircusGame.Show`): the engine-free rules are in `Assets/Scripts/Logic/Show/`
+  (`ShowMoment`, `MomentLog`, `HighlightReel.Pick` with the fail weights, `HighlightClip`, the English `HighlightTexts`, the 10 Hz ring
+  buffer `ReplayBuffer`/`ReplayFrame`/`ReplayPose`, `ReplayPlayback` with slow motion and skipping, all numbers in `ReplayTuning`;
+  dotnet-tested in `ShowReplayTests`). `ShowDirector.ApplyTrick`/`ApplyFail` take the performer and raise the server-only
+  `ShowDirector.MomentMarked` (`ShowDirector.Replay.cs`). `ShowReplayNetwork` (added with `ShowReplayView` by `ShowReplayInstaller`)
+  records the act and finale on every machine from the synced transforms, `LadderView.Visual` and `StefanView.Root`; on the host it
+  picks the reel at `ShowFinished` and sends it as the named message `CircusGame.Show.Reel`. `ShowReplayView` plays it in Results with
+  its own camera and capsule ghosts, hiding the live players only for that camera (`Renderer.forceRenderingOff` around its render);
+  `ShowHud` holds the result board while `ShowReplayNetwork.IsPlaying`. Enter = next clip, P = skip; `GameSettings.ShowReplay` turns it off.
 - The police bear, the cell and bail (#52, #53, #54, PB-1–PB-7, `CircusGame.Police`): the rules are plain C# in
   `Assets/Scripts/Logic/Police/` (`PoliceRules`, `PoliceBear`, `JailRoster`, `BailRules`, all numbers in
   `PoliceTuning`, dotnet-tested). `PoliceNetwork` (added by `PoliceInstaller` after the scene loads) ticks the bear on

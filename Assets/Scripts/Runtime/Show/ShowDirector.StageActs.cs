@@ -63,7 +63,7 @@ namespace CircusGame.Show
 
             foreach (var combo in m_ComboResults)
             {
-                ApplyTrick(combo, TimingFor(combo));
+                ApplyTrick(combo, TimingFor(combo), actor: sender);
                 AnnounceRpc($"{sender.DisplayName}: {ShowTexts.Trick(combo).ToLowerInvariant()}!");
                 if (CrowdCues.Whistles(combo))
                 {

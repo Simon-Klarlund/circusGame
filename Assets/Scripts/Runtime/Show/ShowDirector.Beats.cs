@@ -195,7 +195,7 @@ namespace CircusGame.Show
                         var nearest = NearestPerformer(m_StefanPosition.Value);
                         ApplyFail(FailType.MissedBeard, nearest != null
                             ? $"{nearest.DisplayName} missed the beard and gets dragged across the floor!"
-                            : "Nobody grabbed the beard!");
+                            : "Nobody grabbed the beard!", nearest);
                         if (nearest != null)
                         {
                             var away = nearest.transform.position - m_StefanPosition.Value;

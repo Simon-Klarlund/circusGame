@@ -56,7 +56,7 @@ namespace CircusGame.Show
 
             foreach (var trick in m_CigaretteResults)
             {
-                ApplyTrick(trick, TimingFor(trick));
+                ApplyTrick(trick, TimingFor(trick), actor: sender);
                 AnnounceRpc($"{sender.DisplayName}: {ShowTexts.Trick(trick).ToLowerInvariant()}!");
                 if (trick == TrickType.StefanHop)
                 {
