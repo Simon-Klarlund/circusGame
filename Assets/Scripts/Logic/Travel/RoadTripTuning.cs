@@ -2,8 +2,8 @@ namespace CircusGame.Travel
 {
     /// <summary>
     /// Every number of the road trip in one place (K3, VJ-1 to VJ-6). All are first guesses to retune after a playtest.
-    /// At the truck's 11 m/s top speed (13.75 m/s at level 2) 1800 m takes 2.2 to 2.7 minutes and 1300 m takes about
-    /// 1.6 to 2 minutes, which fits K3 (2 to 5 minutes out, about 2 minutes in).
+    /// At the truck's 11 m/s top speed (13.75 m/s at level 2) 1800 m takes 2.2 to 2.7 minutes and 700 m takes about
+    /// 1 minute. K3 asked for about 2 minutes in; shortened to about 1 minute after the first playtest (AR-8).
     /// </summary>
     public static class RoadTripTuning
     {
@@ -17,10 +17,10 @@ namespace CircusGame.Travel
         public const float CutsceneSeconds = 24f;
 
         /// <summary>How far the crew must drive to get into the next town (m).</summary>
-        public const float ArriveRoadMeters = 1300f;
+        public const float ArriveRoadMeters = 700f;
 
         /// <summary>The longest the drive into the town may take (s).</summary>
-        public const float ArriveMaxSeconds = 180f;
+        public const float ArriveMaxSeconds = 120f;
 
         /// <summary>How long the "next town comes after the demo" card stays up before the trip ends (s).</summary>
         public const float ArrivedSeconds = 10f;
