@@ -89,7 +89,14 @@ namespace CircusGame.Night
         {
             var network = BackRoomNetwork.Current;
             var factory = network != null ? network.Factory : null;
-            if (factory == null || factory.IsNight)
+            if (factory == null || factory.IsNight || HudContext.Busy)
+            {
+                return;
+            }
+
+            // Only by the back room, where the packs are (UI-13); a fresh pay result stays until it fades.
+            var showResult = Time.unscaledTime < m_ResultUntil && !string.IsNullOrEmpty(m_ResultText);
+            if (!HudContext.NearBackRoom && !showResult)
             {
                 return;
             }
@@ -118,7 +125,6 @@ namespace CircusGame.Night
                 }
             }
 
-            var showResult = Time.unscaledTime < m_ResultUntil && !string.IsNullOrEmpty(m_ResultText);
             if (due <= 0 && !showResult && grumbles.Length == 0)
             {
                 return;

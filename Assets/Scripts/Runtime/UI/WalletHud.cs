@@ -12,7 +12,7 @@ namespace CircusGame.UI
     [DisallowMultipleComponent]
     public sealed class WalletHud : MonoBehaviour
     {
-        const float k_Width = 250f;
+        const float k_Width = 220f;
         const long k_TestAmount = 100;
 
         const float k_FlashSeconds = 1.2f;
@@ -30,6 +30,7 @@ namespace CircusGame.UI
         readonly long[] m_RowValues = { long.MinValue, long.MinValue, long.MinValue };
         readonly string[] m_RowTexts = new string[3];
         GUIStyle m_HeaderStyle;
+        GUIStyle m_TotalStyle;
         GUIStyle m_RowStyle;
         GUIStyle m_AmountStyle;
 
@@ -43,21 +44,29 @@ namespace CircusGame.UI
                 return;
             }
 
-            UiTheme.Apply();
-            UiTheme.BeginScaled();
-            m_HeaderStyle ??= new GUIStyle(UiTheme.Heading) { wordWrap = false };
-            m_RowStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 13 };
-            m_AmountStyle ??= new GUIStyle(m_RowStyle) { alignment = TextAnchor.UpperRight, fontStyle = FontStyle.Bold };
-
-            // Playtest: one long wrapped line was hard to read and got cut off. Now a header with the total and one
-            // row per kind of money, coloured so dirty and clean are told apart at a glance.
-            var showTestButtons = network.IsAuthority && Debug.isDebugBuild;
-            var height = showTestButtons ? 126f : 90f;
-            var area = new Rect(UiTheme.Width - k_Width - 12f, UiTheme.Height - height - 12f, k_Width, height);
             var balance = network.Balance;
             TrackChange(balance.Total);
-
             var flash = Mathf.Clamp01((m_FlashUntil - Time.unscaledTime) / k_FlashSeconds);
+
+            // In the truck or a cutscene the wallet only pops up when money moves (UI-13).
+            if (HudContext.Busy && flash <= 0f)
+            {
+                return;
+            }
+
+            UiTheme.Apply();
+            UiTheme.BeginScaled();
+            m_HeaderStyle ??= UiTheme.HudStyle(11, UiTheme.Tobacco, TextAnchor.MiddleLeft, true);
+            m_TotalStyle ??= UiTheme.HudStyle(20, UiTheme.Paper, TextAnchor.MiddleRight, true);
+            m_RowStyle ??= UiTheme.HudStyle(12, UiTheme.Paper, TextAnchor.MiddleLeft);
+            m_AmountStyle ??= UiTheme.HudStyle(12, UiTheme.Paper, TextAnchor.MiddleRight, true);
+
+            // A compact card (UI-14): the total big, dirty and clean below with a coloured dot each. Every size is set
+            // here, so the rows are never cut off at the bottom of the screen.
+            var showTestButtons = network.IsAuthority && Debug.isDebugBuild && !HudContext.Busy;
+            var height = showTestButtons ? 112f : 82f;
+            var area = new Rect(UiTheme.Width - k_Width - 16f, UiTheme.Height - height - 16f, k_Width, height);
+
             UiTheme.Panel(area);
             if (flash > 0f)
             {
@@ -72,36 +81,32 @@ namespace CircusGame.UI
                     m_ChangeText = m_LastChange > 0 ? $"+{m_LastChange} lei" : $"{m_LastChange} lei";
                 }
 
-                var change = m_ChangeText;
                 GUI.contentColor = tint;
-                UiTheme.Shadowed(new Rect(area.x, area.y - 26f - (1f - flash) * 14f, area.width - 10f, 24f), change, m_AmountStyle, 1f);
+                UiTheme.Shadowed(new Rect(area.x, area.y - 26f - (1f - flash) * 14f, area.width - 10f, 24f), m_ChangeText, m_TotalStyle, 1f);
                 GUI.contentColor = Color.white;
             }
 
-            GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 7f, area.width - 24f, area.height - 14f));
-
-            Row(0, "Shared wallet", balance.Total, m_HeaderStyle, Color.white);
-            Row(1, "Dirty money (cash)", balance.Dirty, m_RowStyle, k_DirtyColor);
-            Row(2, "Clean money", balance.Clean, m_RowStyle, k_CleanColor);
+            var left = area.x + 12f;
+            var width = area.width - 24f;
+            GUI.Label(new Rect(left, area.y + 8f, width, 24f), "CREW WALLET", m_HeaderStyle);
+            GUI.Label(new Rect(left, area.y + 8f, width, 24f), Amount(0, balance.Total), m_TotalStyle);
+            Row(1, new Rect(left, area.y + 36f, width, 18f), "Dirty cash", balance.Dirty, k_DirtyColor);
+            Row(2, new Rect(left, area.y + 56f, width, 18f), "Clean money", balance.Clean, k_CleanColor);
 
             if (showTestButtons)
             {
                 var wallet = network.Wallet;
-                GUILayout.BeginHorizontal();
-                if (GUILayout.Button($"+{k_TestAmount} dirty"))
+                var half = (width - 6f) * 0.5f;
+                if (GUI.Button(new Rect(left, area.y + 80f, half, 24f), $"+{k_TestAmount} dirty"))
                 {
                     wallet.AddDirty(k_TestAmount);
                 }
 
-                if (GUILayout.Button("Launder") && wallet.Dirty > 0)
+                if (GUI.Button(new Rect(left + half + 6f, area.y + 80f, half, 24f), "Launder") && wallet.Dirty > 0)
                 {
                     wallet.TryLaunder(System.Math.Min(k_TestAmount, wallet.Dirty));
                 }
-
-                GUILayout.EndHorizontal();
             }
-
-            GUILayout.EndArea();
         }
 
         void TrackChange(long total)
@@ -120,22 +125,28 @@ namespace CircusGame.UI
             m_HasLastTotal = true;
         }
 
-        void Row(int index, string label, long amount, GUIStyle style, Color color)
+        void Row(int index, Rect rect, string label, long amount, Color color)
         {
-            var previous = GUI.contentColor;
+            var previous = GUI.color;
+            GUI.color = new Color(color.r, color.g, color.b, previous.a);
+            GUI.DrawTexture(new Rect(rect.x, rect.y + 4f, 10f, 10f), UiTheme.SoftDot);
+            GUI.color = previous;
+            GUI.Label(new Rect(rect.x + 16f, rect.y, rect.width - 16f, rect.height), label, m_RowStyle);
+            var content = GUI.contentColor;
             GUI.contentColor = color;
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(label, style);
-            GUILayout.FlexibleSpace();
+            GUI.Label(rect, Amount(index, amount), m_AmountStyle);
+            GUI.contentColor = content;
+        }
+
+        string Amount(int index, long amount)
+        {
             if (m_RowTexts[index] == null || m_RowValues[index] != amount)
             {
                 m_RowValues[index] = amount;
                 m_RowTexts[index] = $"{amount} lei";
             }
 
-            GUILayout.Label(m_RowTexts[index], style == m_HeaderStyle ? style : m_AmountStyle);
-            GUILayout.EndHorizontal();
-            GUI.contentColor = previous;
+            return m_RowTexts[index];
         }
     }
 }

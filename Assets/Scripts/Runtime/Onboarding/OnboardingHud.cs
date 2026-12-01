@@ -92,7 +92,7 @@ namespace CircusGame.Onboarding
         {
             var tracker = OnboardingHints.Tracker;
             var text = HintCatalog.Get(tracker.Visible);
-            if (text == null)
+            if (text == null || CircusGame.UI.HudContext.Cinematic)
             {
                 return;
             }
