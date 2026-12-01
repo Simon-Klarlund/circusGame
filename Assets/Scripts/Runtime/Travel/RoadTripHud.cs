@@ -25,6 +25,7 @@ namespace CircusGame.Travel
         GUIStyle m_CardStyle;
         GUIStyle m_BigStyle;
         GUIStyle m_HintCenter;
+        readonly ArrivalCall m_Call = new ArrivalCall();
 
         void OnDisable()
         {
@@ -98,6 +99,11 @@ namespace CircusGame.Travel
             }
 
             var trip = network.Trip;
+            if (Event.current.type == EventType.Repaint)
+            {
+                m_Call.Tick(trip.IsArrival && trip.Phase == RoadTripPhase.Arriving, trip.Progress01, Time.unscaledDeltaTime);
+            }
+
             UiTheme.Apply();
             UiTheme.BeginScaled();
             m_ObjectiveStyle ??= new GUIStyle(UiTheme.Heading) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
@@ -109,6 +115,7 @@ namespace CircusGame.Travel
                 case RoadTripPhase.Leaving:
                 case RoadTripPhase.Arriving:
                     DrawDriving(trip);
+                    DrawCall();
                     break;
                 case RoadTripPhase.Cutscene:
                     DrawCutscene(network, trip);
@@ -141,6 +148,25 @@ namespace CircusGame.Travel
 
             var bar = new Rect((UiTheme.Width - 320f) * 0.5f, 48f, 320f, 10f);
             UiTheme.Bar(bar, trip.Progress01, UiTheme.Tobacco);
+        }
+
+        void DrawCall()
+        {
+            if (!m_Call.IsActive)
+            {
+                return;
+            }
+
+            // Top right, like a portrait popping up (AR-5): placeholder box with the caller and his line.
+            var area = new Rect(UiTheme.Width - 380f, 90f, 360f, 110f);
+            UiTheme.Panel(area);
+            GUI.Label(new Rect(area.x + 10f, area.y + 6f, area.width - 20f, 24f), m_Call.IsRinging ? "Phone ringing..." : ArrivalCall.Caller, UiTheme.Heading);
+            if (m_Call.CurrentLine != null)
+            {
+                m_CardStyle.fontSize = 16;
+                GUI.Label(new Rect(area.x + 10f, area.y + 34f, area.width - 20f, 70f), m_Call.CurrentLine, m_CardStyle);
+                m_CardStyle.fontSize = 20;
+            }
         }
 
         void DrawCutscene(RoadTripNetwork network, RoadTrip trip)
