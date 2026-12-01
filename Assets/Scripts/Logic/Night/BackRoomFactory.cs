@@ -44,6 +44,21 @@ namespace CircusGame.Night
         /// <summary>The crew members (#33), indexed by <see cref="CrewId"/>. They rest at the bunks until called.</summary>
         public IReadOnlyList<CrewMemberState> Crew => m_Crew;
 
+        /// <summary>Who of <see cref="Crew"/> is actually hired (CR-1). Only Stefan at the start; the others are not there yet.</summary>
+        public CrewRoster Roster { get; } = new CrewRoster();
+
+        /// <summary>Hires a crew member (server only; the shop has taken the money). Tells listeners when it worked.</summary>
+        public HireResult HireCrew(CrewId id)
+        {
+            var result = Roster.TryHire(id);
+            if (result == HireResult.Hired)
+            {
+                Changed?.Invoke();
+            }
+
+            return result;
+        }
+
         /// <summary>The additive in the last blend a player took from the bowl. Crew at the bowl blends by it.</summary>
         public Additive RecipeAdditive { get; private set; }
 
@@ -168,6 +183,11 @@ namespace CircusGame.Night
             var crewTarget = CrewFor(m_Crew, target);
             if (crewTarget != null)
             {
+                if (!Roster.IsHired(crewTarget.Definition.Id))
+                {
+                    return FactoryAction.None;
+                }
+
                 if (crewTarget.IsAsleep)
                 {
                     return FactoryAction.WakeCrew;
@@ -763,8 +783,13 @@ namespace CircusGame.Night
 
         /// <summary>Loads the crew part of a state received from the server. Call before <see cref="LoadState"/>.</summary>
         public void LoadCrew(IReadOnlyList<FactoryTarget> posts, IReadOnlyList<ulong> following, Additive recipeAdditive,
-            int recipeScoops, IReadOnlyList<int> fatigue = null, IReadOnlyList<bool> asleep = null)
+            int recipeScoops, IReadOnlyList<int> fatigue = null, IReadOnlyList<bool> asleep = null, int? rosterMask = null)
         {
+            if (rosterMask.HasValue)
+            {
+                Roster.Load(rosterMask.Value);
+            }
+
             for (var i = 0; i < m_Crew.Length; i++)
             {
                 m_Crew[i].FatigueLevel = fatigue != null && i < fatigue.Count ? Math.Max(0, Math.Min(100, fatigue[i])) : 0;

@@ -24,6 +24,8 @@ namespace CircusGame.Character
         const float k_SplatLifetime = 20f;
         const float k_PuffLifetime = 1.5f;
         const float k_ToothLifetime = 15f;
+        const int k_MaxPaintParts = 6;
+        const int k_MaxTrimParts = 6;
 
         static readonly int k_BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -47,6 +49,10 @@ namespace CircusGame.Character
         readonly Material m_Smoke;
         readonly Material m_Splat;
         readonly Material m_Tooth;
+        readonly Material m_PaintWhite;
+        readonly Material m_PaintAccent;
+        readonly Material m_Costume;
+        readonly Material m_Trim;
         readonly SicknessVfx m_Vfx;
 
         readonly Transform m_Torso;
@@ -76,6 +82,14 @@ namespace CircusGame.Character
         readonly Transform m_BloodLeft;
         readonly Transform m_BloodRight;
         readonly Transform[] m_SweatDrops = new Transform[k_MaxSweatDrops];
+
+        // Changing room (Q29): face paint on the face pivot, costume layers over the torso.
+        readonly Transform m_PaintMask;
+        readonly Transform m_PaintTear;
+        readonly Transform[] m_PaintParts = new Transform[k_MaxPaintParts];
+        readonly Transform m_CostumeBody;
+        readonly Transform m_CostumeBelly;
+        readonly Transform[] m_CostumeTrim = new Transform[k_MaxTrimParts];
 
         readonly List<(Transform transform, float born)> m_Puffs = new List<(Transform, float)>();
         readonly Queue<(GameObject gameObject, float born)> m_Splats = new Queue<(GameObject, float)>();
@@ -110,10 +124,20 @@ namespace CircusGame.Character
             var sweat = CreateMaterial("Sweat", k_SweatColor);
             m_Smoke = CreateMaterial("Smoke", k_Smoke);
             m_Splat = CreateMaterial("Splat", k_Splat);
+            m_PaintWhite = CreateMaterial("Paint white", CharacterPalette.PaintWhite);
+            m_PaintAccent = CreateMaterial("Paint accent", Color.red);
+            m_Costume = CreateMaterial("Costume", Color.grey);
+            m_Trim = CreateMaterial("Costume trim", CharacterPalette.CostumeGold);
 
             var root = m_Root.transform;
             m_Torso = Part(PrimitiveType.Capsule, "Torso", root, m_Shirt);
             m_Belly = Part(PrimitiveType.Sphere, "Belly", root, m_Shirt);
+            m_CostumeBody = Part(PrimitiveType.Capsule, "Costume body", root, m_Costume);
+            m_CostumeBelly = Part(PrimitiveType.Sphere, "Costume belly", root, m_Costume);
+            for (var i = 0; i < k_MaxTrimParts; i++)
+            {
+                m_CostumeTrim[i] = Part(i < 3 ? PrimitiveType.Sphere : PrimitiveType.Cube, $"Costume trim {i + 1}", root, m_Trim);
+            }
             m_HandLeft = Part(PrimitiveType.Sphere, "Hand L", root, m_Skin);
             m_HandRight = Part(PrimitiveType.Sphere, "Hand R", root, m_Skin);
 
@@ -148,6 +172,13 @@ namespace CircusGame.Character
             {
                 m_SweatDrops[i] = Part(PrimitiveType.Sphere, $"Sweat {i + 1}", m_Face, sweat);
                 m_SweatDrops[i].localScale = Vector3.one * 0.022f;
+            }
+
+            m_PaintMask = Part(PrimitiveType.Sphere, "Paint mask", m_Face, m_PaintWhite);
+            m_PaintTear = Part(PrimitiveType.Sphere, "Paint tear", m_Face, m_PaintAccent);
+            for (var i = 0; i < k_MaxPaintParts; i++)
+            {
+                m_PaintParts[i] = Part(PrimitiveType.Cube, $"Paint {i + 1}", m_Face, m_PaintAccent);
             }
 
             m_Vfx = new SicknessVfx(owner, m_Head, m_Face);
@@ -257,6 +288,9 @@ namespace CircusGame.Character
             m_Beard.localPosition = new Vector3(0f, -0.14f, 0.06f);
             m_Beard.localScale = new Vector3(0.24f * head, 0.13f, 0.2f);
 
+            ApplyFacePaint(look, head, eye, eyeX, eyeY);
+            ApplyCostume(look, width, belly);
+
             var bleeding = look.BleedLength > 0f;
             m_BloodLeft.gameObject.SetActive(bleeding);
             m_BloodRight.gameObject.SetActive(bleeding);
@@ -279,6 +313,147 @@ namespace CircusGame.Character
             {
                 m_SweatDrops[i].gameObject.SetActive(i < look.SweatDrops);
             }
+        }
+
+        /// <summary>Places the face paint for the look's design. Grey-box: flat cubes and spheres a little in front of the face.</summary>
+        void ApplyFacePaint(CharacterLook look, float head, float eye, float eyeX, float eyeY)
+        {
+            SetColor(m_PaintAccent, look.PaintColor);
+            var paint = look.Paint;
+
+            m_PaintMask.gameObject.SetActive(paint == FacePaint.ClownWhite || paint == FacePaint.PierrotTear);
+            m_PaintMask.localPosition = new Vector3(0f, -0.005f, 0.118f);
+            m_PaintMask.localScale = new Vector3(0.18f * head, 0.24f, 0.03f);
+
+            m_PaintTear.gameObject.SetActive(paint == FacePaint.PierrotTear);
+            m_PaintTear.localPosition = new Vector3(-eyeX, eyeY - 0.03f * eye - 0.03f, 0.137f);
+            m_PaintTear.localScale = new Vector3(0.014f, 0.034f, 0.012f);
+
+            for (var i = 0; i < k_MaxPaintParts; i++)
+            {
+                m_PaintParts[i].gameObject.SetActive(false);
+                m_PaintParts[i].localRotation = Quaternion.identity;
+            }
+
+            switch (paint)
+            {
+                case FacePaint.TigerStripes:
+                    // Three slanted stripes on each cheek.
+                    for (var i = 0; i < 6; i++)
+                    {
+                        var side = i < 3 ? -1f : 1f;
+                        var row = i % 3;
+                        PaintPart(i, new Vector3(side * 0.088f * head, 0.012f - 0.026f * row, 0.118f),
+                            new Vector3(0.04f, 0.008f, 0.012f), side * (row - 1) * 14f);
+                    }
+
+                    break;
+                case FacePaint.DrawnMoustache:
+                    // A handlebar: two bars either side of the lip and a curled tip on each.
+                    PaintPart(0, new Vector3(-0.03f, -0.044f, 0.146f), new Vector3(0.045f, 0.01f, 0.01f), 12f);
+                    PaintPart(1, new Vector3(0.03f, -0.044f, 0.146f), new Vector3(0.045f, 0.01f, 0.01f), -12f);
+                    PaintPart(2, new Vector3(-0.06f, -0.036f, 0.142f), new Vector3(0.026f, 0.008f, 0.01f), -55f);
+                    PaintPart(3, new Vector3(0.06f, -0.036f, 0.142f), new Vector3(0.026f, 0.008f, 0.01f), 55f);
+                    break;
+                case FacePaint.StarAroundEye:
+                    // Five spikes round the right eye.
+                    for (var i = 0; i < 5; i++)
+                    {
+                        var angle = (90f + 72f * i) * Mathf.Deg2Rad;
+                        var radius = 0.048f * eye;
+                        PaintPart(i, new Vector3(eyeX + Mathf.Cos(angle) * radius, eyeY + Mathf.Sin(angle) * radius, 0.135f),
+                            new Vector3(0.04f, 0.011f, 0.01f), angle * Mathf.Rad2Deg);
+                    }
+
+                    break;
+            }
+        }
+
+        void PaintPart(int index, Vector3 position, Vector3 scale, float roll)
+        {
+            var part = m_PaintParts[index];
+            part.gameObject.SetActive(true);
+            part.localPosition = position;
+            part.localScale = scale;
+            part.localRotation = Quaternion.Euler(0f, 0f, roll);
+        }
+
+        /// <summary>
+        /// Lays the costume over the torso and belly. It stops below the shoulders, so the player's slot-coloured shirt still
+        /// shows at the neckline and friends can tell each other apart (CC-3).
+        /// </summary>
+        void ApplyCostume(CharacterLook look, float width, float belly)
+        {
+            var costume = look.Costume;
+            var on = costume != Costume.Everyday;
+            m_CostumeBody.gameObject.SetActive(on);
+            m_CostumeBelly.gameObject.SetActive(on);
+            for (var i = 0; i < k_MaxTrimParts; i++)
+            {
+                m_CostumeTrim[i].gameObject.SetActive(false);
+                m_CostumeTrim[i].localRotation = Quaternion.identity;
+            }
+
+            if (!on)
+            {
+                return;
+            }
+
+            SetColor(m_Costume, look.CostumeColor);
+            m_CostumeBody.localPosition = new Vector3(0f, 0.65f, 0f);
+            m_CostumeBody.localScale = new Vector3(0.62f * width, 0.55f, 0.52f * width);
+            m_CostumeBelly.localPosition = m_Belly.localPosition + new Vector3(0f, 0f, 0.005f);
+            m_CostumeBelly.localScale = new Vector3(belly, belly * 0.9f, belly) * 1.04f;
+
+            var frontZ = 0.26f * width;
+            switch (costume)
+            {
+                case Costume.RingmasterCoat:
+                    // Gold buttons down the front.
+                    SetColor(m_Trim, CharacterPalette.CostumeGold);
+                    for (var i = 0; i < 3; i++)
+                    {
+                        TrimPart(i, new Vector3(0f, 0.95f + 0.1f * i, frontZ), Vector3.one * 0.04f, 0f);
+                    }
+
+                    break;
+                case Costume.StrongmanSuit:
+                    // White hoop stripes round the chest.
+                    SetColor(m_Trim, CharacterPalette.PaintWhite);
+                    for (var i = 0; i < 3; i++)
+                    {
+                        TrimPart(3 + i, new Vector3(0f, 0.4f + 0.25f * i, 0f), new Vector3(0.58f * width, 0.07f, 0.5f * width), 0f);
+                    }
+
+                    break;
+                case Costume.SequinVest:
+                    // A scatter of gold sequins on the chest.
+                    SetColor(m_Trim, CharacterPalette.CostumeGold);
+                    for (var i = 0; i < 6; i++)
+                    {
+                        var x = (i % 3 - 1) * 0.11f * width;
+                        var y = 0.95f + 0.1f * (i / 3) + (i % 2) * 0.04f;
+                        if (i < 3)
+                        {
+                            TrimPart(i, new Vector3(x, y, frontZ), Vector3.one * 0.035f, 0f);
+                        }
+                        else
+                        {
+                            TrimPart(i, new Vector3(x, y, frontZ), new Vector3(0.035f, 0.035f, 0.015f), 45f);
+                        }
+                    }
+
+                    break;
+            }
+        }
+
+        void TrimPart(int index, Vector3 position, Vector3 scale, float roll)
+        {
+            var part = m_CostumeTrim[index];
+            part.gameObject.SetActive(true);
+            part.localPosition = position;
+            part.localScale = scale;
+            part.localRotation = Quaternion.Euler(0f, 0f, roll);
         }
 
         /// <summary>Colours the torso and belly (the player's slot colour for now, so friends can tell each other apart).</summary>

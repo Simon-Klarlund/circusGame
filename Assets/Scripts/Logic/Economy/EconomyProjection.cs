@@ -31,7 +31,7 @@ namespace CircusGame.Economy
         }
 
         /// <summary>
-        /// Clean money for every upgrade in the shop, bought up to its limit (consumables not counted), plus what it
+        /// Clean money for every upgrade in the shop, bought up to its limit (consumables and crew hires not counted: hires are optional, CR-2), plus what it
         /// takes to leave. This is the "did everything" target for a crew that plays well.
         /// </summary>
         public static long CleanForAllUpgradesAndLeaving(ShopCatalog catalog)
@@ -39,7 +39,7 @@ namespace CircusGame.Economy
             var total = CleanNeededToLeave(catalog);
             foreach (var item in catalog.Items)
             {
-                if (item.Id == ShopCatalog.TruckLevelTwoId || !item.HasLimit)
+                if (item.Id == ShopCatalog.TruckLevelTwoId || !item.HasLimit || item.Kind == ShopItemKind.Crew)
                 {
                     continue;
                 }

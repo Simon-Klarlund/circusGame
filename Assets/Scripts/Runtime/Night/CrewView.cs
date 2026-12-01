@@ -27,6 +27,7 @@ namespace CircusGame.Night
             new Color(0.55f, 0.20f, 0.25f), // Stefan: deep red dress
             new Color(0.58f, 0.55f, 0.50f), // the mouse: grey
             new Color(0.30f, 0.38f, 0.55f), // the blind man: faded blue
+            new Color(0.30f, 0.50f, 0.32f), // the snake man: scaly green
         };
 
         readonly List<Transform> m_Bodies = new List<Transform>();
@@ -76,6 +77,19 @@ namespace CircusGame.Night
 
                 var definition = CrewDefinition.All[i];
                 var crew = factory != null && i < factory.Crew.Count ? factory.Crew[i] : null;
+
+                // Not hired yet (CR-1): not there at all, and no collider to bump into.
+                var hired = factory != null && factory.Roster.IsHired(definition.Id);
+                if (body.gameObject.activeSelf != hired)
+                {
+                    body.gameObject.SetActive(hired);
+                }
+
+                if (!hired)
+                {
+                    continue;
+                }
+
                 var leader = crew != null && crew.IsFollowing ? FindPlayer(crew.Following) : null;
                 IgnoreCollisionsWith(i, leader);
 
