@@ -349,6 +349,8 @@ namespace CircusGame.Night
                 + sizeof(byte) * (2 + (ExpansionTuning.BiggerRackHooks - GrowTuning.DryingHooks) * 3) + ExpansionTuning.SecretRoomPacks * k_ItemSize
                 // Cigar bench (#46), appended after the expansions: state, leaf quality, wrap turns, press percent.
                 + sizeof(byte) * 4
+                // Hidden talents (#61), one byte after the cigar bench.
+                + sizeof(byte)
                 + factory.Workbench.Count * k_ItemSize
                 + factory.Hands.Count * (sizeof(ulong) + k_ItemSize);
 
@@ -450,6 +452,8 @@ namespace CircusGame.Night
                 writer.WriteValueSafe((byte)cigars.LeafQuality);
                 writer.WriteValueSafe((byte)cigars.Turns);
                 writer.WriteValueSafe((byte)cigars.PressPercent);
+                // Hidden talents of the weak artists (#61, AR-8): one bit per crew member, appended after the cigar bench.
+                writer.WriteValueSafe((byte)factory.Talents.Mask);
 
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer,
                     NetworkDelivery.ReliableFragmentedSequenced);
@@ -569,6 +573,7 @@ namespace CircusGame.Night
             reader.ReadValueSafe(out byte cigarLeafQuality);
             reader.ReadValueSafe(out byte cigarTurns);
             reader.ReadValueSafe(out byte cigarPercent);
+            reader.ReadValueSafe(out byte talentMask);
 
             m_Factory ??= new BackRoomFactory(0, 0);
             m_Factory.LoadExpansions(expansionMask, secretPacks);
@@ -593,6 +598,7 @@ namespace CircusGame.Night
             m_Factory.LoadMarket(demand, packsSold, earned);
             m_Factory.LoadCrew(posts, following, (Additive)recipeAdditive, recipeScoops, fatigue, asleep, rosterMask);
             m_Factory.LoadWages(missedDays, paidMask);
+            m_Factory.LoadTalents(talentMask);
             m_Factory.LoadRolling(rollingBlend, packCount, (Additive)packAdditive, packQualitySum, rolled, fellApart);
             m_Factory.LoadState(forcedOpen, tobacco, papers, workbench, hands, bowlTobacco, (Additive)bowlAdditive,
                 bowlScoops, isNight);

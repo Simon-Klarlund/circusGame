@@ -301,6 +301,14 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   (`CrewId.SnakeMan`, `FactoryTarget.CrewSnakeMan`) are `ShopItemKind.Crew` items in the phone shop, bought with clean money.
   `PhoneShopNetwork` hooks each hire to `BackRoomFactory.HireCrew` through `SetEffect`; the roster mask is sent in the back room state
   message, so late joiners get it. `Plan` ignores unhired crew and `CrewView` hides them. Tests: `CrewRosterTests`.
+- The later crew artists and hidden talents (#61–#66, AR-1–AR-8, `CircusGame.Night`): `CrewId.Bear`, `Tiger`, `Dwarf`, `FatMan` (ids 4–7,
+  `FactoryTarget.CrewBear`–`CrewFatMan`) are more `CrewDefinition` rows; their traits are data on the definition (`CanStaffPosts`,
+  `FatigueFactor`, `MachineJobFactor`, `CanCarryToTruck`), and every number (prices, wages, `MaxCrew` = 6, talent thresholds) is in
+  `ArtistTuning`. The tiger never takes a post; `BackRoomFactory.TigerOnGuard` makes `PoliceNetwork` shorten `PoliceBear.SightRange`
+  (`PoliceRules.SightRange`). `CrewTalents` (on `BackRoomFactory.Talents`) unlocks one talent each for the fat man (top-quality blend smoked
+  on stage, reported by `ShowDirector.CrewTalents.cs`, which also gives the show-start hype), the blind man (hand rolls) and the dwarf (jobs);
+  its mask is one byte at the very end of the back room state message. The phone shop and the crew prompt show the talent line;
+  `CrewView` builds each new artist from primitives. Tests: `CrewArtistTests`.
 - Back room expansions (#38, UD-1–UD-6, `CircusGame.Night`): three one-time phone shop items (`ShopItemKind.Expansion`, clean money, not in the
   "buy everything" target). `FactoryExpansions` (flag enum `Expansion`) lives on `BackRoomFactory.Expansions`; the shop's `SetEffect` calls
   `BackRoomFactory.UnlockExpansion`. The rolling machine is `FactoryTarget.RollingMachine` (`FactoryAction.MachineRoll`; steady quality 50–75 from

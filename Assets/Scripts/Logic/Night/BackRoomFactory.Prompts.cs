@@ -48,12 +48,10 @@ namespace CircusGame.Night
                     return "Secret room";
                 case FactoryTarget.CigarBench:
                     return "Cigar bench";
-                case FactoryTarget.CrewStefan:
-                case FactoryTarget.CrewMouse:
-                case FactoryTarget.CrewBlindMan:
-                    return CrewDefinition.ForTarget(target).Name;
                 default:
-                    return string.Empty;
+                    // Every crew member, the later artists included (#62 to #65).
+                    var crewMember = CrewDefinition.ForTarget(target);
+                    return crewMember != null ? crewMember.Name : string.Empty;
             }
         }
 
@@ -131,7 +129,12 @@ namespace CircusGame.Night
                     var called = CrewFor(m_Crew, target);
                     if (called.Post == FactoryTarget.None)
                     {
-                        return $"Say \"Come along\" to {called.Definition.Name} ({CrewFatigue.Mood(called.FatigueLevel, false)})";
+                        // The detail line in brackets also names a weak artist's hidden talent (#61, AR-8).
+                        var mood = CrewFatigue.Mood(called.FatigueLevel, false);
+                        var id = called.Definition.Id;
+                        var talent = CrewTalents.TalentOf(id) == CrewTalent.None ? string.Empty
+                            : Talents.IsUnlocked(id) ? $", talent: {CrewTalents.Name(CrewTalents.TalentOf(id))}" : ", hidden talent: ?";
+                        return $"Say \"Come along\" to {called.Definition.Name} ({mood}{talent})";
                     }
 
                     var wait = CrewWaitReason(called);
@@ -189,6 +192,13 @@ namespace CircusGame.Night
             if (!IsOpen && target != FactoryTarget.Hands)
             {
                 return "The factory opens when night falls";
+            }
+
+            // The tiger follows you around, but it guards the yard instead of working a station (AR-3).
+            var tiger = CrewFollowing(player);
+            if (tiger != null && !tiger.Definition.CanStaffPosts && CrewDefinition.IsPost(target) && IsStationAvailable(target))
+            {
+                return $"{tiger.Definition.Name} won't work a station: it guards the yard against the police bear";
             }
 
             var held = GetHeld(player);
@@ -283,7 +293,17 @@ namespace CircusGame.Night
                 case FactoryTarget.CrewStefan:
                 case FactoryTarget.CrewMouse:
                 case FactoryTarget.CrewBlindMan:
+                case FactoryTarget.CrewSnakeMan:
+                case FactoryTarget.CrewBear:
+                case FactoryTarget.CrewTiger:
+                case FactoryTarget.CrewDwarf:
+                case FactoryTarget.CrewFatMan:
                     var crew = CrewFor(m_Crew, target);
+                    if (!Roster.IsHired(crew.Definition.Id))
+                    {
+                        return string.Empty;
+                    }
+
                     if (crew.IsFollowing)
                     {
                         return $"{crew.Definition.Name} is following someone else";

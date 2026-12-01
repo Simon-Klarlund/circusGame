@@ -329,6 +329,7 @@ namespace CircusGame.Show
             ResetShowState();
             ClearResultsRpc();
             BeginTownAudience();
+            BeginCrewTalents();
 
             var all = ShowParticipant.All;
             var current = new PerformerRole[all.Count];

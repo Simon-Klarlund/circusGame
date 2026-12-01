@@ -334,6 +334,9 @@ namespace CircusGame.Police
                 var carries = !isBear && (wanted || (factory != null && PoliceRules.IsIllegal(factory.GetHeld(clientId))));
                 m_Targets.Add(new PoliceTarget(clientId, new PlanePoint(position.x, position.z), carries, seated, wanted));
             }
+
+            // The crew's tiger guards the circus (#63, AR-3): the bear sees less far while it is hired and not on strike.
+            m_Bear.SightRange = PoliceRules.SightRange(factory != null && factory.TigerOnGuard);
         }
 
         void HandleCaught(ulong clientId, DayNightState now)
