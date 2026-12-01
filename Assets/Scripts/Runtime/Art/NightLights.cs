@@ -4,8 +4,8 @@ using UnityEngine;
 namespace CircusGame.Art
 {
     /// <summary>
-    /// Warm light for the evening: a string of bulbs sagging between the big top's poles and a crackling campfire at
-    /// the crew camp. The bulbs are unlit spheres (always visible, and bright enough to bloom); a few real point
+    /// Warm light for the evening: a string of bulbs sagging between the big top's poles and a crackling campfire with
+    /// sparks at the crew camp. The bulbs are unlit spheres (always visible, and bright enough to bloom); a few real point
     /// lights and the fire's light only come on at night, so the day stays cheap.
     /// </summary>
     public sealed class NightLights : MonoBehaviour
@@ -166,6 +166,31 @@ namespace CircusGame.Art
                 Radius = 0.2f,
                 EndSize = 4f,
             });
+
+            // Sparks (GFX-4): tiny hot embers that dance up out of the fire; bright enough to bloom.
+            var sparks = ParticleFx.Loop("Fire sparks", fire, new Vector3(0f, 0.4f, 0f), 6f, new ParticleFx.Settings
+            {
+                Texture = art.SparkParticle,
+                ColorA = new Color(1f, 0.7f, 0.3f, 1f),
+                ColorB = new Color(1f, 0.45f, 0.12f, 1f),
+                Lifetime = new Vector2(1.2f, 2.4f),
+                Speed = new Vector2(0.8f, 1.8f),
+                Size = new Vector2(0.03f, 0.07f),
+                Gravity = -0.08f,
+                Radius = 0.25f,
+                EndSize = 0.4f,
+            });
+            if (sparks != null)
+            {
+                // Particle colours are clamped to 1, so the glow comes from an over-bright tint on the material.
+                var renderer = sparks.GetComponent<ParticleSystemRenderer>();
+                renderer.sharedMaterial = new Material(renderer.sharedMaterial) { name = "Spark glow", color = new Color(2.6f, 2.6f, 2.6f, 1f) };
+                var noise = sparks.noise;
+                noise.enabled = true;
+                noise.strength = 0.6f;
+                noise.frequency = 0.8f;
+                noise.quality = ParticleSystemNoiseQuality.Low;
+            }
 
             var lightObject = new GameObject("Campfire light");
             lightObject.transform.SetParent(fire, false);
