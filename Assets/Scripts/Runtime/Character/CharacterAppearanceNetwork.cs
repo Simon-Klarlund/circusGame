@@ -45,9 +45,10 @@ namespace CircusGame.Character
 
         /// <summary>
         /// While true, any player can try sickness effects on themselves from the wardrobe (the host still applies
-        /// them). For grey-box testing only; turn it off before the demo, when the AD3 triggers exist.
+        /// them). For testing only: the AD3 triggers exist now (SicknessDirector), so it is on in the Editor and
+        /// development builds and off in release builds, where a client could otherwise make itself sick at will.
         /// </summary>
-        public static bool AllowSicknessTesting { get; set; } = true;
+        public static bool AllowSicknessTesting { get; set; } = Debug.isDebugBuild;
 
         /// <summary>The look the local player picked in the wardrobe.</summary>
         public CharacterAppearance LocalAppearance { get; private set; } = CharacterAppearance.Default;
@@ -56,7 +57,7 @@ namespace CircusGame.Character
         static void ResetStatics()
         {
             Current = null;
-            AllowSicknessTesting = true;
+            AllowSicknessTesting = Debug.isDebugBuild;
         }
 
         void Awake()
