@@ -105,9 +105,7 @@ namespace CircusGame.Townsfolk
 
             if (m_Near)
             {
-                var area = new Rect((UiTheme.Width - k_Width) * 0.5f, UiTheme.Height * 0.52f, k_Width, 30f);
-                GUI.Label(area, $"<b>{TownsfolkTexts.Name(m_NearNpc)}</b>", m_Center);
-                UiTheme.KeyHints(UiTheme.Width * 0.5f, UiTheme.Height * 0.52f + 56f, k_Width, TownsfolkTexts.Prompt);
+                InteractPrompt.Draw(TownsfolkTexts.Prompt, TownsfolkTexts.Name(m_NearNpc));
             }
         }
     }
