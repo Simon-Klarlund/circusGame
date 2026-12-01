@@ -93,7 +93,8 @@ namespace CircusGame.Show
             DrawFeed(width);
             DrawBottom(director, local, width, height);
 
-            if (director.Phase == ShowPhase.Results && ShowDirector.LastResults != null)
+            // The highlight reel plays first (#20, #21); the board shows when it is over or skipped.
+            if (director.Phase == ShowPhase.Results && ShowDirector.LastResults != null && !ShowReplayNetwork.IsPlaying)
             {
                 DrawResults(ShowDirector.LastResults, width, height);
             }

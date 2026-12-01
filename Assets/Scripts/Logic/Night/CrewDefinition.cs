@@ -19,7 +19,7 @@ namespace CircusGame.Night
             // Slangemennesket (CR-3): folds into corners the others can't reach, so quick, but loose-handed.
             // Show role idea: folds himself through the ring of fire and into the trunk for the finale.
             new CrewDefinition(CrewId.SnakeMan, FactoryTarget.CrewSnakeMan, "The Contortionist", 7f, 50, 75),
-            // The later artists (#62 to #66, AR-1 to AR-6). Every number is in ArtistTuning. English names (CH-1).
+            // The later artists (#62 to #66, CA-1 to CA-6). Every number is in ArtistTuning. English names (CH-1).
             new CrewDefinition(CrewId.Bear, FactoryTarget.CrewBear, "The Bear", ArtistTuning.BearJobSeconds,
                 ArtistTuning.BearRollQualityMin, ArtistTuning.BearRollQualityMax),
             new CrewDefinition(CrewId.Tiger, FactoryTarget.CrewTiger, "The Tiger", ArtistTuning.TigerJobSeconds, 0, 0,
@@ -64,17 +64,17 @@ namespace CircusGame.Night
 
         public int RollQualityMax { get; }
 
-        /// <summary>False for the tiger (AR-3): it follows a player around, but never works a station.</summary>
+        /// <summary>False for the tiger (CA-3): it follows a player around, but never works a station.</summary>
         public bool CanStaffPosts { get; }
 
-        /// <summary>How much faster than normal this crew member tires at a post (the fat man: 2, AR-5).</summary>
+        /// <summary>How much faster than normal this crew member tires at a post (the fat man: 2, CA-5).</summary>
         public float FatigueFactor { get; }
 
-        /// <summary>Share of the normal crew machine time this crew member needs at the rolling machine (the dwarf, AR-4).</summary>
+        /// <summary>Share of the normal crew machine time this crew member needs at the rolling machine (the dwarf, CA-4).</summary>
         public float MachineJobFactor { get; }
 
         /// <summary>
-        /// Whether this crew member may carry goods out to the truck (Q38, AR-6). The blind man never does. No crew job
+        /// Whether this crew member may carry goods out to the truck (Q38, CA-6). The blind man never does. No crew job
         /// carries goods to the truck yet; when one is built it must ask this first.
         /// </summary>
         public bool CanCarryToTruck => Id != CrewId.BlindMan;

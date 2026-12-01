@@ -63,7 +63,7 @@ namespace CircusGame.Night
         /// <summary>The cigar bench (#46): wrap a home-grown dried leaf into a cigar. Only there once bought.</summary>
         CigarBench = 25,
 
-        /// <summary>The later crew artists (#62 to #65, AR-1): talk to them like the demo crew.</summary>
+        /// <summary>The later crew artists (#62 to #65, CA-1): talk to them like the demo crew.</summary>
         CrewBear = 26,
         CrewTiger = 27,
         CrewDwarf = 28,

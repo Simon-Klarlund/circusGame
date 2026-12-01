@@ -55,7 +55,7 @@ namespace CircusGame.Economy
         }
 
         /// <summary>
-        /// The shop's first 6 items, decided in M4-3 (docs/milestone-4.md, section 6), plus truck level 2 (LB-1, #76), the three crew hires (CR-1) and the four later artists (AR-1).
+        /// The shop's first 6 items, decided in M4-3 (docs/milestone-4.md, section 6), plus truck level 2 (LB-1, #76), the three crew hires (CR-1) and the four later artists (CA-1).
         /// Prices are guesses. More items come later; proposals are in docs/phone-shop.md.
         /// </summary>
         public static ShopCatalog CreateBraila() => new ShopCatalog(new[]
@@ -70,7 +70,7 @@ namespace CircusGame.Economy
             new ShopItem(CrewRoster.ShopItemId(CrewId.Mouse), "Hire the Mouse", "Cheap and not very good: rolls fast, but about half fall apart.", CrewRoster.MousePrice, ShopItemKind.Crew, 1),
             new ShopItem(CrewRoster.ShopItemId(CrewId.BlindMan), "Hire the Blind Man", "Steady hands and even work at the stations.", CrewRoster.BlindManPrice, ShopItemKind.Crew, 1),
             new ShopItem(CrewRoster.ShopItemId(CrewId.SnakeMan), "Hire the Contortionist", "Folds into the corners: fast at the stations, slightly loose hands.", CrewRoster.SnakeManPrice, ShopItemKind.Crew, 1),
-            // The later artists (#62 to #65, AR-1, AR-2): dearer than the demo crew, so they come later in a run.
+            // The later artists (#62 to #65, CA-1, CA-2): dearer than the demo crew, so they come later in a run.
             new ShopItem(CrewRoster.ShopItemId(CrewId.Bear), "Hire the Bear", "Very fast at the stations at night, but sloppy: many of his cigarettes fall apart.", CrewRoster.Price(CrewId.Bear), ShopItemKind.Crew, 1),
             new ShopItem(CrewRoster.ShopItemId(CrewId.Tiger), "Hire the Tiger", "Works no station. Guards the circus: the police bear sees less far at night.", CrewRoster.Price(CrewId.Tiger), ShopItemKind.Crew, 1),
             new ShopItem(CrewRoster.ShopItemId(CrewId.Dwarf), "Hire the Dwarf", "An average worker who climbs inside the rolling machine: much faster there.", CrewRoster.Price(CrewId.Dwarf), ShopItemKind.Crew, 1),

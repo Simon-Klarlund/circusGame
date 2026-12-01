@@ -2,7 +2,7 @@ using CircusGame.Night;
 
 namespace CircusGame.Show
 {
-    // The crew's hidden talents in the show (#61, Q42, AR-7), on the server. The rules are in CrewTalents (Logic); this part
+    // The crew's hidden talents in the show (#61, Q42, CA-7), on the server. The rules are in CrewTalents (Logic); this part
     // of the director only unlocks the fat man's talent on stage and gives the audience favourite's hype at the start.
     public sealed partial class ShowDirector
     {

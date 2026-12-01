@@ -17,6 +17,9 @@ namespace CircusGame.Show
         Collider m_Platform;
         Collider m_Wall;
 
+        /// <summary>The drawn ladder (inactive while there is no show). The show replay records its pose (#20).</summary>
+        public Transform Visual => m_Visual;
+
         public void Initialize(Material baseMaterial)
         {
             var wood = GreyboxShapes.Tinted(baseMaterial, k_Wood, "Ladder wood");

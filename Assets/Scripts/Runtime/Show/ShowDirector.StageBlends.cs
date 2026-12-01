@@ -85,7 +85,7 @@ namespace CircusGame.Show
 
             ReactionRpc(CrowdReaction.Cough);
             SicknessDirector.ReportShowMishap(sender.OwnerClientId, FailType.Coughed);
-            ApplyFail(FailType.Coughed, StageBlendTexts.Cough(sender.DisplayName));
+            ApplyFail(FailType.Coughed, StageBlendTexts.Cough(sender.DisplayName), sender);
             return true;
         }
 

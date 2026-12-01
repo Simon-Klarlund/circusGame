@@ -51,7 +51,7 @@ namespace CircusGame.Tests
             Assert.AreEqual(HireResult.Hired, roster.TryHire(CrewId.SnakeMan));
             Assert.LessOrEqual(roster.Count, CrewRoster.MaxCrew);
 
-            // AR-1: room for 5 artists besides Stefan, so the crew has to choose.
+            // CA-1: room for 5 artists besides Stefan, so the crew has to choose.
             Assert.Greater(CrewDefinition.All.Count, CrewRoster.MaxCrew);
             Assert.AreEqual(HireResult.Hired, roster.TryHire(CrewId.Bear));
             Assert.AreEqual(HireResult.Hired, roster.TryHire(CrewId.Tiger));

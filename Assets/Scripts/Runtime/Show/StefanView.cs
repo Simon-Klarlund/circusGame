@@ -25,6 +25,9 @@ namespace CircusGame.Show
         float m_BeardLength = 0.35f;
         float m_HopStartedAt = -10f;
 
+        /// <summary>Stefan's drawn root, feet at its origin (inactive while hidden). The show replay records its pose (#20).</summary>
+        public Transform Root => m_Root;
+
         const float k_HopSeconds = 0.8f;
         const float k_HopHeight = 1.1f;
 

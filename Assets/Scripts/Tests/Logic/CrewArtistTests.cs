@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace CircusGame.Tests
 {
-    /// <summary>The later crew artists (#62 to #66, AR-1 to AR-6) and the hidden talents of the weak ones (#61, AR-7, AR-8).</summary>
+    /// <summary>The later crew artists (#62 to #66, CA-1 to CA-6) and the hidden talents of the weak ones (#61, CA-7, CA-8).</summary>
     public class CrewArtistTests
     {
         const ulong k_Host = 0;

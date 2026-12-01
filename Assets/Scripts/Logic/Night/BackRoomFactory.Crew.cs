@@ -107,8 +107,8 @@ namespace CircusGame.Night
         }
 
         /// <summary>
-        /// How much faster than normal this crew member tires at a post: their nature (the fat man, AR-5), a talent (the
-        /// tireless dwarf, AR-7) and their wage mood.
+        /// How much faster than normal this crew member tires at a post: their nature (the fat man, CA-5), a talent (the
+        /// tireless dwarf, CA-7) and their wage mood.
         /// </summary>
         float WorkFatigueFactor(CrewMemberState crew)
         {
@@ -302,7 +302,7 @@ namespace CircusGame.Night
 
             if (!machine)
             {
-                // The blind man's golden nose (#61, AR-7).
+                // The blind man's golden nose (#61, CA-7).
                 quality = Math.Min(100, quality + Talents.QualityBonus(crew.Definition.Id));
             }
 

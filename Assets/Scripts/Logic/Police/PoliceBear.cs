@@ -29,7 +29,7 @@ namespace CircusGame.Police
 
         public BearMode Mode { get; private set; }
 
-        /// <summary>How far the bear notices players right now. The server lowers it while the tiger guards (AR-3).</summary>
+        /// <summary>How far the bear notices players right now. The server lowers it while the tiger guards (CA-3).</summary>
         public float SightRange { get; set; } = PoliceTuning.SightRange;
 
         /// <summary>Who the bear chases. Only meaningful while <see cref="Mode"/> is <see cref="BearMode.Chasing"/>.</summary>
