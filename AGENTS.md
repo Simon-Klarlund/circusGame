@@ -208,6 +208,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   within 20 m of a player). Marketing promotions (`Promotion`, `PromotionCatalog`, `MarketingCampaign`, numbers in `MarketingTuning`, `Logic/Coupling/`,
   dotnet-tested in `MarketingTests`) are bought with clean money through `MarketingNetwork` (added by `MarketingInstaller`; named messages, server decides).
   `RunDirector.OnShowFinished` asks it for the fill bonus (`TicketSales.Audience(..., fillBonus, ...)`, `RunState.TryRecordShow(..., fillBonus)`) and uses the promotion up.
+- Growing and drying tobacco (#37, GD-1–GD-6, `CircusGame.Night`): the engine-free rules are `PlantBox` (empty, growing, ready; watered on time, late
+  or never sets the leaf quality), `DryingRack` (6 hooks, dry, then brittle) and every number in `GrowTuning` (dotnet-tested in
+  `TobaccoGrowingTests`). They are owned by `BackRoomFactory` (`PlantBoxes`, `Rack`) and ticked in `BackRoomFactory.Tick` while the
+  factory is open. New `NightItemKind.Seed`/`FreshLeaves`, `FactoryTarget.SeedTray`/`PlantBox1`–`4`/`DryingRack` and the matching
+  `FactoryAction`s reuse the one-item-in-hands rule; the grown dried tobacco feeds the existing blending bowl. The state travels at the end
+  of the existing back room state message; `GardenView` (added by `NightFactoryInstaller`) draws the plants and hanging bundles. The
+  starter tobacco on the shelf stays; only starter-quality tobacco (`BackRoomFactory.GoesToShelf`) can go back on it.
 - Easter-egg houses (#50, EE-1–EE-5, `CircusGame.EasterEggs`): three grey-box houses inside the yard's west and east edges, each
   with a small secret and a legendary ability (`AbilitySource.EasterEgg`) once per player and session. The engine-free rules
   are in `Assets/Scripts/Logic/EasterEggs/` (`EasterEggRules` with the claims and the three puzzles, `PressurePlate`,
