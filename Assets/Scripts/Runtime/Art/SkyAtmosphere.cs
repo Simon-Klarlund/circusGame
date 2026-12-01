@@ -7,15 +7,22 @@ namespace CircusGame.Art
     /// <summary>
     /// The sky and the air: a Poly Haven sunset HDRI by day and a night sky by night as the skybox, with the city's dusty
     /// haze as fog. It follows <see cref="DayNightCycle"/> (which still moves the sun and dims the ambient light) and
-    /// only switches when the phase changes, because refreshing the ambient light from the sky is not free.
+    /// only switches the skybox when the phase changes, because refreshing the ambient light from the sky is not free.
+    /// The fog blends with the time of day (GFX-1): it turns into a warm orange haze at dawn and dusk and slides into the
+    /// night fog instead of jumping when the phase changes.
     /// </summary>
     public sealed class SkyAtmosphere : MonoBehaviour
     {
         const float k_NightFogScale = 0.6f;
+        const float k_GoldenFogScale = 0.85f;
+        const float k_FogUpdateSeconds = 0.25f;
+
+        static readonly Color k_GoldenHaze = new Color(0.95f, 0.62f, 0.36f);
 
         ArtLibrary m_Art;
         CityPalette m_Palette;
         bool? m_ShowingNight;
+        float m_NextFogUpdate;
 
         public void Initialize(ArtLibrary art, CityPalette palette)
         {
@@ -31,6 +38,12 @@ namespace CircusGame.Art
             if (m_ShowingNight != night)
             {
                 Apply(night);
+            }
+
+            if (Time.unscaledTime >= m_NextFogUpdate)
+            {
+                m_NextFogUpdate = Time.unscaledTime + k_FogUpdateSeconds;
+                ApplyFog(ScreenGrade.CurrentLook());
             }
         }
 
@@ -52,9 +65,16 @@ namespace CircusGame.Art
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = night ? m_Palette.NightFog : m_Palette.DayFog;
-            RenderSettings.fogStartDistance = m_Palette.FogStart * (night ? k_NightFogScale : 1f);
-            RenderSettings.fogEndDistance = m_Palette.FogEnd * (night ? k_NightFogScale : 1f);
+            ApplyFog(ScreenGrade.CurrentLook());
+        }
+
+        void ApplyFog(TimeOfDayLook look)
+        {
+            var golden = Color.Lerp(m_Palette.DayFog, k_GoldenHaze, 0.55f);
+            RenderSettings.fogColor = Color.Lerp(Color.Lerp(m_Palette.DayFog, golden, look.Golden), m_Palette.NightFog, look.Night);
+            var scale = Mathf.Lerp(Mathf.Lerp(1f, k_GoldenFogScale, look.Golden), k_NightFogScale, look.Night);
+            RenderSettings.fogStartDistance = m_Palette.FogStart * scale;
+            RenderSettings.fogEndDistance = m_Palette.FogEnd * scale;
         }
     }
 }
