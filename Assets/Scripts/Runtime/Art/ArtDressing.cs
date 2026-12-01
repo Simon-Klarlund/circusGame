@@ -60,6 +60,7 @@ namespace CircusGame.Art
             gameObject.AddComponent<ShowEffects>().Initialize(art, palette);
             gameObject.AddComponent<NightLights>().Initialize(art);
             gameObject.AddComponent<TownWindows>().Initialize(backdrop);
+            gameObject.AddComponent<TownSmoke>().Initialize(art, backdrop);
             gameObject.AddComponent<ShowSpotlight>().Initialize();
         }
 
