@@ -5,6 +5,7 @@ Første version af stage-editoren (epic #23, issues #24 til #27). Den ligger i s
 Koden ligger i `Assets/Scripts/Runtime/Stage/` (namespace `CircusGame.Stage`).
 
 **Status:** grå klodser, compilet og testet i CI, men ikke spilletestet endnu. Tal tunes efter playtest.
+Byggeren står nu også i manegen i `Greybox.unity`, hvor den bruges i showet (SB-10). `StageBuilder.unity` bliver som testbane.
 
 **Beslutninger (Peter, 30. nov. 2026):** SB-1 til SB-6 i `docs/decision-tree.md` er besluttet som
 bygget. Egen scene er fint lige nu, men stage builderen skal ind i teltet: i Braila kan scenen stå
@@ -16,6 +17,8 @@ udvides senere (SB-3). At det ovenpå falder ned, når støtten fjernes, er alle
 1. Start spillet. I hovedmenuen er der en knap nederst: **"Prøv stage builderen"**.
 2. Host eller join som normalt (to spillere: `-host` og `-join 127.0.0.1` virker også i scenen).
 3. Tryk **B** for byggetilstand.
+
+Det virker også i manegen i det normale spil. Stå ved ringen i teltet og tryk **B**.
 
 | Tast | Gør |
 |---|---|
@@ -36,6 +39,37 @@ Platform (2 × 2 m, op til 8 m lang), stang (2–8 m), kasse (1 m), trappe (1 m 
 gynge, ring på fod, trampolin og røgventil. Platforme, stænger, kasser og trappens top kan bære
 andre dele. Reb og gynger hænger under en platform: sigt på platformen.
 
+## Sådan bruges delene
+
+- **Trampolin:** Hop op på den. Hvert hop lige efter det forrige går højere, fra ca. 2 m op til ca. 5 m.
+  Hold mellemrum nede, når du lander, så går det ekstra højt.
+- **Stige og reb:** Gå ind i dem og hold W for at klatre. Tryk mellemrum for at hoppe af.
+- **Gynge:** Gå ind til sædet og tryk mellemrum for at springe fremad.
+- **Ring:** Hop eller spring igennem den.
+
+## I showet
+
+Byg med **B** i nærheden af ringen mellem shows. Fra prep room til resultattavlen er byggeriet låst
+og bliver stående, så det kan bruges i nummeret. Midten, 1 m omkring stigens plads, holdes fri til
+Stefans stige.
+
+Under showet giver de byggede dele tricks, som publikum giver point for:
+
+- Trampolinen giver *trampolinhop*.
+- Ringen giver *hop gennem ringen*.
+- Gyngen giver *spring fra gyngen*.
+- Reb og stige giver *klatrede helt op*.
+
+Platform, stang, kasse og trappe giver ikke et trick, men et hop fra 2,4 m eller højere på en
+hvilken som helst del tæller som *hop fra højden*. Stage-tricks tæller fuldt i et frit nummer.
+
+At stå 3 m eller højere på et byggeri, der svajer, er fare og giver hype.
+
+Hvis et byggeri vælter, mens en optræder står på det, er det et fail (*scenen væltede*). Det første
+fail i et show får publikum til at grine.
+
+Serveren tjekker hvert trick. Delen skal findes, og optræderen skal stå inden for 4 m af den.
+
 ## Regler
 
 - Scenen er 16 × 16 m og 12 m høj, højst 250 dele.
@@ -55,7 +89,5 @@ så der er ingen NetworkObjects i scenen.
 
 ## Ikke med endnu
 
-- Trampolinen hopper ikke, og stige, reb og gynge kan ikke klatres eller gynges på. Det kræver
-  `FirstPersonPlayer.Launch` og klatre-zonen fra milepæl 2 (PR #132), som kobles på bagefter.
 - Byggeriet gemmes ikke, når man lukker spillet.
-- Ingen pris på dele, intet prep room-valg og ingen kobling til showets score.
+- Ingen pris på dele og intet prep room-valg endnu.

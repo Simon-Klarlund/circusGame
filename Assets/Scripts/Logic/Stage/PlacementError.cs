@@ -11,5 +11,11 @@ namespace CircusGame.Stage
         NotSupported = 5,
         NothingToHangFrom = 6,
         TooManyParts = 7,
+
+        /// <summary>Building is paused, for example while a show runs on the stage (SB-10).</summary>
+        Locked = 8,
+
+        /// <summary>The spot is kept free, for example the middle of the ring for Stefan's ladder (SB-10).</summary>
+        Reserved = 9,
     }
 }

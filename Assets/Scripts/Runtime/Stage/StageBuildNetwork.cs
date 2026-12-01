@@ -29,7 +29,7 @@ namespace CircusGame.Stage
         [Tooltip("How long a structure may lean too far before it falls (seconds). A guess.")]
         [SerializeField] float m_ToppleGraceSeconds = 0.6f;
 
-        readonly StageLayout m_Layout = new StageLayout(StageLimits.Default);
+        StageLayout m_Layout = new StageLayout(StageLimits.Default);
         readonly List<Vector3> m_PlayerFeet = new List<Vector3>();
         readonly Dictionary<int, float> m_LeaningSince = new Dictionary<int, float>();
         readonly List<int> m_KeysSeen = new List<int>();
@@ -63,6 +63,37 @@ namespace CircusGame.Stage
         /// <summary>Raised on the machine whose request was refused.</summary>
         public event Action<PlacementError> Rejected;
 
+        /// <summary>Server only: raised when a structure topples, before its parts leave the layout.</summary>
+        public event Action<StageStructure> ServerStructureToppled;
+
+        /// <summary>
+        /// When this returns true, building, removing and clearing are refused (for example while a show runs,
+        /// SB-10). Checked on the server for every request and on clients for the preview. Null = never locked.
+        /// </summary>
+        public Func<bool> LockedQuery { get; set; }
+
+        /// <summary>An extra placement rule for this stage, such as a reserved spot (SB-10). Null = none.</summary>
+        public Func<StagePart, PlacementError> ExtraRule { get; set; }
+
+        public bool IsLocked => LockedQuery != null && LockedQuery();
+
+        /// <summary>The full placement check: the layout's rules, the lock and the extra rule.</summary>
+        public PlacementError Validate(StagePart candidate)
+        {
+            if (IsLocked)
+            {
+                return PlacementError.Locked;
+            }
+
+            var error = m_Layout.Validate(candidate);
+            if (error == PlacementError.None && ExtraRule != null)
+            {
+                error = ExtraRule(candidate);
+            }
+
+            return error;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => Current = null;
 
@@ -71,11 +102,16 @@ namespace CircusGame.Stage
             Current = this;
         }
 
-        public void Initialize(NetworkManager networkManager)
+        public void Initialize(NetworkManager networkManager, StageLimits limits = null)
         {
             if (m_NetworkManager != null)
             {
                 return;
+            }
+
+            if (limits != null)
+            {
+                m_Layout = new StageLayout(limits);
             }
 
             m_NetworkManager = networkManager != null ? networkManager : throw new ArgumentNullException(nameof(networkManager));
@@ -175,7 +211,7 @@ namespace CircusGame.Stage
         /// <summary>Host only: empties the stage for everyone.</summary>
         public void ServerClearAll()
         {
-            if (!IsServer)
+            if (!IsServer || IsLocked)
             {
                 return;
             }
@@ -197,7 +233,14 @@ namespace CircusGame.Stage
 
         void ServerPlace(ulong senderClientId, StagePart candidate)
         {
-            var error = m_Layout.TryPlace(candidate, out var placed);
+            // Same checks as the builder's preview: the lock, the layout's rules and the extra rule.
+            var error = Validate(candidate.WithId(0));
+            var placed = default(StagePart);
+            if (error == PlacementError.None)
+            {
+                error = m_Layout.TryPlace(candidate, out placed);
+            }
+
             if (error != PlacementError.None)
             {
                 if (senderClientId == m_NetworkManager.LocalClientId)
@@ -231,7 +274,7 @@ namespace CircusGame.Stage
 
         void ServerRemove(int partId)
         {
-            if (!m_Layout.TryGet(partId, out _))
+            if (IsLocked || !m_Layout.TryGet(partId, out _))
             {
                 return;
             }
@@ -273,6 +316,7 @@ namespace CircusGame.Stage
                 }
 
                 m_LeaningSince.Remove(structure.Key);
+                ServerStructureToppled?.Invoke(structure);
                 ServerBroadcastRemoval(structure.PartIds, RemovalReason.Toppled, structure.LeanDirection);
 
                 // Anything another structure was resting on the toppled one now falls too.
