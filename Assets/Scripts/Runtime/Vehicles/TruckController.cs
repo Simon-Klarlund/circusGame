@@ -431,7 +431,8 @@ namespace CircusGame.Vehicles
 
             if (driverId != TruckSeats.Empty && driverId == NetworkManager.LocalClientId && m_Input != null)
             {
-                var drive = m_Input.Drive;
+                // A menu that has the cursor must not keep the truck driving.
+                var drive = Cursor.lockState == CursorLockMode.Locked ? m_Input.Drive : Vector2.zero;
                 throttle = drive.y;
                 steer = drive.x;
                 handbrake = m_Input.Handbrake;

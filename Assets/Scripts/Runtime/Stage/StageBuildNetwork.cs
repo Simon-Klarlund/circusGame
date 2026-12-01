@@ -26,6 +26,10 @@ namespace CircusGame.Stage
         const int k_PartBytes = sizeof(int) * 4 + 4;
         const float k_AnalyzeInterval = 0.2f;
 
+        // The builder tool's ray reach (StageBuilderTool.k_Reach) plus a little slack for lag and the eye-height offset.
+        const float k_ServerReach = 14f + 2f;
+        const float k_EyeHeight = 1.7f;
+
         [Tooltip("How long a structure may lean too far before it falls (seconds). A guess.")]
         [SerializeField] float m_ToppleGraceSeconds = 0.6f;
 
@@ -33,6 +37,7 @@ namespace CircusGame.Stage
         readonly List<Vector3> m_PlayerFeet = new List<Vector3>();
         readonly Dictionary<int, float> m_LeaningSince = new Dictionary<int, float>();
         readonly List<int> m_KeysSeen = new List<int>();
+        readonly List<int> m_StaleKeys = new List<int>();
         List<StageStructure> m_Structures = new List<StageStructure>();
         NetworkManager m_NetworkManager;
         float m_NextAnalyze;
@@ -253,6 +258,7 @@ namespace CircusGame.Stage
         void ServerTopple()
         {
             m_KeysSeen.Clear();
+            var brokeEarly = false;
             foreach (var structure in m_Structures)
             {
                 if (!structure.WillTopple)
@@ -284,20 +290,27 @@ namespace CircusGame.Stage
 
                 // The report is stale now; the next analysis picks up the rest.
                 m_NextAnalyze = 0f;
+                brokeEarly = true;
                 break;
             }
 
+            // Structures after the first topple were never added to m_KeysSeen, so don't forget them yet.
+            if (brokeEarly)
+            {
+                return;
+            }
+
             // Forget structures that stopped leaning (someone climbed down in time).
-            var stale = new List<int>();
+            m_StaleKeys.Clear();
             foreach (var key in m_LeaningSince.Keys)
             {
                 if (!m_KeysSeen.Contains(key))
                 {
-                    stale.Add(key);
+                    m_StaleKeys.Add(key);
                 }
             }
 
-            foreach (var key in stale)
+            foreach (var key in m_StaleKeys)
             {
                 m_LeaningSince.Remove(key);
             }
@@ -453,7 +466,13 @@ namespace CircusGame.Stage
                 return;
             }
 
-            ServerPlace(senderClientId, ReadPart(ref reader));
+            var part = ReadPart(ref reader);
+            if (!IsWithinReach(senderClientId, part.Box))
+            {
+                return;
+            }
+
+            ServerPlace(senderClientId, part);
         }
 
         void ReceiveRemove(ulong senderClientId, FastBufferReader reader)
@@ -464,7 +483,38 @@ namespace CircusGame.Stage
             }
 
             reader.ReadValueSafe(out int partId);
+            if (!m_Layout.TryGet(partId, out var target) || !IsWithinReach(senderClientId, target.Box))
+            {
+                return;
+            }
+
             ServerRemove(partId);
+        }
+
+        /// <summary>Server: true when the sender's player is close enough to <paramref name="box"/> to have built or removed it.</summary>
+        bool IsWithinReach(ulong senderClientId, GridBox box)
+        {
+            FirstPersonPlayer sender = null;
+            foreach (var player in FirstPersonPlayer.Players)
+            {
+                if (player != null && player.OwnerClientId == senderClientId)
+                {
+                    sender = player;
+                    break;
+                }
+            }
+
+            if (sender == null)
+            {
+                return false;
+            }
+
+            var bounds = new Bounds();
+            bounds.SetMinMax(
+                new Vector3(box.Min.x, box.Min.y, box.Min.z) * GridBox.MetersPerHalfUnit,
+                new Vector3(box.Max.x, box.Max.y, box.Max.z) * GridBox.MetersPerHalfUnit);
+            var eye = sender.transform.position + Vector3.up * k_EyeHeight;
+            return bounds.SqrDistance(eye) <= k_ServerReach * k_ServerReach;
         }
 
         void ReceiveSnapshot(ulong senderClientId, FastBufferReader reader)
