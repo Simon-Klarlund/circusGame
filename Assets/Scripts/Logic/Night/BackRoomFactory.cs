@@ -23,7 +23,7 @@ namespace CircusGame.Night
 
         public const int WorkbenchCapacity = 8;
 
-        readonly Dictionary<ulong, NightItem> m_Hands = new Dictionary<ulong, NightItem>();
+        readonly Dictionary<ulong, PlayerBag> m_Bags = new Dictionary<ulong, PlayerBag>();
         readonly Dictionary<ulong, float> m_RollStarts = new Dictionary<ulong, float>();
         readonly List<NightItem> m_Workbench = new List<NightItem>();
         readonly BlendingBowl m_Bowl = new BlendingBowl();
@@ -227,7 +227,29 @@ namespace CircusGame.Night
         public int PaperStock { get; private set; }
 
         /// <summary>What each player carries, keyed by client id. Players with empty hands are not listed.</summary>
-        public IReadOnlyDictionary<ulong, NightItem> Hands => m_Hands;
+        /// <summary>What each player has in hand (their bag's selected slot), for code that only cares about hands.</summary>
+        public IReadOnlyDictionary<ulong, NightItem> Hands
+        {
+            get
+            {
+                var hands = new Dictionary<ulong, NightItem>();
+                foreach (var pair in m_Bags)
+                {
+                    if (!pair.Value.Held.IsEmpty)
+                    {
+                        hands[pair.Key] = pair.Value.Held;
+                    }
+                }
+
+                return hands;
+            }
+        }
+
+        /// <summary>Every player's bag (BAG-1). The selected slot is the hands.</summary>
+        public IReadOnlyDictionary<ulong, PlayerBag> Bags => m_Bags;
+
+        /// <summary>The bag of <paramref name="player"/>, or null if they never carried anything.</summary>
+        public PlayerBag BagOf(ulong player) => m_Bags.TryGetValue(player, out var bag) ? bag : null;
 
         /// <summary>Items on the workbench, oldest first. Taking picks the newest.</summary>
         public IReadOnlyList<NightItem> Workbench => m_Workbench;
@@ -286,7 +308,191 @@ namespace CircusGame.Night
         /// </summary>
         public bool RequireRollStart { get; set; }
 
-        public NightItem GetHeld(ulong player) => m_Hands.TryGetValue(player, out var item) ? item : NightItem.Empty;
+        public NightItem GetHeld(ulong player) => m_Bags.TryGetValue(player, out var bag) ? bag.Held : NightItem.Empty;
+
+        /// <summary>Puts hotbar slot <paramref name="slot"/> in the player's hand (BAG-1). Server only.</summary>
+        public bool SelectSlot(ulong player, int slot)
+        {
+            if (!Bag(player).Select(slot))
+            {
+                return false;
+            }
+
+            m_RollStarts.Remove(player);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>
+        /// What E would do at <paramref name="target"/> if the player first switched to another slot: the hand
+        /// first, then the other slots in order (BAG-2). Lets one press pick up into a free slot, or sell the pack
+        /// in slot 4 while holding tobacco. Returns the action and sets <paramref name="slot"/> to the slot it
+        /// needs (the selected one when no switch is needed). Pure: the selection is put back.
+        /// </summary>
+        public FactoryAction PlanAnySlot(ulong player, FactoryTarget target, out int slot)
+        {
+            var bag = Bag(player);
+            slot = bag.Selected;
+            var action = Plan(player, target);
+            if (action != FactoryAction.None || target == FactoryTarget.Hands || target == FactoryTarget.None)
+            {
+                return action;
+            }
+
+            // A free slot first (so E picks up into the bag), then the filled slots in order.
+            var original = bag.Selected;
+            var empty = bag.FirstEmpty();
+            if (empty >= 0 && empty != original && TryPlanWith(bag, player, target, empty, out action))
+            {
+                slot = empty;
+                return action;
+            }
+
+            for (var i = 0; i < PlayerBag.SlotCount; i++)
+            {
+                if (i != original && !bag.Get(i).IsEmpty && TryPlanWith(bag, player, target, i, out action))
+                {
+                    slot = i;
+                    return action;
+                }
+            }
+
+            return FactoryAction.None;
+        }
+
+        /// <summary>The prompt for <see cref="PlanAnySlot"/>: what E does, naming the slot it switches to.</summary>
+        public string PromptAnySlot(ulong player, FactoryTarget target)
+        {
+            var bag = Bag(player);
+            var original = bag.Selected;
+            if (PlanAnySlot(player, target, out var slot) == FactoryAction.None || slot == original)
+            {
+                return Prompt(player, target);
+            }
+
+            bag.Select(slot);
+            var prompt = Prompt(player, target);
+            bag.Select(original);
+            return prompt;
+        }
+
+        bool TryPlanWith(PlayerBag bag, ulong player, FactoryTarget target, int slot, out FactoryAction action)
+        {
+            var original = bag.Selected;
+            bag.Select(slot);
+            action = Plan(player, target);
+            bag.Select(original);
+            return action != FactoryAction.None;
+        }
+
+        /// <summary>
+        /// The item a station that wants <paramref name="wanted"/> (the truck crate, the show shelf, the cargo bed) would
+        /// see after <see cref="PrepareHands"/>: the hand if it holds one, else the first slot that does, else a free
+        /// slot when the hand is full. Lets prompts outside the back room match what E will do (BAG-2).
+        /// </summary>
+        public NightItem HeldFor(ulong player, NightItemKind wanted)
+        {
+            var bag = BagOf(player);
+            return bag != null ? bag.Get(SlotFor(bag, wanted)) : NightItem.Empty;
+        }
+
+        /// <summary>Selects the slot <see cref="HeldFor"/> picks, so the one-item rules of that station just work. Server only.</summary>
+        public void PrepareHands(ulong player, NightItemKind wanted)
+        {
+            var bag = BagOf(player);
+            if (bag != null)
+            {
+                var slot = SlotFor(bag, wanted);
+                if (slot != bag.Selected)
+                {
+                    SelectSlot(player, slot);
+                }
+            }
+        }
+
+        /// <summary>True when any slot of the player's bag matches <paramref name="match"/> (for the police: anything illegal).</summary>
+        public bool Carries(ulong player, Predicate<NightItem> match)
+        {
+            var bag = BagOf(player);
+            if (bag == null)
+            {
+                return false;
+            }
+
+            foreach (var item in bag.Slots)
+            {
+                if (!item.IsEmpty && match(item))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Empties every slot that matches <paramref name="match"/> and returns what was taken. Server only.</summary>
+        public List<NightItem> TakeWhere(ulong player, Predicate<NightItem> match)
+        {
+            var taken = new List<NightItem>();
+            var bag = BagOf(player);
+            if (bag == null)
+            {
+                return taken;
+            }
+
+            for (var i = 0; i < PlayerBag.SlotCount; i++)
+            {
+                var item = bag.Get(i);
+                if (!item.IsEmpty && match(item))
+                {
+                    taken.Add(item);
+                    bag.Set(i, NightItem.Empty);
+                }
+            }
+
+            if (taken.Count > 0)
+            {
+                Changed?.Invoke();
+            }
+
+            return taken;
+        }
+
+        static int SlotFor(PlayerBag bag, NightItemKind wanted)
+        {
+            if (!bag.Held.IsEmpty && bag.Held.Kind == wanted)
+            {
+                return bag.Selected;
+            }
+
+            var match = bag.IndexOf(wanted);
+            if (match >= 0)
+            {
+                return match;
+            }
+
+            if (!bag.Held.IsEmpty)
+            {
+                var empty = bag.FirstEmpty();
+                if (empty >= 0)
+                {
+                    return empty;
+                }
+            }
+
+            return bag.Selected;
+        }
+
+        PlayerBag Bag(ulong player)
+        {
+            if (!m_Bags.TryGetValue(player, out var bag))
+            {
+                bag = new PlayerBag();
+                m_Bags[player] = bag;
+            }
+
+            return bag;
+        }
 
         /// <summary>
         /// Does what <see cref="Plan"/> says. Returns the action that happened, or <see cref="FactoryAction.None"/> if
@@ -692,21 +898,24 @@ namespace CircusGame.Night
                 changed = true;
             }
 
-            if (m_Hands.TryGetValue(player, out var item))
+            if (m_Bags.TryGetValue(player, out var bag))
             {
                 // Same rules as Drop (QA #4): starter tobacco back on the shelf, a seed back in the tray, everything
                 // else on the workbench, even past its capacity, so nothing a leaving player carried is lost.
-                m_Hands.Remove(player);
-                if (GoesToShelf(item))
+                m_Bags.Remove(player);
+                foreach (var item in bag.TakeAll())
                 {
-                    TobaccoStock++;
-                }
-                else if (item.Kind != NightItemKind.Seed)
-                {
-                    m_Workbench.Add(item);
-                }
+                    if (GoesToShelf(item))
+                    {
+                        TobaccoStock++;
+                    }
+                    else if (item.Kind != NightItemKind.Seed)
+                    {
+                        m_Workbench.Add(item);
+                    }
 
-                changed = true;
+                    changed = true;
+                }
             }
 
             if (changed)
@@ -735,7 +944,7 @@ namespace CircusGame.Night
                 }
             }
 
-            m_Hands.Clear();
+            m_Bags.Clear();
             foreach (var pair in hands)
             {
                 SetHeld(pair.Key, pair.Value);
@@ -744,16 +953,26 @@ namespace CircusGame.Night
             Changed?.Invoke();
         }
 
+        /// <summary>Replaces every bag with the server's (BAG-1). Clients only; call right after <see cref="LoadState"/>.</summary>
+        public void LoadBags(IEnumerable<KeyValuePair<ulong, PlayerBag>> bags)
+        {
+            m_Bags.Clear();
+            foreach (var pair in bags)
+            {
+                Bag(pair.Key).Load(pair.Value.Selected, pair.Value.Slots);
+            }
+
+            Changed?.Invoke();
+        }
+
         void SetHeld(ulong player, NightItem item)
         {
-            if (item.IsEmpty)
+            if (item.IsEmpty && !m_Bags.ContainsKey(player))
             {
-                m_Hands.Remove(player);
+                return;
             }
-            else
-            {
-                m_Hands[player] = item;
-            }
+
+            Bag(player).Held = item;
         }
     }
 }

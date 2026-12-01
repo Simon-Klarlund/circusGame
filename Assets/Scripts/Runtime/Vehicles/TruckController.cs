@@ -355,6 +355,8 @@ namespace CircusGame.Vehicles
                 return;
             }
 
+            // A pack anywhere in the bag goes in; a full hand takes out into a free slot (BAG-2).
+            factory.PrepareHands(clientId, NightItemKind.Pack);
             var held = factory.GetHeld(clientId);
             if (held.Kind == NightItemKind.Pack)
             {
