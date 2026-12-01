@@ -21,12 +21,14 @@ namespace CircusGame.Travel
         /// <summary>The small line when the truck reaches the lot.</summary>
         public const string ArrivedBody = "An empty lot on the edge of town. Time to build a circus.";
 
+        // AR-3: the cutscene explains the game in five poster cards.
         static readonly string[] k_Cards =
         {
             ChapterTitle,
-            "A river port on the Danube. Cranes, pigeons, a clock tower nobody has wound in years.",
-            "You owe a tobacco baron more money than this truck is worth. Probably more than you are worth.",
-            "Somewhere out here there is an empty lot, a bearded lady looking for work, and a town that hasn't seen a circus in a long time.",
+            "You owe Uncle Viorel 50,000 lei.",
+            "By day, you run a circus.",
+            "By night, you roll cigarettes.",
+            "Pay him back. Then take the show on the road\u2026 and become the greatest circus on Earth.",
         };
 
         /// <summary>How many caption cards the arrival cutscene shows.</summary>
