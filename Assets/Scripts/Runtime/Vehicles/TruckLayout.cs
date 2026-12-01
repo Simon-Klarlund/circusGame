@@ -9,8 +9,11 @@ namespace CircusGame.Vehicles
     /// </summary>
     public static class TruckLayout
     {
-        /// <summary>One driver and three on the bed, so a full 4-player crew fits.</summary>
+        /// <summary>Two in the cab (driver and passenger) and two on the bed, so a full 4-player crew fits (CH-3).</summary>
         public const int SeatCount = 4;
+
+        /// <summary>Seats in the cab, the driver's included: seat 0 drives, seat 1 rides beside them.</summary>
+        public const int CabSeats = 2;
 
         /// <summary>How far outside the truck's box a player can stand and still get in (m).</summary>
         public const float EnterRange = 2f;
@@ -29,9 +32,9 @@ namespace CircusGame.Vehicles
         static readonly Vector3[] k_SeatPositions =
         {
             new Vector3(-0.5f, 0.7f, 2.9f), // driver, left-hand drive
-            new Vector3(-0.6f, 0.9f, 0.6f), // bed, front left
-            new Vector3(0.6f, 0.9f, 0.6f),  // bed, front right
-            new Vector3(0f, 0.9f, -2.6f),   // bed, back
+            new Vector3(0.5f, 0.7f, 2.9f),  // cab passenger
+            new Vector3(-0.6f, 0.9f, 0.4f), // bed, front left
+            new Vector3(0.6f, 0.9f, -1.6f), // bed, back right
         };
 
         static readonly Vector3 k_LeftOfCab = new Vector3(-2.3f, 0f, 2.9f);
@@ -53,6 +56,11 @@ namespace CircusGame.Vehicles
             if (seat == TruckSeats.DriverSeat)
             {
                 return new[] { k_LeftOfCab, k_RightOfCab, k_InFront, k_Behind };
+            }
+
+            if (seat < CabSeats)
+            {
+                return new[] { k_RightOfCab, k_LeftOfCab, k_InFront, k_Behind };
             }
 
             return SeatPosition(seat).x > 0f

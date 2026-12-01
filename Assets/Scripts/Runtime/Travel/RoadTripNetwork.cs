@@ -136,6 +136,40 @@ namespace CircusGame.Travel
             return m_Trip.Begin();
         }
 
+        /// <summary>
+        /// Host only: the arrival in Braila at the start of a new game (CH-3). Seats everyone in the truck (the host at the
+        /// wheel, then the cab passenger, then the bed), moves it to the road into town and plays the city cutscene; the
+        /// crew then drives in, and when the trip is over the truck stands at the circus lot where it started.
+        /// <paramref name="onFinished"/> runs on the server at the end.
+        /// </summary>
+        public bool TryBeginArrival(Action onFinished)
+        {
+            var truck = TruckController.Current;
+            if (!IsHost || m_Trip.IsRunning || truck == null || !truck.IsSpawned)
+            {
+                return false;
+            }
+
+            m_OnFinished = onFinished;
+            m_HomePosition = truck.transform.position;
+            m_HomeYaw = truck.transform.eulerAngles.y;
+            m_Riders.Clear();
+
+            // The host first, so the host gets the wheel; anyone already seated keeps their seat.
+            truck.TryForceSeat(NetworkManager.ServerClientId);
+            foreach (var clientId in m_NetworkManager.ConnectedClientsIds)
+            {
+                if (!PoliceJail.IsJailed(clientId))
+                {
+                    truck.TryForceSeat(clientId);
+                }
+            }
+
+            MoveTruck(truck, true);
+            Debug.Log($"[RoadTrip] Starting the arrival in Braila, lot pose {m_HomePosition}.");
+            return m_Trip.BeginArrival();
+        }
+
         RoadTripStartResult CheckCrew(TruckController truck)
         {
             var connected = 0;
@@ -258,6 +292,7 @@ namespace CircusGame.Travel
                     break;
                 case RoadTripPhase.Finished:
                     // The demo end says "Bliv i Braila lidt endnu", so the crew is taken home before it shows (VJ-6).
+                    // The arrival (CH-3) ends the same way: home is the circus lot.
                     if (truck != null && truck.IsSpawned)
                     {
                         truck.TeleportTo(m_HomePosition, m_HomeYaw);
@@ -342,6 +377,7 @@ namespace CircusGame.Travel
                 writer.WriteValueSafe((byte)m_Trip.Phase);
                 writer.WriteValueSafe(m_Trip.PhaseSeconds);
                 writer.WriteValueSafe(m_Trip.Meters);
+                writer.WriteValueSafe(m_Trip.IsArrival);
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer, NetworkDelivery.ReliableSequenced);
             }
         }
@@ -356,7 +392,8 @@ namespace CircusGame.Travel
             reader.ReadValueSafe(out byte phase);
             reader.ReadValueSafe(out float seconds);
             reader.ReadValueSafe(out float meters);
-            m_Trip.SetState((RoadTripPhase)phase, seconds, meters);
+            reader.ReadValueSafe(out bool isArrival);
+            m_Trip.SetState((RoadTripPhase)phase, seconds, meters, isArrival);
         }
 
         void UnregisterHandlers()

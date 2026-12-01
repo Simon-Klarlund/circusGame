@@ -24,6 +24,12 @@ namespace CircusGame.Travel
         /// <summary>Metres driven along the road in the current driving phase.</summary>
         public float Meters { get; private set; }
 
+        /// <summary>
+        /// True for the arrival in Braila at the start of a new game (CH-3): the trip starts with the city cutscene, then
+        /// the crew drives the last stretch in and ends up at the circus lot. False for the road between towns.
+        /// </summary>
+        public bool IsArrival { get; private set; }
+
         /// <summary>True if the host skipped the cutscene.</summary>
         public bool CutsceneSkipped { get; private set; }
 
@@ -91,7 +97,25 @@ namespace CircusGame.Travel
             }
 
             CutsceneSkipped = false;
+            IsArrival = false;
             Enter(RoadTripPhase.Leaving);
+            return true;
+        }
+
+        /// <summary>
+        /// Starts the arrival in Braila (CH-3): straight into the city cutscene, then the drive in. False if a trip already
+        /// runs.
+        /// </summary>
+        public bool BeginArrival()
+        {
+            if (IsRunning)
+            {
+                return false;
+            }
+
+            CutsceneSkipped = false;
+            IsArrival = true;
+            Enter(RoadTripPhase.Cutscene);
             return true;
         }
 
@@ -168,8 +192,12 @@ namespace CircusGame.Travel
         }
 
         /// <summary>Clients: takes over the server's state. A new phase raises <see cref="PhaseChanged"/>.</summary>
-        public void SetState(RoadTripPhase phase, float phaseSeconds, float meters)
+        public void SetState(RoadTripPhase phase, float phaseSeconds, float meters) => SetState(phase, phaseSeconds, meters, IsArrival);
+
+        /// <summary>Clients: takes over the server's state, including which kind of trip it is.</summary>
+        public void SetState(RoadTripPhase phase, float phaseSeconds, float meters, bool isArrival)
         {
+            IsArrival = isArrival;
             if (phase != Phase)
             {
                 Enter(phase);
@@ -186,6 +214,7 @@ namespace CircusGame.Travel
             PhaseSeconds = 0f;
             Meters = 0f;
             CutsceneSkipped = false;
+            IsArrival = false;
         }
 
         void Enter(RoadTripPhase phase)

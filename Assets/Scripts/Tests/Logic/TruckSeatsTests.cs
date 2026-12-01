@@ -131,5 +131,41 @@ namespace CircusGame.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => new TruckSeats(0));
             Assert.Throws<ArgumentException>(() => new TruckSeats(4).TryTake(TruckSeats.Empty, true, out _));
         }
+
+        [Test]
+        public void TwoCabSeatsFillCabFromTheFrontAndBedFromTheBack()
+        {
+            var seats = new TruckSeats(4, 2);
+            Assert.IsTrue(seats.TryTake(10, true, out var first));
+            Assert.AreEqual(TruckSeats.DriverSeat, first);
+            Assert.IsTrue(seats.TryTake(11, true, out var second));
+            Assert.AreEqual(1, second, "the second player at the cab gets the passenger seat");
+            Assert.IsTrue(seats.TryTake(12, false, out var third));
+            Assert.AreEqual(2, third, "a player at the bed gets a bed seat");
+            Assert.IsTrue(seats.TryTake(13, true, out var fourth));
+            Assert.AreEqual(3, fourth, "a full cab still leaves a bed seat");
+            Assert.IsFalse(seats.TryTake(14, false, out _));
+            Assert.IsTrue(seats.IsCabSeat(1));
+            Assert.IsFalse(seats.IsCabSeat(2));
+        }
+
+        [Test]
+        public void BedFullSendsBedRiderToCabPassengerBeforeTheWheel()
+        {
+            var seats = new TruckSeats(4, 2);
+            seats.TryTake(1, false, out _);
+            seats.TryTake(2, false, out _);
+            Assert.IsTrue(seats.TryTake(3, false, out var seat));
+            Assert.AreEqual(1, seat);
+            Assert.IsTrue(seats.TryTake(4, false, out seat));
+            Assert.AreEqual(TruckSeats.DriverSeat, seat);
+        }
+
+        [Test]
+        public void CabSeatsMustFit()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => new TruckSeats(2, 3));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new TruckSeats(2, 0));
+        }
     }
 }

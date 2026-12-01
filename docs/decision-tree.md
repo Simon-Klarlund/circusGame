@@ -124,6 +124,7 @@ flowchart TD
     B8 --> CH7["CH-7 til CH-10 Fuld skærm, små prompts, hotbar, ansigter"]:::demo
     B8 --> CH11["CH-11 til CH-14 Rækkefølge, frit teltvalg, autosave hver morgen, campingvogn"]:::demo
     B8 --> CH15["CH-15 Lobby: Ready, Play, invite-adresse"]:::demo
+    B8 --> CH16["CH-16 Ankomst: cutscene over Braila, kør til pladsen"]:::demo
 
     classDef d fill:#dcefe2,stroke:#2f7a4a,color:#1f1c1a
     classDef o fill:#f6dedb,stroke:#a8322a,color:#1f1c1a
@@ -561,6 +562,7 @@ Fra Peters playtest-feedback 1. dec. 2026. Detaljer: `docs/chapter-1.md`.
 | CH-13 | Load Game: værten gemmer automatisk hver morgen (én gemt run pr. værts-maskine), og Continue starter derfra. Claudes forslag, godkendt af Peter 1. dec. 2026 (alternativ: Load Game vises grå, til spillet er længere). | Besluttet | Demo |
 | CH-14 | Varevognen/RV'en er en campingvogn hægtet på lastbilen, så der kun er én bil at køre, og den kan kobles af på bagpladsen. Claudes forslag, godkendt af Peter 1. dec. 2026 (alternativ: en selvstændig varevogn som spiller nr. 2 kører). | Besluttet | Demo |
 | CH-15 | Lobbyen (første udgave): New Game åbner lobbyen med 4 pladser, Ready-markeringer, adressen vennerne skal skrive (med Copy-knap) og værtens prank-indstilling. Værten kan trykke Play, selv om ikke alle er klar (knappen siger det). Uret starter forfra på dag 1 morgen, når værten trykker Play, så tid i lobbyen ikke tæller. Garderoben (O) kan bruges i lobbyen. `-host` fra kommandolinjen springer lobbyen over. Continue er grå, til autosave (CH-13) er bygget. Claudes valg (kan rettes). | Besluttet (Claudes valg) | Demo |
+| CH-16 | Ankomsten (første udgave): når værten trykker Play, sættes alle i lastbilen (værten ved rattet, så passagersædet i førerhuset, så ladet; lastbilen har nu 2 pladser i førerhuset og 2 på ladet). En 24 s cutscene flyver hen over Braila med kort ("Chapter 1: Braila", Donau, gælden, den tomme plads), værten kan springe den over med Enter. Så kører værten de sidste ca. 1,3 km ind ad landevejen med missionen "Drive to the circus lot", og til sidst står lastbilen på cirkuspladsen. Vejen er stadig grå-boks-vejen fra #80 langt fra byen; en rigtig vej ind til pladsen kommer med den større by (CH-4). `-host`, `-skipintro` og `-noroadtrip` springer ankomsten over. Claudes valg (kan rettes). | Besluttet (Claudes valg) | Demo |
 
 ## Afstemning med repoet
 
