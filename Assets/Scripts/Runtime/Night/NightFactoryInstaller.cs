@@ -23,6 +23,7 @@ namespace CircusGame.Night
             host.AddComponent<GardenView>().Initialize(greyboxMaterial);
             host.AddComponent<CrewView>().Initialize(greyboxMaterial);
             host.AddComponent<BackRoomHud>();
+            host.AddComponent<WagePanel>();
         }
     }
 }
