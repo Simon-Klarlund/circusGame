@@ -17,7 +17,7 @@ namespace CircusGame.Coupling
         /// <summary>Seats in the starter tent.</summary>
         public int BaseSeats = 24;
 
-        /// <summary>Seats each "Ekstra bænk" from the phone shop adds.</summary>
+        /// <summary>Seats each "Extra bench" from the phone shop adds.</summary>
         public int SeatsPerBench = 6;
 
         /// <summary>Share of the seats that fill at the lowest reputation (1 star).</summary>

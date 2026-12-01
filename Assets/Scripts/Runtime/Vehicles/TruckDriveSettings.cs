@@ -10,34 +10,34 @@ namespace CircusGame.Vehicles
     [Serializable]
     public sealed class TruckDriveSettings
     {
-        [Tooltip("Topfart fremad (m/s). 11 m/s er ca. 40 km/t.")]
+        [Tooltip("Top forward speed (m/s). 11 m/s is about 40 km/h.")]
         [SerializeField] float m_MaxForwardSpeed = 11f;
 
-        [Tooltip("Topfart i bakgear (m/s).")]
+        [Tooltip("Top reverse speed (m/s).")]
         [SerializeField] float m_MaxReverseSpeed = 4f;
 
-        [Tooltip("Acceleration med speederen i bund (m/s²).")]
+        [Tooltip("Acceleration with the throttle floored (m/s²).")]
         [SerializeField] float m_Acceleration = 4.5f;
 
-        [Tooltip("Opbremsning, når man trykker den modsatte vej (m/s²).")]
+        [Tooltip("Braking when pressing the opposite direction (m/s²).")]
         [SerializeField] float m_BrakeDeceleration = 12f;
 
-        [Tooltip("Hvor hurtigt lastbilen ruller ud uden speeder (m/s²).")]
+        [Tooltip("How fast the truck coasts to a stop without throttle (m/s²).")]
         [SerializeField] float m_RollingDeceleration = 2.5f;
 
-        [Tooltip("Opbremsning med håndbremsen (m/s²).")]
+        [Tooltip("Braking with the handbrake (m/s²).")]
         [SerializeField] float m_HandbrakeDeceleration = 8f;
 
-        [Tooltip("Afstand mellem for- og bagaksel (m). Længere = større vendecirkel.")]
+        [Tooltip("Distance between front and rear axle (m). Longer = bigger turning circle.")]
         [SerializeField] float m_Wheelbase = 5.4f;
 
-        [Tooltip("Største hjulvinkel ved lav fart (grader).")]
+        [Tooltip("Maximum wheel angle at low speed (degrees).")]
         [SerializeField] float m_MaxSteerAngle = 34f;
 
-        [Tooltip("Største hjulvinkel ved topfart (grader), så den ikke vælter rundt i høj fart.")]
+        [Tooltip("Maximum wheel angle at top speed (degrees), so it doesn't roll over at high speed.")]
         [SerializeField] float m_SteerAngleAtTopSpeed = 12f;
 
-        [Tooltip("Hvor hurtigt rattet drejer hjulene (grader/s).")]
+        [Tooltip("How fast the steering wheel turns the wheels (degrees/s).")]
         [SerializeField] float m_SteerSpeed = 110f;
 
         public float MaxForwardSpeed => Mathf.Max(0.1f, m_MaxForwardSpeed);

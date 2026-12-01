@@ -104,7 +104,7 @@ namespace CircusGame.Tests
             {
                 Assert.IsTrue(StageComboTuning.IsCombo(combo));
                 Assert.Greater(tuning.BasePoints(combo), 0f);
-                Assert.AreNotEqual(combo.ToString(), ShowTexts.Trick(combo), "combo needs a Danish name");
+                Assert.AreNotEqual(combo.ToString(), ShowTexts.Trick(combo), "combo needs an English name");
                 Assert.IsFalse(StageTricks.IsStageTrick(combo), "combos are paid by the server, never reported by clients");
             }
         }

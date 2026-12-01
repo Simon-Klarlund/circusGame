@@ -1,22 +1,22 @@
 namespace CircusGame.Pickpocket
 {
-    /// <summary>The Danish lines of the pickpocketing, shown in the placeholder HUD.</summary>
+    /// <summary>The English lines of the pickpocketing, shown in the placeholder HUD.</summary>
     public static class PickpocketTexts
     {
-        public const string Prompt = "Hold E: Lommetyveri";
+        public const string Prompt = "Hold E: Pickpocket";
 
-        public const string NotNow = "Lommetyveri kan kun lade sig gøre om dagen, og ikke mens du optræder eller sidder i fængsel eller lastbilen.";
+        public const string NotNow = "You can only pickpocket by day, and not while performing or sitting in jail or the truck.";
 
-        public const string NoticedSelf = "Tyveri! Publikum råber, og politibjørnen er på vej!";
+        public const string NoticedSelf = "Thief! The crowd is yelling and the police bear is on the way!";
 
-        public const string DailyCap = "Du har prøvet nok for i dag. Publikum holder godt fast i tegnebøgerne.";
+        public const string DailyCap = "You've tried enough for today. The crowd is gripping its wallets tight.";
 
-        public const string AlreadyRobbed = "Den lomme er allerede tom.";
+        public const string AlreadyRobbed = "That pocket is already empty.";
 
-        public const string Shout = "TYV! Hold den tyv!";
+        public const string Shout = "THIEF! Stop that thief!";
 
-        public static string Stolen(int loot) => $"Du tog en tegnebog! +{loot} lei (sorte penge).";
+        public static string Stolen(int loot) => $"You lifted a wallet! +{loot} lei (dirty money).";
 
-        public static string NoticedOther(string name) => $"{name} blev set med hånden i en lomme! Politibjørnen er tilkaldt.";
+        public static string NoticedOther(string name) => $"{name} was seen with a hand in a pocket! The police bear has been called.";
     }
 }

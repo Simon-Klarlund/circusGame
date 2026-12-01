@@ -50,20 +50,20 @@ namespace CircusGame.Night
         /// <summary>How fast a job goes at this fatigue, 1 when fresh.</summary>
         public static float Speed(float fatigue) => IsTired(fatigue) ? TiredSpeed : 1f;
 
-        /// <summary>Danish word for how the crew member feels, shown in prompts.</summary>
+        /// <summary>English word for how the crew member feels, shown in prompts.</summary>
         public static string Mood(float fatigue, bool asleep)
         {
             if (asleep)
             {
-                return "sover og snorker";
+                return "asleep and snoring";
             }
 
             if (IsExhausted(fatigue))
             {
-                return "udkørt";
+                return "worn out";
             }
 
-            return IsTired(fatigue) ? "træt" : "frisk";
+            return IsTired(fatigue) ? "tired" : "fresh";
         }
     }
 }

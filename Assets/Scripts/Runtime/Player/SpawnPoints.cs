@@ -26,7 +26,7 @@ namespace CircusGame.Player
         {
             if (slotCount < 1)
             {
-                throw new ArgumentOutOfRangeException(nameof(slotCount), slotCount, "Der skal være mindst én plads.");
+                throw new ArgumentOutOfRangeException(nameof(slotCount), slotCount, "There must be at least one slot.");
             }
 
             var wrapped = ((slot % slotCount) + slotCount) % slotCount;

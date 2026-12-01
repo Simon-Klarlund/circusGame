@@ -26,7 +26,7 @@ namespace CircusGame.Tests
         };
 
         [Test]
-        public void LeiUsesADanishThousandsDot()
+        public void LeiUsesAThousandsDot()
         {
             Assert.AreEqual("1.200 lei", BrailaNextStep.Lei(1200));
             Assert.AreEqual("800 lei", BrailaNextStep.Lei(800));
@@ -39,7 +39,7 @@ namespace CircusGame.Tests
             var report = MorningReport.Build(Facts());
 
             StringAssert.Contains("2.000 lei", report.NextStep);
-            StringAssert.Contains("sælg cigaretter", report.NextStep);
+            StringAssert.Contains("sell cigarettes", report.NextStep);
         }
 
         [Test]
@@ -48,22 +48,22 @@ namespace CircusGame.Tests
             var report = MorningReport.Build(Facts(clean: 300, dirty: 500));
 
             StringAssert.Contains("1.700 lei", report.NextStep);
-            StringAssert.Contains("vask", report.NextStep);
+            StringAssert.Contains("launder", report.NextStep);
         }
 
         [Test]
         public void TheDebtComesBeforeTheTruckWhenBothAreAffordable()
         {
-            Assert.That(MorningReport.Build(Facts(clean: 5000)).NextStep, Does.Contain("afdrag"));
-            Assert.That(MorningReport.Build(Facts(clean: 5000, paid: true)).NextStep, Does.Contain("Lastbil niveau 2"));
+            Assert.That(MorningReport.Build(Facts(clean: 5000)).NextStep, Does.Contain("instalment"));
+            Assert.That(MorningReport.Build(Facts(clean: 5000, paid: true)).NextStep, Does.Contain("Truck level 2"));
         }
 
         [Test]
         public void TheTruckIsSuggestedWhenOnlyItIsAffordable()
         {
             // 900 is enough for the payment, so that comes first; with the payment made, 1.200 buys the truck.
-            Assert.That(MorningReport.Build(Facts(clean: 900)).NextStep, Does.Contain("afdrag"));
-            Assert.That(MorningReport.Build(Facts(clean: 1200, paid: true)).NextStep, Does.Contain("Lastbil"));
+            Assert.That(MorningReport.Build(Facts(clean: 900)).NextStep, Does.Contain("instalment"));
+            Assert.That(MorningReport.Build(Facts(clean: 1200, paid: true)).NextStep, Does.Contain("Truck"));
         }
 
         [Test]
@@ -71,7 +71,7 @@ namespace CircusGame.Tests
         {
             var report = MorningReport.Build(Facts(xp: 15, truck: 2, paid: true));
 
-            StringAssert.Contains("5 erfaring", report.NextStep);
+            StringAssert.Contains("5 more experience", report.NextStep);
             Assert.IsFalse(report.Requirement.AllMet);
         }
 
@@ -81,7 +81,7 @@ namespace CircusGame.Tests
             var report = MorningReport.Build(Facts(xp: CrewLevels.LevelThreeAtXp, truck: 2, paid: true));
 
             Assert.IsTrue(report.Requirement.AllMet);
-            StringAssert.Contains("forlade Braila", report.NextStep);
+            StringAssert.Contains("leave Braila", report.NextStep);
         }
 
         [Test]
@@ -91,17 +91,17 @@ namespace CircusGame.Tests
             facts.NightDirtyChange = 240;
             facts.NightXpGained = CrewLevels.NightXp;
             var report = MorningReport.Build(facts);
-            StringAssert.Contains("240 lei sorte", report.NightLines[0]);
-            StringAssert.Contains("2 erfaring", report.NightLines[1]);
+            StringAssert.Contains("240 lei in dirty money", report.NightLines[0]);
+            StringAssert.Contains("2 experience", report.NightLines[1]);
 
             facts.NightDirtyChange = -100;
-            StringAssert.Contains("kostede 100 lei", MorningReport.Build(facts).NightLines[0]);
+            StringAssert.Contains("cost 100 lei", MorningReport.Build(facts).NightLines[0]);
 
             facts.NightDirtyChange = 0;
             facts.NightXpGained = 0;
             var quiet = MorningReport.Build(facts);
-            StringAssert.Contains("ingen sorte", quiet.NightLines[0]);
-            StringAssert.Contains("solgte ikke", quiet.NightLines[1]);
+            StringAssert.Contains("no dirty money", quiet.NightLines[0]);
+            StringAssert.Contains("sold nothing", quiet.NightLines[1]);
         }
 
         [Test]
@@ -113,7 +113,7 @@ namespace CircusGame.Tests
             var report = MorningReport.Build(facts);
 
             Assert.AreEqual(1, report.NightLines.Count);
-            StringAssert.Contains("10 lei rene, 20 lei sorte", report.NightLines[0]);
+            StringAssert.Contains("10 lei clean, 20 lei dirty", report.NightLines[0]);
         }
 
         [Test]
@@ -122,21 +122,21 @@ namespace CircusGame.Tests
             Assert.AreEqual(0, MorningReport.Build(Facts()).Warnings.Count);
 
             var facts = Facts();
-            facts.TiredCrew = new List<string> { "Stefan", "Musen" };
+            facts.TiredCrew = new List<string> { "Stefan", "The Mouse" };
             facts.WagesDue = 3;
             facts.JailedPlayers = 1;
             var warnings = MorningReport.Build(facts).Warnings;
 
             Assert.AreEqual(3, warnings.Count);
-            StringAssert.Contains("Stefan, Musen", warnings[0]);
-            StringAssert.Contains("3 point", warnings[1]);
-            StringAssert.Contains("cellen", warnings[2]);
+            StringAssert.Contains("Stefan, The Mouse", warnings[0]);
+            StringAssert.Contains("3 points", warnings[1]);
+            StringAssert.Contains("cell", warnings[2]);
         }
 
         [Test]
         public void TitleNamesTheDay()
         {
-            Assert.AreEqual("Morgen · dag 2 i Braila", MorningReport.Build(Facts()).Title);
+            Assert.AreEqual("Morning · day 2 in Braila", MorningReport.Build(Facts()).Title);
         }
 
         /// <summary>
@@ -175,16 +175,16 @@ namespace CircusGame.Tests
                 };
                 var step = MorningReport.Build(facts).NextStep;
                 seen.Add(step);
-                if (step.Contains("afdrag"))
+                if (step.Contains("instalment"))
                 {
                     Assert.AreEqual(DebtPaymentResult.Paid, debt.TryPayInstallment(wallet));
                 }
-                else if (step.Contains("Lastbil niveau 2"))
+                else if (step.Contains("Truck level 2"))
                 {
                     Assert.IsTrue(wallet.TrySpendClean(k_Truck));
                     Assert.IsTrue(truck.TryLevelUp());
                 }
-                else if (step.Contains("forlade Braila"))
+                else if (step.Contains("leave Braila"))
                 {
                     leftOnDay = day;
                     break;
@@ -196,9 +196,9 @@ namespace CircusGame.Tests
             }
 
             Assert.Greater(leftOnDay, 0, "The crew never got to leave Braila. Steps: " + string.Join(" | ", seen));
-            Assert.That(seen, Has.Some.Contains("I mangler"));
-            Assert.That(seen, Has.Some.Contains("afdrag"));
-            Assert.That(seen, Has.Some.Contains("Lastbil niveau 2"));
+            Assert.That(seen, Has.Some.Contains("You're short"));
+            Assert.That(seen, Has.Some.Contains("instalment"));
+            Assert.That(seen, Has.Some.Contains("Truck level 2"));
         }
     }
 }

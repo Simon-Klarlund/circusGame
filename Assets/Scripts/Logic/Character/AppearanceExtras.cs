@@ -32,29 +32,29 @@ namespace CircusGame.Character
         const int k_AccessoryByte = 6;
         const int k_FaceTattooByte = 7;
 
-        /// <summary>Danish names for the wardrobe, in enum order.</summary>
+        /// <summary>English names for the wardrobe, in enum order.</summary>
         public static readonly string[] FacePaintNames =
         {
-            "Ingen", "Klovnehvid", "Trist pierrot", "Tigerstriber", "Tegnet overskæg", "Stjerne om øjet",
-            "Harlekin", "Dødningehoved", "Røde kinder",
+            "None", "Clown white", "Sad pierrot", "Tiger stripes", "Drawn mustache", "Star around the eye",
+            "Harlequin", "Skull", "Red cheeks",
         };
 
         public static readonly string[] CostumeNames =
         {
-            "Hverdag", "Direktørfrakke", "Stribet strongman", "Palietvest", "Klovnedragt", "Akrobattrikot", "Tryllekappe",
+            "Everyday", "Ringmaster coat", "Striped strongman", "Sequin vest", "Clown suit", "Acrobat leotard", "Magician cape",
         };
 
         public static readonly string[] HatNames =
         {
-            "Ingen", "Høj hat", "Bowlerhat", "Fez", "Klovnehat", "Kasket", "Strikhue", "Papirkrone",
+            "None", "Top hat", "Bowler hat", "Fez", "Clown hat", "Cap", "Beanie", "Paper crown",
         };
 
         public static readonly string[] AccessoryNames =
         {
-            "Intet", "Monokel", "Runde briller", "Øjenklap", "Butterfly", "Halstørklæde", "Guldørering",
+            "Nothing", "Monocle", "Round glasses", "Eye patch", "Bow tie", "Scarf", "Gold earring",
         };
 
-        public static readonly string[] ColorNames = { "Rød", "Blå", "Sort", "Guld", "Grøn", "Lilla", "Hvid", "Brun" };
+        public static readonly string[] ColorNames = { "Red", "Blue", "Black", "Gold", "Green", "Purple", "White", "Brown" };
 
         readonly ulong m_Packed;
 
@@ -133,7 +133,7 @@ namespace CircusGame.Character
         public AppearanceExtras WithFaceTattoo(FaceTattoo tattoo) => With(k_FaceTattooByte, (int)tattoo, FaceTattooCount);
 
         /// <summary>
-        /// A random dress-up look, for the "Tilfældig" button. Half the time no hat and no accessory, so random
+        /// A random dress-up look, for the "Random" button. Half the time no hat and no accessory, so random
         /// characters don't all look like walking costume shops. Never a face tattoo: those only come from the jail.
         /// </summary>
         public static AppearanceExtras Random(System.Random random)

@@ -161,7 +161,7 @@ namespace CircusGame.Tests
         [Test]
         public void BreakdownTextIsSignedAndRounded()
         {
-            Assert.AreEqual("start 30 · tricks +22 · fejl -15 (4) · kedsomhed -31 · andet 0",
+            Assert.AreEqual("start 30 · tricks +22 · fails -15 (4) · boredom -31 · other 0",
                 ShowTexts.HypeBreakdown(30f, 21.6f, -15.2f, 4, -31f, 0.2f));
         }
     }

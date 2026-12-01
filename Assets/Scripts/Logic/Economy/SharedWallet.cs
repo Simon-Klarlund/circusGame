@@ -128,7 +128,7 @@ namespace CircusGame.Economy
         {
             if (amount < 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(amount), amount, "Beløbet kan ikke være negativt.");
+                throw new ArgumentOutOfRangeException(nameof(amount), amount, "The amount cannot be negative.");
             }
         }
 

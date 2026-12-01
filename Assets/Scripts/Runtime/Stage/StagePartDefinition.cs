@@ -7,10 +7,10 @@ namespace CircusGame.Stage
     {
         public StagePartKind Kind { get; }
 
-        /// <summary>Danish name shown in the builder.</summary>
+        /// <summary>English name shown in the builder.</summary>
         public string Name { get; }
 
-        /// <summary>Danish one-line hint shown in the builder.</summary>
+        /// <summary>English one-line hint shown in the builder.</summary>
         public string Hint { get; }
 
         /// <summary>Size in grid units at length 1.</summary>

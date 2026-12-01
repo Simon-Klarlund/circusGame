@@ -80,20 +80,20 @@ namespace CircusGame.UI
 
             GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 7f, area.width - 24f, area.height - 14f));
 
-            Row(0, "Fælles pung", balance.Total, m_HeaderStyle, Color.white);
-            Row(1, "Sorte penge (kontanter)", balance.Dirty, m_RowStyle, k_DirtyColor);
-            Row(2, "Rene penge", balance.Clean, m_RowStyle, k_CleanColor);
+            Row(0, "Shared wallet", balance.Total, m_HeaderStyle, Color.white);
+            Row(1, "Dirty money (cash)", balance.Dirty, m_RowStyle, k_DirtyColor);
+            Row(2, "Clean money", balance.Clean, m_RowStyle, k_CleanColor);
 
             if (showTestButtons)
             {
                 var wallet = network.Wallet;
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button($"+{k_TestAmount} sorte"))
+                if (GUILayout.Button($"+{k_TestAmount} dirty"))
                 {
                     wallet.AddDirty(k_TestAmount);
                 }
 
-                if (GUILayout.Button("Hvidvask") && wallet.Dirty > 0)
+                if (GUILayout.Button("Launder") && wallet.Dirty > 0)
                 {
                     wallet.TryLaunder(System.Math.Min(k_TestAmount, wallet.Dirty));
                 }

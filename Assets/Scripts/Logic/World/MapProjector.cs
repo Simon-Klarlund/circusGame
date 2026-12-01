@@ -14,7 +14,7 @@ namespace CircusGame.World
         {
             if (maxX <= minX || maxZ <= minZ)
             {
-                throw new ArgumentException("Kortet skal have en størrelse.");
+                throw new ArgumentException("The map must have a size.");
             }
 
             m_MinX = minX;

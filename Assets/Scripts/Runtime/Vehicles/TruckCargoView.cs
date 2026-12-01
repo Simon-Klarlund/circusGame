@@ -28,7 +28,6 @@ namespace CircusGame.Vehicles
         TruckController m_Truck;
         Transform m_Root;
         InputAction m_Use;
-        GUIStyle m_PromptStyle;
         int m_ShownPaper = -1;
         int m_ShownLadders = -1;
         int m_ShownCapacity = -1;
@@ -195,24 +194,23 @@ namespace CircusGame.Vehicles
             string hint;
             if (held == NightItemKind.RollingPaper)
             {
-                hint = cargo.IsFull ? "Ladet er fuldt." : "Y: læg rullepapiret på ladet";
+                hint = cargo.IsFull ? "The truck bed is full." : "Y: put the rolling paper on the bed";
             }
             else if (held == NightItemKind.None && cargo.CountOf(CargoGood.PaperCrate) > 0)
             {
-                hint = "Y: tag rullepapir fra ladet";
+                hint = "Y: take rolling paper from the bed";
             }
             else
             {
                 hint = null;
             }
 
-            var status = $"Lad: {cargo.Count}/{cargo.Capacity} pladser (lovligt gods)";
+            var status = $"Bed: {cargo.Count}/{cargo.Capacity} slots (legal cargo)";
             UiTheme.Apply();
             UiTheme.BeginScaled();
-            m_PromptStyle ??= new GUIStyle(GUI.skin.box) { fontSize = 15, alignment = TextAnchor.MiddleCenter, wordWrap = true };
-            var text = hint == null ? status : $"{status}  ·  {hint}";
-            var width = Mathf.Min(760f, m_PromptStyle.CalcSize(new GUIContent(text)).x + 40f);
-            GUI.Box(new Rect((UiTheme.Width - width) * 0.5f, UiTheme.Height - 130f, width, 34f), text, m_PromptStyle);
+            // A full bed has no action, so the status line is the prompt; otherwise "Y: verb (bed 2/4)".
+            var text = hint == null || !InteractPrompt.HasKey(hint) ? (hint ?? status) : $"{hint} ({status})";
+            InteractPrompt.Draw(text, "Truck bed");
         }
 
         static NightItemKind HeldKind()

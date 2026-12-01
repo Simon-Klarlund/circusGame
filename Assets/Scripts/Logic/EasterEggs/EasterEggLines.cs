@@ -1,6 +1,6 @@
 namespace CircusGame.EasterEggs
 {
-    /// <summary>The short Danish lines of the easter-egg houses.</summary>
+    /// <summary>The short English lines of the easter-egg houses.</summary>
     public static class EasterEggLines
     {
         public static string Name(EasterEggHouse house)
@@ -8,11 +8,11 @@ namespace CircusGame.EasterEggs
             switch (house)
             {
                 case EasterEggHouse.NightDoor:
-                    return "Uglehuset";
+                    return "The Owl House";
                 case EasterEggHouse.HiddenPlate:
-                    return "Knirkehuset";
+                    return "The Creaky House";
                 default:
-                    return "Spåkonens hus";
+                    return "The Fortune Teller's House";
             }
         }
 
@@ -25,26 +25,26 @@ namespace CircusGame.EasterEggs
                     return GrantedLine(house);
                 case EasterEggResult.AlreadyClaimed:
                     return house == EasterEggHouse.FortuneTeller
-                        ? "Spåkonen: \"Din fremtid har jeg allerede set. Den var kedelig. Gå nu.\""
-                        : "Der er kun en gammel, tom kasse tilbage. Du har allerede været her.";
+                        ? "Fortune teller: \"I've already seen your future. It was boring. Now go.\""
+                        : "Only an old, empty crate is left. You've already been here.";
                 case EasterEggResult.DoorLockedByDay:
-                    return "Døren er låst. På skiltet står: \"Åbent for ugler. Kom igen i mørke.\"";
+                    return "The door is locked. The sign says: \"Open for owls. Come back in the dark.\"";
                 case EasterEggResult.HatchShut:
-                    return "Lugen er skubbet i. Noget under gulvet burde kunne åbne den.";
+                    return "The hatch is pushed shut. Something under the floor should be able to open it.";
                 case EasterEggResult.NoPack:
-                    return "Spåkonen: \"Jeg læser kun fremtiden i en pakke cigaretter. Hold en i hånden.\"";
+                    return "Fortune teller: \"I only read the future in a pack of cigarettes. Hold one in your hand.\"";
                 default:
-                    return "Spåkonen snuser til pakken. \"Det her ryger man kun af høflighed. Bring mig en af topkvalitet.\"";
+                    return "The fortune teller sniffs the pack. \"You only smoke this out of politeness. Bring me a top quality one.\"";
             }
         }
 
         /// <summary>The line when the hatch clicks open for everybody.</summary>
-        public const string HatchOpened = "Klik! Et sted bag Knirkehuset åbner en lem sig.";
+        public const string HatchOpened = "Click! Somewhere behind the Creaky House, a hatch opens.";
 
         /// <summary>The prompt shown near a house's door.</summary>
         public static string Prompt(EasterEggHouse house)
         {
-            return house == EasterEggHouse.FortuneTeller ? "E: vis spåkonen en pakke" : "E: bank på";
+            return house == EasterEggHouse.FortuneTeller ? "E: show the fortune teller a pack" : "E: knock";
         }
 
         static string GrantedLine(EasterEggHouse house)
@@ -52,11 +52,11 @@ namespace CircusGame.EasterEggs
             switch (house)
             {
                 case EasterEggHouse.NightDoor:
-                    return "Døren glider op. En ugle kigger på dig, nikker og rækker dig noget uden et ord.";
+                    return "The door slides open. An owl looks at you, nods and hands you something without a word.";
                 case EasterEggHouse.HiddenPlate:
-                    return "Du kravler gennem lugen. Nede i mørket ligger en støvet kasse, og den er til dig.";
+                    return "You crawl through the hatch. Down in the dark lies a dusty crate, and it's for you.";
                 default:
-                    return "Spåkonen tager pakken: \"Jeg ser... en gave. Ja, den her er til dig. Pakken beholder jeg.\"";
+                    return "The fortune teller takes the pack: \"I see... a gift. Yes, this one is for you. I'll keep the pack.\"";
             }
         }
     }

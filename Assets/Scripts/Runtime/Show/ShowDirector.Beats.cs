@@ -68,7 +68,7 @@ namespace CircusGame.Show
                 case BeatType.Jump:
                     if (beat.Type == BeatType.StageAct)
                     {
-                        AnnounceRpc("Scenenummer! Stefan giver scenen til jer.");
+                        AnnounceRpc("Stage act! Stefan hands the stage over to you.");
                     }
 
                     if (m_ActHasLadder.Value)
@@ -121,7 +121,7 @@ namespace CircusGame.Show
             {
                 m_ReerectAt = -1;
                 StandLadder(ShowArena.LadderSpot, m_LadderYaw.Value);
-                AnnounceRpc("Stefan rejser surt stigen igen.");
+                AnnounceRpc("Stefan grumpily raises the ladder again.");
                 if (beat.Type == BeatType.PlaceLadder)
                 {
                     // Stefan put it on the spot himself: that is not "ladder placed" for the performers.
@@ -183,7 +183,7 @@ namespace CircusGame.Show
             switch (beat.Type)
             {
                 case BeatType.PlaceLadder:
-                    ApplyFail(FailType.LadderNotPlaced, "Stigen kom aldrig op. Stefan stiller den selv op og sukker til publikum.");
+                    ApplyFail(FailType.LadderNotPlaced, "The ladder never went up. Stefan sets it up himself and sighs at the crowd.");
                     StandLadder(ShowArena.LadderSpot, 0f);
                     m_StefanPose.Value = StefanPose.Grumpy;
                     break;
@@ -194,8 +194,8 @@ namespace CircusGame.Show
                     {
                         var nearest = NearestPerformer(m_StefanPosition.Value);
                         ApplyFail(FailType.MissedBeard, nearest != null
-                            ? $"{nearest.DisplayName} missede skægget og bliver slæbt hen ad gulvet!"
-                            : "Ingen greb skægget!");
+                            ? $"{nearest.DisplayName} missed the beard and gets dragged across the floor!"
+                            : "Nobody grabbed the beard!");
                         if (nearest != null)
                         {
                             var away = nearest.transform.position - m_StefanPosition.Value;

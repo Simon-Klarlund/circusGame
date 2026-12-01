@@ -3,49 +3,49 @@ using System.Collections.Generic;
 
 namespace CircusGame.Night
 {
-    // The Danish names, prompts and hints the HUD shows. Split out of BackRoomFactory.cs with no change in behaviour.
+    // The English names, prompts and hints the HUD shows. Split out of BackRoomFactory.cs with no change in behaviour.
     public sealed partial class BackRoomFactory
     {
-        /// <summary>Danish name of a target, shown when a player looks at it.</summary>
+        /// <summary>English name of a target, shown when a player looks at it.</summary>
         public static string TargetName(FactoryTarget target)
         {
             switch (target)
             {
                 case FactoryTarget.TobaccoShelf:
-                    return "Tobakshylden";
+                    return "Tobacco shelf";
                 case FactoryTarget.Workbench:
-                    return "Arbejdsbordet";
+                    return "Workbench";
                 case FactoryTarget.Hands:
-                    return "Hænderne";
+                    return "Hands";
                 case FactoryTarget.BlendBowl:
-                    return "Blandeskålen";
+                    return "Blending bowl";
                 case FactoryTarget.CherryJar:
-                    return "Krukke med kirsebær";
+                    return "Jar of cherry";
                 case FactoryTarget.ChiliJar:
-                    return "Krukke med chili";
+                    return "Jar of chili";
                 case FactoryTarget.WizardDustJar:
-                    return "Krukke med troldmandsstøv";
+                    return "Jar of wizard dust";
                 case FactoryTarget.DropOffBaker:
                 case FactoryTarget.DropOffChurch:
                 case FactoryTarget.DropOffDocks:
                     return CustomerDefinition.All[CustomerDefinition.IndexOf(target)].Name;
                 case FactoryTarget.RollingTable:
-                    return "Rullebordet";
+                    return "Rolling table";
                 case FactoryTarget.PackHolder:
-                    return "Pakkeholderen";
+                    return "Pack holder";
                 case FactoryTarget.SeedTray:
-                    return "Frøbakken";
+                    return "Seed tray";
                 case FactoryTarget.PlantBox1:
                 case FactoryTarget.PlantBox2:
                 case FactoryTarget.PlantBox3:
                 case FactoryTarget.PlantBox4:
-                    return $"Plantekasse {PlantBoxIndex(target) + 1}";
+                    return $"Plant box {PlantBoxIndex(target) + 1}";
                 case FactoryTarget.DryingRack:
-                    return "Tørrestativet";
+                    return "Drying rack";
                 case FactoryTarget.RollingMachine:
-                    return "Rullemaskinen";
+                    return "Rolling machine";
                 case FactoryTarget.SecretRoom:
-                    return "Det hemmelige rum";
+                    return "Secret room";
                 case FactoryTarget.CigarBench:
                     return "Cigar bench";
                 case FactoryTarget.CrewStefan:
@@ -57,33 +57,33 @@ namespace CircusGame.Night
             }
         }
 
-        /// <summary>Danish prompt for the interact key, for example "Tag tørret tobak (5 tilbage)".</summary>
+        /// <summary>English prompt for the interact key, for example "Take dried tobacco (5 left)".</summary>
         public string Prompt(ulong player, FactoryTarget target)
         {
             switch (Plan(player, target))
             {
                 case FactoryAction.TakeTobacco:
-                    return $"Tag tørret tobak ({TobaccoStock} tilbage)";
+                    return $"Take dried tobacco ({TobaccoStock} left)";
                 case FactoryAction.ReturnTobacco:
-                    return "Læg tobakken tilbage";
+                    return "Put the tobacco back";
                 case FactoryAction.TakeSeed:
-                    return "Tag et tobaksfrø";
+                    return "Take a tobacco seed";
                 case FactoryAction.PlantSeed:
-                    return "Sæt frøet i kassen";
+                    return "Plant the seed in the box";
                 case FactoryAction.WaterPlant:
                     return m_Boxes[PlantBoxIndex(target)].Percent <= GrowTuning.WaterWindowSeconds / GrowTuning.GrowSeconds * 100f
-                        ? "Vand planten (nu er det i tide)"
-                        : "Vand planten (lidt sent)";
+                        ? "Water the plant (right on time)"
+                        : "Water the plant (a bit late)";
                 case FactoryAction.HarvestPlant:
-                    return $"Høst bladene ({GrowTuning.BundlesPerHarvest} bundter)";
+                    return $"Harvest the leaves ({GrowTuning.BundlesPerHarvest} bundles)";
                 case FactoryAction.HangLeaves:
-                    return $"Hæng et bundt blade op ({Rack.FreeHookCount} kroge fri)";
+                    return $"Hang up a bundle of leaves ({Rack.FreeHookCount} hooks free)";
                 case FactoryAction.MachineRoll:
-                    return $"Tryk på rullemaskinen ({RollingBlend.Count} portioner, {PaperStock} papir)";
+                    return $"Press the rolling machine ({RollingBlend.Count} portions, {PaperStock} paper)";
                 case FactoryAction.StashPack:
-                    return $"Skjul pakken i det hemmelige rum ({Secret.Count}/{ExpansionTuning.SecretRoomPacks})";
+                    return $"Hide the pack in the secret room ({Secret.Count}/{ExpansionTuning.SecretRoomPacks})";
                 case FactoryAction.TakeStashedPack:
-                    return $"Tag den sidste skjulte pakke ({Secret.Count} skjult)";
+                    return $"Take the last hidden pack ({Secret.Count} hidden)";
                 case FactoryAction.PutLeafOnCigarBench:
                     return $"Lay the leaf on the bench (cigar quality {CigarBench.Quality(GetHeld(player).Quality)})";
                 case FactoryAction.WrapCigar:
@@ -96,99 +96,99 @@ namespace CircusGame.Night
                 case FactoryAction.TakeDried:
                     var finished = Rack.FinishedHook();
                     return Rack.StateOf(finished) == HookState.Crisp
-                        ? "Tag den tørre tobak (den er blevet sprød: lavere kvalitet)"
-                        : "Tag den tørre tobak";
+                        ? "Take the dried tobacco (it went crisp: lower quality)"
+                        : "Take the dried tobacco";
                 case FactoryAction.PutOnWorkbench:
-                    return $"Læg {GetHeld(player).DisplayName.ToLowerInvariant()} på bordet";
+                    return $"Put {GetHeld(player).DisplayName.ToLowerInvariant()} on the table";
                 case FactoryAction.TakeFromWorkbench:
-                    return $"Tag {m_Workbench[m_Workbench.Count - 1].DisplayName.ToLowerInvariant()}";
+                    return $"Take {m_Workbench[m_Workbench.Count - 1].DisplayName.ToLowerInvariant()}";
                 case FactoryAction.Drop:
                     return GoesToShelf(GetHeld(player))
-                        ? "Smid tobakken (tilbage på hylden)"
-                        : $"Smid {GetHeld(player).DisplayName.ToLowerInvariant()} (på bordet)";
+                        ? "Drop the tobacco (back on the shelf)"
+                        : $"Drop {GetHeld(player).DisplayName.ToLowerInvariant()} (on the table)";
                 case FactoryAction.PutTobaccoInBowl:
-                    return "Læg tobakken i skålen";
+                    return "Put the tobacco in the bowl";
                 case FactoryAction.ScoopAdditive:
-                    return $"Kom en skefuld {NightItem.AdditiveName(JarAdditive(target))} i ({m_Bowl.Scoops} i skålen)";
+                    return $"Add a scoop of {NightItem.AdditiveName(JarAdditive(target))} ({m_Bowl.Scoops} in the bowl)";
                 case FactoryAction.PutBlendOnRollingTable:
-                    return "Læg blandingen på rullebordet";
+                    return "Put the blend on the rolling table";
                 case FactoryAction.TakeBlendFromRollingTable:
-                    return "Tag blandingen (der er ikke mere rullepapir)";
+                    return "Take the blend (no more rolling paper)";
                 case FactoryAction.StartRolling:
-                    return $"Rul en cigaret ({RollingBlend.Count} portioner, {PaperStock} papir)";
+                    return $"Roll a cigarette ({RollingBlend.Count} portions, {PaperStock} paper)";
                 case FactoryAction.PutCigaretteInHolder:
-                    return $"Sæt cigaretten i ({m_PackHolder.Count}/{PackHolder.CigarettesPerPack})";
+                    return $"Put the cigarette in ({m_PackHolder.Count}/{PackHolder.CigarettesPerPack})";
                 case FactoryAction.TakePack:
                     return m_PackHolder.IsFull
-                        ? "Tag pakken"
-                        : $"Tag den halve pakke ({m_PackHolder.Count}/{PackHolder.CigarettesPerPack}, sælges for mindre)";
+                        ? "Take the pack"
+                        : $"Take the half pack ({m_PackHolder.Count}/{PackHolder.CigarettesPerPack}, sells for less)";
                 case FactoryAction.SellPack:
                     var customer = CustomerDefinition.All[CustomerDefinition.IndexOf(target)];
                     var pack = GetHeld(player);
                     var line = SalePricing.IsRightBlend(customer, pack) ? customer.HappyLine : customer.SourLine;
-                    return $"Sælg pakken for {SalePricing.Price(customer, pack)} lei. \"{line}\"";
+                    return $"Sell the pack for {SalePricing.Price(customer, pack)} lei. \"{line}\"";
                 case FactoryAction.CallCrew:
                     var called = CrewFor(m_Crew, target);
                     if (called.Post == FactoryTarget.None)
                     {
-                        return $"Sig \"Kom med\" til {called.Definition.Name} ({CrewFatigue.Mood(called.FatigueLevel, false)})";
+                        return $"Say \"Come along\" to {called.Definition.Name} ({CrewFatigue.Mood(called.FatigueLevel, false)})";
                     }
 
                     var wait = CrewWaitReason(called);
-                    var status = wait.Length > 0 ? wait : $"arbejder, {CrewFatigue.Mood(called.FatigueLevel, false)}";
-                    return $"Tag {called.Definition.Name} af {TargetName(called.Post).ToLowerInvariant()} ({status})";
+                    var status = wait.Length > 0 ? wait : $"working, {CrewFatigue.Mood(called.FatigueLevel, false)}";
+                    return $"Take {called.Definition.Name} off the {TargetName(called.Post).ToLowerInvariant()} ({status})";
                 case FactoryAction.WakeCrew:
-                    return $"Væk {CrewFor(m_Crew, target).Definition.Name} (sover og snorker)";
+                    return $"Wake {CrewFor(m_Crew, target).Definition.Name} (asleep and snoring)";
                 case FactoryAction.DismissCrew:
-                    return $"Send {CrewFor(m_Crew, target).Definition.Name} hen til køjerne";
+                    return $"Send {CrewFor(m_Crew, target).Definition.Name} to the bunks";
                 case FactoryAction.AssignCrew:
                     var follower = CrewFollowing(player).Definition.Name;
                     return target == FactoryTarget.BlendBowl
-                        ? $"Sæt {follower} til at blande ({RecipeText()})"
-                        : $"Sæt {follower} til at rulle og pakke";
+                        ? $"Put {follower} on blending ({RecipeText()})"
+                        : $"Put {follower} on rolling and packing";
                 case FactoryAction.TakeBlend:
-                    return $"Tag blandingen ({BlendCalculator.SmokeHint(m_Bowl.Additive, m_Bowl.Scoops).ToLowerInvariant()})";
+                    return $"Take the blend ({BlendCalculator.SmokeHint(m_Bowl.Additive, m_Bowl.Scoops).ToLowerInvariant()})";
                 default:
                     return ExplainNoAction(player, target);
             }
         }
 
-        /// <summary>Danish text for the crew's blending recipe, for example "3 skefulde kirsebær".</summary>
+        /// <summary>English text for the crew's blending recipe, for example "3 scoops of cherry".</summary>
         public string RecipeText() =>
-            RecipeScoops == 0 ? "ren tobak" : $"{RecipeScoops} skefulde {NightItem.AdditiveName(RecipeAdditive)}";
+            RecipeScoops == 0 ? "plain tobacco" : $"{RecipeScoops} scoops of {NightItem.AdditiveName(RecipeAdditive)}";
 
-        /// <summary>Danish hint about what to do with <paramref name="item"/> next, or an empty string.</summary>
+        /// <summary>English hint about what to do with <paramref name="item"/> next, or an empty string.</summary>
         public static string NextStepHint(NightItem item)
         {
             switch (item.Kind)
             {
                 case NightItemKind.DriedTobacco:
-                    return "Læg tobakken i blandeskålen ved sydvæggen, og kom tilsætning i fra en krukke.";
+                    return "Put the tobacco in the blending bowl by the south wall, and add something from a jar.";
                 case NightItemKind.Seed:
-                    return "Sæt frøet i en tom plantekasse og vand planten.";
+                    return "Put the seed in an empty plant box and water the plant.";
                 case NightItemKind.FreshLeaves:
-                    return "Hæng et bundt ad gangen op på tørrestativet.";
+                    return "Hang one bundle at a time on the drying rack.";
                 case NightItemKind.Blend:
-                    return "Læg blandingen på rullebordet og rul cigaretter af den.";
+                    return "Put the blend on the rolling table and roll cigarettes from it.";
                 case NightItemKind.Cigarette:
-                    return "Sæt cigaretten i pakkeholderen. 10 af samme blanding giver en pakke.";
+                    return "Put the cigarette in the pack holder. 10 of the same blend make a pack.";
                 case NightItemKind.Pack:
-                    return "Sælg pakken til en kunde ved et drop-off point (bageriet, kirken, broen).";
+                    return "Sell the pack to a customer at a drop-off point (the bakery, the church, the bridge).";
                 case NightItemKind.Cigar:
                     return "Sell the cigar at a drop-off point. Keep it away from the police bear: it only fits in your hands.";
                 case NightItemKind.None:
                     return string.Empty;
                 default:
-                    return "Smid med G, eller læg det på arbejdsbordet.";
+                    return "Drop it with G, or put it on the workbench.";
             }
         }
 
-        /// <summary>Danish reason why nothing happens on <paramref name="target"/>, or an empty string.</summary>
+        /// <summary>English reason why nothing happens on <paramref name="target"/>, or an empty string.</summary>
         public string ExplainNoAction(ulong player, FactoryTarget target)
         {
             if (!IsOpen && target != FactoryTarget.Hands)
             {
-                return "Fabrikken åbner, når det bliver nat";
+                return "The factory opens when night falls";
             }
 
             var held = GetHeld(player);
@@ -197,14 +197,14 @@ namespace CircusGame.Night
                 case FactoryTarget.TobaccoShelf:
                     if (held.IsEmpty)
                     {
-                        return "Hylden er tom";
+                        return "The shelf is empty";
                     }
 
                     return held.Kind == NightItemKind.DriedTobacco
-                        ? "Hjemmedyrket tobak hører ikke på hylden: brug blandeskålen"
-                        : "Du har allerede noget i hænderne";
+                        ? "Home-grown tobacco doesn't belong on the shelf: use the blending bowl"
+                        : "You already have something in your hands";
                 case FactoryTarget.SeedTray:
-                    return "Du har allerede noget i hænderne";
+                    return "You already have something in your hands";
                 case FactoryTarget.PlantBox1:
                 case FactoryTarget.PlantBox2:
                 case FactoryTarget.PlantBox3:
@@ -212,71 +212,71 @@ namespace CircusGame.Night
                     var plant = m_Boxes[PlantBoxIndex(target)];
                     if (plant.CanPlant)
                     {
-                        return "Tom kasse: kom et frø i (tag et fra frøbakken)";
+                        return "Empty box: plant a seed (take one from the seed tray)";
                     }
 
-                    return plant.CanHarvest ? "Du skal have hænderne fri til at høste" : $"Planten gror ({plant.Percent} %)";
+                    return plant.CanHarvest ? "You need free hands to harvest" : $"The plant is growing ({plant.Percent}%)";
                 case FactoryTarget.DryingRack:
                     if (held.Kind == NightItemKind.FreshLeaves)
                     {
-                        return "Alle krogene er optaget";
+                        return "All the hooks are taken";
                     }
 
                     return Rack.FreeHookCount == Rack.HookCount
-                        ? "Hæng friske blade op her"
-                        : "Bladene tørrer endnu (brun betyder færdig)";
+                        ? "Hang fresh leaves here"
+                        : "The leaves are still drying (brown means done)";
                 case FactoryTarget.RollingMachine:
                     if (held.IsEmpty)
                     {
-                        return RollingBlend.IsEmpty ? "Læg en blanding på rullebordet først" : "Der er ikke mere rullepapir";
+                        return RollingBlend.IsEmpty ? "Put a blend on the rolling table first" : "There's no more rolling paper";
                     }
 
-                    return "Du skal have hænderne fri til maskinen";
+                    return "You need free hands for the machine";
                 case FactoryTarget.SecretRoom:
                     if (held.Kind == NightItemKind.Pack)
                     {
-                        return "Det hemmelige rum er fyldt";
+                        return "The secret room is full";
                     }
 
                     return held.IsEmpty
-                        ? "Tomt. Politibjørnen finder aldrig det, du gemmer her: kun pakker"
-                        : "Her kan man kun gemme pakker";
+                        ? "Empty. The police bear never finds what you hide here: packs only"
+                        : "You can only hide packs here";
                 case FactoryTarget.CigarBench:
                     return ExplainCigarBench(held);
                 case FactoryTarget.Workbench:
-                    return held.IsEmpty ? "Bordet er tomt" : "Bordet er fyldt";
+                    return held.IsEmpty ? "The table is empty" : "The table is full";
                 case FactoryTarget.Hands:
-                    return held.IsEmpty ? string.Empty : "Bordet er fyldt, så du kan ikke smide det";
+                    return held.IsEmpty ? string.Empty : "The table is full, so you can't drop it";
                 case FactoryTarget.BlendBowl:
                     if (held.IsEmpty)
                     {
-                        return "Skålen er tom: læg tørret tobak i";
+                        return "The bowl is empty: put dried tobacco in";
                     }
 
-                    return m_Bowl.HasTobacco ? "Der er allerede tobak i skålen" : "Kun tørret tobak kan blandes";
+                    return m_Bowl.HasTobacco ? "There's already tobacco in the bowl" : "Only dried tobacco can be blended";
                 case FactoryTarget.RollingTable:
                     if (held.IsEmpty)
                     {
-                        return "Læg en blanding på bordet";
+                        return "Put a blend on the table";
                     }
 
-                    return RollingBlend.IsEmpty ? "Kun en blanding kan rulles" : "Du skal have hænderne fri for at rulle";
+                    return RollingBlend.IsEmpty ? "Only a blend can be rolled" : "You need free hands to roll";
                 case FactoryTarget.PackHolder:
                     if (held.IsEmpty || held.Kind != NightItemKind.Cigarette)
                     {
-                        return $"{m_PackHolder.Count}/{PackHolder.CigarettesPerPack} cigaretter";
+                        return $"{m_PackHolder.Count}/{PackHolder.CigarettesPerPack} cigarettes";
                     }
 
                     return m_PackHolder.IsFull
-                        ? "Pakken er fuld: tag den først"
-                        : $"Der er {NightItem.AdditiveName(m_PackHolder.Additive)} i pakken: én blanding pr. pakke. Tag den halve pakke først";
+                        ? "The pack is full: take it first"
+                        : $"The pack has {NightItem.AdditiveName(m_PackHolder.Additive)} in it: one blend per pack. Take the half pack first";
                 case FactoryTarget.DropOffBaker:
                 case FactoryTarget.DropOffChurch:
                 case FactoryTarget.DropOffDocks:
                     var buyer = CustomerDefinition.All[CustomerDefinition.IndexOf(target)];
                     if (DemandLeft(CustomerDefinition.IndexOf(target)) <= 0)
                     {
-                        return "\"Jeg har nok for i nat.\"";
+                        return "\"I've got enough for tonight.\"";
                     }
 
                     return $"Wants: {buyer.Wish}. Bring a pack or a cigar in your hands.";
@@ -286,27 +286,27 @@ namespace CircusGame.Night
                     var crew = CrewFor(m_Crew, target);
                     if (crew.IsFollowing)
                     {
-                        return $"{crew.Definition.Name} følger en anden";
+                        return $"{crew.Definition.Name} is following someone else";
                     }
 
                     var mine = CrewFollowing(player);
-                    return mine != null ? $"Du har allerede {mine.Definition.Name} med" : string.Empty;
+                    return mine != null ? $"You already have {mine.Definition.Name} with you" : string.Empty;
                 case FactoryTarget.CherryJar:
                 case FactoryTarget.ChiliJar:
                 case FactoryTarget.WizardDustJar:
                     if (!held.IsEmpty)
                     {
-                        return "Du skal have en hånd fri til skeen";
+                        return "You need a free hand for the spoon";
                     }
 
                     if (!m_Bowl.HasTobacco)
                     {
-                        return "Læg tobak i skålen først";
+                        return "Put tobacco in the bowl first";
                     }
 
                     return m_Bowl.Scoops >= BlendCalculator.MaxScoops
-                        ? "Skålen er fuld"
-                        : $"Der er allerede {NightItem.AdditiveName(m_Bowl.Additive)} i: én tilsætning pr. blanding";
+                        ? "The bowl is full"
+                        : $"There's already {NightItem.AdditiveName(m_Bowl.Additive)} in it: one additive per blend";
                 default:
                     return string.Empty;
             }

@@ -41,7 +41,7 @@ namespace CircusGame.Economy
         {
             if (string.IsNullOrEmpty(itemId))
             {
-                throw new ArgumentException("Varen skal have et id.", nameof(itemId));
+                throw new ArgumentException("An item needs an id.", nameof(itemId));
             }
 
             m_Effects[itemId] = new ItemEffect(canApply ?? throw new ArgumentNullException(nameof(canApply)),
@@ -134,22 +134,22 @@ namespace CircusGame.Economy
             return PurchaseResult.Bought;
         }
 
-        /// <summary>Danish message for the phone screen.</summary>
+        /// <summary>English message for the phone screen.</summary>
         public static string Describe(PurchaseResult result, ShopItem item)
         {
-            var name = item != null ? item.Name : "Varen";
+            var name = item != null ? item.Name : "The item";
             switch (result)
             {
                 case PurchaseResult.Bought:
-                    return $"Købt: {name}.";
+                    return $"Bought: {name}.";
                 case PurchaseResult.NotEnoughCleanMoney:
-                    return "Ikke nok rene penge. Butikken tager ikke imod sorte penge.";
+                    return "Not enough clean money. The shop doesn't take dirty money.";
                 case PurchaseResult.LimitReached:
-                    return $"Crewet kan ikke have flere af: {name}.";
+                    return $"The crew can't have any more of: {name}.";
                 case PurchaseResult.NotAvailable:
-                    return "Butikken svarer ikke lige nu.";
+                    return "The shop isn't answering right now.";
                 default:
-                    return "Den vare findes ikke.";
+                    return "That item doesn't exist.";
             }
         }
     }

@@ -28,12 +28,12 @@ namespace CircusGame.Economy
             {
                 if (item == null)
                 {
-                    throw new ArgumentException("Kataloget indeholder en tom vare.", nameof(items));
+                    throw new ArgumentException("The catalog contains an empty item.", nameof(items));
                 }
 
                 if (m_ById.ContainsKey(item.Id))
                 {
-                    throw new ArgumentException($"Varen '{item.Id}' står to gange i kataloget.", nameof(items));
+                    throw new ArgumentException($"The item '{item.Id}' appears twice in the catalog.", nameof(items));
                 }
 
                 m_Items.Add(item);
@@ -60,30 +60,30 @@ namespace CircusGame.Economy
         /// </summary>
         public static ShopCatalog CreateBraila() => new ShopCatalog(new[]
         {
-            new ShopItem(StableLadderId, "Stabil stige", "Svajer 40 % mindre, så den er lettere at holde.", 150, ShopItemKind.Tool, 1),
-            new ShopItem(TallLadderId, "Høj stige", "2 trin mere. Springet giver mere, men den svajer mere.", 200, ShopItemKind.Tool, 1),
-            new ShopItem(PostersId, "Plakater i byen", "+1 stjerne ry til næste show.", 60, ShopItemKind.Consumable, 0),
-            new ShopItem(ExtraBenchId, "Ekstra bænk", "+6 pladser i teltet: flere tilskuere og mere billetsalg. Kan købes 2 gange.", 250, ShopItemKind.Upgrade, 2),
-            new ShopItem(BiggerStashId, "Større gemt kasse", "Lastbilens gemte kasse går fra 6 til 10 pakker.", 300, ShopItemKind.Upgrade, 1),
-            new ShopItem(CrewCoffeeId, "Kaffe til crewet", "Hele crewet bliver mindre trætte.", 40, ShopItemKind.Consumable, 0),
+            new ShopItem(StableLadderId, "Steady ladder", "Sways 40% less, so it's easier to hold.", 150, ShopItemKind.Tool, 1),
+            new ShopItem(TallLadderId, "Tall ladder", "2 more rungs. The jump scores more, but it sways more.", 200, ShopItemKind.Tool, 1),
+            new ShopItem(PostersId, "Posters around town", "+1 star of fame for the next show.", 60, ShopItemKind.Consumable, 0),
+            new ShopItem(ExtraBenchId, "Extra bench", "+6 seats in the tent: more spectators and more ticket sales. Can be bought twice.", 250, ShopItemKind.Upgrade, 2),
+            new ShopItem(BiggerStashId, "Bigger hidden crate", "The truck's hidden crate goes from 6 to 10 packs.", 300, ShopItemKind.Upgrade, 1),
+            new ShopItem(CrewCoffeeId, "Coffee for the crew", "The whole crew gets less tired.", 40, ShopItemKind.Consumable, 0),
             // Crew to hire (CR-1, CR-2): clean money, like everything in the shop (M4-2). Stefan is there from the intro.
-            new ShopItem(CrewRoster.ShopItemId(CrewId.Mouse), "Ansæt Musen", "Billig og ikke særlig god: ruller hurtigt, men cirka halvdelen falder fra hinanden.", CrewRoster.MousePrice, ShopItemKind.Crew, 1),
-            new ShopItem(CrewRoster.ShopItemId(CrewId.BlindMan), "Ansæt Den blinde mand", "Stabile hænder og jævnt arbejde ved stationerne.", CrewRoster.BlindManPrice, ShopItemKind.Crew, 1),
-            new ShopItem(CrewRoster.ShopItemId(CrewId.SnakeMan), "Ansæt Slangemennesket", "Folder sig ind i hjørnerne: hurtig ved stationerne, lidt løse hænder.", CrewRoster.SnakeManPrice, ShopItemKind.Crew, 1),
-            new ShopItem(TruckLevelTwoId, "Lastbil niveau 2", "Større gemt kasse (12 pakker, 16 udvidet), hurtigere og ny maling. Skal til for at forlade Braila.", 1200, ShopItemKind.Upgrade, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.Mouse), "Hire the Mouse", "Cheap and not very good: rolls fast, but about half fall apart.", CrewRoster.MousePrice, ShopItemKind.Crew, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.BlindMan), "Hire the Blind Man", "Steady hands and even work at the stations.", CrewRoster.BlindManPrice, ShopItemKind.Crew, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.SnakeMan), "Hire the Contortionist", "Folds into the corners: fast at the stations, slightly loose hands.", CrewRoster.SnakeManPrice, ShopItemKind.Crew, 1),
+            new ShopItem(TruckLevelTwoId, "Truck level 2", "Bigger hidden crate (12 packs, 16 expanded), faster, and fresh paint. Required to leave Braila.", 1200, ShopItemKind.Upgrade, 1),
             // Back room expansions (#38, UD-1 to UD-3): clean money like everything in the shop (UD-4), bought once.
-            new ShopItem(RollingMachineId, "Rullemaskine", "Ny station ved rullebordet: ruller hurtigt og jævnt (kvalitet 50 til 75), også for crewet.", ExpansionTuning.MachinePrice, ShopItemKind.Expansion, 1),
-            new ShopItem(BiggerRackId, "Større tørrestativ", "4 kroge mere (10 i alt), og bladene tørrer 25 % hurtigere.", ExpansionTuning.BiggerRackPrice, ShopItemKind.Expansion, 1),
-            new ShopItem(SecretRoomId, "Hemmeligt rum", "En skjult hylde i bagrummet til 4 pakker, som politibjørnen aldrig tager. Bøden bliver mindre.", ExpansionTuning.SecretRoomPrice, ShopItemKind.Expansion, 1),
+            new ShopItem(RollingMachineId, "Rolling machine", "A new station at the rolling table: rolls fast and evenly (quality 50 to 75), for the crew too.", ExpansionTuning.MachinePrice, ShopItemKind.Expansion, 1),
+            new ShopItem(BiggerRackId, "Bigger drying rack", "4 more hooks (10 in total), and leaves dry 25% faster.", ExpansionTuning.BiggerRackPrice, ShopItemKind.Expansion, 1),
+            new ShopItem(SecretRoomId, "Secret room", "A hidden shelf in the back room for 4 packs the police bear never takes. The fine gets smaller.", ExpansionTuning.SecretRoomPrice, ShopItemKind.Expansion, 1),
             // The cigar bench (#46, CG-1): the same kind of one-time expansion, so the early Braila economy is unchanged.
             new ShopItem(CigarBenchId, "Cigar bench", "A bench for wrapping home-grown dried leaves into cigars. Slow work, but one cigar sells for about a whole pack.", CigarTuning.BenchPrice, ShopItemKind.Expansion, 1),
             // Truck styling (#79, TR-1 to TR-4): looks and sound only, clean money like everything else.
-            new ShopItem(PaintBlueId, "Maling: tivoliblå", "Lastbilen får et lag blå maling. Den sidste farve på listen vinder.", TruckStyleTuning.PaintPrice, ShopItemKind.Cosmetic, 1),
-            new ShopItem(PaintGreenId, "Maling: flaskegrøn", "Lastbilen får et lag grøn maling. Den sidste farve på listen vinder.", TruckStyleTuning.PaintPrice, ShopItemKind.Cosmetic, 1),
-            new ShopItem(PaintYellowId, "Maling: sennepsgul", "Lastbilen får et lag gul maling. Den sidste farve på listen vinder.", TruckStyleTuning.PaintPrice, ShopItemKind.Cosmetic, 1),
-            new ShopItem(TruckSignId, "Håndmalet cirkusskilt", "Et skilt på begge sider af lastbilen. Pænt og lidt skævt.", TruckStyleTuning.SignPrice, ShopItemKind.Cosmetic, 1),
-            new ShopItem(TruckLightsId, "Lyskæde på ladet", "Små pærer langs ladet, så lastbilen ligner en fest.", TruckStyleTuning.LightsPrice, ShopItemKind.Cosmetic, 1),
-            new ShopItem(TruckHornId, "Cirkushorn", "Hornet (V) lyder som en gammel cirkustrompet.", TruckStyleTuning.HornPrice, ShopItemKind.Cosmetic, 1),
+            new ShopItem(PaintBlueId, "Paint: fairground blue", "Gives the truck a coat of blue paint. The last color on the list wins.", TruckStyleTuning.PaintPrice, ShopItemKind.Cosmetic, 1),
+            new ShopItem(PaintGreenId, "Paint: bottle green", "Gives the truck a coat of green paint. The last color on the list wins.", TruckStyleTuning.PaintPrice, ShopItemKind.Cosmetic, 1),
+            new ShopItem(PaintYellowId, "Paint: mustard yellow", "Gives the truck a coat of yellow paint. The last color on the list wins.", TruckStyleTuning.PaintPrice, ShopItemKind.Cosmetic, 1),
+            new ShopItem(TruckSignId, "Hand-painted circus sign", "A sign on both sides of the truck. Nice and a little crooked.", TruckStyleTuning.SignPrice, ShopItemKind.Cosmetic, 1),
+            new ShopItem(TruckLightsId, "String lights on the bed", "Little bulbs along the truck bed, so it looks like a party.", TruckStyleTuning.LightsPrice, ShopItemKind.Cosmetic, 1),
+            new ShopItem(TruckHornId, "Circus horn", "The horn (V) sounds like an old circus trumpet.", TruckStyleTuning.HornPrice, ShopItemKind.Cosmetic, 1),
         });
 
         // Ids other systems look up to apply an item's effect.

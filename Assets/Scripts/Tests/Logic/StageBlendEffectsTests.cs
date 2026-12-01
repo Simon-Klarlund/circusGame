@@ -163,12 +163,12 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void TextsAreDanishAndNameTheBlend()
+        public void TextsAreEnglishAndNameTheBlend()
         {
             var label = StageBlendTexts.PackLabel(s_Effects.For(Additive.Cherry, 82));
-            Assert.AreEqual("Kirsebær, kvalitet 82 (topkvalitet)", label);
+            Assert.AreEqual("Cherry, quality 82 (top quality)", label);
             StringAssert.Contains("BAD BATCH", StageBlendTexts.PackLabel(s_Effects.For(Additive.Chili, 10)));
-            StringAssert.Contains("Ro", StageBlendTexts.EffectLine(s_Effects.For(Additive.Cherry, 60)));
+            StringAssert.Contains("Calm", StageBlendTexts.EffectLine(s_Effects.For(Additive.Cherry, 60)));
             Assert.IsNull(StageBlendTexts.KickedIn("Spiller 1", s_Effects.For(Additive.None, 50)));
             StringAssert.Contains("bad batch", StageBlendTexts.KickedIn("Spiller 1", s_Effects.For(Additive.None, 5)));
         }

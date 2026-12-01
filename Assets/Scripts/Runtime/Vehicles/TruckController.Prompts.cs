@@ -23,22 +23,22 @@ namespace CircusGame.Vehicles
 
             CircusGame.UI.UiTheme.Apply();
             CircusGame.UI.UiTheme.BeginScaled();
-            m_PromptStyle ??= new GUIStyle(GUI.skin.box)
-            {
-                fontSize = 17,
-                alignment = TextAnchor.MiddleCenter,
-                wordWrap = true,
-                richText = true,
-            };
 
-            // Size the card to the text, so short prompts don't sit in a wide empty bar.
-            const float maxWidth = 760f;
-            const float height = 42f;
-            var width = Mathf.Min(maxWidth, m_PromptStyle.CalcSize(new GUIContent(prompt)).x + 40f);
-            GUI.Box(new Rect((CircusGame.UI.UiTheme.Width - width) * 0.5f, CircusGame.UI.UiTheme.Height - height - 40f, width, height), prompt, m_PromptStyle);
+            // Seated (driving or on the bed) the controls are a row of key chips along the bottom; on foot it is the
+            // small "[E] verb" under the crosshair like every other interaction (UI-9).
+            var seated = FirstPersonPlayer.Local != null && SeatOf(FirstPersonPlayer.Local.OwnerClientId) >= 0;
+            if (seated)
+            {
+                var width = CircusGame.UI.UiTheme.Width;
+                CircusGame.UI.UiTheme.KeyHints(width * 0.5f, CircusGame.UI.UiTheme.Height - 20f, Mathf.Min(760f, width - 40f), prompt);
+            }
+            else
+            {
+                CircusGame.UI.InteractPrompt.Draw(prompt, "Truck");
+            }
         }
 
-        /// <summary>The hint for the local player (Danish), or null when they are nowhere near the truck.</summary>
+        /// <summary>The hint for the local player (English), or null when they are nowhere near the truck.</summary>
         string LocalPrompt()
         {
             var local = FirstPersonPlayer.Local;
@@ -50,12 +50,12 @@ namespace CircusGame.Vehicles
             var seat = SeatOf(local.OwnerClientId);
             if (seat == TruckSeats.DriverSeat)
             {
-                return $"WASD: kør · Mellemrum: håndbremse · Hold E: stig ud · {CrateText()}";
+                return $"WASD: drive · Space: handbrake · Hold E: get out · {CrateText()}";
             }
 
             if (seat > 0)
             {
-                return $"Du sidder på ladet · Hold E: hop af · {CrateText()}";
+                return $"You are on the truck bed · Hold E: jump off · {CrateText()}";
             }
 
             if (local.IsSeated)
@@ -83,13 +83,13 @@ namespace CircusGame.Vehicles
 
             if (TruckLayout.PrefersDriver(localPosition) ? driverFree : !bedFree && driverFree)
             {
-                return "Hold E: kør lastbilen";
+                return "Hold E: drive the truck";
             }
 
-            return bedFree ? "Hold E: hop op på ladet" : "Lastbilen er fuld";
+            return bedFree ? "Hold E: hop on the bed" : "The truck is full";
         }
 
-        /// <summary>"Gemt kasse: n/m pakker", rebuilt only when the count or capacity changes.</summary>
+        /// <summary>"Hidden crate: n/m packs", rebuilt only when the count or capacity changes.</summary>
         string CrateText()
         {
             var count = StashCount;
@@ -98,7 +98,7 @@ namespace CircusGame.Vehicles
             {
                 m_CrateTextCount = count;
                 m_CrateTextCapacity = capacity;
-                m_CrateText = $"Gemt kasse: {count}/{capacity} pakker";
+                m_CrateText = $"Hidden crate: {count}/{capacity} packs";
             }
 
             return m_CrateText;
@@ -112,16 +112,16 @@ namespace CircusGame.Vehicles
             if (held.Kind == NightItemKind.Pack)
             {
                 return StashCount < StashCapacity
-                    ? $"E: læg pakken i den gemte kasse ({crate})"
-                    : $"Den gemte kasse er fuld ({crate})";
+                    ? $"E: put the pack in the hidden crate ({crate})"
+                    : $"The hidden crate is full ({crate})";
             }
 
             if (!held.IsEmpty)
             {
-                return $"Kun pakker kan ligge i den gemte kasse ({crate})";
+                return $"Only packs fit in the hidden crate ({crate})";
             }
 
-            return StashCount > 0 ? $"E: tag en pakke ({crate})" : $"Den gemte kasse er tom ({crate})";
+            return StashCount > 0 ? $"E: take a pack ({crate})" : $"The hidden crate is empty ({crate})";
         }
     }
 }

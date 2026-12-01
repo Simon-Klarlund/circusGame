@@ -1,31 +1,31 @@
 namespace CircusGame.Show
 {
-    /// <summary>Danish player-facing text for the wizard-dust effects (Q33, TS-1 to TS-6). Slapstick, tobacco only.</summary>
+    /// <summary>English player-facing text for the wizard-dust effects (Q33, TS-1 to TS-6). Slapstick, tobacco only.</summary>
     public static class WizardDustTexts
     {
         static readonly string[] s_Whispers =
         {
-            "Er det en bjørn bag dig?",
-            "Sirenerne kommer efter dig. Kun dig.",
-            "Alle ved det. Betjenten ved det også.",
-            "Hold nu op med at kigge på mig, publikum.",
-            "Var det ikke en cykelklokke?",
-            "Tobakken ved noget, du ikke ved."
+            "Is that a bear behind you?",
+            "The sirens are coming for you. Only you.",
+            "Everyone knows. The cop knows too.",
+            "Stop staring at me, audience.",
+            "Was that a bicycle bell?",
+            "The tobacco knows something you don't."
         };
 
         /// <summary>What the pack's wizard dust may do, for the HUD before it is smoked.</summary>
-        public const string PackLine = "Troldmandsstøv: en tilfældig virkning (mega hop, smeltende ansigt, bjørn eller paranoia)";
+        public const string PackLine = "Wizard dust: a random effect (mega jump, melting face, bear or paranoia)";
 
         /// <summary>A short line on what a rolled effect does, for the HUD once smoked.</summary>
         public static string EffectLine(WizardEffect effect)
         {
             switch (effect)
             {
-                case WizardEffect.MegaJump: return "Mega hop: springet fra stigen bliver tre gange så højt";
-                case WizardEffect.MeltingFace: return "Smeltende ansigt: dit ansigt dasker ned ad hovedet";
-                case WizardEffect.Bear: return "Bjørn: du er stor og tung og lidt langsom";
-                case WizardEffect.Paranoia: return "Paranoia: du hører ting. Det er kun dig";
-                default: return "Troldmandsstøvet er gået af dig";
+                case WizardEffect.MegaJump: return "Mega jump: the jump from the ladder goes three times as high";
+                case WizardEffect.MeltingFace: return "Melting face: your face slides down your head";
+                case WizardEffect.Bear: return "Bear: you're big, heavy and a bit slow";
+                case WizardEffect.Paranoia: return "Paranoia: you hear things. It's only you";
+                default: return "The wizard dust has worn off";
             }
         }
 
@@ -34,10 +34,10 @@ namespace CircusGame.Show
         {
             switch (effect)
             {
-                case WizardEffect.MegaJump: return $"{who} ryger troldmandsstøv. Benene kribler!";
-                case WizardEffect.MeltingFace: return $"{who} ryger troldmandsstøv, og ansigtet begynder at smelte som en isvaffel!";
-                case WizardEffect.Bear: return $"{who} ryger troldmandsstøv og bliver til en bjørn! Brum!";
-                case WizardEffect.Paranoia: return $"{who} ryger troldmandsstøv og kigger sig nervøst over skulderen.";
+                case WizardEffect.MegaJump: return $"{who} smokes wizard dust. Their legs are tingling!";
+                case WizardEffect.MeltingFace: return $"{who} smokes wizard dust and their face starts melting like an ice cream cone!";
+                case WizardEffect.Bear: return $"{who} smokes wizard dust and turns into a bear! Rawr!";
+                case WizardEffect.Paranoia: return $"{who} smokes wizard dust and glances nervously over their shoulder.";
                 default: return null;
             }
         }
@@ -47,8 +47,8 @@ namespace CircusGame.Show
         {
             switch (effect)
             {
-                case WizardEffect.MeltingFace: return $"{who} fik ansigtet tilbage. Næsten hele.";
-                case WizardEffect.Bear: return $"{who} er et menneske igen og savner pelsen.";
+                case WizardEffect.MeltingFace: return $"{who} got their face back. Almost all of it.";
+                case WizardEffect.Bear: return $"{who} is human again and misses the fur.";
                 default: return null;
             }
         }

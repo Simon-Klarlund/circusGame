@@ -1,13 +1,13 @@
 namespace CircusGame.Character
 {
     /// <summary>
-    /// Ready-made circus looks for the wardrobe's "Færdige figurer" row (CU-4). A starting point the player can then
+    /// Ready-made circus looks for the wardrobe's "Ready-made characters" row (CU-4). A starting point the player can then
     /// tweak; picking one replaces the whole look. Built from the same packed data as any other look, so nothing extra
     /// needs to be synced.
     /// </summary>
     public static class CharacterPresets
     {
-        public static readonly string[] Names = { "Direktøren", "Klovnen", "Den stærke mand", "Tryllekunstneren", "Akrobaten", "Sømanden" };
+        public static readonly string[] Names = { "The Director", "The Clown", "The Strongman", "The Magician", "The Acrobat", "The Sailor" };
 
         public static int Count => Names.Length;
 

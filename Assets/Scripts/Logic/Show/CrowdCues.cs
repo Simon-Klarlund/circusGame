@@ -12,7 +12,7 @@ namespace CircusGame.Show
         /// <summary>A successful show with at least this many stars ends with a call for an encore.</summary>
         public const int EncoreMinStars = 4;
 
-        static readonly string[] k_Numbers = { "En", "To", "Tre", "Fire", "Fem", "Seks", "Syv", "Otte", "Ni", "Ti" };
+        static readonly string[] k_Numbers = { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten" };
 
         /// <summary>True once per show, when the hype goes from below <see cref="WaveHype"/> to at least it.</summary>
         public static bool ShouldWave(float hypeBefore, float hypeAfter, bool waveDone) =>
@@ -30,7 +30,7 @@ namespace CircusGame.Show
 
         public static bool ShouldEncore(bool success, int stars) => success && stars >= EncoreMinStars;
 
-        /// <summary>What the crowd shouts at bounce <paramref name="count"/>: "En! To! Tre!" and so on.</summary>
+        /// <summary>What the crowd shouts at bounce <paramref name="count"/>: "One! Two! Three!" and so on.</summary>
         public static string ChantLine(int count)
         {
             if (count <= 0)

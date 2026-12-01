@@ -29,7 +29,7 @@ namespace CircusGame.Player
         [SerializeField] float m_EyeHeight = 1.6f;
         [SerializeField] Material m_BodyMaterial;
 
-        [Header("Bevægelse")]
+        [Header("Movement")]
         [SerializeField] float m_WalkSpeed = 4f;
         [SerializeField] float m_SprintSpeed = 6.5f;
         [SerializeField] float m_JumpHeight = 1.1f;
@@ -111,7 +111,7 @@ namespace CircusGame.Player
                 if (m_DisplayName == null || m_DisplayNameSlot != slot)
                 {
                     m_DisplayNameSlot = slot;
-                    m_DisplayName = slot >= 0 ? $"Spiller {slot + 1}" : "Spiller";
+                    m_DisplayName = slot >= 0 ? $"Player {slot + 1}" : "Player";
                 }
 
                 return m_DisplayName;

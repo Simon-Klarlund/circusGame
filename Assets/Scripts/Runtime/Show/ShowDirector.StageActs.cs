@@ -57,7 +57,7 @@ namespace CircusGame.Show
                 ReactionRpc(CrowdReaction.Chant);
                 if (tracker.BounceStreak > StageComboTuning.ChantFromBounce)
                 {
-                    AnnounceRpc($"Publikum tæller: {CrowdCues.ChantLine(tracker.BounceStreak)}");
+                    AnnounceRpc($"The crowd counts: {CrowdCues.ChantLine(tracker.BounceStreak)}");
                 }
             }
 
@@ -91,7 +91,7 @@ namespace CircusGame.Show
             {
                 m_WaveDone = true;
                 ReactionRpc(CrowdReaction.Wave);
-                AnnounceRpc("Publikum laver bølgen!");
+                AnnounceRpc("The crowd does the wave!");
             }
 
             m_CueHype = hype;
@@ -103,7 +103,7 @@ namespace CircusGame.Show
             if (CrowdCues.ShouldEncore(success, stars))
             {
                 ReactionRpc(CrowdReaction.Encore);
-                AnnounceRpc("Publikum stamper og råber: Ekstranummer! Ekstranummer!");
+                AnnounceRpc("The crowd stomps and shouts: Encore! Encore!");
             }
         }
     }

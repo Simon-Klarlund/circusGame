@@ -1,23 +1,23 @@
 namespace CircusGame.Travel
 {
     /// <summary>
-    /// The Danish player-facing lines of the road trip: the cutscene caption cards about the road and the tobacco
+    /// The English player-facing lines of the road trip: the cutscene caption cards about the road and the tobacco
     /// baron, the objective lines and the reasons a trip can't start (VJ-2, VJ-4).
     /// </summary>
     public static class RoadTripCaptions
     {
         /// <summary>The big line on the arrival card.</summary>
-        public const string ArrivedTitle = "Velkommen til næste by";
+        public const string ArrivedTitle = "Welcome to the next town";
 
         /// <summary>The small line on the arrival card.</summary>
-        public const string ArrivedBody = "Næste by kommer efter demoen";
+        public const string ArrivedBody = "The next town comes after the demo";
 
         static readonly string[] k_Cards =
         {
-            "Braila forsvinder i bakspejlet. Lastbilen rasler, og ingen siger noget.",
-            "Første rate er betalt. Baronen skrev 'tak' på en serviet. Ingen af jer stolede på den.",
-            "Der er langt til Aarhus. Gælden kører med, uanset hvor I stopper.",
-            "Næste by venter. Måske tager den imod jer med åbne arme. Måske ikke.",
+            "Braila disappears in the rearview mirror. The truck rattles and nobody says a word.",
+            "The first instalment is paid. The baron wrote 'thanks' on a napkin. None of you trusted it.",
+            "It's a long way to Aarhus. The debt rides along, wherever you stop.",
+            "The next town awaits. Maybe it welcomes you with open arms. Maybe not.",
         };
 
         /// <summary>How many caption cards the cutscene shows.</summary>
@@ -44,29 +44,29 @@ namespace CircusGame.Travel
             switch (phase)
             {
                 case RoadTripPhase.Leaving:
-                    return "Kør ud af Braila: følg vejen";
+                    return "Drive out of Braila: follow the road";
                 case RoadTripPhase.Arriving:
-                    return "Kør ind i den næste by";
+                    return "Drive into the next town";
                 default:
                     return null;
             }
         }
 
-        /// <summary>Why the trip can't start, in Danish. Empty for <see cref="RoadTripStartResult.Ok"/>.</summary>
+        /// <summary>Why the trip can't start, in English. Empty for <see cref="RoadTripStartResult.Ok"/>.</summary>
         public static string RefusalText(RoadTripStartResult result)
         {
             switch (result)
             {
                 case RoadTripStartResult.NoCrew:
-                    return "Der er ingen crew til at tage afsted.";
+                    return "There's no crew to go with.";
                 case RoadTripStartResult.NoDriver:
-                    return "Nogen skal sidde ved rattet, før I kan køre.";
+                    return "Someone has to sit at the wheel before you can drive.";
                 case RoadTripStartResult.NotEveryoneSeated:
-                    return "Alle skal sidde i lastbilen (fører ved rattet, resten på ladet), før I kan køre.";
+                    return "Everyone has to be in the truck (driver at the wheel, the rest on the bed) before you can drive.";
                 case RoadTripStartResult.SomeoneInJail:
-                    return "Nogen sidder i fængsel. I kører ikke uden hele crewet.";
+                    return "Someone is in jail. You're not leaving without the whole crew.";
                 case RoadTripStartResult.AlreadyRunning:
-                    return "Turen er i gang. Luk telefonen og kør.";
+                    return "The trip is underway. Close the phone and drive.";
                 default:
                     return string.Empty;
             }

@@ -105,9 +105,7 @@ namespace CircusGame.EasterEggs
 
             if (m_Near)
             {
-                var area = new Rect((UiTheme.Width - k_Width) * 0.5f, UiTheme.Height * 0.52f, k_Width, 30f);
-                GUI.Label(area, $"<b>{EasterEggLines.Name(m_NearHouse)}</b>", m_Center);
-                UiTheme.KeyHints(UiTheme.Width * 0.5f, UiTheme.Height * 0.52f + 56f, k_Width, EasterEggLines.Prompt(m_NearHouse));
+                InteractPrompt.Draw(EasterEggLines.Prompt(m_NearHouse), EasterEggLines.Name(m_NearHouse));
             }
         }
     }

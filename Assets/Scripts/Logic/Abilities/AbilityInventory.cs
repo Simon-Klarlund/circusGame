@@ -18,7 +18,7 @@ namespace CircusGame.Abilities
         {
             if (slotCount < 1)
             {
-                throw new ArgumentOutOfRangeException(nameof(slotCount), slotCount, "Der skal være mindst én plads.");
+                throw new ArgumentOutOfRangeException(nameof(slotCount), slotCount, "There must be at least one slot.");
             }
 
             m_Slots = new string[slotCount];

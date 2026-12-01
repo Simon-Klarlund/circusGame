@@ -16,7 +16,7 @@ namespace CircusGame.Networking
         {
             if (capacity < 1)
             {
-                throw new ArgumentOutOfRangeException(nameof(capacity), capacity, "Der skal være mindst én plads.");
+                throw new ArgumentOutOfRangeException(nameof(capacity), capacity, "There must be at least one slot.");
             }
 
             m_ClientIds = new ulong[capacity];

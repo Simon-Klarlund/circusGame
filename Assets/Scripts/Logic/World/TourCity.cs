@@ -30,7 +30,7 @@ namespace CircusGame.World
         /// <summary>Stable lower-case id, used for palettes and save data, e.g. "braila".</summary>
         public string Id { get; }
 
-        /// <summary>Danish name shown to players.</summary>
+        /// <summary>English name shown to players.</summary>
         public string Name { get; }
 
         public string Country { get; }
@@ -52,7 +52,7 @@ namespace CircusGame.World
         /// <summary>True for a stop that may be cut if the tour goes from 12 to 10 cities (K8, still open).</summary>
         public bool Optional { get; }
 
-        /// <summary>"Braila, Rumænien".</summary>
+        /// <summary>"Braila, Romania".</summary>
         public string Label => $"{Name}, {Country}";
     }
 }

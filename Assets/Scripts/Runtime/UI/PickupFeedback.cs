@@ -14,7 +14,6 @@ namespace CircusGame.UI
     [DisallowMultipleComponent]
     public sealed class PickupFeedback : MonoBehaviour
     {
-        const float k_ReferenceHeight = 720f;
         const float k_ToastSeconds = 1.6f;
 
         static PickupFeedback s_Instance;
@@ -94,7 +93,7 @@ namespace CircusGame.UI
                 else if (m_LastHeld.IsEmpty || held.Kind != m_LastHeld.Kind)
                 {
                     UiTheme.PlayPickup();
-                    Toast($"Du har: {held.DisplayName}");
+                    Toast($"You have: {held.DisplayName}");
                 }
 
                 m_LastHeld = held;
@@ -105,7 +104,7 @@ namespace CircusGame.UI
                 if (cigarettes)
                 {
                     UiTheme.PlayPickup();
-                    Toast($"Du har: {StageBlendTexts.PackLabel(participant.Pack)}");
+                    Toast($"You have: {StageBlendTexts.PackLabel(participant.Pack)}");
                 }
 
                 m_LastCigarettes = cigarettes;
@@ -117,7 +116,7 @@ namespace CircusGame.UI
                 if (ladder)
                 {
                     UiTheme.PlayPickup();
-                    Toast("Du bærer stigen");
+                    Toast("You are carrying the ladder");
                 }
                 else
                 {
@@ -146,10 +145,9 @@ namespace CircusGame.UI
             UiTheme.Apply();
             m_Style ??= new GUIStyle(UiTheme.Heading) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
 
-            var scale = Mathf.Max(1f, Screen.height / k_ReferenceHeight);
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            var width = Screen.width / scale;
-            var height = Screen.height / scale;
+            UiTheme.BeginScaled();
+            var width = UiTheme.Width;
+            var height = UiTheme.Height;
 
             // Pops in, holds, then rises a little and fades.
             var t = age / k_ToastSeconds;

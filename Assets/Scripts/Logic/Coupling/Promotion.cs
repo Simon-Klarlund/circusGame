@@ -9,17 +9,17 @@ namespace CircusGame.Coupling
         {
             if (string.IsNullOrEmpty(id))
             {
-                throw new ArgumentException("Reklamen skal have et id.", nameof(id));
+                throw new ArgumentException("A promotion needs an id.", nameof(id));
             }
 
             if (priceLei < 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(priceLei), priceLei, "Prisen kan ikke være negativ.");
+                throw new ArgumentOutOfRangeException(nameof(priceLei), priceLei, "The price cannot be negative.");
             }
 
             if (fillBonus < 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(fillBonus), fillBonus, "Bonussen kan ikke være negativ.");
+                throw new ArgumentOutOfRangeException(nameof(fillBonus), fillBonus, "The bonus cannot be negative.");
             }
 
             Id = id;
@@ -31,10 +31,10 @@ namespace CircusGame.Coupling
 
         public string Id { get; }
 
-        /// <summary>Danish name for the phone.</summary>
+        /// <summary>English name for the phone.</summary>
         public string Name { get; }
 
-        /// <summary>Danish one-liner for the phone.</summary>
+        /// <summary>English one-liner for the phone.</summary>
         public string Description { get; }
 
         /// <summary>Clean lei.</summary>

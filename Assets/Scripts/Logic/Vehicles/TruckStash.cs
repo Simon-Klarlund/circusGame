@@ -14,7 +14,7 @@ namespace CircusGame.Vehicles
         /// <summary>Packs the first truck's crate holds (milestone 3 spec, section 7; M4-11).</summary>
         public const int DefaultCapacity = 6;
 
-        /// <summary>Packs after the "Større gemt kasse" upgrade (M4-11).</summary>
+        /// <summary>Packs after the "Bigger hidden crate" upgrade (M4-11).</summary>
         public const int DefaultUpgradedCapacity = 10;
 
         readonly List<NightItem> m_Packs = new List<NightItem>();
@@ -42,7 +42,7 @@ namespace CircusGame.Vehicles
 
         public bool IsFull => m_Packs.Count >= Capacity;
 
-        /// <summary>True once the "Større gemt kasse" upgrade has been bought.</summary>
+        /// <summary>True once the "Bigger hidden crate" upgrade has been bought.</summary>
         public bool IsUpgraded => m_Upgraded;
 
         /// <summary>The packs in the crate, oldest first.</summary>

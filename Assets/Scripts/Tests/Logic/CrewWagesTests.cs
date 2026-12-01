@@ -185,7 +185,7 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void GrumbleTextIsDanishAndSilentWhenContent()
+        public void GrumbleTextIsEnglishAndSilentWhenContent()
         {
             Assert.AreEqual(string.Empty, CrewWages.Grumble(CrewId.Mouse, WageMood.Content));
             for (var i = 0; i < CrewDefinition.All.Count; i++)
@@ -221,7 +221,7 @@ namespace CircusGame.Tests
 
             Run(factory, 60f);
             Assert.AreEqual(6, factory.TobaccoStock);
-            Assert.AreEqual("strejker: ingen løn", factory.CrewWaitReason(factory.Crew[(int)CrewId.Stefan]));
+            Assert.AreEqual("on strike: no wages", factory.CrewWaitReason(factory.Crew[(int)CrewId.Stefan]));
 
             Assert.AreEqual(1, factory.PayWages().Paid.Count);
             Run(factory, 60f);

@@ -11,7 +11,7 @@ namespace CircusGame.Settings
         public static readonly int[] FpsCaps = { 30, 60, 120, 144, 0 };
         public const int DefaultFpsCap = 60;
 
-        public static readonly string[] Labels = { "Lav", "Mellem", "Høj", "Ultra" };
+        public static readonly string[] Labels = { "Low", "Medium", "High", "Ultra" };
 
         /// <summary>High matches the PC URP asset as it was before the settings existed, so nothing changes by default.</summary>
         public static GraphicsProfile For(GraphicsQuality quality)
@@ -47,6 +47,6 @@ namespace CircusGame.Settings
         /// <summary>Returns the cap if it is one of <see cref="FpsCaps"/>, otherwise the default.</summary>
         public static int ClampFpsCap(int value) => System.Array.IndexOf(FpsCaps, value) >= 0 ? value : DefaultFpsCap;
 
-        public static string FpsCapLabel(int cap) => cap <= 0 ? "Ingen" : cap.ToString();
+        public static string FpsCapLabel(int cap) => cap <= 0 ? "None" : cap.ToString();
     }
 }

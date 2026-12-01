@@ -5,7 +5,7 @@ namespace CircusGame.Progress
     /// <summary>
     /// What it takes to leave a town (Q35: by meeting a requirement, not after a number of days). In Braila (Q36) that
     /// is a truck of level 2, crew level 3 and the first debt payment. The three are checked separately (LB-3), each
-    /// with a Danish status line for the phone. Immutable; build one with <see cref="ForBraila"/>.
+    /// with an English status line for the phone. Immutable; build one with <see cref="ForBraila"/>.
     /// </summary>
     public sealed class LeaveTownRequirement
     {
@@ -32,21 +32,21 @@ namespace CircusGame.Progress
         public bool AllMet => TruckMet && CrewMet && PaymentMet;
 
         public string TruckLine => TruckMet
-            ? $"Lastbil: niveau {TruckLevel} (klar)"
-            : $"Lastbil: niveau {TruckLevel} af {TruckLevels.RequiredToLeaveBraila}. Køb \"Lastbil niveau 2\" i butikken.";
+            ? $"Truck: level {TruckLevel} (ready)"
+            : $"Truck: level {TruckLevel} of {TruckLevels.RequiredToLeaveBraila}. Buy \"Truck level 2\" in the shop.";
 
         public string CrewLine => CrewMet
-            ? $"Crew: niveau {CrewLevel} (klar)"
-            : $"Crew: niveau {CrewLevel} af {CrewLevels.RequiredToLeaveBraila}. Spil shows og natskift for at få erfaring.";
+            ? $"Crew: level {CrewLevel} (ready)"
+            : $"Crew: level {CrewLevel} of {CrewLevels.RequiredToLeaveBraila}. Play shows and night shifts to earn experience.";
 
         public string PaymentLine => PaymentMet
-            ? "Gæld: første afdrag er betalt (klar)"
-            : "Gæld: første afdrag til baronen er ikke betalt endnu.";
+            ? "Debt: first instalment paid (ready)"
+            : "Debt: the first instalment to the baron hasn't been paid yet.";
 
         /// <summary>One line for the whole thing, for the leave button.</summary>
         public string SummaryLine => AllMet
-            ? "Alt er klart. Værten kan forlade Braila."
-            : "Crewet kan ikke forlade Braila endnu.";
+            ? "All set. The host can leave Braila."
+            : "The crew can't leave Braila yet.";
 
         /// <summary>The check for Braila (Q36).</summary>
         public static LeaveTownRequirement ForBraila(int truckLevel, int crewLevel, bool firstPaymentMade)

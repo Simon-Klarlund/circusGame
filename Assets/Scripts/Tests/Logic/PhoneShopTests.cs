@@ -9,8 +9,8 @@ namespace CircusGame.Tests
     {
         static PhoneShop CreateShop() => new PhoneShop(new ShopCatalog(new[]
         {
-            new ShopItem("ladder", "Stige", "Test", 100, ShopItemKind.Tool, 1),
-            new ShopItem("bench", "Bænk", "Test", 50, ShopItemKind.Upgrade, 2),
+            new ShopItem("ladder", "Ladder", "Test", 100, ShopItemKind.Tool, 1),
+            new ShopItem("bench", "Bench", "Test", 50, ShopItemKind.Upgrade, 2),
             new ShopItem("chicken", "Gummikylling", "Test", 10, ShopItemKind.Consumable, 0),
         }));
 

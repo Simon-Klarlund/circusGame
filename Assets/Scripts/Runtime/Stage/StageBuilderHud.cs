@@ -1,3 +1,4 @@
+using CircusGame.UI;
 using UnityEngine;
 
 namespace CircusGame.Stage
@@ -6,7 +7,6 @@ namespace CircusGame.Stage
     [DisallowMultipleComponent]
     public sealed class StageBuilderHud : MonoBehaviour
     {
-        const float k_ReferenceHeight = 720f;
         const float k_Width = 330f;
 
         StageBuilderTool m_Tool;
@@ -39,10 +39,9 @@ namespace CircusGame.Stage
 
             CircusGame.UI.UiTheme.Apply();
             EnsureStyles();
-            var scale = Mathf.Max(1f, Screen.height / k_ReferenceHeight);
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            var width = Screen.width / scale;
-            var height = Screen.height / scale;
+            UiTheme.BeginScaled();
+            var width = UiTheme.Width;
+            var height = UiTheme.Height;
 
             if (m_Tool.HasStatus)
             {
@@ -52,7 +51,7 @@ namespace CircusGame.Stage
             if (!m_Tool.IsActive)
             {
                 GUI.Box(new Rect(12f, height - 42f, 220f, 30f), GUIContent.none);
-                GUI.Label(new Rect(22f, height - 38f, 200f, 24f), "Tryk B for at bygge scenen", m_Label);
+                GUI.Label(new Rect(22f, height - 38f, 200f, 24f), "Press B to build the stage", m_Label);
                 return;
             }
 
@@ -63,25 +62,25 @@ namespace CircusGame.Stage
             var area = new Rect(12f, height - panelHeight - 12f, k_Width, panelHeight);
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 10f, area.y + 6f, area.width - 20f, area.height - 12f));
-            GUILayout.Label("<b>Stage builder</b>  (B for at stoppe)", m_Label);
-            GUILayout.Label($"Del: {((int)m_Tool.SelectedKind + 1) % 10}. {definition.Name}   (1–0 / scroll)", m_Label);
+            GUILayout.Label("<b>Stage builder</b>  (B to stop)", m_Label);
+            GUILayout.Label($"Part: {((int)m_Tool.SelectedKind + 1) % 10}. {definition.Name}   (1–0 / scroll)", m_Label);
             GUILayout.Label(definition.Hint, m_Label);
             if (definition.CanStretch)
             {
-                GUILayout.Label($"Længde: {m_Tool.Length} af {definition.MaxLength}   (Q / E)", m_Label);
+                GUILayout.Label($"Length: {m_Tool.Length} of {definition.MaxLength}   (Q / E)", m_Label);
             }
 
-            GUILayout.Label($"Drej: {m_Tool.Rotation * StageGrid.DegreesPerStep:0}°   (R = 90°, T = 15°)", m_Label);
+            GUILayout.Label($"Rotate: {m_Tool.Rotation * StageGrid.DegreesPerStep:0}°   (R = 90°, T = 15°)", m_Label);
             GUILayout.BeginHorizontal();
-            GUILayout.Label("Farve:   (C)", m_Label, GUILayout.Width(90f));
+            GUILayout.Label("Colour:   (C)", m_Label, GUILayout.Width(90f));
             var previous = GUI.color;
             GUI.color = StagePalette.ColorFor(m_Tool.ColorIndex);
             GUILayout.Label(m_Swatch, GUILayout.Width(40f), GUILayout.Height(16f));
             GUI.color = previous;
             GUILayout.EndHorizontal();
             GUILayout.Label($"Grid: {m_Tool.GridStepUnits * StageGrid.MetersPerUnit:0.##} m   (G)", m_Label);
-            GUILayout.Label("Venstreklik: sæt · Højreklik: fjern · F: kopiér", m_Label);
-            GUILayout.Label($"Dele: {m_Network.Layout.Count}/{m_Network.Layout.Limits.MaxParts}   F9: ryd (værten)", m_Label);
+            GUILayout.Label("Left click: place · Right click: remove · F: copy", m_Label);
+            GUILayout.Label($"Parts: {m_Network.Layout.Count}/{m_Network.Layout.Limits.MaxParts}   F9: clear (host)", m_Label);
             GUILayout.EndArea();
 
             if (m_Tool.HasTarget && m_Tool.TargetError != PlacementError.None && !m_Tool.HasStatus)
