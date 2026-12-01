@@ -31,9 +31,9 @@ namespace CircusGame.Show
                     if (AllJailed()) { AnnounceRpc("Everyone is in jail. No show today."); break; }
 
                     var rider = SeatedParticipant();
-                    if (!string.IsNullOrEmpty(StartLockedReason))
+                    if (!string.IsNullOrEmpty(StartLock))
                     {
-                        AnnounceRpc(StartLockedReason);
+                        AnnounceRpc(StartLock);
                     }
                     else if (rider != null)
                     {

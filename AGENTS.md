@@ -343,6 +343,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   The arrival in Braila (CH-3, CH-16): `RoadTrip.BeginArrival` starts straight in the cutscene with `IsArrival` set (sent at the end of the
   state message); `RoadTripNetwork.TryBeginArrival` force-seats everyone (host at the wheel), plays the city flyover and English `ArrivalCaptions`
   in `RoadTripHud`, and ends with the truck back at the lot. `ArrivalDirector` starts it on the host when `LobbyNetwork.Started` fires.
+- Setting up the empty lot (CH-6, CH-17, CH-18, `CircusGame.Lot`): the engine-free `LotSetup` (tent and three pieces of prep room gear on the
+  truck bed, one item carried per player, the crew raises the tent together, `LotSetupTuning`, English `LotSetupTexts`; dotnet-tested in
+  `LotSetupTests`). `LotSetupNetwork` (added with `LotSetupView`, `LotSetupInteractor` and `LotSetupHud` by `LotSetupInstaller`) packs the lot on
+  the host when `LobbyNetwork.Started` fires (not with `-skipintro`; `-host` never fires it), takes pick-up, put-down and raise requests as named
+  messages, checks positions with `LotSpots` and syncs the state. Every machine sets `ShowDirector.SetupLockedReason` (read through
+  `ShowDirector.StartLock`) and `AudienceCrowd.Hidden` from its copy. `LotSetupView` hides `ShowArena`'s parts by name until they are built.
+  The tent spot is fixed (the ring's centre) until the bigger suburb lot exists. F4 finishes the setup on the host in debug builds.
 - The finale (#9, FN-1–FN-6, `CircusGame.Progress`): the engine-free `FinaleRun` (phases `WaitingForShow`, `ShowWon`, `PaidOff`;
   the last instalment only after a successful show, all of it at once, clean money) and `FinaleTexts` (Danish epilogue and status
   lines) are in `Assets/Scripts/Logic/Progress/` (dotnet-tested in `FinaleTests`). `BrailaProgressNetwork` owns it on the server when

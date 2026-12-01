@@ -26,9 +26,9 @@ namespace CircusGame.Show
             {
                 if (Near(position, ShowArena.StartButton, k_Reach))
                 {
-                    if (!string.IsNullOrEmpty(ShowDirector.StartLockedReason))
+                    if (!string.IsNullOrEmpty(ShowDirector.StartLock))
                     {
-                        Prompt = ShowDirector.StartLockedReason;
+                        Prompt = ShowDirector.StartLock;
                     }
                     else if (isHost)
                     {

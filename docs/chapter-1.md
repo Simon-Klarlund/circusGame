@@ -35,6 +35,8 @@ Målet er, at vi selv kan playteste og *se visionen*.
    missionslisten og telefonen.
 6. **Byg cirkusset** (CH-6). Pladsen er tom. Udstyret ligger pakket på lastbilens lad:
    1. Vælg hvor teltet skal stå, og rejs det (holdet hjælper hinanden; flere spillere = hurtigere).
+      Indtil den store forstadsplads findes, står teltet på en fast, markeret plads (CH-17); første udgave af
+      opbygningen er beskrevet i CH-18.
    2. Pak prep room-udstyret ud fra ladet (stigen, spejlet, hylden) og sæt det på plads.
    3. Baglokalet findes ikke endnu. I starten er **varevognen/RV'en** baglokalet: lille og trangt, med plads
       til få stationer. Det rigtige baglokale bag teltet bygges senere som en opgradering.
