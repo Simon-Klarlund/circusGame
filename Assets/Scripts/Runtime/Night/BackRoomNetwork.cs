@@ -345,6 +345,8 @@ namespace CircusGame.Night
             var size = sizeof(int) * 7 + sizeof(byte) * (10 + CustomerDefinition.All.Count) + k_ItemSize * 2
                 + CrewDefinition.All.Count * (sizeof(byte) * 4 + sizeof(ulong)) + sizeof(byte)
                 + sizeof(byte) * (GrowTuning.PlantBoxCount * 3 + GrowTuning.DryingHooks * 3)
+                // Expansions (#38), appended at the end: mask, extra hooks (3 bytes each), stash count and its packs.
+                + sizeof(byte) * (2 + (ExpansionTuning.BiggerRackHooks - GrowTuning.DryingHooks) * 3) + ExpansionTuning.SecretRoomPacks * k_ItemSize
                 + factory.Workbench.Count * k_ItemSize
                 + factory.Hands.Count * (sizeof(ulong) + k_ItemSize);
 
@@ -417,11 +419,26 @@ namespace CircusGame.Night
                     writer.WriteValueSafe((byte)box.Percent);
                 }
 
-                for (var i = 0; i < factory.Rack.HookCount; i++)
+                for (var i = 0; i < GrowTuning.DryingHooks; i++)
                 {
                     writer.WriteValueSafe((byte)factory.Rack.StateOf(i));
                     writer.WriteValueSafe((byte)factory.Rack.LeafQualityOf(i));
                     writer.WriteValueSafe((byte)factory.Rack.PercentOf(i));
+                }
+
+                // Expansions (#38): always the same size, so late additions from other features can follow.
+                writer.WriteValueSafe((byte)factory.Expansions.Mask);
+                for (var i = GrowTuning.DryingHooks; i < ExpansionTuning.BiggerRackHooks; i++)
+                {
+                    writer.WriteValueSafe((byte)factory.Rack.StateOf(i));
+                    writer.WriteValueSafe((byte)factory.Rack.LeafQualityOf(i));
+                    writer.WriteValueSafe((byte)factory.Rack.PercentOf(i));
+                }
+
+                writer.WriteValueSafe((byte)factory.Secret.Count);
+                for (var i = 0; i < ExpansionTuning.SecretRoomPacks; i++)
+                {
+                    WriteItem(ref writer, i < factory.Secret.Count ? factory.Secret.Packs[i] : NightItem.Empty);
                 }
 
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer,
@@ -518,7 +535,26 @@ namespace CircusGame.Night
                 reader.ReadValueSafe(out hookStates[i]);
             }
 
+            reader.ReadValueSafe(out byte expansionMask);
+            var extraHooks = new byte[(ExpansionTuning.BiggerRackHooks - GrowTuning.DryingHooks) * 3];
+            for (var i = 0; i < extraHooks.Length; i++)
+            {
+                reader.ReadValueSafe(out extraHooks[i]);
+            }
+
+            reader.ReadValueSafe(out byte secretCount);
+            var secretPacks = new List<NightItem>();
+            for (var i = 0; i < ExpansionTuning.SecretRoomPacks; i++)
+            {
+                var pack = ReadItem(ref reader);
+                if (i < secretCount)
+                {
+                    secretPacks.Add(pack);
+                }
+            }
+
             m_Factory ??= new BackRoomFactory(0, 0);
+            m_Factory.LoadExpansions(expansionMask, secretPacks);
             for (var i = 0; i < GrowTuning.PlantBoxCount; i++)
             {
                 m_Factory.PlantBoxes[i].Load((PlantState)plantStates[i * 3], (WaterCare)plantStates[i * 3 + 1],
@@ -528,6 +564,12 @@ namespace CircusGame.Night
             for (var i = 0; i < GrowTuning.DryingHooks; i++)
             {
                 m_Factory.Rack.Load(i, (HookState)hookStates[i * 3], hookStates[i * 3 + 1], hookStates[i * 3 + 2]);
+            }
+
+            for (var i = 0; i < extraHooks.Length / 3; i++)
+            {
+                m_Factory.Rack.Load(GrowTuning.DryingHooks + i, (HookState)extraHooks[i * 3], extraHooks[i * 3 + 1],
+                    extraHooks[i * 3 + 2]);
             }
 
             m_Factory.LoadMarket(demand, packsSold, earned);

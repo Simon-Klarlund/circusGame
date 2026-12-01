@@ -244,6 +244,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   (`CrewId.SnakeMan`, `FactoryTarget.CrewSnakeMan`) are `ShopItemKind.Crew` items in the phone shop, bought with clean money.
   `PhoneShopNetwork` hooks each hire to `BackRoomFactory.HireCrew` through `SetEffect`; the roster mask is sent in the back room state
   message, so late joiners get it. `Plan` ignores unhired crew and `CrewView` hides them. Tests: `CrewRosterTests`.
+- Back room expansions (#38, UD-1–UD-6, `CircusGame.Night`): three one-time phone shop items (`ShopItemKind.Expansion`, clean money, not in the
+  "buy everything" target). `FactoryExpansions` (flag enum `Expansion`) lives on `BackRoomFactory.Expansions`; the shop's `SetEffect` calls
+  `BackRoomFactory.UnlockExpansion`. The rolling machine is `FactoryTarget.RollingMachine` (`FactoryAction.MachineRoll`; steady quality 50–75 from
+  `RollQuality.MachineQuality`, 2 s cooldown, also a crew post at half job time), the bigger rack is `DryingRack.MakeBigger` (10 hooks, 25 % faster),
+  the secret room is `SecretStash` (4 packs, `FactoryTarget.SecretRoom`) plus a smaller fine (`PoliceRules.FinePercentFor`). All numbers in
+  `ExpansionTuning`; tests in `ExpansionTests`. The state is appended at the very end of the back room state message (mask, 4 extra hooks, stash count
+  and 4 item slots, fixed size). `ExpansionView` hides the machine and hatch until bought and widens the rack.
 - Crew wages in cigarettes (#36, WG-1–WG-7, `CircusGame.Night`): every morning each hired crew member expects a wage (`CrewWages`, `WagePayment`,
   `WageMood`, all numbers in `WageTuning`; Logic, dotnet-tested in `CrewWagesTests`). The wage is taken from finished packs on the back room
   workbench (lowest quality first, good cigarettes count double). Unpaid crew get grumpy (slower, sloppier, more tired) and strike after 3 unpaid

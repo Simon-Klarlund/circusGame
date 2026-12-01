@@ -9,15 +9,24 @@ namespace CircusGame.Night
     /// </summary>
     public sealed class DryingRack
     {
-        readonly float[] m_Elapsed = new float[GrowTuning.DryingHooks];
-        readonly int[] m_Quality = new int[GrowTuning.DryingHooks];
-        readonly bool[] m_Used = new bool[GrowTuning.DryingHooks];
+        // Sized for the bigger rack (#38); hooks past HookCount are not there until the crew buys it.
+        readonly float[] m_Elapsed = new float[ExpansionTuning.BiggerRackHooks];
+        readonly int[] m_Quality = new int[ExpansionTuning.BiggerRackHooks];
+        readonly bool[] m_Used = new bool[ExpansionTuning.BiggerRackHooks];
 
-        public int HookCount => GrowTuning.DryingHooks;
+        /// <summary>True once the crew has the bigger rack (#38): more hooks and faster drying.</summary>
+        public bool IsBigger { get; private set; }
+
+        public int HookCount => IsBigger ? ExpansionTuning.BiggerRackHooks : GrowTuning.DryingHooks;
+
+        /// <summary>Gives the rack its extra hooks and faster drying. Hung bundles stay as they are.</summary>
+        public void MakeBigger() => IsBigger = true;
+
+        float DrySpeed => IsBigger ? ExpansionTuning.BiggerRackDrySpeed : 1f;
 
         public HookState StateOf(int hook)
         {
-            if (hook < 0 || hook >= m_Used.Length || !m_Used[hook])
+            if (hook < 0 || hook >= HookCount || !m_Used[hook])
             {
                 return HookState.Empty;
             }
@@ -44,7 +53,7 @@ namespace CircusGame.Night
             get
             {
                 var free = 0;
-                for (var i = 0; i < m_Used.Length; i++)
+                for (var i = 0; i < HookCount; i++)
                 {
                     free += m_Used[i] ? 0 : 1;
                 }
@@ -58,7 +67,7 @@ namespace CircusGame.Night
         /// <summary>The first hook with a bundle that is dry (or brittle), or -1.</summary>
         public int FinishedHook()
         {
-            for (var i = 0; i < m_Used.Length; i++)
+            for (var i = 0; i < HookCount; i++)
             {
                 var state = StateOf(i);
                 if (state == HookState.Dried || state == HookState.Crisp)
@@ -72,7 +81,7 @@ namespace CircusGame.Night
 
         int FreeHook()
         {
-            for (var i = 0; i < m_Used.Length; i++)
+            for (var i = 0; i < HookCount; i++)
             {
                 if (!m_Used[i])
                 {
@@ -136,7 +145,7 @@ namespace CircusGame.Night
 
                 var state = StateOf(i);
                 var percent = PercentOf(i);
-                m_Elapsed[i] = Math.Min(m_Elapsed[i] + deltaTime, GrowTuning.DrySeconds + GrowTuning.CrispAfterSeconds);
+                m_Elapsed[i] = Math.Min(m_Elapsed[i] + deltaTime * DrySpeed, GrowTuning.DrySeconds + GrowTuning.CrispAfterSeconds);
                 changed |= StateOf(i) != state || PercentOf(i) != percent;
             }
 

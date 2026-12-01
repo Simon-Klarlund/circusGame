@@ -17,7 +17,7 @@ namespace CircusGame.Night
         static readonly Color k_Thirsty = new Color(0.62f, 0.64f, 0.26f);
 
         readonly Renderer[] m_Plants = new Renderer[GrowTuning.PlantBoxCount];
-        readonly Renderer[] m_Hooks = new Renderer[GrowTuning.DryingHooks];
+        readonly Renderer[] m_Hooks = new Renderer[ExpansionTuning.BiggerRackHooks];
         Material m_BaseMaterial;
         MaterialPropertyBlock m_Block;
 
@@ -74,7 +74,7 @@ namespace CircusGame.Night
 
                 // Hang the bundles side by side along the rack's front.
                 var rackScale = rack.transform.localScale;
-                var spacing = rackScale.x / (GrowTuning.DryingHooks + 1);
+                var spacing = rackScale.x / (factory.Rack.HookCount + 1);
                 var x = -rackScale.x * 0.5f + spacing * (i + 1);
                 var position = rack.transform.position + new Vector3(x, 0.1f, -rackScale.z * 0.5f - 0.1f);
                 m_Hooks[i].transform.SetPositionAndRotation(position, Quaternion.identity);

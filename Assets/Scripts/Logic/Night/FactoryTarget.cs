@@ -53,5 +53,11 @@ namespace CircusGame.Night
 
         /// <summary>The drying rack with six hooks (#37).</summary>
         DryingRack = 22,
+
+        /// <summary>The rolling machine next to the rolling table (#38). Only there once bought.</summary>
+        RollingMachine = 23,
+
+        /// <summary>The secret room's hidden shelf for packs (#38). Only there once bought.</summary>
+        SecretRoom = 24,
     }
 }
