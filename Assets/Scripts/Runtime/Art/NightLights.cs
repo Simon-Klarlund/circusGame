@@ -20,8 +20,11 @@ namespace CircusGame.Art
 
         const int k_BulbsPerSpan = 7;
         const float k_Sag = 1.4f;
+        const float k_FestoonIntensity = 3f;
 
         readonly System.Collections.Generic.List<Light> m_NightOnly = new System.Collections.Generic.List<Light>();
+        readonly System.Collections.Generic.List<Light> m_Festoon = new System.Collections.Generic.List<Light>();
+        Material m_Bulb;
         Light m_Fire;
         float m_FireBase;
 
@@ -36,6 +39,22 @@ namespace CircusGame.Art
         {
             var cycle = DayNightCycle.Current;
             SetNight(cycle != null && cycle.IsRunning && cycle.State.IsNight);
+
+            // GFX-9: the old generator-fed bulbs waver a little, never quite steady.
+            var waver = 0.9f + 0.1f * Mathf.PerlinNoise(Time.time * 2.2f, 4.1f);
+            for (var i = 0; i < m_Festoon.Count; i++)
+            {
+                var light = m_Festoon[i];
+                if (light != null && light.enabled)
+                {
+                    light.intensity = k_FestoonIntensity * waver * (0.95f + 0.05f * Mathf.PerlinNoise(Time.time * 5f, i * 1.7f));
+                }
+            }
+
+            if (m_Bulb != null)
+            {
+                m_Bulb.color = k_Bulb * (1.6f * waver);
+            }
 
             if (m_Fire != null && m_Fire.enabled)
             {
@@ -98,6 +117,7 @@ namespace CircusGame.Art
             root.SetParent(transform, false);
             var bulbMaterial = ParticleFx.MaterialFor(Texture2D.whiteTexture);
             var bulb = bulbMaterial != null ? new Material(bulbMaterial) { name = "Bulb", color = k_Bulb * 1.6f } : null;
+            m_Bulb = bulb;
 
             for (var i = 0; i < poles.Count - 1; i++)
             {
@@ -138,7 +158,8 @@ namespace CircusGame.Art
                     light.type = LightType.Point;
                     light.color = k_Bulb;
                     light.range = 11f;
-                    light.intensity = 3f;
+                    m_Festoon.Add(light);
+                    light.intensity = k_FestoonIntensity;
                     light.shadows = LightShadows.None;
                     m_NightOnly.Add(light);
                 }
