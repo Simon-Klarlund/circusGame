@@ -20,7 +20,7 @@ namespace CircusGame.Night
     /// </summary>
     public sealed class CrewRoster
     {
-        /// <summary>The most crew at once, Stefan included (raised from 4 to 6 for the later artists, AR-1).</summary>
+        /// <summary>The most crew at once, Stefan included (raised from 4 to 6 for the later artists, CA-1).</summary>
         public const int MaxCrew = ArtistTuning.MaxCrew;
 
         public const int MousePrice = 120;

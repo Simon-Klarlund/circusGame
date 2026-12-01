@@ -129,7 +129,7 @@ namespace CircusGame.Night
                     var called = CrewFor(m_Crew, target);
                     if (called.Post == FactoryTarget.None)
                     {
-                        // The detail line in brackets also names a weak artist's hidden talent (#61, AR-8).
+                        // The detail line in brackets also names a weak artist's hidden talent (#61, CA-8).
                         var mood = CrewFatigue.Mood(called.FatigueLevel, false);
                         var id = called.Definition.Id;
                         var talent = CrewTalents.TalentOf(id) == CrewTalent.None ? string.Empty
@@ -194,7 +194,7 @@ namespace CircusGame.Night
                 return "The factory opens when night falls";
             }
 
-            // The tiger follows you around, but it guards the yard instead of working a station (AR-3).
+            // The tiger follows you around, but it guards the yard instead of working a station (CA-3).
             var tiger = CrewFollowing(player);
             if (tiger != null && !tiger.Definition.CanStaffPosts && CrewDefinition.IsPost(target) && IsStationAvailable(target))
             {

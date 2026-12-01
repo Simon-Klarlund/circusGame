@@ -44,7 +44,7 @@ namespace CircusGame.Police
             bear.DistanceTo(target.Position) <= sightRange;
 
         /// <summary>
-        /// How far the bear sees tonight: less while the crew's tiger guards the circus (#63, AR-3), because the bear
+        /// How far the bear sees tonight: less while the crew's tiger guards the circus (#63, CA-3), because the bear
         /// keeps its distance and looks less carefully.
         /// </summary>
         public static float SightRange(bool tigerOnGuard) =>

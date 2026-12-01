@@ -128,11 +128,11 @@ namespace CircusGame.Night
         /// <summary>What the crew is paid and how they take it (#36, WG-1). Server decides, clients mirror it.</summary>
         public CrewWages Wages { get; } = new CrewWages();
 
-        /// <summary>The hidden talents of the weak artists (#61, AR-7). Server decides, clients mirror the mask.</summary>
+        /// <summary>The hidden talents of the weak artists (#61, CA-7). Server decides, clients mirror the mask.</summary>
         public CrewTalents Talents { get; } = new CrewTalents();
 
         /// <summary>
-        /// True while the tiger guards the circus (#63, AR-3): hired and not on strike. The police bear then sees less far
+        /// True while the tiger guards the circus (#63, CA-3): hired and not on strike. The police bear then sees less far
         /// (<see cref="ArtistTuning.TigerGuardSightRange"/>).
         /// </summary>
         public bool TigerOnGuard => Roster.IsHired(CrewId.Tiger) && Wages.WillWork(CrewId.Tiger);
@@ -141,7 +141,7 @@ namespace CircusGame.Night
         public event Action<CrewId> TalentUnlocked;
 
         /// <summary>
-        /// Server: a top-quality blend was smoked on stage (#61, AR-7). Unlocks the fat man's talent if he is on the crew.
+        /// Server: a top-quality blend was smoked on stage (#61, CA-7). Unlocks the fat man's talent if he is on the crew.
         /// Returns true when it did.
         /// </summary>
         public bool ReportTopBlendSmokedOnStage()

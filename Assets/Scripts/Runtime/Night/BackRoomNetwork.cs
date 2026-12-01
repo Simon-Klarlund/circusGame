@@ -452,7 +452,7 @@ namespace CircusGame.Night
                 writer.WriteValueSafe((byte)cigars.LeafQuality);
                 writer.WriteValueSafe((byte)cigars.Turns);
                 writer.WriteValueSafe((byte)cigars.PressPercent);
-                // Hidden talents of the weak artists (#61, AR-8): one bit per crew member, appended after the cigar bench.
+                // Hidden talents of the weak artists (#61, CA-8): one bit per crew member, appended after the cigar bench.
                 writer.WriteValueSafe((byte)factory.Talents.Mask);
 
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer,

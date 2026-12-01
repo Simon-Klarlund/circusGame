@@ -287,7 +287,7 @@ namespace CircusGame.UI
         }
 
         /// <summary>
-        /// The hidden talent (#61, AR-7) of a hired weak artist: a hint before it unlocks, the talent after. Empty for
+        /// The hidden talent (#61, CA-7) of a hired weak artist: a hint before it unlocks, the talent after. Empty for
         /// artists without one or not on the crew, so the shop doesn't spoil it before the hire.
         /// </summary>
         static string CrewTalentLine(string itemId)

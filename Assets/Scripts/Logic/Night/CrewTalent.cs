@@ -1,6 +1,6 @@
 namespace CircusGame.Night
 {
-    /// <summary>The hidden talents of the weak artists (#61, Q42, AR-7). Stored as a byte; add new talents at the end.</summary>
+    /// <summary>The hidden talents of the weak artists (#61, Q42, CA-7). Stored as a byte; add new talents at the end.</summary>
     public enum CrewTalent : byte
     {
         None = 0,

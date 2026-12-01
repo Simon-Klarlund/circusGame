@@ -13,7 +13,7 @@ namespace CircusGame.Night
     /// <see cref="FactoryTargetMarker"/>, so players call, dismiss and take them off a post with the interact key.
     /// Purely visual and local; where each one is comes from the factory state <see cref="BackRoomNetwork"/> syncs.
     /// Crew teleport between places instead of walking, which is good enough for the grey box. Tired crew droop and
-    /// sleeping crew slump over their station (#34). The later artists (#62 to #65, AR-1) get their own grey-box look from
+    /// sleeping crew slump over their station (#34). The later artists (#62 to #65, CA-1) get their own grey-box look from
     /// primitives: a big bear with ears and a snout, a tiger on all fours with stripes, a short dwarf with a hat and beard,
     /// and a wide fat man with a belly. Their bunks are a second row next to the first.
     /// </summary>
@@ -89,7 +89,7 @@ namespace CircusGame.Night
                 block.SetColor(k_BaseColorId, k_Colors[i % k_Colors.Length]);
                 renderer.SetPropertyBlock(block);
 
-                // People get a face (GFX-17); the bear and the tiger are animals built from primitives instead (AR-1).
+                // People get a face (GFX-17); the bear and the tiger are animals built from primitives instead (CA-1).
                 if (HasFace(definition.Id))
                 {
                     NpcFace.Build(body.transform, new Vector3(0f, 0.95f, 0f), 0.26f, baseMaterial, StyleFor(i), true);

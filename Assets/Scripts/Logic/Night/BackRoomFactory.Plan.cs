@@ -37,7 +37,7 @@ namespace CircusGame.Night
             }
 
             // With a crew member in tow, E on a free post puts them to work there (spec section 6).
-            // The tiger follows, but never works a station (AR-3).
+            // The tiger follows, but never works a station (CA-3).
             var follower = CrewFollowing(player);
             if (CrewDefinition.IsPost(target) && IsStationAvailable(target) && follower != null && follower.Definition.CanStaffPosts
                 && CrewAt(target) == null)

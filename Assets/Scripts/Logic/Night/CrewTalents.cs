@@ -3,7 +3,7 @@ using System;
 namespace CircusGame.Night
 {
     /// <summary>
-    /// The hidden talents of the weak artists (#61, Q42, AR-7, AR-8): the very fat man, the blind man and the dwarf each
+    /// The hidden talents of the weak artists (#61, Q42, CA-7, CA-8): the very fat man, the blind man and the dwarf each
     /// have one talent that unlocks once, after one condition, and stays for the rest of the session. Only a hired artist
     /// can unlock his talent. Plain C# owned by <see cref="BackRoomFactory"/>: the server counts and decides, clients copy
     /// <see cref="Mask"/> (one bit per <see cref="CrewId"/>), which travels at the end of the back room state message.
