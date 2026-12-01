@@ -149,6 +149,7 @@ namespace CircusGame.Tests
         public void EachOfFourPlayersLeadsAtMostOneCrewMemberAndTheFourthLeadsNone()
         {
             var factory = new BackRoomFactory();
+            factory.Roster.HireAll();
             var crewTargets = new[] { FactoryTarget.CrewStefan, FactoryTarget.CrewMouse, FactoryTarget.CrewBlindMan };
 
             for (var i = 0; i < crewTargets.Length; i++)

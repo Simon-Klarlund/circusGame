@@ -333,7 +333,7 @@ namespace CircusGame.Night
         void SendState(ulong clientId)
         {
             var factory = m_Factory;
-            var size = sizeof(int) * 7 + sizeof(byte) * (9 + CustomerDefinition.All.Count) + k_ItemSize * 2
+            var size = sizeof(int) * 7 + sizeof(byte) * (10 + CustomerDefinition.All.Count) + k_ItemSize * 2
                 + CrewDefinition.All.Count * (sizeof(byte) * 3 + sizeof(ulong))
                 + factory.Workbench.Count * k_ItemSize
                 + factory.Hands.Count * (sizeof(ulong) + k_ItemSize);
@@ -379,6 +379,7 @@ namespace CircusGame.Night
                 writer.WriteValueSafe(factory.PacksSoldTonight);
                 writer.WriteValueSafe(factory.EarnedTonight);
 
+                writer.WriteValueSafe((byte)factory.Roster.Mask);
                 foreach (var crew in factory.Crew)
                 {
                     writer.WriteValueSafe((byte)crew.Post);
@@ -443,6 +444,7 @@ namespace CircusGame.Night
             reader.ReadValueSafe(out int packsSold);
             reader.ReadValueSafe(out int earned);
 
+            reader.ReadValueSafe(out byte rosterMask);
             var posts = new FactoryTarget[CrewDefinition.All.Count];
             var following = new ulong[CrewDefinition.All.Count];
             var fatigue = new int[CrewDefinition.All.Count];
@@ -464,7 +466,7 @@ namespace CircusGame.Night
 
             m_Factory ??= new BackRoomFactory(0, 0);
             m_Factory.LoadMarket(demand, packsSold, earned);
-            m_Factory.LoadCrew(posts, following, (Additive)recipeAdditive, recipeScoops, fatigue, asleep);
+            m_Factory.LoadCrew(posts, following, (Additive)recipeAdditive, recipeScoops, fatigue, asleep, rosterMask);
             m_Factory.LoadRolling(rollingBlend, packCount, (Additive)packAdditive, packQualitySum, rolled, fellApart);
             m_Factory.LoadState(forcedOpen != 0, tobacco, papers, workbench, hands, bowlTobacco, (Additive)bowlAdditive,
                 bowlScoops);
