@@ -1,4 +1,5 @@
 using CircusGame.Economy;
+using CircusGame.Night;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -263,6 +264,12 @@ namespace CircusGame.UI
                     item.HasLimit ? $" · have {owned}/{item.MaxCount}" : $" · have {owned}";
                 GUILayout.Label($"{item.Name} · {item.Price} lei{ownedText}", m_WrapStyle);
                 GUILayout.Label(item.Description, m_SmallStyle);
+                var talent = item.Kind == ShopItemKind.Crew ? CrewTalentLine(item.Id) : string.Empty;
+                if (talent.Length > 0)
+                {
+                    GUILayout.Label(talent, m_SmallStyle);
+                }
+
                 GUILayout.EndVertical();
 
                 var check = shop.Check(item.Id);
@@ -277,6 +284,22 @@ namespace CircusGame.UI
                 GUI.enabled = previous;
                 GUILayout.EndHorizontal();
             }
+        }
+
+        /// <summary>
+        /// The hidden talent (#61, CA-7) of a hired weak artist: a hint before it unlocks, the talent after. Empty for
+        /// artists without one or not on the crew, so the shop doesn't spoil it before the hire.
+        /// </summary>
+        static string CrewTalentLine(string itemId)
+        {
+            var network = BackRoomNetwork.Current;
+            var factory = network != null ? network.Factory : null;
+            if (factory == null || !CrewRoster.TryFromShopItem(itemId, out var id) || !factory.Roster.IsHired(id))
+            {
+                return string.Empty;
+            }
+
+            return factory.Talents.Line(id);
         }
 
         void EnsureStyles()

@@ -39,6 +39,11 @@ namespace CircusGame.Night
                 }
 
                 crew.Progress = 0f;
+                if (Talents.ReportJobDone(crew.Definition.Id, Roster))
+                {
+                    TalentUnlocked?.Invoke(crew.Definition.Id);
+                }
+
                 if (crew.Post == FactoryTarget.BlendBowl)
                 {
                     BlendByCrew();
@@ -87,7 +92,7 @@ namespace CircusGame.Night
             var wasAsleep = crew.IsAsleep;
             var working = IsNight && crew.Post != FactoryTarget.None;
             crew.FatigueLevel = CrewFatigue.Step(crew.FatigueLevel,
-                working ? deltaTime * Wages.FatigueFactor(crew.Definition.Id) : deltaTime, working);
+                working ? deltaTime * WorkFatigueFactor(crew) : deltaTime, working);
             if (working && CrewFatigue.IsExhausted(crew.FatigueLevel))
             {
                 crew.IsAsleep = true;
@@ -99,6 +104,16 @@ namespace CircusGame.Night
             }
 
             return crew.Fatigue != before || crew.IsAsleep != wasAsleep;
+        }
+
+        /// <summary>
+        /// How much faster than normal this crew member tires at a post: their nature (the fat man, CA-5), a talent (the
+        /// tireless dwarf, CA-7) and their wage mood.
+        /// </summary>
+        float WorkFatigueFactor(CrewMemberState crew)
+        {
+            var id = crew.Definition.Id;
+            return crew.Definition.FatigueFactor * Talents.FatigueFactor(id) * Wages.FatigueFactor(id);
         }
 
         /// <summary>
@@ -243,7 +258,7 @@ namespace CircusGame.Night
 
         float JobSecondsAt(CrewMemberState crew) =>
             crew.Post == FactoryTarget.RollingMachine
-                ? crew.Definition.JobSeconds * ExpansionTuning.MachineCrewJobFactor
+                ? crew.Definition.JobSeconds * ExpansionTuning.MachineCrewJobFactor * crew.Definition.MachineJobFactor
                 : crew.Definition.JobSeconds;
 
         /// <summary>A player pressed the rolling machine: one steady cigarette, no minigame, no tearing (#38).</summary>
@@ -285,11 +300,22 @@ namespace CircusGame.Night
                 quality = Math.Max(0, quality - CrewFatigue.TiredQualityPenalty);
             }
 
+            if (!machine)
+            {
+                // The blind man's golden nose (#61, CA-7).
+                quality = Math.Min(100, quality + Talents.QualityBonus(crew.Definition.Id));
+            }
+
             quality = Math.Max(0, quality - Wages.QualityPenalty(crew.Definition.Id));
             if (RollQuality.FallsApart(quality))
             {
                 CigarettesFellApart++;
                 return;
+            }
+
+            if (!machine && Talents.ReportHandRolled(crew.Definition.Id, Roster))
+            {
+                TalentUnlocked?.Invoke(crew.Definition.Id);
             }
 
             m_PackHolder.Add(new NightItem(NightItemKind.Cigarette, blend.Additive, quality));

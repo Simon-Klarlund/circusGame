@@ -20,6 +20,7 @@ namespace CircusGame.Night
     {
         const string k_StateMessage = "CircusGame.Night.FactoryState";
         const string k_InteractMessage = "CircusGame.Night.FactoryInteract";
+        const byte k_NoSlot = byte.MaxValue;
         const string k_RollMessage = "CircusGame.Night.FactoryRoll";
         const int k_ItemSize = sizeof(byte) * 4;
 
@@ -106,29 +107,41 @@ namespace CircusGame.Night
 
         /// <summary>
         /// Asks to use a station. On the host it happens at once; on a client the request goes to the host, and the
-        /// result comes back as a new state.
+        /// result comes back as a new state. With <paramref name="slot"/> set, the host first puts that hotbar slot in
+        /// hand (BAG-2); with <see cref="FactoryTarget.None"/> and a slot it only switches slots.
         /// </summary>
-        public void RequestInteract(FactoryTarget target)
+        public void RequestInteract(FactoryTarget target, int slot = -1)
         {
-            if (m_NetworkManager == null || !m_NetworkManager.IsListening || target == FactoryTarget.None)
+            var validSlot = slot >= 0 && slot < PlayerBag.SlotCount;
+            if (m_NetworkManager == null || !m_NetworkManager.IsListening || (target == FactoryTarget.None && !validSlot))
             {
                 return;
             }
 
             if (m_IsAuthority)
             {
-                HandleInteract(m_NetworkManager.LocalClientId, target);
+                HandleInteract(m_NetworkManager.LocalClientId, target, validSlot ? slot : -1);
                 return;
             }
 
-            var writer = new FastBufferWriter(sizeof(byte), Allocator.Temp);
+            // Show the switch at once; the host's next state confirms it.
+            if (validSlot && m_Factory != null)
+            {
+                m_Factory.SelectSlot(m_NetworkManager.LocalClientId, slot);
+            }
+
+            var writer = new FastBufferWriter(sizeof(byte) * 2, Allocator.Temp);
             using (writer)
             {
                 writer.WriteValueSafe((byte)target);
+                writer.WriteValueSafe(validSlot ? (byte)slot : k_NoSlot);
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_InteractMessage, NetworkManager.ServerClientId,
                     writer, NetworkDelivery.ReliableSequenced);
             }
         }
+
+        /// <summary>Puts hotbar slot <paramref name="slot"/> (0 to 5) in the local player's hand (BAG-1).</summary>
+        public void RequestSelectSlot(int slot) => RequestInteract(FactoryTarget.None, slot);
 
         /// <summary>
         /// Sends the result of the local rolling minigame to the host, which uses up the paper and blend and makes the
@@ -246,7 +259,13 @@ namespace CircusGame.Night
                 return;
             }
 
-            HandleInteract(senderClientId, target);
+            var slot = k_NoSlot;
+            if (reader.TryBeginRead(sizeof(byte)))
+            {
+                reader.ReadValueSafe(out slot);
+            }
+
+            HandleInteract(senderClientId, target, slot < PlayerBag.SlotCount ? slot : -1);
         }
 
         void ReceiveRoll(ulong senderClientId, FastBufferReader reader)
@@ -275,11 +294,31 @@ namespace CircusGame.Night
             }
         }
 
-        void HandleInteract(ulong clientId, FactoryTarget target)
+        void HandleInteract(ulong clientId, FactoryTarget target, int slot)
         {
-            if (m_Factory == null || !IsCloseEnough(clientId, target))
+            if (m_Factory == null)
             {
                 return;
+            }
+
+            if (target == FactoryTarget.None)
+            {
+                if (slot >= 0)
+                {
+                    m_Factory.SelectSlot(clientId, slot);
+                }
+
+                return;
+            }
+
+            if (!IsCloseEnough(clientId, target))
+            {
+                return;
+            }
+
+            if (slot >= 0)
+            {
+                m_Factory.SelectSlot(clientId, slot);
             }
 
             m_Factory.Interact(clientId, target);
@@ -349,8 +388,11 @@ namespace CircusGame.Night
                 + sizeof(byte) * (2 + (ExpansionTuning.BiggerRackHooks - GrowTuning.DryingHooks) * 3) + ExpansionTuning.SecretRoomPacks * k_ItemSize
                 // Cigar bench (#46), appended after the expansions: state, leaf quality, wrap turns, press percent.
                 + sizeof(byte) * 4
+                // Hidden talents (#61), one byte after the cigar bench.
+                + sizeof(byte)
                 + factory.Workbench.Count * k_ItemSize
-                + factory.Hands.Count * (sizeof(ulong) + k_ItemSize);
+                // Bags (BAG-1): per player the client id, the selected slot and every slot.
+                + factory.Bags.Count * (sizeof(ulong) + sizeof(byte) + PlayerBag.SlotCount * k_ItemSize);
 
             var writer = new FastBufferWriter(size, Allocator.Temp);
             using (writer)
@@ -366,11 +408,15 @@ namespace CircusGame.Night
                     WriteItem(ref writer, item);
                 }
 
-                writer.WriteValueSafe((byte)factory.Hands.Count);
-                foreach (var pair in factory.Hands)
+                writer.WriteValueSafe((byte)factory.Bags.Count);
+                foreach (var pair in factory.Bags)
                 {
                     writer.WriteValueSafe(pair.Key);
-                    WriteItem(ref writer, pair.Value);
+                    writer.WriteValueSafe((byte)pair.Value.Selected);
+                    foreach (var item in pair.Value.Slots)
+                    {
+                        WriteItem(ref writer, item);
+                    }
                 }
 
                 var bowl = factory.Bowl;
@@ -450,6 +496,8 @@ namespace CircusGame.Night
                 writer.WriteValueSafe((byte)cigars.LeafQuality);
                 writer.WriteValueSafe((byte)cigars.Turns);
                 writer.WriteValueSafe((byte)cigars.PressPercent);
+                // Hidden talents of the weak artists (#61, CA-8): one bit per crew member, appended after the cigar bench.
+                writer.WriteValueSafe((byte)factory.Talents.Mask);
 
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer,
                     NetworkDelivery.ReliableFragmentedSequenced);
@@ -477,12 +525,21 @@ namespace CircusGame.Night
                 workbench.Add(ReadItem(ref reader));
             }
 
-            reader.ReadValueSafe(out byte handCount);
-            var hands = new List<KeyValuePair<ulong, NightItem>>(handCount);
-            for (var i = 0; i < handCount; i++)
+            reader.ReadValueSafe(out byte bagCount);
+            var bags = new List<KeyValuePair<ulong, PlayerBag>>(bagCount);
+            var slots = new NightItem[PlayerBag.SlotCount];
+            for (var i = 0; i < bagCount; i++)
             {
                 reader.ReadValueSafe(out ulong clientId);
-                hands.Add(new KeyValuePair<ulong, NightItem>(clientId, ReadItem(ref reader)));
+                reader.ReadValueSafe(out byte selected);
+                for (var slot = 0; slot < PlayerBag.SlotCount; slot++)
+                {
+                    slots[slot] = ReadItem(ref reader);
+                }
+
+                var bag = new PlayerBag();
+                bag.Load(selected, slots);
+                bags.Add(new KeyValuePair<ulong, PlayerBag>(clientId, bag));
             }
 
             var bowlTobacco = ReadItem(ref reader);
@@ -569,6 +626,7 @@ namespace CircusGame.Night
             reader.ReadValueSafe(out byte cigarLeafQuality);
             reader.ReadValueSafe(out byte cigarTurns);
             reader.ReadValueSafe(out byte cigarPercent);
+            reader.ReadValueSafe(out byte talentMask);
 
             m_Factory ??= new BackRoomFactory(0, 0);
             m_Factory.LoadExpansions(expansionMask, secretPacks);
@@ -593,9 +651,11 @@ namespace CircusGame.Night
             m_Factory.LoadMarket(demand, packsSold, earned);
             m_Factory.LoadCrew(posts, following, (Additive)recipeAdditive, recipeScoops, fatigue, asleep, rosterMask);
             m_Factory.LoadWages(missedDays, paidMask);
+            m_Factory.LoadTalents(talentMask);
             m_Factory.LoadRolling(rollingBlend, packCount, (Additive)packAdditive, packQualitySum, rolled, fellApart);
-            m_Factory.LoadState(forcedOpen, tobacco, papers, workbench, hands, bowlTobacco, (Additive)bowlAdditive,
-                bowlScoops, isNight);
+            m_Factory.LoadState(forcedOpen, tobacco, papers, workbench, Array.Empty<KeyValuePair<ulong, NightItem>>(), bowlTobacco,
+                (Additive)bowlAdditive, bowlScoops, isNight);
+            m_Factory.LoadBags(bags);
             FactoryChanged?.Invoke();
         }
 

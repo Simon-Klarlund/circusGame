@@ -17,12 +17,13 @@ namespace CircusGame.Tests
         [Test]
         public void PoolHasTwelveAbilitiesWithUniqueIdsAndEnglishTexts()
         {
-            // 9 from #72 plus 3 pranks from #73.
-            Assert.AreEqual(12, AbilityCatalog.All.Count);
-            Assert.AreEqual(12, AbilityCatalog.All.Select(a => a.Id).Distinct().Count());
-            Assert.AreEqual(6, AbilityCatalog.OfRarity(AbilityRarity.Common).Count());
-            Assert.AreEqual(4, AbilityCatalog.OfRarity(AbilityRarity.Rare).Count());
-            Assert.AreEqual(2, AbilityCatalog.OfRarity(AbilityRarity.Legendary).Count());
+            // 9 from #72 plus 3 pranks from #73, plus Braila's town-unique charm from #74.
+            Assert.AreEqual(13, AbilityCatalog.All.Count);
+            Assert.AreEqual(13, AbilityCatalog.All.Select(a => a.Id).Distinct().Count());
+            Assert.AreEqual(6, AbilityCatalog.PoolOf(AbilityRarity.Common).Count());
+            Assert.AreEqual(4, AbilityCatalog.PoolOf(AbilityRarity.Rare).Count());
+            Assert.AreEqual(2, AbilityCatalog.PoolOf(AbilityRarity.Legendary).Count());
+            Assert.AreEqual(5, AbilityCatalog.OfRarity(AbilityRarity.Rare).Count(), "OfRarity still lists the town-unique one");
             foreach (var ability in AbilityCatalog.All)
             {
                 Assert.IsNotEmpty(ability.Name);

@@ -145,13 +145,13 @@ jobs:
           key: lfs-${{ hashFiles('.lfs-assets-id') }}
 
       # Restore on every run, but save only on pushes (see the save step below).
-      - uses: actions/cache/restore@v4
+      - name: Restore Library cache
+        uses: actions/cache/restore@v4
         with:
           path: Library
           key: Library-tests-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
             Library-tests-
-            Library-
 
       - name: Run EditMode and PlayMode tests
         uses: game-ci/unity-test-runner@v4
@@ -160,6 +160,7 @@ jobs:
           testMode: all
           cliVersion: ${{ env.GAMECI_CLI_VERSION }}
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-linux-il2cpp-${{ env.GAMECI_IMAGE_VERSION }}
+          containerRegistryImageVersion: ${{ env.GAMECI_IMAGE_VERSION }}
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Unity test results
 
@@ -232,7 +233,7 @@ jobs:
           path: .git/lfs
           key: lfs-${{ hashFiles('.lfs-assets-id') }}
 
-     # Restore on every run, but save only on pushes to main (and manual runs).
+      # Restore on every run, but save only on pushes to main (and manual runs).
       - name: Restore Library cache
         uses: actions/cache/restore@v4
         with:
@@ -248,6 +249,7 @@ jobs:
           buildName: CircusAndCigarettes
           cliVersion: ${{ env.GAMECI_CLI_VERSION }}
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-windows-mono-${{ env.GAMECI_IMAGE_VERSION }}
+          containerRegistryImageVersion: ${{ env.GAMECI_IMAGE_VERSION }}
 
       # Only pushes to main (and manual runs) save a Library cache. PR caches would
       # fill the repo's 10 GB cache limit and evict main's cache, which every PR restores.

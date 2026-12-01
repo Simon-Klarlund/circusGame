@@ -74,7 +74,7 @@ namespace CircusGame.Tests
         {
             var catalog = ShopCatalog.CreateBraila();
 
-            Assert.AreEqual(20, catalog.Items.Count);
+            Assert.AreEqual(24, catalog.Items.Count);
             Assert.IsTrue(catalog.TryGet(ShopCatalog.TruckLevelTwoId, out var truck));
             Assert.AreEqual(ShopItemKind.Upgrade, truck.Kind);
             Assert.AreEqual(1, truck.MaxCount);

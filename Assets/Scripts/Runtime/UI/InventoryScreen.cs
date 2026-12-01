@@ -9,7 +9,8 @@ using UnityEngine.InputSystem;
 namespace CircusGame.UI
 {
     /// <summary>
-    /// The inventory screen (UI-10, CH-9), toggled with I (Esc closes): what is in the hands, all 12 ability slots
+    /// The inventory screen (UI-10, CH-9, BAG-1), toggled with I (Esc closes): the six bag slots (click one to put it
+    /// in hand), all 12 ability slots
     /// with name, rarity, cooldown and description on hover, and the crew's shared things (wallet, hidden crate,
     /// truck bed). Read-only over state that is already synced; using an ability from here sends the same request
     /// as the hotbar. Added by <see cref="HotbarHud"/>.
@@ -134,25 +135,50 @@ namespace CircusGame.UI
             var area = new Rect((UiTheme.Width - k_Width) * 0.5f, (UiTheme.Height - k_Height) * 0.5f, k_Width, k_Height);
             UiTheme.Panel(area);
             GUI.Label(new Rect(area.x + 20f, area.y + 12f, area.width - 40f, 30f), "INVENTORY", UiTheme.Title);
-            UiTheme.KeyHints(area.center.x, area.yMax - 8f, area.width - 40f, "I: Close · 1-6: Use from hotbar · X: Ability wheel");
+            UiTheme.KeyHints(area.center.x, area.yMax - 8f, area.width - 40f, "I: Close · 1-6: Pick bag slot · G: Drop · X: Ability wheel");
 
             var left = area.x + 20f;
             var top = area.y + 54f;
 
-            // Hands.
-            GUI.Label(new Rect(left, top, 140f, 18f), "HANDS", m_Section);
-            var hands = new Rect(left, top + 22f, 96f, 96f);
-            var heldName = HeldName(out var icon);
-            GUI.DrawTexture(hands, heldName != null ? m_SlotSelected : m_SlotTexture);
-            if (icon != null)
+            // Bag: two rows of three, the selected slot is the hands.
+            var backRoom = BackRoomNetwork.Current;
+            var factory = backRoom != null ? backRoom.Factory : null;
+            var bag = factory != null ? factory.BagOf(backRoom.LocalClientId) : null;
+            GUI.Label(new Rect(left, top, 170f, 18f), $"BAG {(bag != null ? bag.Count : 0)}/{PlayerBag.SlotCount}", m_Section);
+            const float bagSlot = 52f;
+            string hoverName = null;
+            for (var i = 0; i < PlayerBag.SlotCount; i++)
             {
-                GUI.DrawTexture(new Rect(hands.x + 12f, hands.y + 12f, hands.width - 24f, hands.height - 24f), icon, ScaleMode.ScaleToFit);
+                var rect = new Rect(left + (i % 3) * (bagSlot + 6f), top + 22f + (i / 3) * (bagSlot + 6f), bagSlot, bagSlot);
+                var item = bag != null ? bag.Get(i) : NightItem.Empty;
+                var selected = bag != null && bag.Selected == i;
+                GUI.DrawTexture(rect, selected ? m_SlotSelected : m_SlotTexture);
+                if (!item.IsEmpty)
+                {
+                    GUI.DrawTexture(new Rect(rect.x + 6f, rect.y + 6f, rect.width - 12f, rect.height - 12f), ItemIcons.For(item.Kind), ScaleMode.ScaleToFit);
+                }
+
+                GUI.Label(new Rect(rect.x + 4f, rect.y + 2f, 14f, 14f), (i + 1).ToString(), m_SlotLabel);
+                if (rect.Contains(Event.current.mousePosition))
+                {
+                    hoverName = item.IsEmpty ? "Empty slot" : item.DisplayName;
+                    if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && !selected)
+                    {
+                        backRoom.RequestSelectSlot(i);
+                        UiTheme.PlayClick();
+                        Event.current.Use();
+                    }
+                }
             }
 
-            GUI.Label(new Rect(left, hands.yMax + 4f, 140f, 60f), heldName ?? "Empty hands", UiTheme.Small);
+            var bagBottom = top + 22f + 2f * (bagSlot + 6f);
+            var held = bag != null ? bag.Held : NightItem.Empty;
+            var showPack = CircusGame.Show.ShowParticipant.Local != null && CircusGame.Show.ShowParticipant.Local.HasCigarettes;
+            var caption = hoverName ?? (!held.IsEmpty ? $"In hand: {held.DisplayName}" : showPack ? "In hand: show pack" : "Empty hands");
+            GUI.Label(new Rect(left, bagBottom, 175f, 34f), caption, UiTheme.Small);
 
             // Crew things.
-            var crewTop = hands.yMax + 70f;
+            var crewTop = bagBottom + 40f;
             GUI.Label(new Rect(left, crewTop, 160f, 18f), "CREW", m_Section);
             GUI.Label(new Rect(left, crewTop + 20f, 170f, 120f), CrewText(), UiTheme.Small);
 
@@ -178,11 +204,6 @@ namespace CircusGame.UI
                 }
 
                 GUI.DrawTexture(rect, hovered && ability != null ? m_SlotSelected : m_SlotTexture);
-                if (i < HotbarHud.QuickSlots)
-                {
-                    GUI.Label(new Rect(rect.x + 5f, rect.y + 3f, 14f, 14f), (i + 1).ToString(), m_SlotLabel);
-                }
-
                 if (ability == null)
                 {
                     continue;
@@ -209,31 +230,6 @@ namespace CircusGame.UI
                 ? $"<b>{info.Name}</b> · {AbilityDefinition.RarityName(info.Rarity)}\n{info.Description}"
                 : "Abilities come from NPCs, deliveries and secret houses. Click one to use it.";
             GUI.Label(new Rect(gridLeft, top + 22f + 3 * (k_Slot + k_Gap) + 4f, area.xMax - gridLeft - 20f, 54f), infoText, UiTheme.Small);
-        }
-
-        static string HeldName(out Texture2D icon)
-        {
-            icon = ItemIcons.Hand;
-            var backRoom = BackRoomNetwork.Current;
-            var factory = backRoom != null ? backRoom.Factory : null;
-            if (factory != null)
-            {
-                var item = factory.GetHeld(backRoom.LocalClientId);
-                if (!item.IsEmpty)
-                {
-                    icon = ItemIcons.For(item.Kind);
-                    return item.DisplayName;
-                }
-            }
-
-            var local = CircusGame.Show.ShowParticipant.Local;
-            if (local != null && local.HasCigarettes)
-            {
-                icon = ItemIcons.Pack;
-                return "Show pack";
-            }
-
-            return null;
         }
 
         static string CrewText()

@@ -110,11 +110,11 @@ namespace CircusGame.Show
             {
                 var side = Quaternion.Euler(0f, m_LadderYaw.Value, 0f) * new Vector3(Mathf.Sign(m_LadderSway.Value) * -1.5f, 0f, -1f);
                 StefanAt(m_LadderPosition.Value + side, StefanPose.ArmsUp);
-                ApplyFail(FailType.LadderFell, "The ladder fell! Stefan lands with arms raised, as if it was planned.");
+                ApplyFail(FailType.LadderFell, "The ladder fell! Stefan lands with arms raised, as if it was planned.", LadderFallVictim());
             }
             else
             {
-                ApplyFail(FailType.LadderFell, "The ladder fell!");
+                ApplyFail(FailType.LadderFell, "The ladder fell!", LadderFallVictim());
             }
 
             m_ReerectAt = Now + 2.5;

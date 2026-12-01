@@ -156,7 +156,7 @@ namespace CircusGame.Show
             }
 
             m_BeatGoalReached = true;
-            ApplyTrick(TrickType.GrabBeard, TimingFor(TrickType.GrabBeard));
+            ApplyTrick(TrickType.GrabBeard, TimingFor(TrickType.GrabBeard), actor: sender);
             ReactionRpc(CrowdReaction.Ooh);
 
             if (beat.Type == BeatType.GrabBeard)
@@ -189,7 +189,7 @@ namespace CircusGame.Show
                 return;
             }
 
-            var gain = ApplyTrick(trick, TimingFor(trick));
+            var gain = ApplyTrick(trick, TimingFor(trick), actor: sender);
             ApplyStageCombos(sender, trick);
             switch (trick)
             {
@@ -248,7 +248,7 @@ namespace CircusGame.Show
                 return;
             }
 
-            var gain = ApplyTrick(trick, TimingFor(trick), BlendTrickFactor(sender, trick));
+            var gain = ApplyTrick(trick, TimingFor(trick), BlendTrickFactor(sender, trick), sender);
             ApplyStageCombos(sender, trick);
             switch (trick)
             {
@@ -290,7 +290,7 @@ namespace CircusGame.Show
 
             SicknessDirector.ReportShowMishap(sender.OwnerClientId, fail);
 
-            ApplyFail(fail, $"{sender.DisplayName} {ShowTexts.FailVerb(fail)}");
+            ApplyFail(fail, $"{sender.DisplayName} {ShowTexts.FailVerb(fail)}", sender);
         }
 
         internal void HandleSmokeRing(ShowParticipant sender, Vector3 origin, Vector3 direction)
@@ -324,7 +324,7 @@ namespace CircusGame.Show
             var toStefan = stefanHead - origin;
             var hit = m_StefanPose.Value != StefanPose.Hidden && toStefan.magnitude < 9f && Vector3.Angle(direction, toStefan) < 20f;
 
-            ApplyTrick(TrickType.SmokeRing, TimingFor(TrickType.SmokeRing), hit ? s_Tuning.SmokeRingHitMultiplier : 1f);
+            ApplyTrick(TrickType.SmokeRing, TimingFor(TrickType.SmokeRing), hit ? s_Tuning.SmokeRingHitMultiplier : 1f, sender);
             m_Model.ApplySmokeInHall(blend.RingBonusHype);
             ApplyCigaretteTricks(sender, origin, direction);
             ReactionRpc(hit ? CrowdReaction.Cheer : CrowdReaction.Ooh);
@@ -431,7 +431,7 @@ namespace CircusGame.Show
 
             if (target.Role == PerformerRole.Performer && m_Phase.Value == ShowPhase.Act)
             {
-                ApplyFail(FailType.HitByProp, $"{who} hit {target.DisplayName} with {what}!");
+                ApplyFail(FailType.HitByProp, $"{who} hit {target.DisplayName} with {what}!", target);
             }
             else
             {

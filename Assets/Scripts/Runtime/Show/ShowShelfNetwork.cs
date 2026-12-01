@@ -165,7 +165,7 @@ namespace CircusGame.Show
         {
             var backRoom = BackRoomNetwork.Current;
             var factory = backRoom != null ? backRoom.Factory : null;
-            return factory != null ? factory.GetHeld(clientId) : NightItem.Empty;
+            return factory != null ? factory.HeldFor(clientId, NightItemKind.Pack) : NightItem.Empty;
         }
 
         ShelfAction PlanFor(ulong clientId, NightItem held)
@@ -203,6 +203,7 @@ namespace CircusGame.Show
 
             var backRoom = BackRoomNetwork.Current;
             var factory = backRoom != null && backRoom.IsAuthority ? backRoom.Factory : null;
+            factory?.PrepareHands(clientId, NightItemKind.Pack);
             var held = factory != null ? factory.GetHeld(clientId) : NightItem.Empty;
 
             switch (PlanFor(clientId, held))

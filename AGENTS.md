@@ -203,6 +203,15 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `AudienceTexts` (dotnet-tested in `AudienceMemoryTests`). `ShowDirector.TownTaste.cs` multiplies every trick through
   `ShowDirector.ApplyTrick` by `AudienceMemory.Multiplier` (taste × boredom × novelty), announces the town's taste at the start and the first
   bored trick, and appends the town's note to the result board's hype line. The town is `RunDirector.Current.State.Towns.CurrentTownId` (#104).
+- Show replay and highlight reel (#20, #21, RP-1–RP-8, `CircusGame.Show`): the engine-free rules are in `Assets/Scripts/Logic/Show/`
+  (`ShowMoment`, `MomentLog`, `HighlightReel.Pick` with the fail weights, `HighlightClip`, the English `HighlightTexts`, the 10 Hz ring
+  buffer `ReplayBuffer`/`ReplayFrame`/`ReplayPose`, `ReplayPlayback` with slow motion and skipping, all numbers in `ReplayTuning`;
+  dotnet-tested in `ShowReplayTests`). `ShowDirector.ApplyTrick`/`ApplyFail` take the performer and raise the server-only
+  `ShowDirector.MomentMarked` (`ShowDirector.Replay.cs`). `ShowReplayNetwork` (added with `ShowReplayView` by `ShowReplayInstaller`)
+  records the act and finale on every machine from the synced transforms, `LadderView.Visual` and `StefanView.Root`; on the host it
+  picks the reel at `ShowFinished` and sends it as the named message `CircusGame.Show.Reel`. `ShowReplayView` plays it in Results with
+  its own camera and capsule ghosts, hiding the live players only for that camera (`Renderer.forceRenderingOff` around its render);
+  `ShowHud` holds the result board while `ShowReplayNetwork.IsPlaying`. Enter = next clip, P = skip; `GameSettings.ShowReplay` turns it off.
 - The police bear, the cell and bail (#52, #53, #54, PB-1–PB-7, `CircusGame.Police`): the rules are plain C# in
   `Assets/Scripts/Logic/Police/` (`PoliceRules`, `PoliceBear`, `JailRoster`, `BailRules`, all numbers in
   `PoliceTuning`, dotnet-tested). `PoliceNetwork` (added by `PoliceInstaller` after the scene loads) ticks the bear on
@@ -247,7 +256,8 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   owner's with named messages; the hold-X `AbilityMenu` is the IMGUI grid. Host-side systems hand out abilities with
   `AbilityNetwork.Current.GrantAbility(clientId, AbilitySource)` (the source picks the rarity, Q40); the drop-off sale in
   `BackRoomNetwork.OnServerSold` already calls it for rare abilities. Other systems read running effects through the static
-  `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F5/F6/F7 grant abilities on the host in debug builds.
+  `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F6/F7 grant abilities on the host in debug builds; the
+  townsfolk give the common ones for real now (#74, see below), and F5 still works for testing.
   Pranks (#73, PK-1–PK-5): three pranks in the same pool (`AbilityCatalog.SmokeInEyes`, `JellyLegs`, `UpsideDown`, `AbilityDefinition.IsPrank`).
   The host aims them in `AbilityNetwork.Pranks.cs` with the engine-free `PrankRules` (target in front within `PrankTuning.Range`, lobby setting
   `PrankMode`, player lines in `PrankTexts`; dotnet-tested in `PrankTests`); a miss costs no cooldown. The "used" message carries the target, and the
@@ -275,6 +285,18 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   loads) keeps the rules on the host only: players press E at a door and ask with a named message, the host checks where they
   stand, the time of day and what they carry, grants through `AbilityNetwork.Current.GrantAbility` and answers; the plate's
   state is synced to everyone. Positions are in `EasterEggLocations`.
+- Townsfolk and town-unique abilities (#74, NA-1–NA-5, `CircusGame.Townsfolk`): three grey-box Braila townsfolk (Vasile the
+  fisherman, Rodica the baker, old Petru the accordion player) stand in the south half of the yard by day and go home at night.
+  The engine-free rules are in `Assets/Scripts/Logic/Townsfolk/` (`TownsfolkRules`: a common ability per townsperson, player and
+  in-game day, the town NPC's gift once per player and session, `Check` then `Record` so a failed grant claims nothing;
+  `TownsfolkCatalog`: who, where (x/z) and which one is the town's NPC; English lines in `TownsfolkTexts`, numbers in
+  `TownsfolkTuning`; dotnet-tested in `TownsfolkTests`, which also keeps them clear of the other E spots). Braila's
+  `TourCity.Npc` is Stefan, who is already crew, so Petru stands in and gives `AbilityCatalog.BrailaCharm` (the first
+  town-unique ability: `AbilityDefinition.TownId`, `AbilityCatalog.TownAbilityFor`; `AbilityCatalog.PoolOf` and so `Pick` leave
+  town-unique abilities out of the random pools). `TownsfolkNetwork` (added with `TownsfolkLevel`, `TownsfolkView` and
+  `TownsfolkHud` by `TownsfolkInstaller`) works like the easter-egg houses: E within reach, a named message, the host checks
+  position and time, grants through `AbilityNetwork.GrantAbility(..., AbilitySource.NpcTalk)` or the new
+  `AbilityNetwork.GrantSpecific(clientId, abilityId)`, and answers only the talking player. Grant notices are English now (`AbilityTexts`).
 - Truck, smoking and night factory sounds (#101, LY-1–LY-8, `Assets/Scripts/Runtime/Audio/`, namespace
   `CircusGame.Audio`): all made in code (`SoundSynth` helpers, clips in `TruckSounds`, `SmokingSounds`,
   `FactorySounds`; no audio files). `SoundEffectsInstaller` adds them after the scene loads. `TruckAudio` goes on the truck
@@ -288,6 +310,14 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   (`CrewId.SnakeMan`, `FactoryTarget.CrewSnakeMan`) are `ShopItemKind.Crew` items in the phone shop, bought with clean money.
   `PhoneShopNetwork` hooks each hire to `BackRoomFactory.HireCrew` through `SetEffect`; the roster mask is sent in the back room state
   message, so late joiners get it. `Plan` ignores unhired crew and `CrewView` hides them. Tests: `CrewRosterTests`.
+- The later crew artists and hidden talents (#61–#66, CA-1–CA-8, `CircusGame.Night`): `CrewId.Bear`, `Tiger`, `Dwarf`, `FatMan` (ids 4–7,
+  `FactoryTarget.CrewBear`–`CrewFatMan`) are more `CrewDefinition` rows; their traits are data on the definition (`CanStaffPosts`,
+  `FatigueFactor`, `MachineJobFactor`, `CanCarryToTruck`), and every number (prices, wages, `MaxCrew` = 6, talent thresholds) is in
+  `ArtistTuning`. The tiger never takes a post; `BackRoomFactory.TigerOnGuard` makes `PoliceNetwork` shorten `PoliceBear.SightRange`
+  (`PoliceRules.SightRange`). `CrewTalents` (on `BackRoomFactory.Talents`) unlocks one talent each for the fat man (top-quality blend smoked
+  on stage, reported by `ShowDirector.CrewTalents.cs`, which also gives the show-start hype), the blind man (hand rolls) and the dwarf (jobs);
+  its mask is one byte at the very end of the back room state message. The phone shop and the crew prompt show the talent line;
+  `CrewView` builds each new artist from primitives. Tests: `CrewArtistTests`.
 - Back room expansions (#38, UD-1–UD-6, `CircusGame.Night`): three one-time phone shop items (`ShopItemKind.Expansion`, clean money, not in the
   "buy everything" target). `FactoryExpansions` (flag enum `Expansion`) lives on `BackRoomFactory.Expansions`; the shop's `SetEffect` calls
   `BackRoomFactory.UnlockExpansion`. The rolling machine is `FactoryTarget.RollingMachine` (`FactoryAction.MachineRoll`; steady quality 50–75 from
@@ -321,6 +351,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `HotbarHud.ReservedHeight`. All IMGUI scales through `UiTheme.BeginScaled()` (`ScaleFactor` = height / 720 × `GameSettings.UiScale`,
   also below 1). `DisplaySettings` owns window mode, resolution and Alt+Enter (Unity's own switch is off in the player settings).
   Esc opens the centred pause menu in `ConnectionMenu.DrawHud`.
+  The bag (BAG-1–BAG-3): what a player carries is a `PlayerBag` (6 slots, `Logic/Night/`) per player on `BackRoomFactory.Bags`; the selected
+  slot is "the hands", so `GetHeld`, `Plan` and every one-item rule only see that slot. `FactoryInteractor` picks slots (1–6, scroll) and uses
+  `BackRoomFactory.PlanAnySlot` so E falls back to a free or matching slot; the slot rides along in the interact message. Stations outside the
+  back room call `PrepareHands(clientId, kind)` on the host and `HeldFor` in their prompts. The police use `Carries`/`TakeWhere` over the whole
+  bag. The state message sends every bag (client id, selected slot, 6 items). Abilities are no longer on the number keys (X wheel, inventory).
 - Onboarding hint cards (OB-1–OB-4, `CircusGame.Onboarding`): the engine-free `HintTracker` (queue, shown once, stale drop, pause,
   save/load), `HintRules` + `HintSituation` (when each hint applies), `HintCatalog` (Danish text) and `HintTuning` are in
   `Assets/Scripts/Logic/Onboarding/` (dotnet-tested in `OnboardingHintTests`). `OnboardingHud` (added by `OnboardingInstaller` after

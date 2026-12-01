@@ -15,13 +15,14 @@ namespace CircusGame.UI
 
         /// <summary>
         /// Extra height <see cref="DrawControls"/> needs on top of the old volume/sensitivity rows: the hint toggle and
-        /// reset button (OB-2), the UI size slider and the display rows (UI-11).
+        /// reset button (OB-2), the UI size slider and the display rows (UI-11), and the show replay toggle (#20, RP-8).
         /// </summary>
-        public const float HintControlsHeight = 54f + 104f;
+        public const float HintControlsHeight = 54f + 104f + 24f;
 
         const string k_VolumeKey = "settings.volume";
         const string k_SensitivityKey = "settings.sensitivity";
         const string k_UiScaleKey = "settings.uiScale";
+        const string k_ShowReplayKey = "settings.showReplay";
 
         public const float MinUiScale = 0.75f;
         public const float MaxUiScale = 1.5f;
@@ -30,6 +31,7 @@ namespace CircusGame.UI
         static float s_Volume = 1f;
         static float s_Sensitivity = 1f;
         static float s_UiScale = 1f;
+        static bool s_ShowReplay = true;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -38,6 +40,7 @@ namespace CircusGame.UI
             s_Volume = 1f;
             s_Sensitivity = 1f;
             s_UiScale = 1f;
+            s_ShowReplay = true;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -91,6 +94,22 @@ namespace CircusGame.UI
                 EnsureLoaded();
                 s_UiScale = ClampUiScale(value);
                 PlayerPrefs.SetFloat(k_UiScaleKey, s_UiScale);
+            }
+        }
+
+        /// <summary>Show the replay and highlight reel after the act (#20, #21, RP-8). On by default.</summary>
+        public static bool ShowReplay
+        {
+            get
+            {
+                EnsureLoaded();
+                return s_ShowReplay;
+            }
+            set
+            {
+                EnsureLoaded();
+                s_ShowReplay = value;
+                PlayerPrefs.SetInt(k_ShowReplayKey, value ? 1 : 0);
             }
         }
 
@@ -148,6 +167,13 @@ namespace CircusGame.UI
                 UiTheme.PlayClick();
             }
 
+            var replay = GUILayout.Toggle(ShowReplay, " Show replay after the act");
+            if (replay != ShowReplay)
+            {
+                ShowReplay = replay;
+                UiTheme.PlayClick();
+            }
+
             GUILayout.Space(6f);
             GraphicsOptions.DrawControls();
         }
@@ -163,6 +189,7 @@ namespace CircusGame.UI
             s_Volume = ClampVolume(PlayerPrefs.GetFloat(k_VolumeKey, 1f));
             s_Sensitivity = ClampSensitivity(PlayerPrefs.GetFloat(k_SensitivityKey, 1f));
             s_UiScale = ClampUiScale(PlayerPrefs.GetFloat(k_UiScaleKey, 1f));
+            s_ShowReplay = PlayerPrefs.GetInt(k_ShowReplayKey, 1) != 0;
             AudioListener.volume = s_Volume;
         }
     }

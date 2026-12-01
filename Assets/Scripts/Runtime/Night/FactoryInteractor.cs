@@ -16,6 +16,8 @@ namespace CircusGame.Night
 
         InputAction m_Interact;
         InputAction m_Drop;
+        InputAction[] m_SlotKeys;
+        InputAction m_Scroll;
         bool m_OwnsInteract;
 
         /// <summary>The interactor in the running scene, for the HUD.</summary>
@@ -48,6 +50,18 @@ namespace CircusGame.Night
             m_Drop.AddBinding("<Keyboard>/g");
             m_Drop.AddBinding("<Gamepad>/dpad/down");
             m_Drop.Enable();
+
+            // Hotbar slots (BAG-1): 1 to 6 pick a slot, the scroll wheel and the gamepad shoulders step through them.
+            m_SlotKeys = new InputAction[PlayerBag.SlotCount];
+            for (var i = 0; i < PlayerBag.SlotCount; i++)
+            {
+                m_SlotKeys[i] = new InputAction($"BagSlot{i + 1}", InputActionType.Button, $"<Keyboard>/{i + 1}");
+                m_SlotKeys[i].Enable();
+            }
+
+            m_Scroll = new InputAction("BagScroll", InputActionType.Value, "<Mouse>/scroll/y");
+            m_Scroll.AddCompositeBinding("1DAxis").With("Negative", "<Gamepad>/leftShoulder").With("Positive", "<Gamepad>/rightShoulder");
+            m_Scroll.Enable();
         }
 
         void OnDestroy()
@@ -59,6 +73,18 @@ namespace CircusGame.Night
 
             m_Drop?.Dispose();
             m_Drop = null;
+            if (m_SlotKeys != null)
+            {
+                foreach (var key in m_SlotKeys)
+                {
+                    key.Dispose();
+                }
+
+                m_SlotKeys = null;
+            }
+
+            m_Scroll?.Dispose();
+            m_Scroll = null;
 
             if (Current == this)
             {
@@ -76,6 +102,7 @@ namespace CircusGame.Night
             }
 
             LookedAt = FindTarget();
+            HandleSlotSelection();
 
             if (m_Drop.WasPressedThisFrame() && FirstPersonPlayer.Local != null && Cursor.lockState == CursorLockMode.Locked)
             {
@@ -99,20 +126,64 @@ namespace CircusGame.Night
                 return;
             }
 
-            // Rolling is a minigame on this machine; only its result goes to the host.
-            if (factory.Plan(network.LocalClientId, LookedAt) == FactoryAction.StartRolling)
+            // If the hand can't do anything here, another slot may (pick up into a free slot, sell the pack in slot 4).
+            var action = factory.PlanAnySlot(network.LocalClientId, LookedAt, out var slot);
+            if (action == FactoryAction.None)
             {
-                if (minigame != null)
-                {
-                    minigame.Begin(factory.RollingBlend.Quality);
-                }
-
-                // The host notes the start, so it accepts exactly one roll from this start (QA #5).
-                network.RequestInteract(LookedAt);
                 return;
             }
 
-            network.RequestInteract(LookedAt);
+            var bag = factory.BagOf(network.LocalClientId);
+            var sendSlot = bag != null && slot != bag.Selected ? slot : -1;
+
+            // Rolling is a minigame on this machine; only its result goes to the host.
+            if (action == FactoryAction.StartRolling && minigame != null)
+            {
+                if (sendSlot >= 0)
+                {
+                    factory.SelectSlot(network.LocalClientId, sendSlot);
+                }
+
+                minigame.Begin(factory.RollingBlend.Quality);
+            }
+
+            // The host notes a rolling start, so it accepts exactly one roll from this start (QA #5).
+            network.RequestInteract(LookedAt, sendSlot);
+        }
+
+        void HandleSlotSelection()
+        {
+            var network = BackRoomNetwork.Current;
+            if (network == null || network.Factory == null || FirstPersonPlayer.Local == null
+                || Cursor.lockState != CursorLockMode.Locked || CircusGame.UI.UiMenus.OwnsCursor || CircusGame.Stage.StageBuilderTool.AnyActive)
+            {
+                return;
+            }
+
+            var bag = network.Factory.BagOf(network.LocalClientId);
+            var selected = bag != null ? bag.Selected : 0;
+            for (var i = 0; i < m_SlotKeys.Length; i++)
+            {
+                if (m_SlotKeys[i].WasPressedThisFrame() && i != selected)
+                {
+                    network.RequestSelectSlot(i);
+                    return;
+                }
+            }
+
+            // Judges pick their score with the wheel during a show.
+            var show = CircusGame.Show.ShowDirector.Instance;
+            if (show != null && show.InShow)
+            {
+                return;
+            }
+
+            var scroll = m_Scroll.ReadValue<float>();
+            var step = scroll > 0.01f ? -1 : scroll < -0.01f ? 1 : 0;
+            if (step != 0 && m_Scroll.WasPerformedThisFrame())
+            {
+                network.RequestSelectSlot((selected + step + PlayerBag.SlotCount) % PlayerBag.SlotCount);
+            }
         }
 
         static FactoryTarget FindTarget()

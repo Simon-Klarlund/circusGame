@@ -4,8 +4,8 @@ using UnityEngine;
 namespace CircusGame.Police
 {
     /// <summary>
-    /// The grey-box police bear on a bicycle (#52), built from primitives: a brown capsule body with a round head,
-    /// ears and a dark police hat, on two wheels and a frame. Follows the pose in <see cref="PoliceNetwork"/> on every
+    /// The grey-box police bear on a bicycle (#52), built from primitives: a brown bear with a face (muzzle, eyes, cross
+    /// brows), a navy jacket with a badge and a dark police hat (GFX-18), on two wheels and a frame. Follows the pose in <see cref="PoliceNetwork"/> on every
     /// machine and is hidden while the bear is off duty. No colliders: it can't push anyone around.
     /// </summary>
     [DisallowMultipleComponent]
@@ -17,6 +17,10 @@ namespace CircusGame.Police
         static readonly Color k_Hat = new Color(0.10f, 0.12f, 0.30f);
         static readonly Color k_Frame = new Color(0.55f, 0.12f, 0.10f);
         static readonly Color k_Tyre = new Color(0.08f, 0.08f, 0.08f);
+        static readonly Color k_Muzzle = new Color(0.72f, 0.56f, 0.40f);
+        static readonly Color k_Dark = new Color(0.08f, 0.06f, 0.05f);
+        static readonly Color k_EyeWhite = new Color(0.96f, 0.95f, 0.92f);
+        static readonly Color k_Badge = new Color(0.92f, 0.76f, 0.26f);
 
         GameObject m_Root;
         Transform m_Body;
@@ -49,6 +53,29 @@ namespace CircusGame.Police
             GreyboxShapes.Part(PrimitiveType.Sphere, "Ear right", m_Body, new Vector3(0.22f, 2.62f, 0.05f), new Vector3(0.18f, 0.18f, 0.12f), fur);
             GreyboxShapes.Part(PrimitiveType.Cylinder, "Hat", m_Body, new Vector3(0f, 2.65f, 0.05f), new Vector3(0.5f, 0.1f, 0.5f), hat);
             GreyboxShapes.Part(PrimitiveType.Cube, "Hat peak", m_Body, new Vector3(0f, 2.55f, 0.3f), new Vector3(0.4f, 0.04f, 0.2f), hat);
+
+            // A readable face and a uniform (GFX-18), so the bear reads as a stern copper from across the yard and not a
+            // brown blob: muzzle, nose, eyes with cross brows, inner ears, a navy jacket with a gold badge and arms on
+            // the handlebars.
+            var muzzle = GreyboxShapes.Tinted(baseMaterial, k_Muzzle, "Bear muzzle");
+            var dark = GreyboxShapes.Tinted(baseMaterial, k_Dark, "Bear dark");
+            var white = GreyboxShapes.Tinted(baseMaterial, k_EyeWhite, "Bear eye");
+            var badge = GreyboxShapes.Tinted(baseMaterial, k_Badge, "Bear badge");
+            GreyboxShapes.Part(PrimitiveType.Sphere, "Muzzle", m_Body, new Vector3(0f, 2.2f, 0.3f), new Vector3(0.32f, 0.22f, 0.24f), muzzle);
+            GreyboxShapes.Part(PrimitiveType.Sphere, "Nose", m_Body, new Vector3(0f, 2.26f, 0.42f), new Vector3(0.12f, 0.08f, 0.08f), dark);
+            GreyboxShapes.Part(PrimitiveType.Cube, "Mouth", m_Body, new Vector3(0f, 2.13f, 0.41f), new Vector3(0.12f, 0.02f, 0.02f), dark);
+            for (var side = -1; side <= 1; side += 2)
+            {
+                GreyboxShapes.Part(PrimitiveType.Sphere, "Eye", m_Body, new Vector3(side * 0.13f, 2.38f, 0.32f), new Vector3(0.11f, 0.12f, 0.06f), white);
+                GreyboxShapes.Part(PrimitiveType.Sphere, "Pupil", m_Body, new Vector3(side * 0.125f, 2.37f, 0.35f), Vector3.one * 0.06f, dark);
+                var brow = GreyboxShapes.Part(PrimitiveType.Cube, "Brow", m_Body, new Vector3(side * 0.13f, 2.46f, 0.31f), new Vector3(0.14f, 0.03f, 0.03f), dark);
+                brow.transform.localRotation = Quaternion.Euler(0f, 0f, -side * 16f);
+                GreyboxShapes.Part(PrimitiveType.Sphere, "Inner ear", m_Body, new Vector3(side * 0.22f, 2.61f, 0.1f), new Vector3(0.1f, 0.1f, 0.04f), muzzle);
+                Arm(m_Body, new Vector3(side * 0.42f, 1.78f, -0.05f), new Vector3(side * 0.28f, 1.0f, 0.62f), hat, fur);
+            }
+
+            GreyboxShapes.Part(PrimitiveType.Capsule, "Jacket", m_Body, new Vector3(0f, 1.38f, -0.15f), new Vector3(0.95f, 0.56f, 0.95f), hat);
+            GreyboxShapes.Part(PrimitiveType.Cube, "Badge", m_Body, new Vector3(-0.2f, 1.62f, 0.32f), new Vector3(0.12f, 0.14f, 0.03f), badge);
 
             m_Root.SetActive(false);
         }
@@ -92,6 +119,19 @@ namespace CircusGame.Police
             {
                 Destroy(m_Root);
             }
+        }
+
+        /// <summary>A sleeve from the shoulder to the handlebars, ending in a furry paw.</summary>
+        static void Arm(Transform parent, Vector3 shoulder, Vector3 hand, Material sleeve, Material paw)
+        {
+            var pivot = new GameObject("Arm").transform;
+            pivot.SetParent(parent, false);
+            pivot.localPosition = shoulder;
+            pivot.localRotation = Quaternion.LookRotation(hand - shoulder);
+            var length = Vector3.Distance(shoulder, hand);
+            var arm = GreyboxShapes.Part(PrimitiveType.Capsule, "Sleeve", pivot, new Vector3(0f, 0f, length * 0.5f), new Vector3(0.2f, length * 0.5f, 0.2f), sleeve);
+            arm.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            GreyboxShapes.Part(PrimitiveType.Sphere, "Paw", pivot, new Vector3(0f, 0f, length), Vector3.one * 0.16f, paw);
         }
 
         static void Wheel(Transform parent, string name, float z, Material material)

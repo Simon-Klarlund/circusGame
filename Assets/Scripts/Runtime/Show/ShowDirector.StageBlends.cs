@@ -41,6 +41,7 @@ namespace CircusGame.Show
         void OnPackSmoked(ShowParticipant sender, StageBlendModifiers blend)
         {
             SicknessDirector.ReportSmoked(sender.OwnerClientId, blend.Quality);
+            ReportTalentSmoke(blend);
             if (sender.HasSmoked)
             {
                 return;
@@ -84,7 +85,7 @@ namespace CircusGame.Show
 
             ReactionRpc(CrowdReaction.Cough);
             SicknessDirector.ReportShowMishap(sender.OwnerClientId, FailType.Coughed);
-            ApplyFail(FailType.Coughed, StageBlendTexts.Cough(sender.DisplayName));
+            ApplyFail(FailType.Coughed, StageBlendTexts.Cough(sender.DisplayName), sender);
             return true;
         }
 

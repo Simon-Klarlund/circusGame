@@ -19,13 +19,27 @@ namespace CircusGame.Night
             // Slangemennesket (CR-3): folds into corners the others can't reach, so quick, but loose-handed.
             // Show role idea: folds himself through the ring of fire and into the trunk for the finale.
             new CrewDefinition(CrewId.SnakeMan, FactoryTarget.CrewSnakeMan, "The Contortionist", 7f, 50, 75),
+            // The later artists (#62 to #66, CA-1 to CA-6). Every number is in ArtistTuning. English names (CH-1).
+            new CrewDefinition(CrewId.Bear, FactoryTarget.CrewBear, "The Bear", ArtistTuning.BearJobSeconds,
+                ArtistTuning.BearRollQualityMin, ArtistTuning.BearRollQualityMax),
+            new CrewDefinition(CrewId.Tiger, FactoryTarget.CrewTiger, "The Tiger", ArtistTuning.TigerJobSeconds, 0, 0,
+                canStaffPosts: false),
+            new CrewDefinition(CrewId.Dwarf, FactoryTarget.CrewDwarf, "The Dwarf", ArtistTuning.DwarfJobSeconds,
+                ArtistTuning.DwarfRollQualityMin, ArtistTuning.DwarfRollQualityMax,
+                machineJobFactor: ArtistTuning.DwarfMachineJobFactor),
+            new CrewDefinition(CrewId.FatMan, FactoryTarget.CrewFatMan, "The Very Fat Man", ArtistTuning.FatManJobSeconds,
+                ArtistTuning.FatManRollQualityMin, ArtistTuning.FatManRollQualityMax,
+                fatigueFactor: ArtistTuning.FatManFatigueFactor),
         };
 
         const float k_BlendWeight = 0.25f;
 
         CrewDefinition(CrewId id, FactoryTarget target, string name, float jobSeconds, int rollQualityMin,
-            int rollQualityMax)
+            int rollQualityMax, bool canStaffPosts = true, float fatigueFactor = 1f, float machineJobFactor = 1f)
         {
+            CanStaffPosts = canStaffPosts;
+            FatigueFactor = fatigueFactor;
+            MachineJobFactor = machineJobFactor;
             Id = id;
             Target = target;
             Name = name;
@@ -49,6 +63,21 @@ namespace CircusGame.Night
         public int RollQualityMin { get; }
 
         public int RollQualityMax { get; }
+
+        /// <summary>False for the tiger (CA-3): it follows a player around, but never works a station.</summary>
+        public bool CanStaffPosts { get; }
+
+        /// <summary>How much faster than normal this crew member tires at a post (the fat man: 2, CA-5).</summary>
+        public float FatigueFactor { get; }
+
+        /// <summary>Share of the normal crew machine time this crew member needs at the rolling machine (the dwarf, CA-4).</summary>
+        public float MachineJobFactor { get; }
+
+        /// <summary>
+        /// Whether this crew member may carry goods out to the truck (Q38, CA-6). The blind man never does. No crew job
+        /// carries goods to the truck yet; when one is built it must ask this first.
+        /// </summary>
+        public bool CanCarryToTruck => Id != CrewId.BlindMan;
 
         /// <summary>
         /// The quality of one cigarette this crew member rolls from a blend: mostly their own hands, a quarter the

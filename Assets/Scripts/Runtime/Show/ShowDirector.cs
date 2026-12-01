@@ -329,6 +329,7 @@ namespace CircusGame.Show
             ResetShowState();
             ClearResultsRpc();
             BeginTownAudience();
+            BeginCrewTalents();
 
             var all = ShowParticipant.All;
             var current = new PerformerRole[all.Count];
@@ -521,12 +522,17 @@ namespace CircusGame.Show
 
         // ---------------------------------------------------------------- Helpers (server)
 
-        float ApplyTrick(TrickType trick, float timing, float extra = 1f) =>
-            m_Model.ApplyTrick(trick, timing, extra * TownTasteFactor(trick));
+        float ApplyTrick(TrickType trick, float timing, float extra = 1f, ShowParticipant actor = null)
+        {
+            var gain = m_Model.ApplyTrick(trick, timing, extra * TownTasteFactor(trick));
+            MarkStunt(trick, gain, actor);
+            return gain;
+        }
 
-        void ApplyFail(FailType fail, string message)
+        void ApplyFail(FailType fail, string message, ShowParticipant actor = null)
         {
             m_Model.ApplyFail(fail);
+            MarkFail(fail, actor);
             ReactionRpc(CrowdReaction.Laugh);
             if (CrowdCues.Faints(fail))
             {
