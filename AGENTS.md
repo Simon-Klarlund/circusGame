@@ -171,6 +171,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   all numbers in `CigaretteTrickTuning` (dotnet-tested in `CigaretteTrickTests`). The server hook is `ShowDirector.CigaretteTricks.cs`
   (called from `HandleSmokeRing`); tricks are scored through `HypeModel.ApplyTrick`, so repeats get boring, and
   `HypeModel.FromCigaretteTricks` feeds the "røgtricks" note on the result board. `StefanView` hops on `ShowDirector.StefanHopped`.
+- Stage act, stage combos and crowd cues (SB-11–SB-14, `CircusGame.Show`): with a trick part in the ring, `ActDefinition.Build(..., hasStage)`
+  adds `BeatType.StageAct` after the free act. `StageComboTracker` (one per performer, server) chains paid stage tricks into the combo tricks
+  `Cannonball`, `SwingThroughRing`, `ClimbAndDive` and `BounceStreak` (numbers in `StageComboTuning`); `CrowdCues` decides the new
+  `CrowdReaction`s (`Chant`, `Whistle`, `Wave`, `Faint`, `Encore`). Both are dotnet-tested. The server hooks are in
+  `ShowDirector.StageActs.cs`; `AudienceCrowd`, `ProceduralSounds` and `ShowEffects` draw and play the reactions.
 - The police bear, the cell and bail (#52, #53, #54, PB-1–PB-7, `CircusGame.Police`): the rules are plain C# in
   `Assets/Scripts/Logic/Police/` (`PoliceRules`, `PoliceBear`, `JailRoster`, `BailRules`, all numbers in
   `PoliceTuning`, dotnet-tested). `PoliceNetwork` (added by `PoliceInstaller` after the scene loads) ticks the bear on

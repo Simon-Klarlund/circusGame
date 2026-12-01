@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CircusGame.Show;
 
 namespace CircusGame.Stage
@@ -36,6 +37,25 @@ namespace CircusGame.Stage
                 default:
                     return false;
             }
+        }
+
+        /// <summary>True when any of <paramref name="kinds"/> gives a trick, which adds the stage act to the show (SB-11).</summary>
+        public static bool HasTrickPart(IEnumerable<StagePartKind> kinds)
+        {
+            if (kinds == null)
+            {
+                return false;
+            }
+
+            foreach (var kind in kinds)
+            {
+                if (TrickFor(kind).HasValue)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>True when <paramref name="kind"/> can give <paramref name="trick"/>.</summary>

@@ -12,5 +12,7 @@ namespace CircusGame.Show
         Bow,
         /// <summary>The short version without a ladder: Stefan throws the performer up with her beard.</summary>
         BeardLift,
+        /// <summary>The stage act (SB-11): only when the ring has a built part that gives a trick.</summary>
+        StageAct,
     }
 }

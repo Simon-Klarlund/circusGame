@@ -25,5 +25,11 @@ namespace CircusGame.Show
         DoubleRing,
         SmokeFromTop,
         StefanHop,
+
+        // Stage combos (SB-11 to SB-13): bonuses on top of the stage tricks they chain, see StageComboTuning.
+        Cannonball,
+        SwingThroughRing,
+        ClimbAndDive,
+        BounceStreak,
     }
 }

@@ -22,7 +22,12 @@ namespace CircusGame.Show
             public float Phase;
             public float Speed;
             public bool LeavesWhenHostile;
+            public bool Whistler;
+            public float Angle;
         }
+
+        const float k_WaveSeconds = 3.5f;
+        const float k_FaintSeconds = 3.5f;
 
         readonly List<Member> m_Members = new List<Member>();
         Material m_BaseMaterial;
@@ -31,6 +36,9 @@ namespace CircusGame.Show
         CrowdReaction? m_Reaction;
         float m_ReactionUntil;
         float m_ThrowTimer;
+        float m_WaveStartedAt = -100f;
+        float m_FaintUntil;
+        int m_FaintIndex = -1;
 
         public void Initialize(Material baseMaterial)
         {
@@ -68,6 +76,8 @@ namespace CircusGame.Show
                     Phase = (float)random.NextDouble() * 10f,
                     Speed = 0.8f + (float)random.NextDouble() * 0.6f,
                     LeavesWhenHostile = random.NextDouble() < 0.3,
+                    Whistler = random.NextDouble() < 0.35,
+                    Angle = Mathf.Atan2(seat.z - ShowArena.RingCenter.z, seat.x - ShowArena.RingCenter.x),
                 });
             }
         }
@@ -81,8 +91,26 @@ namespace CircusGame.Show
                 case CrowdReaction.Ooh:
                 case CrowdReaction.Cheer:
                 case CrowdReaction.Boo:
+                case CrowdReaction.Chant:
+                case CrowdReaction.Whistle:
                     m_Reaction = reaction;
                     m_ReactionUntil = Time.time + (reaction == CrowdReaction.Laugh ? 1.6f : 0.9f);
+                    break;
+                case CrowdReaction.Encore:
+                    m_Reaction = reaction;
+                    m_ReactionUntil = Time.time + 3f;
+                    break;
+                // The wave and a faint run on their own clocks, so a cheer on top doesn't cut them short (SB-14).
+                case CrowdReaction.Wave:
+                    m_WaveStartedAt = Time.time;
+                    break;
+                case CrowdReaction.Faint:
+                    if (m_Members.Count > 0)
+                    {
+                        m_FaintIndex = Random.Range(0, m_Members.Count);
+                        m_FaintUntil = Time.time + k_FaintSeconds;
+                    }
+
                     break;
             }
         }
@@ -95,8 +123,12 @@ namespace CircusGame.Show
             var time = Time.time;
             var reaction = time < m_ReactionUntil ? m_Reaction : null;
 
-            foreach (var member in m_Members)
+            var waveT = (time - m_WaveStartedAt) / k_WaveSeconds;
+            var waveFront = waveT >= 0f && waveT <= 1f ? -Mathf.PI + waveT * 2f * Mathf.PI * 1.15f : float.NaN;
+
+            for (var index = 0; index < m_Members.Count; index++)
             {
+                var member = m_Members[index];
                 var gone = inShow && mood == CrowdMood.Hostile && member.LeavesWhenHostile;
                 if (member.Body.gameObject.activeSelf == gone)
                 {
@@ -136,6 +168,38 @@ namespace CircusGame.Show
                     case CrowdReaction.Ooh:
                     case CrowdReaction.Cheer: lift = Mathf.Max(lift, Mathf.Abs(Mathf.Sin(t * 7f)) * 0.4f); break;
                     case CrowdReaction.Boo: lean = -10f; shake = Mathf.Sin(t * 12f) * 5f; break;
+                    // Counting together: everyone pumps on the same beat, not on their own phase.
+                    case CrowdReaction.Chant: lift = Mathf.Max(lift, Mathf.Sin(time * 9f) > 0.3f ? 0.22f : 0f); break;
+                    case CrowdReaction.Whistle:
+                        if (member.Whistler)
+                        {
+                            stand = Mathf.Max(stand, 1.3f);
+                            lean = -6f;
+                        }
+
+                        break;
+                    case CrowdReaction.Encore:
+                        stand = Mathf.Max(stand, 1.2f);
+                        lift = Mathf.Max(lift, Mathf.Abs(Mathf.Sin(time * 8f)) * 0.15f);
+                        break;
+                }
+
+                if (!float.IsNaN(waveFront))
+                {
+                    var gap = Mathf.Abs(Mathf.DeltaAngle(member.Angle * Mathf.Rad2Deg, waveFront * Mathf.Rad2Deg));
+                    var up = Mathf.Clamp01(1f - gap / 35f);
+                    lift = Mathf.Max(lift, up * 0.6f);
+                    stand = Mathf.Max(stand, 1f + up * 0.35f);
+                }
+
+                if (index == m_FaintIndex && time < m_FaintUntil)
+                {
+                    // Tips over backwards and lies there for a moment.
+                    var fall = Mathf.Clamp01((k_FaintSeconds - (m_FaintUntil - time)) / 0.35f);
+                    lean = -80f * fall;
+                    lift = 0f;
+                    shake = 0f;
+                    stand = 1f;
                 }
 
                 var toRing = ShowArena.RingCenter - member.Seat;

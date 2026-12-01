@@ -57,6 +57,10 @@ namespace CircusGame.Art
                 case CrowdReaction.Applause:
                     Confetti(reaction == CrowdReaction.Cheer ? 140 : 80);
                     break;
+                case CrowdReaction.Wave:
+                case CrowdReaction.Encore:
+                    Confetti(200);
+                    break;
                 case CrowdReaction.Boo:
                     Dust(Stage, 40);
                     break;
