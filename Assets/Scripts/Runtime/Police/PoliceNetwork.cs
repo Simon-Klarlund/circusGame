@@ -4,6 +4,7 @@ using CircusGame.DayNight;
 using CircusGame.Economy;
 using CircusGame.Networking;
 using CircusGame.Night;
+using CircusGame.Pickpocket;
 using CircusGame.Player;
 using Unity.Collections;
 using Unity.Netcode;
@@ -37,10 +38,15 @@ namespace CircusGame.Police
             Bailed = 2,
             Released = 3,
             BailFailed = 4,
+            Reported = 5,
         }
 
         readonly JailRoster m_Roster = new JailRoster();
         readonly List<PoliceTarget> m_Targets = new List<PoliceTarget>();
+
+        // Caught pickpockets (#51): client id -> seconds left as wanted. Server only.
+        readonly Dictionary<ulong, float> m_Wanted = new Dictionary<ulong, float>();
+        readonly List<ulong> m_WantedScratch = new List<ulong>();
 
         NetworkManager m_NetworkManager;
         PoliceBear m_Bear;
@@ -196,6 +202,30 @@ namespace CircusGame.Police
             }
         }
 
+        /// <summary>
+        /// Server only (#51): a pickpocket was noticed. The bear is sent straight after the thief from just outside the
+        /// tent yard, by day too, and the yard does not hide a wanted player. The chase ends like any other (caught,
+        /// 15 s, out of sight, hiding in the truck). Does nothing on clients, for a jailed player or while the bear is busy.
+        /// </summary>
+        public void ReportThief(ulong clientId)
+        {
+            if (!m_IsServer || m_Bear == null || m_Roster.IsJailed(clientId) ||
+                !m_NetworkManager.ConnectedClients.TryGetValue(clientId, out var client) || client.PlayerObject == null)
+            {
+                return;
+            }
+
+            var position = client.PlayerObject.transform.position;
+            var thief = new PlanePoint(position.x, position.z);
+            m_Wanted[clientId] = PickpocketTuning.WantedSeconds;
+            if (m_Bear.SendAfter(clientId, PickpocketRules.BearArrivalPoint(thief)))
+            {
+                m_WasActive = true;
+                m_PoseTimer = 0f;
+                SendEvent(EventKind.Reported, clientId, 0, 0);
+            }
+        }
+
         /// <summary>Danish name of a player for messages.</summary>
         public static string NameOf(ulong clientId)
         {
@@ -236,7 +266,8 @@ namespace CircusGame.Police
                 }
             }
 
-            var active = m_ForceActive || (running && now.IsNight);
+            TickWanted(deltaTime);
+            var active = m_ForceActive || (running && now.IsNight) || m_Wanted.Count > 0;
             if (active != m_WasActive)
             {
                 m_WasActive = active;
@@ -267,6 +298,29 @@ namespace CircusGame.Police
             }
         }
 
+        void TickWanted(float deltaTime)
+        {
+            if (m_Wanted.Count == 0)
+            {
+                return;
+            }
+
+            m_WantedScratch.Clear();
+            m_WantedScratch.AddRange(m_Wanted.Keys);
+            foreach (var id in m_WantedScratch)
+            {
+                var left = m_Wanted[id] - deltaTime;
+                if (left <= 0f)
+                {
+                    m_Wanted.Remove(id);
+                }
+                else
+                {
+                    m_Wanted[id] = left;
+                }
+            }
+        }
+
         void BuildTargets()
         {
             m_Targets.Clear();
@@ -282,13 +336,16 @@ namespace CircusGame.Police
                 var position = client.PlayerObject.transform.position;
                 var seated = client.PlayerObject.TryGetComponent<FirstPersonPlayer>(out var player) && player.IsSeated;
                 // A wizard-dust bear is taken for a colleague, so the police bear lets them pass (#41, TS-4).
-                var carries = factory != null && PoliceRules.IsIllegal(factory.GetHeld(clientId)) && !CircusGame.Show.WizardEffectQuery.IsBear(clientId);
-                m_Targets.Add(new PoliceTarget(clientId, new PlanePoint(position.x, position.z), carries, seated));
+                var isBear = CircusGame.Show.WizardEffectQuery.IsBear(clientId);
+                var wanted = !isBear && m_Wanted.ContainsKey(clientId);
+                var carries = !isBear && (wanted || (factory != null && PoliceRules.IsIllegal(factory.GetHeld(clientId))));
+                m_Targets.Add(new PoliceTarget(clientId, new PlanePoint(position.x, position.z), carries, seated, wanted));
             }
         }
 
         void HandleCaught(ulong clientId, DayNightState now)
         {
+            m_Wanted.Remove(clientId);
             var factory = BackRoomNetwork.Current != null && BackRoomNetwork.Current.IsAuthority ? BackRoomNetwork.Current.Factory : null;
             var wallet = SharedWalletNetwork.Current != null ? SharedWalletNetwork.Current.Wallet : null;
             var held = factory != null ? factory.GetHeld(clientId) : NightItem.Empty;
@@ -431,6 +488,8 @@ namespace CircusGame.Police
             m_Roster.Changed += OnServerRosterChanged;
             m_Bear = new PoliceBear();
             m_Bear.Noticed += OnBearNoticed;
+            m_Bear.GaveUp += OnBearGaveUp;
+            m_Wanted.Clear();
             m_WasActive = false;
             m_PoseActive = false;
             m_LocalWasJailed = false;
@@ -490,12 +549,14 @@ namespace CircusGame.Police
             if (m_Bear != null)
             {
                 m_Bear.Noticed -= OnBearNoticed;
+                m_Bear.GaveUp -= OnBearGaveUp;
                 m_Bear = null;
             }
 
             m_IsServer = false;
             m_PoseActive = false;
             m_ForceActive = false;
+            m_Wanted.Clear();
             m_Roster.Clear();
             ReleaseLocalPlayerIfHeld();
         }
@@ -519,6 +580,8 @@ namespace CircusGame.Police
         }
 
         void OnBearNoticed(ulong clientId) => SendEvent(EventKind.Noticed, clientId, 0, 0);
+
+        void OnBearGaveUp(ulong clientId) => m_Wanted.Remove(clientId);
 
         // ---------------------------------------------------------------- Messages
 
@@ -586,7 +649,7 @@ namespace CircusGame.Police
             reader.ReadValueSafe(out ulong a);
             reader.ReadValueSafe(out ulong b);
             reader.ReadValueSafe(out long amount);
-            if (kind > (byte)EventKind.BailFailed)
+            if (kind > (byte)EventKind.Reported)
             {
                 return;
             }
@@ -617,6 +680,11 @@ namespace CircusGame.Police
                     break;
                 case EventKind.Released:
                     text = a == local ? "Det er middag. Du er løsladt." : $"{NameOf(a)} er løsladt.";
+                    break;
+                case EventKind.Reported:
+                    text = a == local
+                        ? "Politibjørnen er blevet tilkaldt! Løb væk, eller gem dig i lastbilen."
+                        : $"Politibjørnen er blevet tilkaldt efter {NameOf(a)}!";
                     break;
                 default:
                     text = BailFailText((BailResult)b);

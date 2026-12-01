@@ -7,9 +7,12 @@ namespace CircusGame.Show
         /// Danish one-liner for the result board on where the hype came from and went, rounded to whole points,
         /// for example "start 30 · tricks +22 · fejl -15 (4) · kedsomhed -31 · andet -6".
         /// </summary>
-        public static string HypeBreakdown(float start, float tricks, float fails, int failCount, float idle, float other)
+        public static string HypeBreakdown(float start, float tricks, float fails, int failCount, float idle, float other,
+            float cigaretteTricks = 0f)
         {
-            return $"start {Round(start)} · tricks {Signed(tricks)} · fejl {Signed(fails)} ({failCount}) · " +
+            // Cigarette tricks are part of "tricks"; they get their own note so the board shows the bonus (#43).
+            var smoke = Round(cigaretteTricks) != 0 ? $" (røgtricks {Signed(cigaretteTricks)})" : string.Empty;
+            return $"start {Round(start)} · tricks {Signed(tricks)}{smoke} · fejl {Signed(fails)} ({failCount}) · " +
                    $"kedsomhed {Signed(idle)} · andet {Signed(other)}";
         }
 
@@ -38,6 +41,10 @@ namespace CircusGame.Show
                 case TrickType.RingDive: return "Hop gennem ringen";
                 case TrickType.SwingLeap: return "Spring fra gyngen";
                 case TrickType.RopeClimb: return "Klatrede helt op";
+                case TrickType.RingThroughRing: return "Ring gennem ringen";
+                case TrickType.DoubleRing: return "Dobbeltring";
+                case TrickType.SmokeFromTop: return "Røg fra toppen";
+                case TrickType.StefanHop: return "Stefan hopper gennem røgringen";
                 default: return trick.ToString();
             }
         }

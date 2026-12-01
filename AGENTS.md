@@ -165,6 +165,12 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   every machine: melting face through `CharacterAvatar.SetWizardLook`/`CharacterRig.SetMelt`, a grey-box bear body, and local-only
   paranoia (sirens from `WizardSounds`, screen-edge flashes, whispers). `WizardEffectQuery.IsBear(clientId)` makes the police bear
   ignore a bear. There is no night smoking action yet, so it works on stage and in the prep room only (TS-6).
+- Cigarette tricks (#43, CT-1–CT-6, `CircusGame.Show`): bonus tricks on top of a plain smoke ring (`TrickType.RingThroughRing`, `DoubleRing`,
+  `SmokeFromTop`, `StefanHop`). The engine-free rules are in `Assets/Scripts/Logic/Show/`: `CigaretteTrickTracker` (one per performer,
+  remembers the last ring), `CigaretteTrickRules` (ray through a `SmokeHoop`), `SmokeRingFlight` (mirrors `SmokeRingEffect`'s path) and
+  all numbers in `CigaretteTrickTuning` (dotnet-tested in `CigaretteTrickTests`). The server hook is `ShowDirector.CigaretteTricks.cs`
+  (called from `HandleSmokeRing`); tricks are scored through `HypeModel.ApplyTrick`, so repeats get boring, and
+  `HypeModel.FromCigaretteTricks` feeds the "røgtricks" note on the result board. `StefanView` hops on `ShowDirector.StefanHopped`.
 - The police bear, the cell and bail (#52, #53, #54, PB-1–PB-7, `CircusGame.Police`): the rules are plain C# in
   `Assets/Scripts/Logic/Police/` (`PoliceRules`, `PoliceBear`, `JailRoster`, `BailRules`, all numbers in
   `PoliceTuning`, dotnet-tested). `PoliceNetwork` (added by `PoliceInstaller` after the scene loads) ticks the bear on
@@ -174,6 +180,14 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   a jailed local player is teleported into the grey-box cell (`PoliceCellLevel`) and pinned with
   `FirstPersonPlayer.MovementLocked`. Other systems read `PoliceJail.IsJailed(clientId)`; `ShowDirector` uses it to
   keep jailed players out of the show. Debug keys (dev builds): F11 bear by day, F12 jail the host.
+- Pickpocketing the audience (#51, LT-1–LT-4, `CircusGame.Pickpocket`): the engine-free rules are in `Assets/Scripts/Logic/Pickpocket/`
+  (`PickpocketRules` reach, "is the audience member looking" and notice chance, `PickpocketLedger` tries per player and robbed
+  seats per day, numbers in `PickpocketTuning`, Danish lines in `PickpocketTexts`; dotnet-tested). `PickpocketNetwork` (added with
+  `PickpocketHud` by `PickpocketInstaller` after the scene loads) measures the E hold on the local player near a
+  `ShowArena.AudienceSeats` seat and sends the try as a named message; the server alone checks day, role, jail and reach, adds
+  dirty lei to `SharedWalletNetwork.Current.Wallet`, and on a noticed try calls `ShowDirector.NotifyPickpocketNoticed` (hype
+  penalty, gasp) and `PoliceNetwork.ReportThief` (bear sent from the yard's edge, thief is "wanted": `PoliceTarget.IsWanted`
+  lifts the tent yard's cover, `PoliceBear.SendAfter`).
 - Braila progress (#5, #6, #60, `CircusGame.Progress`/`CircusGame.Economy`): the engine-free rules are `TobaccoDebt` (debt,
   instalments paid with clean money), `CrewLevels` (shared crew XP, level 1–3, BR-1) and `LeaveTownRequirement` (truck 2, crew 3,
   first payment, each checked separately, Danish lines), tested in `BrailaProgressTests`. `BrailaProgressNetwork` (added by

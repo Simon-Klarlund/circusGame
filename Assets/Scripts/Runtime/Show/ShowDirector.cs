@@ -175,6 +175,7 @@ namespace CircusGame.Show
             Announced = null;
             SmokeRingBlown = null;
             SmokeRingBlended = null;
+            StefanHopped = null;
             PropThrown = null;
             ShowFinished = null;
             StartLockedReason = null;
@@ -463,7 +464,7 @@ namespace CircusGame.Show
 
             // Playtest 2: a show with tricks ended on score 0 with no clue why. The board now shows where the hype went.
             var breakdown = ShowTexts.HypeBreakdown(s_Tuning.StartHype, m_Model.FromTricks, m_Model.FromFails, m_Model.FailCount,
-                m_Model.FromIdle, m_Model.FromOther);
+                m_Model.FromIdle, m_Model.FromOther, m_Model.FromCigaretteTricks);
 
             var outcome = new ShowOutcome(score, stars, success);
             ShowFinished?.Invoke(outcome);
@@ -1319,6 +1320,7 @@ namespace CircusGame.Show
 
             ApplyTrick(TrickType.SmokeRing, TimingFor(TrickType.SmokeRing), hit ? s_Tuning.SmokeRingHitMultiplier : 1f);
             m_Model.ApplySmokeInHall(blend.RingBonusHype);
+            ApplyCigaretteTricks(sender, origin, direction);
             ReactionRpc(hit ? CrowdReaction.Cheer : CrowdReaction.Ooh);
             AnnounceRpc(hit ? $"{sender.DisplayName} puster en røgring, og Stefan stikker skægget igennem!" : $"{sender.DisplayName} puster en røgring.");
 
@@ -1328,6 +1330,18 @@ namespace CircusGame.Show
                 m_BeatGoalReached = true;
                 m_BeatEndsEarlyAt = Now + 2.0;
             }
+        }
+
+        /// <summary>Server only (#51): a pickpocket was noticed in the audience. The crowd gasps and a running act loses a little hype.</summary>
+        public void NotifyPickpocketNoticed(float hypePenalty)
+        {
+            if (!IsServer || m_Model == null || !InShow)
+            {
+                return;
+            }
+
+            m_Model.ApplyDisturbance(hypePenalty);
+            ReactionRpc(CrowdReaction.Gasp);
         }
 
         internal void HandleJudgeCard(ShowParticipant sender, int value)
