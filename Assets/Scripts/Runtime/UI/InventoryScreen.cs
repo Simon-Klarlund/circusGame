@@ -247,6 +247,12 @@ namespace CircusGame.UI
                 text += $"Hidden crate: {truck.StashCount}/{truck.StashCapacity} packs\n";
             }
 
+            var manual = CircusGame.Manual.ManualNetwork.Current;
+            if (manual != null && manual.IsOnline && manual.HasBook)
+            {
+                text += "Viorel's book (M)\n";
+            }
+
             return text.Length > 0 ? text : "Nothing yet.";
         }
 

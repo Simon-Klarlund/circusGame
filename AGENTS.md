@@ -390,6 +390,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   Uncle Viorel's call (AR-5, AR-8): the engine-free `ArrivalCall` runs on every machine from the synced trip progress; `RoadTripHud` draws it
   with the reusable `CallCard` (poster portrait from `Resources/Portraits`, pop-in, shake while ringing, typed subtitle) and plays it through
   `CallVoice` (code-made car-phone ring and phone-filtered gibberish per line). Later calls can reuse both.
+  Viorel's manual (LOT-2, LOT-2b, `CircusGame.Manual`): the engine-free `ViorelManual` (five `ManualPage`s with a `ManualDoodle` each, English text,
+  dotnet-tested in `ViorelManualTests`) and `ManualTuning`. `ManualNetwork` (added with `ManualScreen` by `ManualInstaller`) holds one crew flag
+  "the book is found" (host decides, named messages `CircusGame.Manual.State`/`Found`); it starts false when the lobby's Play fires (not with
+  `-skipintro`, and `-host` keeps the book). A tap of E in the passenger seat or at the cab's passenger door opens the glovebox
+  (`ManualNetwork.CanReachGlovebox`), M opens the book once found. `ManualScreen` draws the pages and doodles with IMGUI lines (no art files).
 - Setting up the empty lot (CH-6, CH-17, CH-18, `CircusGame.Lot`): the engine-free `LotSetup` (tent and three pieces of prep room gear on the
   truck bed, one item carried per player, the crew raises the tent together, `LotSetupTuning`, English `LotSetupTexts`; dotnet-tested in
   `LotSetupTests`). `LotSetupNetwork` (added with `LotSetupView`, `LotSetupInteractor` and `LotSetupHud` by `LotSetupInstaller`) packs the lot on
