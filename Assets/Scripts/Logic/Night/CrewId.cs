@@ -6,5 +6,8 @@ namespace CircusGame.Night
         Stefan = 0,
         Mouse = 1,
         BlindMan = 2,
+
+        /// <summary>The snake man (slangemennesket, Q34), the demo's fourth artist (CR-3).</summary>
+        SnakeMan = 3,
     }
 }

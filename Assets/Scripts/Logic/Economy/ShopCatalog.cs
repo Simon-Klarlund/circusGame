@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CircusGame.Night;
 
 namespace CircusGame.Economy
 {
@@ -53,7 +54,7 @@ namespace CircusGame.Economy
         }
 
         /// <summary>
-        /// The shop's first 6 items, decided in M4-3 (docs/milestone-4.md, section 6), plus truck level 2 (LB-1, #76).
+        /// The shop's first 6 items, decided in M4-3 (docs/milestone-4.md, section 6), plus truck level 2 (LB-1, #76) and the three crew hires (CR-1).
         /// Prices are guesses. More items come later; proposals are in docs/phone-shop.md.
         /// </summary>
         public static ShopCatalog CreateBraila() => new ShopCatalog(new[]
@@ -64,6 +65,10 @@ namespace CircusGame.Economy
             new ShopItem(ExtraBenchId, "Ekstra bænk", "+6 pladser i teltet: flere tilskuere og mere billetsalg. Kan købes 2 gange.", 250, ShopItemKind.Upgrade, 2),
             new ShopItem(BiggerStashId, "Større gemt kasse", "Lastbilens gemte kasse går fra 6 til 10 pakker.", 300, ShopItemKind.Upgrade, 1),
             new ShopItem(CrewCoffeeId, "Kaffe til crewet", "Hele crewet bliver mindre trætte.", 40, ShopItemKind.Consumable, 0),
+            // Crew to hire (CR-1, CR-2): clean money, like everything in the shop (M4-2). Stefan is there from the intro.
+            new ShopItem(CrewRoster.ShopItemId(CrewId.Mouse), "Ansæt Musen", "Billig og ikke særlig god: ruller hurtigt, men cirka halvdelen falder fra hinanden.", CrewRoster.MousePrice, ShopItemKind.Crew, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.BlindMan), "Ansæt Den blinde mand", "Stabile hænder og jævnt arbejde ved stationerne.", CrewRoster.BlindManPrice, ShopItemKind.Crew, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.SnakeMan), "Ansæt Slangemennesket", "Folder sig ind i hjørnerne: hurtig ved stationerne, lidt løse hænder.", CrewRoster.SnakeManPrice, ShopItemKind.Crew, 1),
             new ShopItem(TruckLevelTwoId, "Lastbil niveau 2", "Større gemt kasse (12 pakker, 16 udvidet), hurtigere og ny maling. Skal til for at forlade Braila.", 1200, ShopItemKind.Upgrade, 1),
         });
 

@@ -224,6 +224,9 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | Q34 | Stefan Lazar, den skæggede dame, er første artist. | Besluttet | Demo |
 | Q34 | Bjørn, tiger, mus, dværg, en meget overvægtig mand og en blind mand. | Besluttet | Senere |
 | – | 14 nye artister godkendt, fx den blinde knivkaster og slangemennesket. | Besluttet | Senere |
+| CR-1 | Demoens crew bygges op (#58, #59): det starter med Stefan alene (hun kommer med i introen, Q34). Musen, Den blinde mand og et nyt demo-medlem kan ansættes én gang hver; de dukker først op ved køjerne, når de er ansat, og kan ikke kaldes før. Højst 4 i crewet. Reglerne står i `CrewRoster`, og listen sendes til alle (også sene tilkomne) sammen med natstaten. Crew-niveauet (BR-1) er uændret og tæller ikke ansatte. Claudes valg (kan rettes) | Besluttet (bygget, gæt) | Demo |
+| CR-2 | Ansættelse sker i telefonshoppen (sektionen "Ansæt crew") og kræver rene penge, som alt andet i shoppen (M4-2): Musen 120 lei (billig og ikke særlig god, Q34), Den blinde mand 350, Slangemennesket 450. Ansættelser tælles ikke med i "køb alt"-målet for Braila (`EconomyProjection`), for de er valgfrie. Tal står i `CrewRoster`. Claudes valg (kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
+| CR-3 | Demoens fjerde artist er slangemennesket (fra de 14 godkendte): 7 s pr. job og rul-kvalitet 50–75, altså hurtigere end den blinde mand men mere sjusket. Idé til hans rolle i showet: han folder sig gennem den brændende ring og ned i kufferten til finalen (bygges senere). Claudes valg (kan rettes) | Besluttet (gæt) | Demo |
 | Q42 | Svage artister har et skjult talent, der låses op senere. | Besluttet | – |
 | Q30 | Alle starter ens og kan customizes med simple sliders. | Besluttet | Demo |
 | Q31 | Evner i et inventory med 12 pladser: common, rare, legendary. | Besluttet | Demo |
