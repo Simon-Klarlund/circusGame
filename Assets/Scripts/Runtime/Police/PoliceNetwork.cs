@@ -331,7 +331,8 @@ namespace CircusGame.Police
                 // A wizard-dust bear is taken for a colleague, so the police bear lets them pass (#41, TS-4).
                 var isBear = CircusGame.Show.WizardEffectQuery.IsBear(clientId);
                 var wanted = !isBear && m_Wanted.ContainsKey(clientId);
-                var carries = !isBear && (wanted || (factory != null && PoliceRules.IsIllegal(factory.GetHeld(clientId))));
+                // Anything illegal anywhere in the bag counts, not just the hand (BAG-3).
+                var carries = !isBear && (wanted || (factory != null && factory.Carries(clientId, PoliceRules.IsIllegal)));
                 m_Targets.Add(new PoliceTarget(clientId, new PlanePoint(position.x, position.z), carries, seated, wanted));
             }
 
@@ -352,6 +353,9 @@ namespace CircusGame.Police
             {
                 factory.TryTakeHeld(clientId, held.Kind, out _);
             }
+
+            // The bear empties the bag of everything illegal; legal things (seeds, paper) stay (BAG-3).
+            factory?.TakeWhere(clientId, PoliceRules.IsIllegal);
 
             if (penalty.Fine > 0 && wallet != null)
             {

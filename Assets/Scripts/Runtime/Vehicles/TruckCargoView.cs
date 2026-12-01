@@ -222,7 +222,7 @@ namespace CircusGame.Vehicles
                 return NightItemKind.None;
             }
 
-            return backRoom.Factory.GetHeld(local.OwnerClientId).Kind;
+            return backRoom.Factory.HeldFor(local.OwnerClientId, NightItemKind.RollingPaper).Kind;
         }
     }
 }

@@ -342,6 +342,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `HotbarHud.ReservedHeight`. All IMGUI scales through `UiTheme.BeginScaled()` (`ScaleFactor` = height / 720 × `GameSettings.UiScale`,
   also below 1). `DisplaySettings` owns window mode, resolution and Alt+Enter (Unity's own switch is off in the player settings).
   Esc opens the centred pause menu in `ConnectionMenu.DrawHud`.
+  The bag (BAG-1–BAG-3): what a player carries is a `PlayerBag` (6 slots, `Logic/Night/`) per player on `BackRoomFactory.Bags`; the selected
+  slot is "the hands", so `GetHeld`, `Plan` and every one-item rule only see that slot. `FactoryInteractor` picks slots (1–6, scroll) and uses
+  `BackRoomFactory.PlanAnySlot` so E falls back to a free or matching slot; the slot rides along in the interact message. Stations outside the
+  back room call `PrepareHands(clientId, kind)` on the host and `HeldFor` in their prompts. The police use `Carries`/`TakeWhere` over the whole
+  bag. The state message sends every bag (client id, selected slot, 6 items). Abilities are no longer on the number keys (X wheel, inventory).
 - Onboarding hint cards (OB-1–OB-4, `CircusGame.Onboarding`): the engine-free `HintTracker` (queue, shown once, stale drop, pause,
   save/load), `HintRules` + `HintSituation` (when each hint applies), `HintCatalog` (Danish text) and `HintTuning` are in
   `Assets/Scripts/Logic/Onboarding/` (dotnet-tested in `OnboardingHintTests`). `OnboardingHud` (added by `OnboardingInstaller` after

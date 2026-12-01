@@ -107,7 +107,7 @@ namespace CircusGame.Vehicles
         string StashPrompt(ulong clientId, string crate)
         {
             var backRoom = BackRoomNetwork.Current;
-            var held = backRoom != null && backRoom.Factory != null ? backRoom.Factory.GetHeld(clientId) : NightItem.Empty;
+            var held = backRoom != null && backRoom.Factory != null ? backRoom.Factory.HeldFor(clientId, NightItemKind.Pack) : NightItem.Empty;
 
             if (held.Kind == NightItemKind.Pack)
             {

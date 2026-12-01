@@ -24,10 +24,15 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void DriverSitsInTheCabAndRidersOnTheBed()
+        public void DriverAndPassengerSitInTheCabAndRidersOnTheBed()
         {
-            Assert.IsTrue(TruckLayout.PrefersDriver(TruckLayout.SeatPosition(TruckSeats.DriverSeat)));
-            for (var seat = 1; seat < TruckLayout.SeatCount; seat++)
+            // CH-3: two in the cab (driver + passenger), two on the bed.
+            for (var seat = 0; seat < TruckLayout.CabSeats; seat++)
+            {
+                Assert.IsTrue(TruckLayout.PrefersDriver(TruckLayout.SeatPosition(seat)), $"seat {seat}");
+            }
+
+            for (var seat = TruckLayout.CabSeats; seat < TruckLayout.SeatCount; seat++)
             {
                 Assert.IsFalse(TruckLayout.PrefersDriver(TruckLayout.SeatPosition(seat)), $"seat {seat}");
             }
@@ -51,10 +56,12 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void BedRidersJumpOffOnTheirOwnSide()
+        public void EveryoneGetsOutOnTheirOwnSide()
         {
-            Assert.That(TruckLayout.ExitPositions(1)[0].x, Is.LessThan(0f));
-            Assert.That(TruckLayout.ExitPositions(2)[0].x, Is.GreaterThan(0f));
+            Assert.That(TruckLayout.ExitPositions(TruckSeats.DriverSeat)[0].x, Is.LessThan(0f), "driver");
+            Assert.That(TruckLayout.ExitPositions(1)[0].x, Is.GreaterThan(0f), "cab passenger");
+            Assert.That(TruckLayout.ExitPositions(2)[0].x, Is.LessThan(0f), "bed, front left");
+            Assert.That(TruckLayout.ExitPositions(3)[0].x, Is.GreaterThan(0f), "bed, back right");
         }
 
         [Test]

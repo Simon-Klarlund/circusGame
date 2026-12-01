@@ -44,8 +44,9 @@ namespace CircusGame.UI
                 m_TextTarget = target;
                 m_TextHeld = held;
                 m_TextBuiltAt = now;
-                var prompt = factory.Prompt(network.LocalClientId, target);
-                var canAct = factory.Plan(network.LocalClientId, target) != FactoryAction.None;
+                // Same slot fallback as the interact key (BAG-2), so the prompt says what E really does.
+                var prompt = factory.PromptAnySlot(network.LocalClientId, target);
+                var canAct = factory.PlanAnySlot(network.LocalClientId, target, out _) != FactoryAction.None;
                 m_Prompt = canAct && !InteractPrompt.HasKey(prompt) ? $"E: {prompt}" : prompt;
                 m_Title = BackRoomFactory.TargetName(target);
                 if (factory.ForcedOpen && !factory.IsNight)

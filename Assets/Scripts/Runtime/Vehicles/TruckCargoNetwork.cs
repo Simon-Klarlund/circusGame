@@ -151,6 +151,7 @@ namespace CircusGame.Vehicles
                 return;
             }
 
+            factory.PrepareHands(clientId, NightItemKind.RollingPaper);
             var held = factory.GetHeld(clientId);
             if (held.Kind == NightItemKind.RollingPaper)
             {
