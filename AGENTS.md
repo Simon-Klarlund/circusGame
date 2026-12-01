@@ -276,6 +276,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   only send "talk" and late joiners get the current step. Stefan is not a new figure: `CrewView` asks
   `IntroNetwork.TryGetStefanSpot` for a temporary position by the truck and in the back room. Host skips with F10 or
   `-skipintro` (`LaunchOptions.SkipIntro`).
+- Onboarding hint cards (OB-1–OB-4, `CircusGame.Onboarding`): the engine-free `HintTracker` (queue, shown once, stale drop, pause,
+  save/load), `HintRules` + `HintSituation` (when each hint applies), `HintCatalog` (Danish text) and `HintTuning` are in
+  `Assets/Scripts/Logic/Onboarding/` (dotnet-tested in `OnboardingHintTests`). `OnboardingHud` (added by `OnboardingInstaller` after
+  the scene loads) is local only: it reads state other systems already replicate, sends nothing, and draws one card bottom left.
+  `OnboardingHints` keeps the seen set in PlayerPrefs; F1 dismisses, F2 turns all off, `GameSettings` has the toggle and reset.
 - The road between towns (#80, K3, VJ-1–VJ-6, `CircusGame.Travel`): the engine-free `RoadTrip` state machine (Leaving, Cutscene,
   Arriving, Arrived, Finished), `RoadTripTuning`, `RoadTripCaptions` (Danish cards) and `RoadTripRiders` (pull-back of anyone who
   leaves the truck) are in `Assets/Scripts/Logic/Travel/` (dotnet-tested). `RoadTripNetwork` (added with `RoadTripHud` and the
