@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CircusGame.Night;
+using CircusGame.Vehicles;
 
 namespace CircusGame.Economy
 {
@@ -70,6 +71,17 @@ namespace CircusGame.Economy
             new ShopItem(CrewRoster.ShopItemId(CrewId.BlindMan), "Ansæt Den blinde mand", "Stabile hænder og jævnt arbejde ved stationerne.", CrewRoster.BlindManPrice, ShopItemKind.Crew, 1),
             new ShopItem(CrewRoster.ShopItemId(CrewId.SnakeMan), "Ansæt Slangemennesket", "Folder sig ind i hjørnerne: hurtig ved stationerne, lidt løse hænder.", CrewRoster.SnakeManPrice, ShopItemKind.Crew, 1),
             new ShopItem(TruckLevelTwoId, "Lastbil niveau 2", "Større gemt kasse (12 pakker, 16 udvidet), hurtigere og ny maling. Skal til for at forlade Braila.", 1200, ShopItemKind.Upgrade, 1),
+            // Back room expansions (#38, UD-1 to UD-3): clean money like everything in the shop (UD-4), bought once.
+            new ShopItem(RollingMachineId, "Rullemaskine", "Ny station ved rullebordet: ruller hurtigt og jævnt (kvalitet 50 til 75), også for crewet.", ExpansionTuning.MachinePrice, ShopItemKind.Expansion, 1),
+            new ShopItem(BiggerRackId, "Større tørrestativ", "4 kroge mere (10 i alt), og bladene tørrer 25 % hurtigere.", ExpansionTuning.BiggerRackPrice, ShopItemKind.Expansion, 1),
+            new ShopItem(SecretRoomId, "Hemmeligt rum", "En skjult hylde i bagrummet til 4 pakker, som politibjørnen aldrig tager. Bøden bliver mindre.", ExpansionTuning.SecretRoomPrice, ShopItemKind.Expansion, 1),
+            // Truck styling (#79, TR-1 to TR-4): looks and sound only, clean money like everything else.
+            new ShopItem(PaintBlueId, "Maling: tivoliblå", "Lastbilen får et lag blå maling. Den sidste farve på listen vinder.", TruckStyleTuning.PaintPrice, ShopItemKind.Cosmetic, 1),
+            new ShopItem(PaintGreenId, "Maling: flaskegrøn", "Lastbilen får et lag grøn maling. Den sidste farve på listen vinder.", TruckStyleTuning.PaintPrice, ShopItemKind.Cosmetic, 1),
+            new ShopItem(PaintYellowId, "Maling: sennepsgul", "Lastbilen får et lag gul maling. Den sidste farve på listen vinder.", TruckStyleTuning.PaintPrice, ShopItemKind.Cosmetic, 1),
+            new ShopItem(TruckSignId, "Håndmalet cirkusskilt", "Et skilt på begge sider af lastbilen. Pænt og lidt skævt.", TruckStyleTuning.SignPrice, ShopItemKind.Cosmetic, 1),
+            new ShopItem(TruckLightsId, "Lyskæde på ladet", "Små pærer langs ladet, så lastbilen ligner en fest.", TruckStyleTuning.LightsPrice, ShopItemKind.Cosmetic, 1),
+            new ShopItem(TruckHornId, "Cirkushorn", "Hornet (V) lyder som en gammel cirkustrompet.", TruckStyleTuning.HornPrice, ShopItemKind.Cosmetic, 1),
         });
 
         // Ids other systems look up to apply an item's effect.
@@ -80,5 +92,14 @@ namespace CircusGame.Economy
         public const string BiggerStashId = "bigger_stash";
         public const string CrewCoffeeId = "crew_coffee";
         public const string TruckLevelTwoId = "truck_level_2";
+        public const string RollingMachineId = "rolling_machine";
+        public const string BiggerRackId = "bigger_rack";
+        public const string SecretRoomId = "secret_room";
+        public const string PaintBlueId = "truck_paint_blue";
+        public const string PaintGreenId = "truck_paint_green";
+        public const string PaintYellowId = "truck_paint_yellow";
+        public const string TruckSignId = "truck_sign";
+        public const string TruckLightsId = "truck_lights";
+        public const string TruckHornId = "truck_horn";
     }
 }

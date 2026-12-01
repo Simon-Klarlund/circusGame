@@ -69,6 +69,18 @@ namespace CircusGame.Economy
                 () => TruckController.Current != null && TruckController.Current.TryLevelUp());
 
             RegisterCrewHires();
+
+            // Back room expansions (#38): the factory unlocks them once the crew has paid.
+            RegisterExpansion(ShopCatalog.RollingMachineId, Expansion.RollingMachine);
+            RegisterExpansion(ShopCatalog.BiggerRackId, Expansion.BiggerRack);
+            RegisterExpansion(ShopCatalog.SecretRoomId, Expansion.SecretRoom);
+        }
+
+        void RegisterExpansion(string itemId, Expansion expansion)
+        {
+            m_Shop.SetEffect(itemId,
+                () => HireFactory() != null && !HireFactory().Expansions.Has(expansion),
+                () => HireFactory() != null && HireFactory().UnlockExpansion(expansion));
         }
 
         /// <summary>Crew hires (CR-1): the back room's roster must have room, and hires the artist once the crew has paid.</summary>

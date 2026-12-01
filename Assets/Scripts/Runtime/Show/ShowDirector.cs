@@ -44,6 +44,7 @@ namespace CircusGame.Show
         readonly NetworkVariable<int> m_BeatIndex = new NetworkVariable<int>(-1);
         readonly NetworkVariable<bool> m_ActHasLadder = new NetworkVariable<bool>(true);
         readonly NetworkVariable<bool> m_ActHasCigarettes = new NetworkVariable<bool>(false);
+        readonly NetworkVariable<bool> m_ActHasStage = new NetworkVariable<bool>(false);
         readonly NetworkVariable<float> m_Hype = new NetworkVariable<float>(30f);
         readonly NetworkVariable<double> m_LastCymbalAt = new NetworkVariable<double>(-100);
 
@@ -83,6 +84,7 @@ namespace CircusGame.Show
         IReadOnlyList<BeatDefinition> m_ClientBeats;
         bool m_ClientBeatsLadder;
         bool m_ClientBeatsCigarettes;
+        bool m_ClientBeatsStage;
 
         /// <summary>The director of the running session, on every machine. Null when not in a game.</summary>
         public static ShowDirector Instance { get; private set; }
@@ -155,11 +157,13 @@ namespace CircusGame.Show
         {
             get
             {
-                if (m_ClientBeats == null || m_ClientBeatsLadder != m_ActHasLadder.Value || m_ClientBeatsCigarettes != m_ActHasCigarettes.Value)
+                if (m_ClientBeats == null || m_ClientBeatsLadder != m_ActHasLadder.Value || m_ClientBeatsCigarettes != m_ActHasCigarettes.Value ||
+                    m_ClientBeatsStage != m_ActHasStage.Value)
                 {
                     m_ClientBeatsLadder = m_ActHasLadder.Value;
                     m_ClientBeatsCigarettes = m_ActHasCigarettes.Value;
-                    m_ClientBeats = ActDefinition.Build(m_ClientBeatsLadder, m_ClientBeatsCigarettes);
+                    m_ClientBeatsStage = m_ActHasStage.Value;
+                    m_ClientBeats = ActDefinition.Build(m_ClientBeatsLadder, m_ClientBeatsCigarettes, m_ClientBeatsStage);
                 }
 
                 return m_ClientBeats;
@@ -245,6 +249,7 @@ namespace CircusGame.Show
             UpdateLadder(deltaTime);
             UpdateStefanOnLadder(deltaTime);
             UpdateStageBlends();
+            UpdateCrowdCues();
 
             switch (m_Phase.Value)
             {
@@ -298,6 +303,7 @@ namespace CircusGame.Show
             m_StefanRidesLadder = false;
             m_StefanQuickClimb = false;
             m_RateLimits.Clear();
+            ResetStageActs();
         }
 
         static bool AllJailed()
@@ -395,7 +401,8 @@ namespace CircusGame.Show
 
             m_ActHasLadder.Value = m_LadderMode.Value != LadderMode.InRack;
             m_ActHasCigarettes.Value = hasCigarettes;
-            m_ServerBeats = ActDefinition.Build(m_ActHasLadder.Value, hasCigarettes);
+            m_ActHasStage.Value = RingHasTrickParts();
+            m_ServerBeats = ActDefinition.Build(m_ActHasLadder.Value, hasCigarettes, m_ActHasStage.Value);
 
             m_StefanPose.Value = StefanPose.Walk;
             m_StefanPosition.Value = ShowArena.StefanBackstage;
@@ -437,6 +444,8 @@ namespace CircusGame.Show
             {
                 ReactionRpc(CrowdReaction.Splat);
             }
+
+            CallForEncore(success, ScoreCalculator.Stars(score, s_Tuning));
         }
 
         void BeginResults()
@@ -545,8 +554,14 @@ namespace CircusGame.Show
                     PutStefanOnTop(StefanPose.BeardDown);
                     break;
                 case BeatType.FreeAct:
+                case BeatType.StageAct:
                 case BeatType.SmokeRing:
                 case BeatType.Jump:
+                    if (beat.Type == BeatType.StageAct)
+                    {
+                        AnnounceRpc("Scenenummer! Stefan giver scenen til jer.");
+                    }
+
                     if (m_ActHasLadder.Value)
                     {
                         EnsureLadderStanding();
@@ -1186,6 +1201,7 @@ namespace CircusGame.Show
             }
 
             var gain = ApplyTrick(trick, TimingFor(trick));
+            ApplyStageCombos(sender, trick);
             switch (trick)
             {
                 case TrickType.RingDive:
@@ -1244,6 +1260,7 @@ namespace CircusGame.Show
             }
 
             var gain = ApplyTrick(trick, TimingFor(trick), BlendTrickFactor(sender, trick));
+            ApplyStageCombos(sender, trick);
             switch (trick)
             {
                 case TrickType.Flip:
@@ -1442,6 +1459,10 @@ namespace CircusGame.Show
         {
             m_Model.ApplyFail(fail);
             ReactionRpc(CrowdReaction.Laugh);
+            if (CrowdCues.Faints(fail))
+            {
+                ReactionRpc(CrowdReaction.Faint);
+            }
             if (!string.IsNullOrEmpty(message))
             {
                 AnnounceRpc(message);

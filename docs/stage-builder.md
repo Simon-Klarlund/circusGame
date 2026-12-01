@@ -65,6 +65,22 @@ hvilken som helst del tæller som *hop fra højden*. Stage-tricks tæller fuldt 
 
 At stå 3 m eller højere på et byggeri, der svajer, er fare og giver hype.
 
+### Scenenummer og kombinationer (SB-11 til SB-14)
+
+Har scenen mindst én trampolin, ring, gynge, reb eller stige, får nummeret et ekstra beat efter det
+frie nummer: *Scenenummer* (18 sek). Her tæller stage-tricks, kombinationer, hop, flip og landinger fuldt.
+
+Kombinationer giver bonus oven i tricksene:
+
+- *Kanonkuglen*: trampolinhop og så gennem ringen inden for 2,5 sek.
+- *Gyngeflugten*: spring fra gyngen og så gennem ringen inden for 2,5 sek.
+- *Højdespringet*: klatre helt op ad reb eller stige og så hop fra højden inden for 5 sek.
+- *Trampolinserien*: 4 trampolinhop i træk med højst 2 sek imellem.
+
+Publikum reagerer: de tæller trampolinhop højt, piber efter kombinationer, laver bølgen første
+gang hypen når 85, en tilskuer besvimer ved et slemt fald, og et show med 4 stjerner eller flere
+ender med stampen og "Ekstranummer!".
+
 Hvis et byggeri vælter, mens en optræder står på det, er det et fail (*scenen væltede*). Det første
 fail i et show får publikum til at grine.
 

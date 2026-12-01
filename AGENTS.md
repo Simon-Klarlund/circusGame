@@ -149,6 +149,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `TruckController.Levels`; the shop calls `TruckController.TryLevelUp()`. Level 2 grows the crate (12/16),
   raises top speed by 25 % and repaints the truck. Every machine reads `TruckController.Level` and
   `CanLeaveBraila` (Q36).
+- Truck styling and cargo (#79, TR-1–TR-6, `CircusGame.Vehicles`): paint (3 colours), a circus sign, string lights and a circus horn are
+  `ShopItemKind.Cosmetic` items in `ShopCatalog` (prices in `TruckStyleTuning`). `TruckStyle.Resolve(CrewItems)` (Logic, dotnet-tested in
+  `TruckStyleTests`) works the look out from the crew's items, which are already synced, so `TruckStyleView` (added to the truck by
+  `TruckStyleDirector`, installed by `TruckStyleInstaller`) draws it on every machine with no new message; `TruckAudio.Honk` picks the
+  circus horn from `TruckStyleView.CurrentStyle`. The open cargo area for legal goods is `TruckCargo` (Logic, `TruckCargoTests`; slots from
+  `TruckLevelSpec.CargoSlots`: 4 / 8), separate from the hidden crate and never illegal. `TruckCargoNetwork` owns it on the server (rolling
+  paper in hands <-> cargo with Y near the bed, the crew's ladders ride along) and syncs it as named messages; `TruckCargoView` draws the goods.
 - Blends on stage (#40, #42, M4-4/M4-5, SC-1–SC-5, `CircusGame.Show`): the engine-free `StageBlendEffects` turns a
   pack's blend and quality into `StageBlendModifiers` (ladder sway, speed, jump height and points, coughs, ring hype, bad
   batch); numbers in `StageBlendTuning`, shelf rules in `ShowShelf`, Danish text in `StageBlendTexts` (all dotnet-tested).
@@ -171,6 +178,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   all numbers in `CigaretteTrickTuning` (dotnet-tested in `CigaretteTrickTests`). The server hook is `ShowDirector.CigaretteTricks.cs`
   (called from `HandleSmokeRing`); tricks are scored through `HypeModel.ApplyTrick`, so repeats get boring, and
   `HypeModel.FromCigaretteTricks` feeds the "røgtricks" note on the result board. `StefanView` hops on `ShowDirector.StefanHopped`.
+- Stage act, stage combos and crowd cues (SB-11–SB-14, `CircusGame.Show`): with a trick part in the ring, `ActDefinition.Build(..., hasStage)`
+  adds `BeatType.StageAct` after the free act. `StageComboTracker` (one per performer, server) chains paid stage tricks into the combo tricks
+  `Cannonball`, `SwingThroughRing`, `ClimbAndDive` and `BounceStreak` (numbers in `StageComboTuning`); `CrowdCues` decides the new
+  `CrowdReaction`s (`Chant`, `Whistle`, `Wave`, `Faint`, `Encore`). Both are dotnet-tested. The server hooks are in
+  `ShowDirector.StageActs.cs`; `AudienceCrowd`, `ProceduralSounds` and `ShowEffects` draw and play the reactions.
 - The police bear, the cell and bail (#52, #53, #54, PB-1–PB-7, `CircusGame.Police`): the rules are plain C# in
   `Assets/Scripts/Logic/Police/` (`PoliceRules`, `PoliceBear`, `JailRoster`, `BailRules`, all numbers in
   `PoliceTuning`, dotnet-tested). `PoliceNetwork` (added by `PoliceInstaller` after the scene loads) ticks the bear on
@@ -237,6 +249,19 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   (`CrewId.SnakeMan`, `FactoryTarget.CrewSnakeMan`) are `ShopItemKind.Crew` items in the phone shop, bought with clean money.
   `PhoneShopNetwork` hooks each hire to `BackRoomFactory.HireCrew` through `SetEffect`; the roster mask is sent in the back room state
   message, so late joiners get it. `Plan` ignores unhired crew and `CrewView` hides them. Tests: `CrewRosterTests`.
+- Back room expansions (#38, UD-1–UD-6, `CircusGame.Night`): three one-time phone shop items (`ShopItemKind.Expansion`, clean money, not in the
+  "buy everything" target). `FactoryExpansions` (flag enum `Expansion`) lives on `BackRoomFactory.Expansions`; the shop's `SetEffect` calls
+  `BackRoomFactory.UnlockExpansion`. The rolling machine is `FactoryTarget.RollingMachine` (`FactoryAction.MachineRoll`; steady quality 50–75 from
+  `RollQuality.MachineQuality`, 2 s cooldown, also a crew post at half job time), the bigger rack is `DryingRack.MakeBigger` (10 hooks, 25 % faster),
+  the secret room is `SecretStash` (4 packs, `FactoryTarget.SecretRoom`) plus a smaller fine (`PoliceRules.FinePercentFor`). All numbers in
+  `ExpansionTuning`; tests in `ExpansionTests`. The state is appended at the very end of the back room state message (mask, 4 extra hooks, stash count
+  and 4 item slots, fixed size). `ExpansionView` hides the machine and hatch until bought and widens the rack.
+- Crew wages in cigarettes (#36, WG-1–WG-7, `CircusGame.Night`): every morning each hired crew member expects a wage (`CrewWages`, `WagePayment`,
+  `WageMood`, all numbers in `WageTuning`; Logic, dotnet-tested in `CrewWagesTests`). The wage is taken from finished packs on the back room
+  workbench (lowest quality first, good cigarettes count double). Unpaid crew get grumpy (slower, sloppier, more tired) and strike after 3 unpaid
+  mornings. `BackRoomFactory.Wages` holds it (server decides; `StartNewMorning` is called by `NightDirector` at dawn, `PayWages` by the host through
+  `BackRoomNetwork.RequestPayWages`); the state travels at the end of the back room state message. `WagePanel` (added by `NightFactoryInstaller`)
+  shows what is owed by day on every machine; the host pays with its button or J.
 - The first-day intro (issue #4, IN-1–IN-8): the engine-free `IntroScript` state machine, `IntroDialogue` (Danish text) and
   `IntroTuning` are in `Assets/Scripts/Logic/Intro/` (dotnet-tested). `IntroNetwork` (`CircusGame.Intro`, added with
   `IntroHud` by `IntroInstaller` after the scene loads) runs it on the host, confirms events (player near Stefan, E near her,
@@ -244,6 +269,14 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   only send "talk" and late joiners get the current step. Stefan is not a new figure: `CrewView` asks
   `IntroNetwork.TryGetStefanSpot` for a temporary position by the truck and in the back room. Host skips with F10 or
   `-skipintro` (`LaunchOptions.SkipIntro`).
+- The road between towns (#80, K3, VJ-1–VJ-6, `CircusGame.Travel`): the engine-free `RoadTrip` state machine (Leaving, Cutscene,
+  Arriving, Arrived, Finished), `RoadTripTuning`, `RoadTripCaptions` (Danish cards) and `RoadTripRiders` (pull-back of anyone who
+  leaves the truck) are in `Assets/Scripts/Logic/Travel/` (dotnet-tested). `RoadTripNetwork` (added with `RoadTripHud` and the
+  grey-box roads `RoadTripLevel`, built 4000 m from the yard, by `RoadTripInstaller`) runs it on the server, teleports the truck
+  (`TruckController.TeleportTo`), puts stragglers back (`TruckController.TryForceSeat`), holds the truck still in the cutscene
+  and at the arrival (`TruckController.DriveLocked`) and syncs phase, time and distance as a named message. `BrailaProgressNetwork.TryLeaveBraila`
+  starts the trip first when `RoadTrip.Enabled` (default on, `-noroadtrip` switches it off) and shows `DemoEndScreen` when it is over.
+  The host skips the cutscene with Enter.
 
 ## Design decisions
 

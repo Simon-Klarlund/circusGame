@@ -94,9 +94,16 @@ namespace CircusGame.Vehicles
         /// <summary>Current speed in m/s on the machine that drives it (0 elsewhere).</summary>
         public float Speed => m_Model != null ? m_Model.Speed : 0f;
 
+        /// <summary>
+        /// True while the road trip (#80) holds the truck still, in the cutscene and at the arrival. Set on every machine by
+        /// <c>RoadTripNetwork</c>; the driver's input is then ignored and the handbrake is on.
+        /// </summary>
+        public static bool DriveLocked { get; set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
+            DriveLocked = false;
             Current = null;
         }
 
@@ -309,6 +316,9 @@ namespace CircusGame.Vehicles
             return true;
         }
 
+        /// <summary>Looks only, on every machine: a bought paint job (#79) beats the level's paint. Called by <see cref="TruckStyleView"/>.</summary>
+        public void SetPaintOverride(bool enabled, Color color) => m_Body?.SetPaintOverride(enabled, color);
+
         void OnLevelChanged(int previous, int current)
         {
             ApplyLevel(current);
@@ -407,6 +417,60 @@ namespace CircusGame.Vehicles
             }
         }
 
+        /// <summary>
+        /// Server only, for the road trip (#80, VJ-3): puts <paramref name="clientId"/> back on the truck without a range
+        /// check, in the driver's seat if it is free and otherwise on the bed. Every machine then pins the player to the seat.
+        /// </summary>
+        public bool TryForceSeat(ulong clientId)
+        {
+            if (!IsServer || !IsSpawned || m_Seats == null || m_Seats.SeatOf(clientId) >= 0)
+            {
+                return false;
+            }
+
+            if (!m_Seats.TryTake(clientId, true, out var seat))
+            {
+                return false;
+            }
+
+            m_SeatOccupants[seat] = clientId;
+            if (seat == TruckSeats.DriverSeat && OwnerClientId != clientId)
+            {
+                NetworkObject.ChangeOwnership(clientId);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Server only, for the road trip (#80): moves the truck, with everyone seated on it, to a new place and heading
+        /// on every machine at once. The owner commits it to the network transform so nobody sees it glide.
+        /// </summary>
+        public void TeleportTo(Vector3 position, float yawDegrees)
+        {
+            if (IsServer && IsSpawned)
+            {
+                TeleportRpc(position, yawDegrees);
+            }
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void TeleportRpc(Vector3 position, float yawDegrees)
+        {
+            var rotation = Quaternion.Euler(0f, yawDegrees, 0f);
+            var networkTransform = GetComponent<OwnerNetworkTransform>();
+            if (networkTransform != null && networkTransform.CanCommitToTransform)
+            {
+                networkTransform.Teleport(position, rotation, transform.localScale);
+            }
+            else
+            {
+                transform.SetPositionAndRotation(position, rotation);
+            }
+
+            m_Model.Reset();
+        }
+
         /// <summary>Server only. Frees the client's seat and, if they drove, gives the truck back to the server.</summary>
         void ReleaseSeat(ulong clientId)
         {
@@ -432,7 +496,11 @@ namespace CircusGame.Vehicles
             var driverId = m_SeatOccupants.Count > 0 ? m_SeatOccupants[TruckSeats.DriverSeat] : TruckSeats.Empty;
             var handbrake = driverId == TruckSeats.Empty;
 
-            if (driverId != TruckSeats.Empty && driverId == NetworkManager.LocalClientId && m_Input != null)
+            if (DriveLocked)
+            {
+                handbrake = true;
+            }
+            else if (driverId != TruckSeats.Empty && driverId == NetworkManager.LocalClientId && m_Input != null)
             {
                 // A menu that has the cursor must not keep the truck driving.
                 var drive = Cursor.lockState == CursorLockMode.Locked ? m_Input.Drive : Vector2.zero;

@@ -158,6 +158,15 @@ namespace CircusGame.Night
             }
         }
 
+        /// <summary>
+        /// The host pays the crew's wages in cigarettes from the workbench packs (#36, WG-6). Only the host can do
+        /// it; a client call does nothing. Returns what was paid, or null when nothing could be done.
+        /// </summary>
+        public WagePaymentResult? RequestPayWages()
+        {
+            return m_IsAuthority && m_Factory != null ? m_Factory.PayWages() : (WagePaymentResult?)null;
+        }
+
         void OnServerStarted()
         {
             // A new session starts with a fresh back room and Stefan's starting stock. Saving comes later.
@@ -334,8 +343,10 @@ namespace CircusGame.Night
         {
             var factory = m_Factory;
             var size = sizeof(int) * 7 + sizeof(byte) * (10 + CustomerDefinition.All.Count) + k_ItemSize * 2
-                + CrewDefinition.All.Count * (sizeof(byte) * 3 + sizeof(ulong))
+                + CrewDefinition.All.Count * (sizeof(byte) * 4 + sizeof(ulong)) + sizeof(byte)
                 + sizeof(byte) * (GrowTuning.PlantBoxCount * 3 + GrowTuning.DryingHooks * 3)
+                // Expansions (#38), appended at the end: mask, extra hooks (3 bytes each), stash count and its packs.
+                + sizeof(byte) * (2 + (ExpansionTuning.BiggerRackHooks - GrowTuning.DryingHooks) * 3) + ExpansionTuning.SecretRoomPacks * k_ItemSize
                 + factory.Workbench.Count * k_ItemSize
                 + factory.Hands.Count * (sizeof(ulong) + k_ItemSize);
 
@@ -392,6 +403,14 @@ namespace CircusGame.Night
                 writer.WriteValueSafe((byte)factory.RecipeAdditive);
                 writer.WriteValueSafe((byte)factory.RecipeScoops);
 
+                // Wages (#36): unpaid mornings per crew member, then who is paid today.
+                foreach (var missed in factory.Wages.MissedDays)
+                {
+                    writer.WriteValueSafe((byte)missed);
+                }
+
+                writer.WriteValueSafe((byte)factory.Wages.PaidMask);
+
                 // Plant boxes and the drying rack (#37): the server sends whole-percent steps, clients mirror them.
                 foreach (var box in factory.PlantBoxes)
                 {
@@ -400,11 +419,26 @@ namespace CircusGame.Night
                     writer.WriteValueSafe((byte)box.Percent);
                 }
 
-                for (var i = 0; i < factory.Rack.HookCount; i++)
+                for (var i = 0; i < GrowTuning.DryingHooks; i++)
                 {
                     writer.WriteValueSafe((byte)factory.Rack.StateOf(i));
                     writer.WriteValueSafe((byte)factory.Rack.LeafQualityOf(i));
                     writer.WriteValueSafe((byte)factory.Rack.PercentOf(i));
+                }
+
+                // Expansions (#38): always the same size, so late additions from other features can follow.
+                writer.WriteValueSafe((byte)factory.Expansions.Mask);
+                for (var i = GrowTuning.DryingHooks; i < ExpansionTuning.BiggerRackHooks; i++)
+                {
+                    writer.WriteValueSafe((byte)factory.Rack.StateOf(i));
+                    writer.WriteValueSafe((byte)factory.Rack.LeafQualityOf(i));
+                    writer.WriteValueSafe((byte)factory.Rack.PercentOf(i));
+                }
+
+                writer.WriteValueSafe((byte)factory.Secret.Count);
+                for (var i = 0; i < ExpansionTuning.SecretRoomPacks; i++)
+                {
+                    WriteItem(ref writer, i < factory.Secret.Count ? factory.Secret.Packs[i] : NightItem.Empty);
                 }
 
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer,
@@ -480,6 +514,15 @@ namespace CircusGame.Night
             reader.ReadValueSafe(out byte recipeAdditive);
             reader.ReadValueSafe(out byte recipeScoops);
 
+            var missedDays = new int[CrewDefinition.All.Count];
+            for (var i = 0; i < missedDays.Length; i++)
+            {
+                reader.ReadValueSafe(out byte missed);
+                missedDays[i] = missed;
+            }
+
+            reader.ReadValueSafe(out byte paidMask);
+
             var plantStates = new byte[GrowTuning.PlantBoxCount * 3];
             for (var i = 0; i < plantStates.Length; i++)
             {
@@ -492,7 +535,26 @@ namespace CircusGame.Night
                 reader.ReadValueSafe(out hookStates[i]);
             }
 
+            reader.ReadValueSafe(out byte expansionMask);
+            var extraHooks = new byte[(ExpansionTuning.BiggerRackHooks - GrowTuning.DryingHooks) * 3];
+            for (var i = 0; i < extraHooks.Length; i++)
+            {
+                reader.ReadValueSafe(out extraHooks[i]);
+            }
+
+            reader.ReadValueSafe(out byte secretCount);
+            var secretPacks = new List<NightItem>();
+            for (var i = 0; i < ExpansionTuning.SecretRoomPacks; i++)
+            {
+                var pack = ReadItem(ref reader);
+                if (i < secretCount)
+                {
+                    secretPacks.Add(pack);
+                }
+            }
+
             m_Factory ??= new BackRoomFactory(0, 0);
+            m_Factory.LoadExpansions(expansionMask, secretPacks);
             for (var i = 0; i < GrowTuning.PlantBoxCount; i++)
             {
                 m_Factory.PlantBoxes[i].Load((PlantState)plantStates[i * 3], (WaterCare)plantStates[i * 3 + 1],
@@ -504,8 +566,15 @@ namespace CircusGame.Night
                 m_Factory.Rack.Load(i, (HookState)hookStates[i * 3], hookStates[i * 3 + 1], hookStates[i * 3 + 2]);
             }
 
+            for (var i = 0; i < extraHooks.Length / 3; i++)
+            {
+                m_Factory.Rack.Load(GrowTuning.DryingHooks + i, (HookState)extraHooks[i * 3], extraHooks[i * 3 + 1],
+                    extraHooks[i * 3 + 2]);
+            }
+
             m_Factory.LoadMarket(demand, packsSold, earned);
             m_Factory.LoadCrew(posts, following, (Additive)recipeAdditive, recipeScoops, fatigue, asleep, rosterMask);
+            m_Factory.LoadWages(missedDays, paidMask);
             m_Factory.LoadRolling(rollingBlend, packCount, (Additive)packAdditive, packQualitySum, rolled, fellApart);
             m_Factory.LoadState(forcedOpen != 0, tobacco, papers, workbench, hands, bowlTobacco, (Additive)bowlAdditive,
                 bowlScoops);

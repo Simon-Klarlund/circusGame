@@ -45,6 +45,10 @@ namespace CircusGame.Show
                 case TrickType.DoubleRing: return "Dobbeltring";
                 case TrickType.SmokeFromTop: return "Røg fra toppen";
                 case TrickType.StefanHop: return "Stefan hopper gennem røgringen";
+                case TrickType.Cannonball: return "Kanonkuglen";
+                case TrickType.SwingThroughRing: return "Gyngeflugten";
+                case TrickType.ClimbAndDive: return "Højdespringet";
+                case TrickType.BounceStreak: return "Trampolinserien";
                 default: return trick.ToString();
             }
         }
