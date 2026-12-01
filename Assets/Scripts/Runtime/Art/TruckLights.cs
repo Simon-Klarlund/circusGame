@@ -18,6 +18,11 @@ namespace CircusGame.Art
         static readonly Color k_Beam = new Color(1f, 0.88f, 0.66f);
         static readonly Color k_Lens = new Color(1f, 0.9f, 0.7f) * 2.4f;
         static readonly Color k_Tail = new Color(1f, 0.12f, 0.08f) * 1.8f;
+        static readonly Color k_BeamHaze = new Color(1f, 0.9f, 0.7f, 0.045f);
+
+        const int k_ConeSegments = 14;
+        const float k_ConeLength = 11f;
+        const float k_ConeEndRadius = 2.6f;
 
         Light[] m_Beams;
         Renderer[] m_Lenses;
@@ -37,7 +42,9 @@ namespace CircusGame.Art
             var lens = new Material(baseMaterial) { name = "Headlight lens", color = k_Lens };
             var tail = new Material(baseMaterial) { name = "Tail light lens", color = k_Tail };
             m_Beams = new Light[2];
-            m_Lenses = new Renderer[4];
+            m_Lenses = new Renderer[6];
+            var haze = new Material(baseMaterial) { name = "Headlight haze", color = k_BeamHaze };
+            var cone = BuildCone();
             for (var i = 0; i < 2; i++)
             {
                 var side = i == 0 ? -1f : 1f;
@@ -57,9 +64,49 @@ namespace CircusGame.Art
                 light.intensity = 6f;
                 light.shadows = LightShadows.None;
                 m_Beams[i] = light;
+
+                // A faint visible cone in the dusty night air, like the ring spotlight's beam.
+                var hazeCone = new GameObject("Headlight haze");
+                hazeCone.transform.SetParent(beam.transform, false);
+                hazeCone.AddComponent<MeshFilter>().sharedMesh = cone;
+                var hazeRenderer = hazeCone.AddComponent<MeshRenderer>();
+                hazeRenderer.sharedMaterial = haze;
+                hazeRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                hazeRenderer.receiveShadows = false;
+                m_Lenses[i + 4] = hazeRenderer;
             }
 
             Refresh();
+        }
+
+        /// <summary>An open cone from a small circle at the lamp out along +Z, in the beam object's space.</summary>
+        static Mesh BuildCone()
+        {
+            var vertices = new Vector3[(k_ConeSegments + 1) * 2];
+            var triangles = new int[k_ConeSegments * 6];
+            for (var i = 0; i <= k_ConeSegments; i++)
+            {
+                var angle = i * Mathf.PI * 2f / k_ConeSegments;
+                var direction = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
+                vertices[i * 2] = direction * 0.12f;
+                vertices[i * 2 + 1] = direction * k_ConeEndRadius + Vector3.forward * k_ConeLength;
+                if (i == k_ConeSegments)
+                {
+                    continue;
+                }
+
+                var t = i * 6;
+                triangles[t] = i * 2;
+                triangles[t + 1] = i * 2 + 1;
+                triangles[t + 2] = i * 2 + 2;
+                triangles[t + 3] = i * 2 + 1;
+                triangles[t + 4] = i * 2 + 3;
+                triangles[t + 5] = i * 2 + 2;
+            }
+
+            var mesh = new Mesh { name = "Headlight cone", vertices = vertices, triangles = triangles };
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         static Renderer Lens(Transform parent, string name, Vector3 position, float yaw, float size, Material material)
