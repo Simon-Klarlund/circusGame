@@ -22,6 +22,17 @@ namespace CircusGame.Show
         float m_ShownYaw;
         bool m_Placed;
         float m_BeardLength = 0.35f;
+        float m_HopStartedAt = -10f;
+
+        const float k_HopSeconds = 0.8f;
+        const float k_HopHeight = 1.1f;
+
+        void OnEnable() => ShowDirector.StefanHopped += OnStefanHopped;
+
+        void OnDisable() => ShowDirector.StefanHopped -= OnStefanHopped;
+
+        // Stefan jumps through a smoke ring someone blew at her (#43, CT-5).
+        void OnStefanHopped() => m_HopStartedAt = Time.time;
 
         public void Initialize(Material baseMaterial)
         {
@@ -88,7 +99,9 @@ namespace CircusGame.Show
 
             m_ShownPosition = Vector3.Lerp(m_ShownPosition, target, 1f - Mathf.Exp(-10f * Time.deltaTime));
             m_ShownYaw = Mathf.LerpAngle(m_ShownYaw, yaw, 1f - Mathf.Exp(-8f * Time.deltaTime));
-            m_Root.SetPositionAndRotation(m_ShownPosition, Quaternion.Euler(0f, m_ShownYaw, 0f));
+            var hop = Mathf.Clamp01((Time.time - m_HopStartedAt) / k_HopSeconds);
+            var hopHeight = hop > 0f && hop < 1f ? 4f * k_HopHeight * hop * (1f - hop) : 0f;
+            m_Root.SetPositionAndRotation(m_ShownPosition + Vector3.up * hopHeight, Quaternion.Euler(0f, m_ShownYaw, 0f));
 
             // Labels face the local camera.
             var camera = Camera.main;
