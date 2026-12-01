@@ -158,6 +158,15 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `AbilityNetwork.Current.GrantAbility(clientId, AbilitySource)` (the source picks the rarity, Q40); the drop-off sale in
   `BackRoomNetwork.OnServerSold` already calls it for rare abilities. Other systems read running effects through the static
   `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F5/F6/F7 grant abilities on the host in debug builds.
+- Easter-egg houses (#50, EE-1–EE-5, `CircusGame.EasterEggs`): three grey-box houses inside the yard's west and east edges, each
+  with a small secret and a legendary ability (`AbilitySource.EasterEgg`) once per player and session. The engine-free rules
+  are in `Assets/Scripts/Logic/EasterEggs/` (`EasterEggRules` with the claims and the three puzzles, `PressurePlate`,
+  `EasterEggLines` in Danish, numbers in `EasterEggTuning`; dotnet-tested): the owl house's door opens only at night, the
+  creaky house's hatch opens when someone stands on a hidden plate for 2.5 s, the fortune teller wants a top-quality pack.
+  `EasterEggNetwork` (added with `EasterEggLevel`, `EasterEggView` and `EasterEggHud` by `EasterEggInstaller` after the scene
+  loads) keeps the rules on the host only: players press E at a door and ask with a named message, the host checks where they
+  stand, the time of day and what they carry, grants through `AbilityNetwork.Current.GrantAbility` and answers; the plate's
+  state is synced to everyone. Positions are in `EasterEggLocations`.
 - Truck, smoking and night factory sounds (#101, LY-1–LY-8, `Assets/Scripts/Runtime/Audio/`, namespace
   `CircusGame.Audio`): all made in code (`SoundSynth` helpers, clips in `TruckSounds`, `SmokingSounds`,
   `FactorySounds`; no audio files). `SoundEffectsInstaller` adds them after the scene loads. `TruckAudio` goes on the truck
