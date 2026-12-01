@@ -80,6 +80,25 @@ namespace CircusGame.Police
             return false;
         }
 
+        /// <summary>
+        /// Sends the bear straight after <paramref name="clientId"/> from <paramref name="start"/> (#51: a pickpocket was
+        /// noticed). Does nothing while the bear already chases someone. Does not raise <see cref="Noticed"/>.
+        /// </summary>
+        public bool SendAfter(ulong clientId, PlanePoint start)
+        {
+            if (Mode == BearMode.Chasing)
+            {
+                return false;
+            }
+
+            Position = start;
+            Mode = BearMode.Chasing;
+            ChaseTargetId = clientId;
+            m_ChaseSecondsLeft = PoliceTuning.ChaseSeconds;
+            m_CooldownLeft = 0f;
+            return true;
+        }
+
         bool TryNotice(IReadOnlyList<PoliceTarget> targets, out ulong clientId)
         {
             clientId = 0;

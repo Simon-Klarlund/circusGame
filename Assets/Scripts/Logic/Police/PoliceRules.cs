@@ -36,7 +36,7 @@ namespace CircusGame.Police
         /// seen, because only what is in the player's hands counts.
         /// </summary>
         public static bool CanNotice(PlanePoint bear, PoliceTarget target) =>
-            target.CarriesIllegalGoods && !target.IsSeated && !InTentYard(target.Position) &&
+            target.CarriesIllegalGoods && !target.IsSeated && (target.IsWanted || !InTentYard(target.Position)) &&
             bear.DistanceTo(target.Position) <= PoliceTuning.SightRange;
 
         /// <summary>
@@ -44,7 +44,7 @@ namespace CircusGame.Police
         /// reached the tent yard.
         /// </summary>
         public static bool ChaseOver(PlanePoint bear, PoliceTarget target, float secondsLeft) =>
-            secondsLeft <= 0f || !target.CarriesIllegalGoods || target.IsSeated || InTentYard(target.Position) ||
+            secondsLeft <= 0f || !target.CarriesIllegalGoods || target.IsSeated || (!target.IsWanted && InTentYard(target.Position)) ||
             bear.DistanceTo(target.Position) > PoliceTuning.GiveUpDistance;
 
         public static bool IsCaught(PlanePoint bear, PoliceTarget target) =>
