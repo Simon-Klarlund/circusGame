@@ -18,7 +18,10 @@ namespace CircusGame.Character
     [DisallowMultipleComponent]
     public sealed class SicknessDirector : MonoBehaviour
     {
-        /// <summary>Quality the show's own cigarette pack counts as until blends can be smoked on stage (M4-5).</summary>
+        /// <summary>
+        /// Quality of Stefan's standard pack in the show. The show now reports each ring with the quality of the pack
+        /// the performer actually holds (M4-5, <c>StageBlendEffects.DefaultPackQuality</c> for the standard pack).
+        /// </summary>
         public const int ShowPackQuality = 50;
 
         const float k_UpdateInterval = 0.25f;

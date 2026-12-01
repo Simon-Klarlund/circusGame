@@ -228,6 +228,12 @@ genkendelig dag og nat.
 Effekterne er klient-effekter på ens egen spiller (bevægelse, kamera, lyd) som i milepæl 3.
 Serveren kender pakkens blanding og kvalitet og regner hype-ændringerne ud.
 
+**Bygget (#40, #42):** showhylden (`ShowShelf`, `ShowShelfNetwork`), `StageBlendEffects` og
+`StageBlendTuning` i `Assets/Scripts/Logic/Show/` og krogene i showet
+(`ShowDirector.StageBlends.cs`). Valgene undervejs står i beslutningstræet som SC-1 til SC-5:
+effekten varer fra første røgring resten af showet, en bad batch tager blandingens gode effekt,
+og dårlig kvalitet er 16–49 med 50 % risiko for at hoste i røgringen.
+
 ## 8. Træthed (grå udgave af #34)
 
 "Nattevagter gør crewet træt. Man kan sove og skippe natten" (Q35). Milepæl 3 har allerede en
