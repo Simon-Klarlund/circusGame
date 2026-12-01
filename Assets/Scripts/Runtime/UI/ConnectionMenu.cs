@@ -160,11 +160,12 @@ namespace CircusGame.UI
             if (m_ShowSettings)
             {
                 const float settingsWidth = 260f;
-                var settingsArea = new Rect(area.xMax + 12f, area.y, settingsWidth, 190f);
+                const float settingsHeight = 190f + GraphicsOptions.ControlsHeight;
+                var settingsArea = new Rect(area.xMax + 12f, area.y, settingsWidth, settingsHeight);
                 if (settingsArea.xMax > screenWidth - 8f)
                 {
                     // Narrow window: put it under the menu instead.
-                    settingsArea = new Rect(area.x, Mathf.Min(area.yMax + 8f, screenHeight - 198f), width, 190f);
+                    settingsArea = new Rect(area.x, Mathf.Min(area.yMax + 8f, screenHeight - settingsHeight - 8f), width, settingsHeight);
                 }
 
                 UiTheme.Panel(settingsArea);
@@ -200,7 +201,7 @@ namespace CircusGame.UI
             }
 
             m_WasCursorFree = cursorFree;
-            var area = new Rect(12f, 12f, 330f, cursorFree ? 270f : 58f);
+            var area = new Rect(12f, 12f, 330f, cursorFree ? 270f + GraphicsOptions.ControlsHeight : 58f);
             UiTheme.Panel(area);
             GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 7f, area.width - 24f, area.height - 14f));
 
