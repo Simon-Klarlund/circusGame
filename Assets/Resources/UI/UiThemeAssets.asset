@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de98f33399a1460d81051d87188d5d00, type: 3}
+  m_Name: UiThemeAssets
+  m_EditorClassIdentifier: 
+  LogoFont: {fileID: 12800000, guid: 6e18d7e0d27a4d18935eda19fb210ce8, type: 3}
+  TitleFont: {fileID: 12800000, guid: 5ca0fd03cee84dc1b64af17a2c149559, type: 3}
+  HeadingFont: {fileID: 12800000, guid: 90d35ea2d3f04829bf29be50a3b1ed9b, type: 3}
+  BodyFont: {fileID: 12800000, guid: 942bcf3558e7426498f9fed195d8df6c, type: 3}
+  Click: {fileID: 8300000, guid: 8dce0ebfcac6423fa203a4d9d2cb4410, type: 3}
+  Confirm: {fileID: 8300000, guid: 1f9381946f204f7ebfe7e61a331f7205, type: 3}
+  Error: {fileID: 8300000, guid: 53b14b0f209c477da7bf944054b02405, type: 3}
+  Open: {fileID: 8300000, guid: d3bfb6fdbe80458a8690c322ee36491b, type: 3}
+  Close: {fileID: 8300000, guid: 4d6dadb2b89f45b8a2d699b73286144f, type: 3}
+  Pickup: {fileID: 8300000, guid: 3a3e71c97a25486eb8a109dc63f1d76e, type: 3}
+  Drop: {fileID: 8300000, guid: 739de26a76ea4bcfb906bee6571410f2, type: 3}
+  Tick: {fileID: 8300000, guid: c9daaf41554c43bb872253c2c2ec0cdb, type: 3}
+  Star: {fileID: 2800000, guid: 77a9b5aa50744f21aa97674ffd0012ae, type: 3}
+  StarOutline: {fileID: 2800000, guid: b67c7298d79a451bb0dcd66651e7e286, type: 3}

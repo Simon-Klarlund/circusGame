@@ -2,10 +2,17 @@ name: CI
 
 on:
   push:
-    branches: [main, staging, dev]
+    branches: [main, dev]
   pull_request:
-    branches: [main, staging, dev]
+    branches: [main, dev]
   workflow_dispatch:
+
+# checks: write lets the test runner post the "Unity test results" check.
+# pull-requests: read lets the changes job list a PR's changed files.
+permissions:
+  contents: read
+  checks: write
+  pull-requests: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -20,6 +27,10 @@ env:
   # ProjectSettings/ProjectVersion.txt when the Editor is upgraded.
   UNITY_VERSION: 6000.6.11f1
   GAMECI_IMAGE_VERSION: "4"
+  # The GameCI actions download the game-ci CLI. With the default "latest" they ask the
+  # GitHub API for the newest release without a token, which gets rate limited (403)
+  # on shared runners and fails the job. Pin it.
+  GAMECI_CLI_VERSION: v0.1.77
 
 jobs:
   hygiene:
@@ -31,32 +42,136 @@ jobs:
       - name: Check layout, .meta files, ignored folders and LFS
         run: bash .github/scripts/repo-hygiene.sh
 
+  # Plain .NET tests for the engine-free game logic (Assets/Scripts/Logic, tested by
+  # Assets/Scripts/Tests/Logic). No Unity, no license, about a minute. Runs on every PR
+  # and push; it is the main test gate for PRs into dev.
+  logic:
+    name: Logic tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('DotNet/**/*.csproj') }}
+          restore-keys: nuget-
+      - name: dotnet test
+        run: >-
+          dotnet test DotNet/CircusGame.Logic.Tests/CircusGame.Logic.Tests.csproj
+          --logger "console;verbosity=normal" --logger "trx;LogFileName=logic-tests.trx"
+          --results-directory logic-test-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logic-test-results
+          path: logic-test-results
+
+  # Decides whether the Unity jobs need to run. They only run for PRs into main, pushes
+  # to main and manual runs (workflow_dispatch), and then only when the Unity project
+  # (Assets, Packages, ProjectSettings) changed; docs, README, AGENTS.md and CI files skip
+  # them. A skipped job counts as passed for the required checks.
+  changes:
+    name: Detect Unity changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      unity: ${{ steps.filter.outputs.unity }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            unity:
+              - 'Assets/**'
+              - 'Packages/**'
+              - 'ProjectSettings/**'
+
   tests:
     name: Unity tests
-    needs: hygiene
+    needs: [hygiene, changes]
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (needs.changes.outputs.unity == 'true' &&
+       ((github.event_name == 'pull_request' && github.base_ref == 'main') ||
+        (github.event_name == 'push' && github.ref_name == 'main')))
+    # The free Unity Personal license only allows a couple of activations at once, so
+    # Unity jobs queue instead of overlapping and failing with "did not grant a Personal
+    # seat". One group per job: at most one test run and one build run at a time.
+    # GitHub keeps only one waiting run per group; a newer one replaces it.
+    concurrency:
+      group: unity-license-tests
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      # The Unity 6 Docker images are large and fill the default runner disk.
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
         with:
-          lfs: true
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: true
 
-      - uses: actions/cache@v4
+      # LFS files are cached in .git/lfs so each run only downloads new ones,
+      # which keeps CI from using up the GitHub LFS bandwidth quota.
+      - uses: actions/checkout@v4
+
+      - name: List LFS files for the cache key
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-
+
+      - name: Pull LFS files
+        run: git lfs pull
+
+      - name: Save LFS cache
+        if: github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+
+      # Restore on every run, but save only on pushes (see the save step below).
+      - name: Restore Library cache
+        uses: actions/cache/restore@v4
         with:
           path: Library
           key: Library-tests-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
             Library-tests-
-            Library-
 
       - name: Run EditMode and PlayMode tests
         uses: game-ci/unity-test-runner@v4
         id: tests
         with:
           testMode: all
+          cliVersion: ${{ env.GAMECI_CLI_VERSION }}
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-linux-il2cpp-${{ env.GAMECI_IMAGE_VERSION }}
+          containerRegistryImageVersion: ${{ env.GAMECI_IMAGE_VERSION }}
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Unity test results
+
+      # Only pushes to main save a Library cache. PR caches would fill the repo's
+      # 10 GB cache limit and evict main's cache, which every PR restores.
+      - name: Save Library cache
+        if: success() && github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: Library
+          key: Library-tests-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -64,35 +179,103 @@ jobs:
           name: test-results
           path: ${{ steps.tests.outputs.artifactsPath }}
 
+  # Runs in parallel with the Unity tests, on the same events.
   build:
     name: Build Windows
-    needs: tests
+    needs: [hygiene, changes]
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (needs.changes.outputs.unity == 'true' &&
+       ((github.event_name == 'pull_request' && github.base_ref == 'main') ||
+        (github.event_name == 'push' && github.ref_name == 'main')))
+    # The free Unity Personal license only allows a couple of activations at once, so
+    # Unity jobs queue instead of overlapping and failing with "did not grant a Personal
+    # seat". One group per job: at most one test run and one build run at a time.
+    # GitHub keeps only one waiting run per group; a newer one replaces it.
+    concurrency:
+      group: unity-license-build
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      # The Unity 6 Docker images are large and fill the default runner disk.
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
         with:
-          lfs: true
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: true
 
-      - uses: actions/cache@v4
+      # LFS files are cached in .git/lfs so each run only downloads new ones,
+      # which keeps CI from using up the GitHub LFS bandwidth quota.
+      - uses: actions/checkout@v4
+
+      - name: List LFS files for the cache key
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-
+
+      - name: Pull LFS files
+        run: git lfs pull
+
+      - name: Save LFS cache
+        if: github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+
+      # Restore on every run, but save only on pushes to main (and manual runs).
+      - name: Restore Library cache
+        uses: actions/cache/restore@v4
         with:
           path: Library
           key: Library-StandaloneWindows64-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
             Library-StandaloneWindows64-
-            Library-
 
       - name: Build StandaloneWindows64
-        uses: game-ci/unity-builder@v4
+        uses: game-ci/unity-builder@v6
         with:
           targetPlatform: StandaloneWindows64
           buildName: CircusAndCigarettes
+          cliVersion: ${{ env.GAMECI_CLI_VERSION }}
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-windows-mono-${{ env.GAMECI_IMAGE_VERSION }}
+          containerRegistryImageVersion: ${{ env.GAMECI_IMAGE_VERSION }}
 
-      - name: Upload build (staging and main only)
-        if: github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'staging')
+      # Only pushes to main (and manual runs) save a Library cache. PR caches would
+      # fill the repo's 10 GB cache limit and evict main's cache, which every PR restores.
+      - name: Save Library cache
+        if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/cache/save@v4
+        with:
+          path: Library
+          key: Library-StandaloneWindows64-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+
+      # Uploaded on pushes to main, and on manual runs (workflow_dispatch) on any
+      # branch, so a feature branch can be downloaded and play-tested before merge.
+      # Artifact names can't contain "/", so slashes in the branch name become "-".
+      - name: Artifact name
+        id: artifact
+        if: >-
+          (github.event_name == 'push' && github.ref_name == 'main') ||
+          github.event_name == 'workflow_dispatch'
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: echo "name=CircusAndCigarettes-Windows-${REF_NAME//\//-}-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload build (main and manual runs)
+        if: steps.artifact.outputs.name != ''
         uses: actions/upload-artifact@v4
         with:
-          name: CircusAndCigarettes-Windows-${{ github.ref_name }}-${{ github.sha }}
+          name: ${{ steps.artifact.outputs.name }}
           path: build/StandaloneWindows64
           retention-days: 14

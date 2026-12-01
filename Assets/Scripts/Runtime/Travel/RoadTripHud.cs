@@ -1,0 +1,192 @@
+using CircusGame.UI;
+using CircusGame.Vehicles;
+using UnityEngine;
+
+namespace CircusGame.Travel
+{
+    /// <summary>
+    /// Placeholder screen for the road trip (#80): the objective and distance bar while driving, and in the cutscene a
+    /// second camera that circles the truck, letterbox bars and a few English caption cards about the road and the
+    /// tobacco baron. At the gate the arrival card says the next town comes after the demo. No art, only boxes and text.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class RoadTripHud : MonoBehaviour
+    {
+        const float k_BarFraction = 0.12f;
+        const float k_BarFadeSeconds = 1.2f;
+        const float k_CardFadeSeconds = 0.6f;
+        const float k_OrbitRadius = 13f;
+        const float k_OrbitHeight = 3.2f;
+        const float k_OrbitStartDegrees = 110f;
+        const float k_OrbitEndDegrees = 250f;
+
+        GameObject m_CameraObject;
+        GUIStyle m_ObjectiveStyle;
+        GUIStyle m_CardStyle;
+        GUIStyle m_BigStyle;
+        GUIStyle m_HintCenter;
+
+        void OnDisable()
+        {
+            DestroyCamera();
+        }
+
+        void LateUpdate()
+        {
+            var network = RoadTripNetwork.Current;
+            var truck = TruckController.Current;
+            if (network == null || truck == null || network.Trip.Phase != RoadTripPhase.Cutscene)
+            {
+                DestroyCamera();
+                return;
+            }
+
+            if (m_CameraObject == null)
+            {
+                m_CameraObject = new GameObject("Road trip cutscene camera");
+                var camera = m_CameraObject.AddComponent<Camera>();
+                camera.depth = 100f;
+                camera.fieldOfView = 55f;
+                camera.nearClipPlane = 0.3f;
+                camera.farClipPlane = 1500f;
+                camera.clearFlags = CameraClearFlags.Skybox;
+            }
+
+            var t = network.Trip.PhaseSeconds / RoadTripTuning.CutsceneSeconds;
+            if (network.Trip.IsArrival)
+            {
+                PlaceCityFlyover(Mathf.Clamp01(t));
+                return;
+            }
+
+            var angle = truck.transform.eulerAngles.y + Mathf.Lerp(k_OrbitStartDegrees, k_OrbitEndDegrees, Mathf.Clamp01(t));
+            var focus = truck.transform.position + Vector3.up * 1.6f;
+            var offset = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * k_OrbitRadius + Vector3.up * k_OrbitHeight;
+            m_CameraObject.transform.SetPositionAndRotation(focus + offset, Quaternion.LookRotation(-offset));
+        }
+
+        /// <summary>
+        /// The arrival cutscene (CH-3) shows the town, not the truck: a slow crane shot from high over the river side down
+        /// towards the empty lot, ending near the menu's overview spot.
+        /// </summary>
+        void PlaceCityFlyover(float t)
+        {
+            var eased = Mathf.SmoothStep(0f, 1f, t);
+            var target = World.GreyboxLevel.OverviewCameraTarget;
+            var start = target + new Vector3(-110f, 70f, -150f);
+            var end = World.GreyboxLevel.OverviewCameraPosition + new Vector3(-6f, 6f, -10f);
+            var position = Vector3.Lerp(start, end, eased);
+            var look = Vector3.Lerp(target + new Vector3(30f, 0f, 60f), target, eased);
+            m_CameraObject.transform.SetPositionAndRotation(position, Quaternion.LookRotation(look - position));
+        }
+
+        void DestroyCamera()
+        {
+            if (m_CameraObject != null)
+            {
+                Destroy(m_CameraObject);
+                m_CameraObject = null;
+            }
+        }
+
+        void OnGUI()
+        {
+            var network = RoadTripNetwork.Current;
+            if (network == null)
+            {
+                return;
+            }
+
+            var trip = network.Trip;
+            UiTheme.Apply();
+            UiTheme.BeginScaled();
+            m_ObjectiveStyle ??= new GUIStyle(UiTheme.Heading) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            m_CardStyle ??= new GUIStyle(UiTheme.Center) { fontSize = 20, alignment = TextAnchor.MiddleCenter, wordWrap = true };
+            m_BigStyle ??= new GUIStyle(UiTheme.Title) { fontSize = 34, alignment = TextAnchor.MiddleCenter, wordWrap = false };
+
+            switch (trip.Phase)
+            {
+                case RoadTripPhase.Leaving:
+                case RoadTripPhase.Arriving:
+                    DrawDriving(trip);
+                    break;
+                case RoadTripPhase.Cutscene:
+                    DrawCutscene(network, trip);
+                    break;
+                case RoadTripPhase.Arrived:
+                    DrawArrived(trip.IsArrival);
+                    break;
+            }
+
+            var notice = network.Notice;
+            if (!string.IsNullOrEmpty(notice))
+            {
+                var area = new Rect((UiTheme.Width - 640f) * 0.5f, UiTheme.Height - 150f, 640f, 44f);
+                UiTheme.Panel(area);
+                GUI.Label(area, notice, UiTheme.Center);
+            }
+        }
+
+        void DrawDriving(RoadTrip trip)
+        {
+            if (trip.IsArrival)
+            {
+                UiTheme.Shadowed(new Rect(0f, 14f, UiTheme.Width, 30f), ArrivalCaptions.Objective, m_ObjectiveStyle);
+                UiTheme.Shadowed(new Rect(0f, 62f, UiTheme.Width, 20f), ArrivalCaptions.ObjectiveHint, m_HintCenter ??= new GUIStyle(UiTheme.Hint) { alignment = TextAnchor.MiddleCenter }, 1f);
+            }
+            else
+            {
+                UiTheme.Shadowed(new Rect(0f, 14f, UiTheme.Width, 30f), RoadTripCaptions.Objective(trip.Phase), m_ObjectiveStyle);
+            }
+
+            var bar = new Rect((UiTheme.Width - 320f) * 0.5f, 48f, 320f, 10f);
+            UiTheme.Bar(bar, trip.Progress01, UiTheme.Tobacco);
+        }
+
+        void DrawCutscene(RoadTripNetwork network, RoadTrip trip)
+        {
+            var seconds = trip.PhaseSeconds;
+            var fade = Mathf.Clamp01(Mathf.Min(seconds, RoadTripTuning.CutsceneSeconds - seconds) / k_BarFadeSeconds);
+            var barHeight = UiTheme.Height * k_BarFraction * fade;
+
+            var previous = GUI.color;
+            GUI.color = Color.black;
+            GUI.DrawTexture(new Rect(0f, 0f, UiTheme.Width, barHeight), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(0f, UiTheme.Height - barHeight, UiTheme.Width, barHeight), Texture2D.whiteTexture);
+            GUI.color = previous;
+
+            var arrival = trip.IsArrival;
+            var index = arrival ? ArrivalCaptions.CardIndexAt(seconds) : RoadTripCaptions.CardIndexAt(seconds);
+            if (index >= 0)
+            {
+                var cardLength = RoadTripTuning.CutsceneSeconds / (arrival ? ArrivalCaptions.CardCount : RoadTripCaptions.CardCount);
+                var into = seconds - index * cardLength;
+                var alpha = Mathf.Clamp01(Mathf.Min(into, cardLength - into) / k_CardFadeSeconds);
+                GUI.color = new Color(1f, 1f, 1f, alpha);
+                if (arrival && index == 0)
+                {
+                    // The chapter title gets the big poster lettering in the middle of the screen.
+                    UiTheme.Shadowed(new Rect(0f, UiTheme.Height * 0.4f, UiTheme.Width, 60f), ArrivalCaptions.Card(0), m_BigStyle);
+                }
+                else
+                {
+                    var area = new Rect((UiTheme.Width - 760f) * 0.5f, UiTheme.Height - barHeight - 90f, 760f, 80f);
+                    UiTheme.Shadowed(area, arrival ? ArrivalCaptions.Card(index) : RoadTripCaptions.Card(index), m_CardStyle);
+                }
+
+                GUI.color = previous;
+            }
+
+            if (network.IsHost)
+            {
+                UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 28f, 360f, 20f), "Enter: skip the cutscene (host)", UiTheme.Hint, 1f);
+            }
+        }
+
+        void DrawArrived(bool arrival)
+        {
+            UiTheme.Shadowed(new Rect(0f, UiTheme.Height * 0.3f, UiTheme.Width, 50f), arrival ? ArrivalCaptions.ArrivedTitle : RoadTripCaptions.ArrivedTitle, m_BigStyle);
+            UiTheme.Shadowed(new Rect(0f, UiTheme.Height * 0.3f + 56f, UiTheme.Width, 30f), arrival ? ArrivalCaptions.ArrivedBody : RoadTripCaptions.ArrivedBody, m_ObjectiveStyle);
+        }
+    }
+}

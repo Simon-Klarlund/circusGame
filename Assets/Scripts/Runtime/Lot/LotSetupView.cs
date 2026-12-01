@@ -1,0 +1,369 @@
+using System.Collections.Generic;
+using CircusGame.Player;
+using CircusGame.Show;
+using CircusGame.Vehicles;
+using UnityEngine;
+
+namespace CircusGame.Lot
+{
+    /// <summary>
+    /// Draws the lot setup (CH-6) on every machine from the synced <see cref="LotSetup"/>: while the lot is empty the
+    /// big top, ring, benches and prep room gear built by <see cref="ShowArena"/> are hidden, the packed tent and gear
+    /// ride on the truck bed, a carried item sits in the carrier's arms, stakes and a sign mark the tent spot, and the
+    /// tent poles rise out of the ground while the crew raises it. It finds the arena's parts by the names
+    /// <see cref="ShowArena"/> gives them, like the art dressing does, so the arena needs no change. Local only.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class LotSetupView : MonoBehaviour
+    {
+        const float k_SinkDepth = 10f;
+        const float k_PoleRadius = 14f;
+
+        static readonly string[] k_TentParts = { "Tent pole", "Tent flag", "Tent rope", "Centre crown" };
+        static readonly string[] k_RingParts = { "Ring floor", "Curb" };
+        static readonly string[][] k_GearParts =
+        {
+            null,
+            new[] { "Ladder rack" },
+            new[] { "Cigarette table", "Cigarette pack" },
+            new[] { "Changing rug", "Mirror frame", "Mirror glass" },
+        };
+
+        static readonly Color k_Canvas = new Color(0.78f, 0.30f, 0.26f);
+        static readonly Color k_Crate = new Color(0.62f, 0.48f, 0.32f);
+        static readonly Color k_Ladder = new Color(0.70f, 0.70f, 0.68f);
+        static readonly Color k_Mirror = new Color(0.72f, 0.85f, 0.90f);
+        static readonly Color k_Stake = new Color(0.45f, 0.32f, 0.22f);
+
+        static readonly Vector3[] k_BedLocal =
+        {
+            new Vector3(0f, 1.25f, -0.6f),
+            new Vector3(-0.55f, 1.1f, -2.7f),
+            new Vector3(0.55f, 1.2f, -2.6f),
+            new Vector3(0f, 1.3f, -3.3f),
+        };
+
+        static readonly Vector3[] k_ItemSizes =
+        {
+            new Vector3(1.8f, 0.55f, 0.55f),
+            new Vector3(0.5f, 0.3f, 1.6f),
+            new Vector3(0.7f, 0.6f, 0.7f),
+            new Vector3(0.9f, 0.9f, 0.15f),
+        };
+
+        static readonly Color[] k_ItemColors = { k_Canvas, k_Ladder, k_Crate, k_Mirror };
+
+        static readonly Vector3 k_CarryLocal = new Vector3(0f, 1.1f, 0.6f);
+
+        readonly Dictionary<Transform, Vector3> m_RestPositions = new Dictionary<Transform, Vector3>();
+        readonly List<Transform> m_Tent = new List<Transform>();
+        readonly List<Transform> m_Ring = new List<Transform>();
+        readonly List<Transform>[] m_Gear = new List<Transform>[LotSetup.ItemCount];
+        readonly List<Transform> m_Rest = new List<Transform>();
+        readonly GameObject[] m_Items = new GameObject[LotSetup.ItemCount];
+
+        Material m_BaseMaterial;
+        GameObject m_Arena;
+        GameObject m_Marker;
+        GameObject m_TentBundle;
+        bool m_WasShowingEverything = true;
+
+        public void Initialize(Material baseMaterial)
+        {
+            m_BaseMaterial = baseMaterial;
+            for (var i = 0; i < m_Gear.Length; i++)
+            {
+                m_Gear[i] = new List<Transform>();
+            }
+
+            BuildMarker();
+            m_TentBundle = Piece("Tent bundle on its spot", new Vector3(2.6f, 0.6f, 0.6f), k_Canvas);
+            m_TentBundle.transform.SetParent(transform, false);
+            m_TentBundle.transform.position = LotSpots.TentSpot + Vector3.up * 0.3f;
+        }
+
+        void LateUpdate()
+        {
+            var network = LotSetupNetwork.Current;
+            var setup = network != null && network.IsOnline ? network.Setup : null;
+            var active = setup != null && setup.IsActive;
+
+            if (!active)
+            {
+                if (!m_WasShowingEverything)
+                {
+                    ShowEverything();
+                }
+
+                return;
+            }
+
+            if (!FindArena())
+            {
+                return;
+            }
+
+            if (m_WasShowingEverything)
+            {
+                CollectParts();
+                m_WasShowingEverything = false;
+            }
+
+            var progress = setup.TentProgress;
+            var tentPlaced = setup.StateOf(LotItem.Tent) == LotItemState.Placed;
+            var sink = Vector3.down * ((1f - Mathf.SmoothStep(0f, 1f, progress)) * k_SinkDepth);
+            foreach (var part in m_Tent)
+            {
+                if (part == null)
+                {
+                    continue;
+                }
+
+                SetActive(part, progress > 0f);
+                part.localPosition = m_RestPositions[part] + sink;
+            }
+
+            SetActive(m_Ring, progress >= 0.5f);
+            SetActive(m_Rest, setup.TentUp);
+            for (var i = 1; i < LotSetup.ItemCount; i++)
+            {
+                SetActive(m_Gear[i], setup.StateOf((LotItem)i) == LotItemState.Placed);
+            }
+
+            m_Marker.SetActive(!setup.TentUp);
+            m_TentBundle.SetActive(tentPlaced && !setup.TentUp);
+            PlaceItems(setup);
+        }
+
+        bool FindArena()
+        {
+            if (m_Arena == null)
+            {
+                m_Arena = GameObject.Find("Show Arena");
+                m_WasShowingEverything = true;
+            }
+
+            return m_Arena != null;
+        }
+
+        void CollectParts()
+        {
+            m_Tent.Clear();
+            m_Ring.Clear();
+            m_Rest.Clear();
+            foreach (var list in m_Gear)
+            {
+                list.Clear();
+            }
+
+            foreach (Transform child in m_Arena.transform)
+            {
+                if (StartsWithAny(child.name, k_TentParts))
+                {
+                    m_Tent.Add(child);
+                    if (!m_RestPositions.ContainsKey(child))
+                    {
+                        m_RestPositions[child] = child.localPosition;
+                    }
+                }
+                else if (StartsWithAny(child.name, k_RingParts))
+                {
+                    m_Ring.Add(child);
+                }
+                else if (child.name == "Prep room")
+                {
+                    // The room's walls come with the tent; its gear comes off the truck one item at a time.
+                    foreach (Transform piece in child)
+                    {
+                        var gear = GearOf(piece.name);
+                        if (gear > 0)
+                        {
+                            m_Gear[gear].Add(piece);
+                        }
+                    }
+
+                    m_Rest.Add(child);
+                }
+                else
+                {
+                    m_Rest.Add(child);
+                }
+            }
+        }
+
+        void ShowEverything()
+        {
+            m_WasShowingEverything = true;
+            foreach (var part in m_Tent)
+            {
+                if (part != null)
+                {
+                    part.gameObject.SetActive(true);
+                    part.localPosition = m_RestPositions[part];
+                }
+            }
+
+            SetActive(m_Ring, true);
+            SetActive(m_Rest, true);
+            foreach (var list in m_Gear)
+            {
+                SetActive(list, true);
+            }
+
+            m_Marker.SetActive(false);
+            m_TentBundle.SetActive(false);
+            for (var i = 0; i < m_Items.Length; i++)
+            {
+                if (m_Items[i] != null)
+                {
+                    m_Items[i].transform.SetParent(transform, false);
+                    m_Items[i].SetActive(false);
+                }
+            }
+        }
+
+        void PlaceItems(LotSetup setup)
+        {
+            var truck = TruckController.Current;
+            for (var i = 0; i < LotSetup.ItemCount; i++)
+            {
+                var item = (LotItem)i;
+                var piece = Item(i);
+                Transform parent = null;
+                var local = Vector3.zero;
+
+                switch (setup.StateOf(item))
+                {
+                    case LotItemState.OnTruck when truck != null:
+                        parent = truck.transform;
+                        local = k_BedLocal[i];
+                        break;
+                    case LotItemState.Carried:
+                        var carrier = FirstPersonPlayer.ForClient(setup.CarrierOf(item));
+                        if (carrier != null)
+                        {
+                            parent = carrier.transform;
+                            local = k_CarryLocal;
+                        }
+
+                        break;
+                }
+
+                if (parent == null)
+                {
+                    piece.SetActive(false);
+                    continue;
+                }
+
+                if (piece.transform.parent != parent)
+                {
+                    piece.transform.SetParent(parent, false);
+                    piece.transform.localRotation = Quaternion.identity;
+                }
+
+                piece.transform.localPosition = local;
+                piece.SetActive(true);
+            }
+        }
+
+        /// <summary>The item's piece. It rides on the truck or a player, so it is built again if they were destroyed.</summary>
+        GameObject Item(int index)
+        {
+            if (m_Items[index] == null)
+            {
+                m_Items[index] = Piece($"Packed {LotSetupTexts.ItemName((LotItem)index)}", k_ItemSizes[index], k_ItemColors[index]);
+                m_Items[index].transform.SetParent(transform, false);
+            }
+
+            return m_Items[index];
+        }
+
+        void BuildMarker()
+        {
+            m_Marker = new GameObject("Tent spot marker");
+            m_Marker.transform.SetParent(transform, false);
+            m_Marker.transform.position = LotSpots.TentSpot;
+
+            // A stake where each tent pole will stand, and a sign in the middle.
+            const int stakes = 12;
+            for (var i = 0; i < stakes; i++)
+            {
+                var angle = i * Mathf.PI * 2f / stakes;
+                var stake = Piece($"Stake {i}", new Vector3(0.12f, 0.6f, 0.12f), k_Stake);
+                stake.transform.SetParent(m_Marker.transform, false);
+                stake.transform.localPosition = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * k_PoleRadius + Vector3.up * 0.3f;
+            }
+
+            var post = Piece("Sign post", new Vector3(0.1f, 1.6f, 0.1f), k_Stake);
+            post.transform.SetParent(m_Marker.transform, false);
+            post.transform.localPosition = new Vector3(0f, 0.8f, -2f);
+            var board = Piece("Sign board", new Vector3(2.2f, 0.5f, 0.06f), k_Crate);
+            board.transform.SetParent(m_Marker.transform, false);
+            board.transform.localPosition = new Vector3(0f, 1.5f, -2f);
+            // Faces south, towards the yard and the truck.
+            ShowArena.Label(m_Marker, LotSetupTexts.TentSpotSign, new Vector3(0f, 1.5f, -2.05f), 0.06f, Quaternion.identity);
+            m_Marker.SetActive(false);
+        }
+
+        GameObject Piece(string name, Vector3 size, Color color)
+        {
+            var piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            piece.name = name;
+            DestroyImmediate(piece.GetComponent<Collider>());
+            piece.transform.localScale = size;
+            var material = GreyboxShapes.Tinted(m_BaseMaterial, color, name);
+            if (material != null)
+            {
+                piece.GetComponent<Renderer>().sharedMaterial = material;
+            }
+
+            piece.SetActive(false);
+            return piece;
+        }
+
+        static int GearOf(string name)
+        {
+            for (var i = 1; i < k_GearParts.Length; i++)
+            {
+                if (StartsWithAny(name, k_GearParts[i]))
+                {
+                    return i;
+                }
+            }
+
+            return 0;
+        }
+
+        static bool StartsWithAny(string name, string[] prefixes)
+        {
+            foreach (var prefix in prefixes)
+            {
+                if (name.StartsWith(prefix, System.StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        static void SetActive(List<Transform> parts, bool active)
+        {
+            foreach (var part in parts)
+            {
+                if (part != null)
+                {
+                    SetActive(part, active);
+                }
+            }
+        }
+
+        static void SetActive(Transform part, bool active)
+        {
+            if (part.gameObject.activeSelf != active)
+            {
+                part.gameObject.SetActive(active);
+            }
+        }
+    }
+}

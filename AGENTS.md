@@ -5,8 +5,9 @@ repo is laid out, the git rules that keep a Unity project healthy, and how the c
 are set up. Keep it up to date when the layout, branches or checks change.
 
 The game is a first-person co-op travelling circus game for 1 to 4 players, built in
-Unity. **No gameplay or prototype work has started yet.** The project is still the
-stock Unity URP template.
+Unity. **Milestone 1 is in progress:** a grey-box scene where 2 players (designed for up
+to 4) walk around together in first person over LAN or direct IP. See
+[docs/milestone-1.md](docs/milestone-1.md) for scope, how to test it and what comes next.
 
 ## Engine and packages
 
@@ -16,6 +17,13 @@ stock Unity URP template.
   has PC and Mobile quality tiers (`Assets/Settings/PC_*` and `Mobile_*`).
 - Input: the new **Input System** (`com.unity.inputsystem` 1.20.1). The default actions are in
   `Assets/InputSystem_Actions.inputactions`.
+- Networking: **Netcode for GameObjects** (`com.unity.netcode.gameobjects` 2.13.3) on
+  **Unity Transport** (`com.unity.transport` 2.6.0), client-server topology, owner-authoritative
+  player movement. Connections go through `IConnectionMethod` (`Assets/Scripts/Runtime/Networking/`);
+  `DirectIpConnection` is the only one so far, and a Steam lobby method can be added beside it.
+- Tests: `com.unity.test-framework`. Tests of the engine-free logic live in `Assets/Scripts/Tests/Logic/`
+  and also run outside Unity with plain `dotnet test` (see "Logic tests" below); tests that need
+  Unity types live in `Assets/Scripts/Tests/EditMode/`.
 - UI: uGUI 2.6.0. IDE support for Rider and Visual Studio.
 - `com.unity.collab-proxy` (Unity Version Control) came with the template. It isn't used,
   because this repo uses git, and it can be removed.
@@ -28,13 +36,25 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 ```
 /
 ├── AGENTS.md            this guide
-├── CLAUDE.md            points Claude agents at this guide
+├── CLAUDE.md            Claude notes: what the game is, code style, how to check work
 ├── .github/             CI workflow (workflows/ci.yml) and scripts/repo-hygiene.sh
 ├── README.md            human setup instructions
+├── DotNet/            .NET projects that compile Scripts/Logic and Tests/Logic for `dotnet test` (no Unity)
+├── docs/                design docs: decision-tree.md (all design decisions) and milestone-N.md specs
 ├── .gitignore           Unity ignore rules (root-anchored)
 ├── .gitattributes       line endings, Unity YAML merge, Git LFS rules
 ├── Assets/              all game content (committed)
-│   ├── Scenes/          SampleScene.unity (template scene)
+│   ├── Art/Materials/   Greybox.mat (URP Lit base material for grey-box geometry)
+│   ├── Art/Materials/Sky/  cubemap skybox materials from the Poly Haven HDRIs
+│   ├── Resources/       ArtLibrary.asset: the textures, skies and models the Art code dresses the grey-box with
+│   ├── ThirdParty/      free CC0 assets and OFL fonts (Kenney, Quaternius, Poly Haven, ambientCG); see ThirdParty/CREDITS.md
+│   ├── Prefabs/         NetworkPlayer.prefab (networked first-person player), Truck.prefab (drivable truck)
+│   ├── Scenes/          Greybox.unity (milestone 1, first in build), SampleScene.unity (template)
+│   ├── Scripts/
+│   │   ├── Logic/       CircusGame.Logic assembly: engine-free rules (no UnityEngine), same area folders and namespaces
+│   │   ├── Runtime/     CircusGame.Runtime assembly (references Logic): Art/, Bootstrap/, Coupling/, DayNight/, Economy/, Networking/, Night/, Player/, Vehicles/, World/, UI/
+│   │   ├── Tests/Logic/     CircusGame.Tests.Logic assembly: tests of Logic only, also run by `dotnet test`
+│   │   └── Tests/EditMode/  CircusGame.Tests.EditMode assembly: tests that need Unity types
 │   ├── Settings/        URP pipeline assets, renderers, volume profiles
 │   ├── TutorialInfo/    template readme assets; safe to delete later
 │   ├── InputSystem_Actions.inputactions
@@ -45,12 +65,345 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 
 These folders are created by Unity or the IDE and **must never be committed**:
 `Library/`, `Temp/`, `Obj/`, `Logs/`, `UserSettings/`, `Build/`, `Builds/`,
-`MemoryCaptures/`, `Recordings/`, `.vs/`, `.vscode/`, `.idea/`, `*.csproj`, `*.sln`, `*.slnx`.
+`MemoryCaptures/`, `Recordings/`, `.vs/`, `.vscode/`, `.idea/`, and the `*.csproj`, `*.sln`, `*.slnx` files Unity writes at the repo
+root. The only committed `.csproj` files are the hand-written ones under `DotNet/`; their `bin/` and
+`obj/` folders are ignored.
 `.gitignore` covers all of these. If `git status` ever shows one, fix `.gitignore`;
 don't commit it.
 
-When adding content, plan to use folders under `Assets/` like `Scripts/`, `Prefabs/`,
-`Art/`, `Audio/` and `Scenes/`. Put runtime code in assembly definitions once there's real code.
+When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
+`Art/`, `Audio/` and `Scenes/`. Runtime code goes in the `CircusGame.Runtime` assembly
+(`Assets/Scripts/Runtime/`, namespaces `CircusGame.*`); tests go in a test assembly under
+`Assets/Scripts/Tests/`. Player-facing text, code, comments and logs are English (CH-1).
+
+### Code notes (milestone 1)
+
+- `GameBootstrap` (on the `Bootstrap` object in `Greybox.unity`) builds the grey-box level in
+  code (`GreyboxLevel`), creates the `NetworkManager` + `UnityTransport` in code and adds the
+  IMGUI `ConnectionMenu`. Nothing in the scene is networked, so NGO scene management is off.
+- `SessionService` is the only class that starts, joins or leaves sessions. It approves
+  connections, caps players at `NetworkDefaults.MaxPlayers` (4) via `PlayerSlots` and picks
+  spawn points from `SpawnPoints`.
+- `NetworkPlayer.prefab` = `NetworkObject` + `OwnerNetworkTransform` (owner-authoritative,
+  position + yaw) + `FirstPersonPlayer` (CharacterController movement, camera, body). Input
+  comes from the project-wide actions in `InputSystem_Actions.inputactions`.
+- Command-line switches for testing: `-host`, `-join <ip[:port]>`, `-port <n>`, `-skipintro`, `-finale` (start the host in the finale).
+- Testing with 3 to 4 players (#96): the manual checklist is [docs/multiplayer-testing.md](docs/multiplayer-testing.md); the engine-free rules with a full crew of four are in `FourPlayerTests`.
+- `DayNightCycle` (added by `GameBootstrap`, namespace `CircusGame.DayNight`) runs the shared
+  20 min day / 20 min night (Q35). Time of day = Netcode server time + an offset that only the
+  server sets and sends to clients as a named message, so it needs no NetworkObject. The pure
+  math is in `DayNightClock`, the sleep rule in `SleepRoster` (both EditMode tests). At night
+  each player can sleep (`SetAsleep`, Z or the button in the placeholder `DayNightHud`); when
+  every connected player sleeps, the server jumps to the next morning. Other systems can listen to
+  `DayNightCycle.Current.PhaseChanged`.
+- Character customization (`Assets/Scripts/Runtime/Character/`, namespace `CircusGame.Character`):
+  `CharacterAppearance` (8 sliders + 4 choices, packed) and `SicknessState` (AD3 effects, 4 bits each) are
+  plain data; `CharacterLook.Resolve` combines them into numbers for the grey-box `CharacterRig` (data and Resolve are EditMode
+  tested). `CharacterAppearanceNetwork` syncs looks with named messages (owner sends its look, the host relays
+  it and alone sets sickness via `SetSickness`) and adds a `CharacterAvatar` to every spawned player, which hides
+  the milestone 1 capsule. `WardrobeMenu` (O key) is the placeholder IMGUI wardrobe. Both are added by
+  `CharacterCustomizationInstaller` after the scene loads, not by `GameBootstrap`, to avoid merge conflicts.
+  AD3 sickness triggers (SY-1–SY-7): the engine-free rules are `SicknessModel` + `SicknessTuning` in
+  `Assets/Scripts/Logic/Character/` (with `SicknessState`, dotnet-tested). The host-side `SicknessDirector`
+  (added by the same installer) runs them and feeds `SetSickness`; other systems report through its static
+  `ReportSmoked(clientId, quality)` (quality ≤ 15 = bad batch) and `ReportShowMishap(clientId, FailType)`.
+  Face paint and costume (#19, FP-1–FP-6): `AppearanceExtras` (engine-free, `Logic/Character/`, dotnet-tested) packs paint, costume
+  and their colours into one `uint` carried as `CharacterAppearance.Extras` (save format 2; format 1 still loads). `CharacterRig`
+  draws them as quads and primitives on the head and over the torso. The changing room is a mirror corner in the prep room
+  (`ShowArena.ChangingMirror`): E there opens `WardrobeMenu` on the face paint tab (O still works anywhere). Numbers are in
+  `ChangingRoomTuning`. Show hook idea: `AppearanceExtras.IsDressedUp` for a first-entrance hype bonus (not wired, FP-6).
+  More options (CU-1–CU-6): `AppearanceExtras` is now a `ulong` that also holds hat, hat colour and accessory (save format 3; the low
+  four bytes are the old format). New enum values always go at the end. `CharacterPresets` holds the six ready-made looks.
+  `CharacterRig` builds hats, accessories and the newer hair, beard, paint and costume shapes lazily through `Piece`, and
+  hides what the current look doesn't use.
+  First-person hands (#69, HD-1): `FirstPersonHands` (added by the same installer) builds two grey-box hands with sleeves under the
+  local player's camera, coloured from `CharacterLook.Resolve(LocalAppearance, sickness)` (skin, sickness tint, costume colour), with a
+  walk sway. Local only, no colliders or shadows; hidden when the camera leaves the player's head or when `Hidden` is set.
+  Yellow fingers (#44, GF-1–GF-6): `SicknessModel` also keeps a slow, almost permanent nicotine stain per smoker (`NicotineStainTuning`,
+  reached as `SicknessTuning.Stain`; every cigarette adds, only a tiny fade and a night's 3 % remove it; about 60 cigarettes = full). The host
+  sends it in bits 44–47 of the same `SicknessState` (`StainLevel`/`Stain`, not an effect, so `IsHealthy` ignores it), so it needs no new
+  message. `CharacterLook.HandSkin` tints the hands (`FirstPersonHands` and `CharacterRig`'s hand spheres, which have their own material).
+- `SharedWalletNetwork` (added by `GameBootstrap`, namespace `CircusGame.Economy`) holds the
+  crew's shared wallet (#82): dirty and clean lei. Only the server has a `SharedWallet`; it sends
+  the balance to clients as a named message, and clients have no way to change it. Game systems on
+  the host change money through `SharedWalletNetwork.Current.Wallet`. The rules are in
+  `SharedWallet` (EditMode tests); the placeholder `WalletHud` shows the balance bottom-right.
+- The phone shop (#83, `CircusGame.Economy`): `PhoneShopNetwork` takes buy requests from any
+  player as named messages; the server alone runs `PhoneShop.TryBuy` (clean money only), records
+  the crew's items in `CrewItems` and sends them to all clients. Items are in `ShopCatalog`
+  (EditMode tests). `PhoneMenu` (Tab) is the placeholder IMGUI phone. Both are added by
+  `PhoneShopInstaller` after the scene loads, not by `GameBootstrap`. Other systems read what the
+  crew owns with `PhoneShopNetwork.Current.Items`. Details: `docs/phone-shop.md`.
+- Braila's money balance (#84, `CircusGame.Economy` in Logic): `BrailaEconomy` holds the cross-system money
+  numbers (first debt payment, laundering cap M4-1, target day) and `EconomyProjection` runs a paper Braila with the
+  real ticket, pack-price and shop rules; `BrailaEconomyTests` fail if tuning makes Braila far too fast or slow.
+  Details: `docs/economy.md`.
+- The run, ticket sales and laundering (#35, milestone 4, HV-1–HV-6, `CircusGame.Coupling`): the engine-free rules are in
+  `Assets/Scripts/Logic/Coupling/` (`TicketSales` = seats × fill from reputation × price, the only ticket formula;
+  `LaunderingModel` caps at ticket sales × `BrailaEconomy` factor; `ReputationModel` = average stars of the last 3 shows;
+  `RunState` = day, one show a day, reputation, today's cap; numbers in `CouplingTuning`; dotnet-tested). The host-side
+  `RunDirector` (added with the `DayBoard` by `CouplingInstaller` after the scene loads) listens to
+  `DayNightCycle.PhaseChanged` and `ShowDirector.ShowFinished` (server, fills in the paid `TicketSalesLei` for the result
+  board), pays tickets as clean money, launders through `SharedWallet.TryLaunder`, sets `ShowDirector.StartLockedReason`
+  (M4-8) and the show's start hype, and syncs the run and the host's slider to clients as named messages. Other systems
+  read `RunDirector.Current.State`.
+  Reputation per town (#104, RY-1–RY-4): `RunState.Towns` is a `TownReputation` (one `ReputationModel` per tour city id, word of mouth for a new
+  town from `CouplingTuning.WordOfMouthShare`, dotnet-tested in `TownReputationTests`); `RunState.Reputation` is always the current town's.
+  `RunDirector`'s state message ends with every visited town (tour index + reputation) and the current town's index. `RunState.ArriveIn` is not
+  called yet, because no town after Braila is playable.
+- `Truck.prefab` = `NetworkObject` (`DontDestroyWithOwner` on) + `OwnerNetworkTransform` + `TruckController`
+  (`Assets/Scripts/Runtime/Vehicles/`). `TruckSpawner` (added by `GameBootstrap`) registers it and spawns one
+  truck on the server when a session starts. Hold E by the cab to drive or by the bed to ride (2 in the cab, driver + passenger,
+  and 2 on the bed, CH-3; `TruckSeats(count, cabSeats)`); the server owns the seats (`TruckSeats`) and hands ownership of the truck to the driver.
+  Driving is the plain-C# `TruckDriveModel`; seated players are pinned with `FirstPersonPlayer.Sit`/`StandUp`.
+  The hidden crate (#77) is `TruckStash` (6 packs, one upgrade to 10, M4-11), owned by the server as
+  `TruckController.Stash`; tap E at the tailgate to load or unload a carried pack (through
+  `BackRoomFactory.TryTakeHeld`/`TryGiveToHands`). Sales read and take from `Stash` on the host; the shop calls
+  `TruckController.TryUpgradeStash()`.
+  Truck levels (#76, LB-1–LB-4): `TruckLevels` (plain C#, level 1 and 2 in the demo) on the server as
+  `TruckController.Levels`; the shop calls `TruckController.TryLevelUp()`. Level 2 grows the crate (12/16),
+  raises top speed by 25 % and repaints the truck. Every machine reads `TruckController.Level` and
+  `CanLeaveBraila` (Q36).
+- Truck styling and cargo (#79, TR-1–TR-6, `CircusGame.Vehicles`): paint (3 colours), a circus sign, string lights and a circus horn are
+  `ShopItemKind.Cosmetic` items in `ShopCatalog` (prices in `TruckStyleTuning`). `TruckStyle.Resolve(CrewItems)` (Logic, dotnet-tested in
+  `TruckStyleTests`) works the look out from the crew's items, which are already synced, so `TruckStyleView` (added to the truck by
+  `TruckStyleDirector`, installed by `TruckStyleInstaller`) draws it on every machine with no new message; `TruckAudio.Honk` picks the
+  circus horn from `TruckStyleView.CurrentStyle`. The open cargo area for legal goods is `TruckCargo` (Logic, `TruckCargoTests`; slots from
+  `TruckLevelSpec.CargoSlots`: 4 / 8), separate from the hidden crate and never illegal. `TruckCargoNetwork` owns it on the server (rolling
+  paper in hands <-> cargo with Y near the bed, the crew's ladders ride along) and syncs it as named messages; `TruckCargoView` draws the goods.
+- Blends on stage (#40, #42, M4-4/M4-5, SC-1–SC-5, `CircusGame.Show`): the engine-free `StageBlendEffects` turns a
+  pack's blend and quality into `StageBlendModifiers` (ladder sway, speed, jump height and points, coughs, ring hype, bad
+  batch); numbers in `StageBlendTuning`, shelf rules in `ShowShelf`, Danish text in `StageBlendTexts` (all dotnet-tested).
+  `ShowParticipant` carries the pack's blend, quality and "has smoked" as NetworkVariables; the server-side hooks are in
+  `ShowDirector.StageBlends.cs` (a partial of the director, so `ShowDirector.cs` only has one-line hooks). Each smoke ring
+  reports the pack's quality to `SicknessDirector.ReportSmoked`. `ShowShelfNetwork` (added by `ShowShelfInstaller` after
+  the scene loads) is the server-owned shelf in the prep room, synced with named messages; packs move between the shelf
+  and hands through `BackRoomFactory.TryTakeHeld`/`TryGiveToHands`. `ShowShelfView` (added by `ShowWorld`) draws it.
+- Wizard dust (#41, Q33, TS-1–TS-6, `CircusGame.Show`): a wizard-dust cigarette rolls one of four effects. The engine-free rules are
+  `WizardDust` (weighted `Roll`, durations, melt curve), `WizardEffect`, `WizardDustTuning` (reached as `StageBlendTuning.Wizard`) and
+  `WizardDustTexts` (dotnet-tested in `WizardDustTests`). `ShowDirector.StageBlends.cs` rolls on the host at the first cigarette and
+  expires it; the result is `ShowParticipant.ActiveWizardEffect` (NetworkVariable). `StageBlendEffects.For(additive, quality, wizard)`
+  gives the jump only for mega jump and the slowdown for the bear. `WizardEffectView` (added by `WizardEffectInstaller`) draws it on
+  every machine: melting face through `CharacterAvatar.SetWizardLook`/`CharacterRig.SetMelt`, a grey-box bear body, and local-only
+  paranoia (sirens from `WizardSounds`, screen-edge flashes, whispers). `WizardEffectQuery.IsBear(clientId)` makes the police bear
+  ignore a bear. There is no night smoking action yet, so it works on stage and in the prep room only (TS-6).
+- Cigarette tricks (#43, CT-1–CT-6, `CircusGame.Show`): bonus tricks on top of a plain smoke ring (`TrickType.RingThroughRing`, `DoubleRing`,
+  `SmokeFromTop`, `StefanHop`). The engine-free rules are in `Assets/Scripts/Logic/Show/`: `CigaretteTrickTracker` (one per performer,
+  remembers the last ring), `CigaretteTrickRules` (ray through a `SmokeHoop`), `SmokeRingFlight` (mirrors `SmokeRingEffect`'s path) and
+  all numbers in `CigaretteTrickTuning` (dotnet-tested in `CigaretteTrickTests`). The server hook is `ShowDirector.CigaretteTricks.cs`
+  (called from `HandleSmokeRing`); tricks are scored through `HypeModel.ApplyTrick`, so repeats get boring, and
+  `HypeModel.FromCigaretteTricks` feeds the "røgtricks" note on the result board. `StefanView` hops on `ShowDirector.StefanHopped`.
+- Stage act, stage combos and crowd cues (SB-11–SB-14, `CircusGame.Show`): with a trick part in the ring, `ActDefinition.Build(..., hasStage)`
+  adds `BeatType.StageAct` after the free act. `StageComboTracker` (one per performer, server) chains paid stage tricks into the combo tricks
+  `Cannonball`, `SwingThroughRing`, `ClimbAndDive` and `BounceStreak` (numbers in `StageComboTuning`); `CrowdCues` decides the new
+  `CrowdReaction`s (`Chant`, `Whistle`, `Wave`, `Faint`, `Encore`). Both are dotnet-tested. The server hooks are in
+  `ShowDirector.StageActs.cs`; `AudienceCrowd`, `ProceduralSounds` and `ShowEffects` draw and play the reactions.
+- Town tastes and bored audiences (#105, TA-1–TA-5, `CircusGame.Show`): the engine-free `AudienceMemory` (per town, the tricks of its last 2
+  shows), `TownTaste` (each tour town loves one `TrickFamily` and finds one dull; `TrickFamilies` maps tricks), `AudienceTuning` and
+  `AudienceTexts` (dotnet-tested in `AudienceMemoryTests`). `ShowDirector.TownTaste.cs` multiplies every trick through
+  `ShowDirector.ApplyTrick` by `AudienceMemory.Multiplier` (taste × boredom × novelty), announces the town's taste at the start and the first
+  bored trick, and appends the town's note to the result board's hype line. The town is `RunDirector.Current.State.Towns.CurrentTownId` (#104).
+- Show replay and highlight reel (#20, #21, RP-1–RP-8, `CircusGame.Show`): the engine-free rules are in `Assets/Scripts/Logic/Show/`
+  (`ShowMoment`, `MomentLog`, `HighlightReel.Pick` with the fail weights, `HighlightClip`, the English `HighlightTexts`, the 10 Hz ring
+  buffer `ReplayBuffer`/`ReplayFrame`/`ReplayPose`, `ReplayPlayback` with slow motion and skipping, all numbers in `ReplayTuning`;
+  dotnet-tested in `ShowReplayTests`). `ShowDirector.ApplyTrick`/`ApplyFail` take the performer and raise the server-only
+  `ShowDirector.MomentMarked` (`ShowDirector.Replay.cs`). `ShowReplayNetwork` (added with `ShowReplayView` by `ShowReplayInstaller`)
+  records the act and finale on every machine from the synced transforms, `LadderView.Visual` and `StefanView.Root`; on the host it
+  picks the reel at `ShowFinished` and sends it as the named message `CircusGame.Show.Reel`. `ShowReplayView` plays it in Results with
+  its own camera and capsule ghosts, hiding the live players only for that camera (`Renderer.forceRenderingOff` around its render);
+  `ShowHud` holds the result board while `ShowReplayNetwork.IsPlaying`. Enter = next clip, P = skip; `GameSettings.ShowReplay` turns it off.
+- The police bear, the cell and bail (#52, #53, #54, PB-1–PB-7, `CircusGame.Police`): the rules are plain C# in
+  `Assets/Scripts/Logic/Police/` (`PoliceRules`, `PoliceBear`, `JailRoster`, `BailRules`, all numbers in
+  `PoliceTuning`, dotnet-tested). `PoliceNetwork` (added by `PoliceInstaller` after the scene loads) ticks the bear on
+  the server at night, takes the carried item through the back room factory and 20 % of the dirty money through
+  `SharedWalletNetwork.Current.Wallet`, jails the player until noon of the next day and handles bail (100 dirty lei,
+  key K or the button in `PoliceHud`). Clients get the bear's pose, the roster and event messages as named messages;
+  a jailed local player is teleported into the grey-box cell (`PoliceCellLevel`) and pinned with
+  `FirstPersonPlayer.MovementLocked`. Other systems read `PoliceJail.IsJailed(clientId)`; `ShowDirector` uses it to
+  keep jailed players out of the show. Debug keys (dev builds): F11 bear by day, F12 jail the host.
+  Cellmates and face tattoos (#55, Q32, FG-1–FG-6): two grey-box NPCs stand in the cell (`CellmateFigures`, built from
+  `CharacterAvatar` with fixed looks). The engine-free rules are `CellmateRules` (one gift per cellmate per jail stay, facing and
+  reach, the artist's design pick), `CellmateTuning` and the English `CellmateTexts` in `Logic/Police/` (dotnet-tested in
+  `CellmateTests`). `CellmateNetwork` (added with `CellmateHud` by `PoliceInstaller`) works like the easter-egg houses: a jailed
+  player faces a cellmate and presses E, the host checks the roster and where they stand, then the old-timer grants a legendary
+  ability (`AbilityNetwork.GrantAbility(clientId, AbilitySource.Jail)`) and the tattoo artist a `FaceTattoo` through
+  `CharacterAppearanceNetwork.ServerGrantFaceTattoo`. The tattoo is the top byte of `AppearanceExtras` (save format 3 unchanged)
+  and travels in the existing look message; the host's `FaceTattooLedger` drops any tattoo a player wasn't given, and the
+  wardrobe can only remove it. `CharacterRig` draws it in ink on the face. Pranks (#73) are not wired; the hook is in `ServerTalk`.
+- Pickpocketing the audience (#51, LT-1–LT-4, `CircusGame.Pickpocket`): the engine-free rules are in `Assets/Scripts/Logic/Pickpocket/`
+  (`PickpocketRules` reach, "is the audience member looking" and notice chance, `PickpocketLedger` tries per player and robbed
+  seats per day, numbers in `PickpocketTuning`, Danish lines in `PickpocketTexts`; dotnet-tested). `PickpocketNetwork` (added with
+  `PickpocketHud` by `PickpocketInstaller` after the scene loads) measures the E hold on the local player near a
+  `ShowArena.AudienceSeats` seat and sends the try as a named message; the server alone checks day, role, jail and reach, adds
+  dirty lei to `SharedWalletNetwork.Current.Wallet`, and on a noticed try calls `ShowDirector.NotifyPickpocketNoticed` (hype
+  penalty, gasp) and `PoliceNetwork.ReportThief` (bear sent from the yard's edge, thief is "wanted": `PoliceTarget.IsWanted`
+  lifts the tent yard's cover, `PoliceBear.SendAfter`).
+- Braila progress (#5, #6, #60, `CircusGame.Progress`/`CircusGame.Economy`): the engine-free rules are `TobaccoDebt` (debt,
+  instalments paid with clean money), `CrewLevels` (shared crew XP, level 1–3, BR-1) and `LeaveTownRequirement` (truck 2, crew 3,
+  first payment, each checked separately, Danish lines), tested in `BrailaProgressTests`. `BrailaProgressNetwork` (added by
+  `BrailaProgressInstaller`) holds them on the server, gives crew XP for finished shows (`ShowDirector.LastResults`) and nights
+  with sales, and syncs with named messages (`CircusGame.Progress.State`, `PayRequest`, `PayResult`). The phone has a second
+  page, `PhoneProgressPage` ("Gæld og afrejse"), with the pay button and the three requirements; the host's "Forlad Braila"
+  shows `DemoEndScreen` to everyone. Numbers: `BrailaEconomy.TotalDebtLei`/`FirstDebtPaymentLei` and the constants in `CrewLevels`.
+  The morning board (MB-1–MB-4): `MorningBoard` (added by the same installer) shows on every machine at dawn what the night gave,
+  what needs care today and the leave requirements with one next step. The lines come from the engine-free `MorningReport`
+  (built from `MorningFacts`) and `BrailaNextStep` (dotnet-tested in `MorningReportTests`, which also walks a paper Braila to leaving).
+  Each machine measures the night from the synced wallet and crew XP, so there is no message. N toggles it.
+- Abilities (#71, #72, EV-1–EV-7, `CircusGame.Abilities`): the engine-free rules are in `Assets/Scripts/Logic/Abilities/`
+  (`AbilityCatalog` with the 9 demo abilities, `AbilityInventory` with 12 slots, cooldowns and the swap-when-full rule,
+  `AbilityInventories` per client, `AbilityEffects` for timed effects, all numbers in `AbilityTuning`; dotnet-tested).
+  `AbilityNetwork` (added by `AbilityInstaller` after the scene loads) keeps the real inventories on the host and syncs each
+  owner's with named messages; the hold-X `AbilityMenu` is the IMGUI grid. Host-side systems hand out abilities with
+  `AbilityNetwork.Current.GrantAbility(clientId, AbilitySource)` (the source picks the rarity, Q40); the drop-off sale in
+  `BackRoomNetwork.OnServerSold` already calls it for rare abilities. Other systems read running effects through the static
+  `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F6/F7 grant abilities on the host in debug builds; the
+  townsfolk give the common ones for real now (#74, see below), and F5 still works for testing.
+  Pranks (#73, PK-1–PK-5): three pranks in the same pool (`AbilityCatalog.SmokeInEyes`, `JellyLegs`, `UpsideDown`, `AbilityDefinition.IsPrank`).
+  The host aims them in `AbilityNetwork.Pranks.cs` with the engine-free `PrankRules` (target in front within `PrankTuning.Range`, lobby setting
+  `PrankMode`, player lines in `PrankTexts`; dotnet-tested in `PrankTests`); a miss costs no cooldown. The "used" message carries the target, and the
+  effect runs on the target in `AbilityEffects`. `PrankEffectView` makes the local target feel it through `FirstPersonPlayer.PrankRoll` and
+  `PrankSpeedMultiplier` (kept apart from `CameraRoll`/`MoveSpeedMultiplier`, which the show writes every frame) and a smoke overlay. The lobby
+  setting lives in the host's PlayerPrefs (`settings.pranks`), is synced as a named message and is changed in the Esc panel (`ConnectionMenu`). F8 grants the pranks.
+- Phone map and marketing (#85, TM-1–TM-6): `PhoneMenu` has four pages (shop, `PhoneProgressPage`, `PhoneMarketingPage`, `PhoneMapPage`). The map
+  is local IMGUI over the grey-box positions (`MapProjector` and `MapVisibility` in `Logic/World/`, numbers in `MapTuning`; the bear is only drawn
+  within 20 m of a player). Marketing promotions (`Promotion`, `PromotionCatalog`, `MarketingCampaign`, numbers in `MarketingTuning`, `Logic/Coupling/`,
+  dotnet-tested in `MarketingTests`) are bought with clean money through `MarketingNetwork` (added by `MarketingInstaller`; named messages, server decides).
+  `RunDirector.OnShowFinished` asks it for the fill bonus (`TicketSales.Audience(..., fillBonus, ...)`, `RunState.TryRecordShow(..., fillBonus)`) and uses the promotion up.
+- Growing and drying tobacco (#37, GD-1–GD-6, `CircusGame.Night`): the engine-free rules are `PlantBox` (empty, growing, ready; watered on time, late
+  or never sets the leaf quality), `DryingRack` (6 hooks, dry, then brittle) and every number in `GrowTuning` (dotnet-tested in
+  `TobaccoGrowingTests`). They are owned by `BackRoomFactory` (`PlantBoxes`, `Rack`) and ticked in `BackRoomFactory.Tick` while the
+  factory is open. New `NightItemKind.Seed`/`FreshLeaves`, `FactoryTarget.SeedTray`/`PlantBox1`–`4`/`DryingRack` and the matching
+  `FactoryAction`s reuse the one-item-in-hands rule; the grown dried tobacco feeds the existing blending bowl. The state travels at the end
+  of the existing back room state message; `GardenView` (added by `NightFactoryInstaller`) draws the plants and hanging bundles. The
+  starter tobacco on the shelf stays; only starter-quality tobacco (`BackRoomFactory.GoesToShelf`) can go back on it.
+- Easter-egg houses (#50, EE-1–EE-5, `CircusGame.EasterEggs`): three grey-box houses inside the yard's west and east edges, each
+  with a small secret and a legendary ability (`AbilitySource.EasterEgg`) once per player and session. The engine-free rules
+  are in `Assets/Scripts/Logic/EasterEggs/` (`EasterEggRules` with the claims and the three puzzles, `PressurePlate`,
+  `EasterEggLines` in Danish, numbers in `EasterEggTuning`; dotnet-tested): the owl house's door opens only at night, the
+  creaky house's hatch opens when someone stands on a hidden plate for 2.5 s, the fortune teller wants a top-quality pack.
+  `EasterEggNetwork` (added with `EasterEggLevel`, `EasterEggView` and `EasterEggHud` by `EasterEggInstaller` after the scene
+  loads) keeps the rules on the host only: players press E at a door and ask with a named message, the host checks where they
+  stand, the time of day and what they carry, grants through `AbilityNetwork.Current.GrantAbility` and answers; the plate's
+  state is synced to everyone. Positions are in `EasterEggLocations`.
+- Townsfolk and town-unique abilities (#74, NA-1–NA-5, `CircusGame.Townsfolk`): three grey-box Braila townsfolk (Vasile the
+  fisherman, Rodica the baker, old Petru the accordion player) stand in the south half of the yard by day and go home at night.
+  The engine-free rules are in `Assets/Scripts/Logic/Townsfolk/` (`TownsfolkRules`: a common ability per townsperson, player and
+  in-game day, the town NPC's gift once per player and session, `Check` then `Record` so a failed grant claims nothing;
+  `TownsfolkCatalog`: who, where (x/z) and which one is the town's NPC; English lines in `TownsfolkTexts`, numbers in
+  `TownsfolkTuning`; dotnet-tested in `TownsfolkTests`, which also keeps them clear of the other E spots). Braila's
+  `TourCity.Npc` is Stefan, who is already crew, so Petru stands in and gives `AbilityCatalog.BrailaCharm` (the first
+  town-unique ability: `AbilityDefinition.TownId`, `AbilityCatalog.TownAbilityFor`; `AbilityCatalog.PoolOf` and so `Pick` leave
+  town-unique abilities out of the random pools). `TownsfolkNetwork` (added with `TownsfolkLevel`, `TownsfolkView` and
+  `TownsfolkHud` by `TownsfolkInstaller`) works like the easter-egg houses: E within reach, a named message, the host checks
+  position and time, grants through `AbilityNetwork.GrantAbility(..., AbilitySource.NpcTalk)` or the new
+  `AbilityNetwork.GrantSpecific(clientId, abilityId)`, and answers only the talking player. Grant notices are English now (`AbilityTexts`).
+- Truck, smoking and night factory sounds (#101, LY-1–LY-8, `Assets/Scripts/Runtime/Audio/`, namespace
+  `CircusGame.Audio`): all made in code (`SoundSynth` helpers, clips in `TruckSounds`, `SmokingSounds`,
+  `FactorySounds`; no audio files). `SoundEffectsInstaller` adds them after the scene loads. `TruckAudio` goes on the truck
+  on every machine and only reads its position and `SeatOf`, so it needs no sync; the engine and skid levels come from
+  the engine-free `EngineSoundModel` (`Logic/Audio`, with every number in `AudioTuning`). The horn (V) is the only synced
+  sound: a named message through `TruckAudioDirector`, checked on the host. `SmokingAudio` watches
+  `ShowParticipant.InhaleProgress` and `ShowDirector.SmokeRingBlown`; `FactoryAudio` diffs the factory state on
+  `BackRoomNetwork.FactoryChanged`. The settings volume (UI-5) is `AudioListener.volume`, so new sources need no code for it.
+- Crew hiring (#58, #59, CR-1–CR-3, `CircusGame.Night`/`CircusGame.Economy`): the crew starts with Stefan only. `CrewRoster` (Logic, owned by
+  `BackRoomFactory.Roster`, with every price and `MaxCrew`) says who is hired; the mouse, the blind man and the new snake man
+  (`CrewId.SnakeMan`, `FactoryTarget.CrewSnakeMan`) are `ShopItemKind.Crew` items in the phone shop, bought with clean money.
+  `PhoneShopNetwork` hooks each hire to `BackRoomFactory.HireCrew` through `SetEffect`; the roster mask is sent in the back room state
+  message, so late joiners get it. `Plan` ignores unhired crew and `CrewView` hides them. Tests: `CrewRosterTests`.
+- The later crew artists and hidden talents (#61–#66, CA-1–CA-8, `CircusGame.Night`): `CrewId.Bear`, `Tiger`, `Dwarf`, `FatMan` (ids 4–7,
+  `FactoryTarget.CrewBear`–`CrewFatMan`) are more `CrewDefinition` rows; their traits are data on the definition (`CanStaffPosts`,
+  `FatigueFactor`, `MachineJobFactor`, `CanCarryToTruck`), and every number (prices, wages, `MaxCrew` = 6, talent thresholds) is in
+  `ArtistTuning`. The tiger never takes a post; `BackRoomFactory.TigerOnGuard` makes `PoliceNetwork` shorten `PoliceBear.SightRange`
+  (`PoliceRules.SightRange`). `CrewTalents` (on `BackRoomFactory.Talents`) unlocks one talent each for the fat man (top-quality blend smoked
+  on stage, reported by `ShowDirector.CrewTalents.cs`, which also gives the show-start hype), the blind man (hand rolls) and the dwarf (jobs);
+  its mask is one byte at the very end of the back room state message. The phone shop and the crew prompt show the talent line;
+  `CrewView` builds each new artist from primitives. Tests: `CrewArtistTests`.
+- Back room expansions (#38, UD-1–UD-6, `CircusGame.Night`): three one-time phone shop items (`ShopItemKind.Expansion`, clean money, not in the
+  "buy everything" target). `FactoryExpansions` (flag enum `Expansion`) lives on `BackRoomFactory.Expansions`; the shop's `SetEffect` calls
+  `BackRoomFactory.UnlockExpansion`. The rolling machine is `FactoryTarget.RollingMachine` (`FactoryAction.MachineRoll`; steady quality 50–75 from
+  `RollQuality.MachineQuality`, 2 s cooldown, also a crew post at half job time), the bigger rack is `DryingRack.MakeBigger` (10 hooks, 25 % faster),
+  the secret room is `SecretStash` (4 packs, `FactoryTarget.SecretRoom`) plus a smaller fine (`PoliceRules.FinePercentFor`). All numbers in
+  `ExpansionTuning`; tests in `ExpansionTests`. The state is appended at the very end of the back room state message (mask, 4 extra hooks, stash count
+  and 4 item slots, fixed size). `ExpansionView` hides the machine and hatch until bought and widens the rack.
+- Cigars (#46, CG-1–CG-7, `CircusGame.Night`): a fourth one-time expansion, `Expansion.CigarBench` (`ShopCatalog.CigarBenchId`, clean money,
+  `ShopItemKind.Expansion`). `CigarBench` (Logic, on `BackRoomFactory.Cigars`) takes one home-grown dried leaf (`CigarBench.IsWrapLeaf`: dried
+  tobacco that `GoesToShelf` rejects), is wrapped in turns with a rest between them (`FactoryAction.WrapCigar`), presses while the factory is open
+  and gives a `NightItemKind.Cigar`. Drop-offs buy it with `FactoryAction.SellCigar` (`SalePricing.CigarPrice`, one of the customer's nightly sales);
+  it is illegal to carry and fits nowhere but hands and the workbench. All numbers in `CigarTuning`; tests in `CigarTests`. The bench state is 4 bytes
+  appended after the expansions in the back room state message. `ExpansionView` hides the bench until bought; `CigarBenchView` draws the leaf and cigar.
+  No crew post and no stage effect yet (CG-7).
+- Crew wages in cigarettes (#36, WG-1–WG-7, `CircusGame.Night`): every morning each hired crew member expects a wage (`CrewWages`, `WagePayment`,
+  `WageMood`, all numbers in `WageTuning`; Logic, dotnet-tested in `CrewWagesTests`). The wage is taken from finished packs on the back room
+  workbench (lowest quality first, good cigarettes count double). Unpaid crew get grumpy (slower, sloppier, more tired) and strike after 3 unpaid
+  mornings. `BackRoomFactory.Wages` holds it (server decides; `StartNewMorning` is called by `NightDirector` at dawn, `PayWages` by the host through
+  `BackRoomNetwork.RequestPayWages`); the state travels at the end of the back room state message. `WagePanel` (added by `NightFactoryInstaller`)
+  shows what is owed by day on every machine; the host pays with its button or J.
+- The first-day intro (issue #4, IN-1–IN-8): the engine-free `IntroScript` state machine, `IntroDialogue` (Danish text) and
+  `IntroTuning` are in `Assets/Scripts/Logic/Intro/` (dotnet-tested). `IntroNetwork` (`CircusGame.Intro`, added with
+  `IntroHud` by `IntroInstaller` after the scene loads) runs it on the host, confirms events (player near Stefan, E near her,
+  tent reached, `DayNightCycle.PhaseChanged` night 1, station reached) and syncs step + line as a named message; clients
+  only send "talk" and late joiners get the current step. Stefan is not a new figure: `CrewView` asks
+  `IntroNetwork.TryGetStefanSpot` for a temporary position by the truck and in the back room. Host skips with F10 or
+  `-skipintro` (`LaunchOptions.SkipIntro`).
+- Game HUD (UI-9–UI-12, CH-7–CH-9, `CircusGame.UI`): every interact prompt goes through `InteractPrompt.Draw(prompt, title)` (key chip +
+  verb under the crosshair; "E: verb", "Hold E: verb" or "[E] verb", a trailing "(...)" becomes the detail line), never a boxed label.
+  `HotbarHud` (self-installs, adds `InventoryScreen`) shows the hands slot and abilities 1–6; bottom-centre HUD should start above
+  `HotbarHud.ReservedHeight`. All IMGUI scales through `UiTheme.BeginScaled()` (`ScaleFactor` = height / 720 × `GameSettings.UiScale`,
+  also below 1). `DisplaySettings` owns window mode, resolution and Alt+Enter (Unity's own switch is off in the player settings).
+  Esc opens the centred pause menu in `ConnectionMenu.DrawHud`.
+  The bag (BAG-1–BAG-3): what a player carries is a `PlayerBag` (6 slots, `Logic/Night/`) per player on `BackRoomFactory.Bags`; the selected
+  slot is "the hands", so `GetHeld`, `Plan` and every one-item rule only see that slot. `FactoryInteractor` picks slots (1–6, scroll) and uses
+  `BackRoomFactory.PlanAnySlot` so E falls back to a free or matching slot; the slot rides along in the interact message. Stations outside the
+  back room call `PrepareHands(clientId, kind)` on the host and `HeldFor` in their prompts. The police use `Carries`/`TakeWhere` over the whole
+  bag. The state message sends every bag (client id, selected slot, 6 items). Abilities are no longer on the number keys (X wheel, inventory).
+- Onboarding hint cards (OB-1–OB-4, `CircusGame.Onboarding`): the engine-free `HintTracker` (queue, shown once, stale drop, pause,
+  save/load), `HintRules` + `HintSituation` (when each hint applies), `HintCatalog` (Danish text) and `HintTuning` are in
+  `Assets/Scripts/Logic/Onboarding/` (dotnet-tested in `OnboardingHintTests`). `OnboardingHud` (added by `OnboardingInstaller` after
+  the scene loads) is local only: it reads state other systems already replicate, sends nothing, and draws one card bottom left.
+  `OnboardingHints` keeps the seen set in PlayerPrefs; F1 dismisses, F2 turns all off, `GameSettings` has the toggle and reset.
+- Main menu and lobby (CH-2, CH-15, `CircusGame.Lobby` / `CircusGame.UI`): while offline `ConnectionMenu` draws `MainMenuScreen`
+  (New Game, greyed Continue until autosave exists, Join Game, Settings, Quit) on `MenuBackdrop` (poster treatment over the live shot,
+  which `MenuCameraDrift` swings slowly). Hosting opens the lobby: the engine-free `LobbyRoster` (players, Ready flags, Started; texts in
+  `MainMenuTexts`; dotnet-tested in `LobbyRosterTests`) is owned by the host's `LobbyNetwork` and synced as named messages (clients only send
+  Ready). `LobbyScreen` covers the game while `LobbyNetwork.InLobby` (`UiMenus.LobbyOpen` frees the mouse and blocks movement); Play calls
+  `DayNightCycle.RestartDayOne`. Late joiners after Play skip the lobby; `-host` skips it too. All three are added by `LobbyInstaller`.
+- The road between towns (#80, K3, VJ-1–VJ-6, `CircusGame.Travel`): the engine-free `RoadTrip` state machine (Leaving, Cutscene,
+  Arriving, Arrived, Finished), `RoadTripTuning`, `RoadTripCaptions` (Danish cards) and `RoadTripRiders` (pull-back of anyone who
+  leaves the truck) are in `Assets/Scripts/Logic/Travel/` (dotnet-tested). `RoadTripNetwork` (added with `RoadTripHud` and the
+  grey-box roads `RoadTripLevel`, built 4000 m from the yard, by `RoadTripInstaller`) runs it on the server, teleports the truck
+  (`TruckController.TeleportTo`), puts stragglers back (`TruckController.TryForceSeat`), holds the truck still in the cutscene
+  and at the arrival (`TruckController.DriveLocked`) and syncs phase, time and distance as a named message. `BrailaProgressNetwork.TryLeaveBraila`
+  starts the trip first when `RoadTrip.Enabled` (default on, `-noroadtrip` switches it off) and shows `DemoEndScreen` when it is over.
+  The host skips the cutscene with Enter.
+  The arrival in Braila (CH-3, CH-16): `RoadTrip.BeginArrival` starts straight in the cutscene with `IsArrival` set (sent at the end of the
+  state message); `RoadTripNetwork.TryBeginArrival` force-seats everyone (host at the wheel), plays the city flyover and English `ArrivalCaptions`
+  in `RoadTripHud`, and ends with the truck back at the lot. `ArrivalDirector` starts it on the host when `LobbyNetwork.Started` fires.
+- Setting up the empty lot (CH-6, CH-17, CH-18, `CircusGame.Lot`): the engine-free `LotSetup` (tent and three pieces of prep room gear on the
+  truck bed, one item carried per player, the crew raises the tent together, `LotSetupTuning`, English `LotSetupTexts`; dotnet-tested in
+  `LotSetupTests`). `LotSetupNetwork` (added with `LotSetupView`, `LotSetupInteractor` and `LotSetupHud` by `LotSetupInstaller`) packs the lot on
+  the host when `LobbyNetwork.Started` fires (not with `-skipintro`; `-host` never fires it), takes pick-up, put-down and raise requests as named
+  messages, checks positions with `LotSpots` and syncs the state. Every machine sets `ShowDirector.SetupLockedReason` (read through
+  `ShowDirector.StartLock`) and `AudienceCrowd.Hidden` from its copy. `LotSetupView` hides `ShowArena`'s parts by name until they are built.
+  The tent spot is fixed (the ring's centre) until the bigger suburb lot exists. F4 finishes the setup on the host in debug builds.
+- The finale (#9, FN-1–FN-6, `CircusGame.Progress`): the engine-free `FinaleRun` (phases `WaitingForShow`, `ShowWon`, `PaidOff`;
+  the last instalment only after a successful show, all of it at once, clean money) and `FinaleTexts` (Danish epilogue and status
+  lines) are in `Assets/Scripts/Logic/Progress/` (dotnet-tested in `FinaleTests`). `BrailaProgressNetwork` owns it on the server when
+  the host starts with `-finale` (`LaunchOptions.Finale`): the debt starts with only the last instalment left, finished shows go to
+  `FinaleRun.RecordShow`, the pay request goes through `FinaleRun.TryPayFinal`, "Forlad Braila" is off, and the state message carries
+  the finale at its end. `PhoneProgressPage` shows the finale instead of the Braila requirements; `FinaleEndScreen` (added by
+  `BrailaProgressInstaller`) draws the status line and the ending. When Aarhus exists, start the finale on arrival there instead.
+- The tour route and city looks (K8 draft, RU-1–RU-6, `docs/cities.md`): `TourRoute`/`TourCity` (`Assets/Scripts/Logic/World/`,
+  dotnet-tested in `TourRouteTests`) hold the 12 stops from Braila to Aarhus with NPC ideas, road kilometres and the demo rule (only
+  `InDemo` cities are playable, so only Braila). `CityPalette.For(id)` has a first palette per city (AD2); `BrailaLandmarks` builds
+  Braila's grey-box clock tower behind the north street. The route shows on the phone's "Gæld og afrejse" page, and `DemoEndScreen`
+  names the next city. `RoadTripCaptions` could later name `TourRoute.Next` instead of "næste by".
+
+## Design decisions
+
+`docs/decision-tree.md` lists every design decision (decided, open or waiting; demo or later).
+Several devs work at the same time, so **whenever a new design decision is made, update
+`docs/decision-tree.md` in the same PR** that records it (for example a milestone doc). Give it a
+reference (like `M2-3`) and point to where the details are.
 
 ## Git rules for Unity
 
@@ -79,66 +432,111 @@ When adding content, plan to use folders under `Assets/` like `Scripts/`, `Prefa
 | Branch    | Purpose                                         |
 |-----------|-------------------------------------------------|
 | `main`    | Stable, releasable state.                       |
-| `staging` | Release candidate / integration testing.        |
 | `dev`     | Day-to-day integration of feature work.         |
 
-Intended flow: feature branches → PR into `dev` → PR `dev` → `staging` → PR `staging` → `main`.
-Don't push directly to `main`, `staging` or `dev`; open a pull request.
+Flow: feature branches → PR into `dev` → PR `dev` → `main`. There is no `staging` branch.
+Don't push directly to `main` or `dev`; open a pull request.
 
 ## Checks (CI) and branch protection
 
 All checks live in one workflow, `.github/workflows/ci.yml` ("CI"). It runs on every push
-to `main`, `staging` and `dev`, on every pull request into those branches, and by hand
+to `main` and `dev`, on every pull request into those branches, and by hand
 (`workflow_dispatch`). A newer run on the same branch cancels the older one.
 
 | Job (= status check name) | Runs | Needs | What it does |
 |---|---|---|---|
 | `Repo hygiene` | ubuntu, ~10 s | nothing | Runs `.github/scripts/repo-hygiene.sh`: the Unity project is at the repo root; no `Library/`, `Temp/`, `Logs/`, `UserSettings/`, IDE folders, `*.csproj`/`*.sln`/`*.slnx` are committed; every file and folder under `Assets/` has its `.meta` and no `.meta` is orphaned; every file that `.gitattributes` routes to LFS really is an LFS pointer. |
-| `Unity tests` | ubuntu, GameCI `game-ci/unity-test-runner@v4` | `Repo hygiene` | Opens the project in the Editor version from `ProjectVersion.txt`, compiles, and runs all EditMode and PlayMode tests. Results are posted as a "Unity test results" check and uploaded as the `test-results` artifact. |
-| `Build Windows` | ubuntu, GameCI `game-ci/unity-builder@v4` | `Unity tests` | Builds `StandaloneWindows64` (Mono). On pushes to `staging` and `main` the build is uploaded as an artifact, `CircusAndCigarettes-Windows-<branch>-<sha>`, kept 14 days. This is the only "delivery" step so far; there is no Steam or other deploy yet. |
+| `Logic tests` | ubuntu, about 1 min | nothing | `dotnet test DotNet/CircusGame.Logic.Tests`: compiles `Assets/Scripts/Logic` as a netstandard2.1 / C# 9 library (what Unity 6 accepts) and runs the NUnit tests in `Assets/Scripts/Tests/Logic`. No Unity and no license. Runs on every PR and push; it is the test gate for PRs into `dev`. Results are uploaded as the `logic-test-results` artifact. |
+| `Detect Unity changes` | ubuntu, ~10 s | nothing | `dorny/paths-filter`: did the push or PR touch `Assets/`, `Packages/` or `ProjectSettings/`? If not, both Unity jobs are skipped. Changes to the CI workflow itself also skip them, so after editing `ci.yml` start a manual run (Actions → CI → Run workflow) to check the Unity jobs still work. |
+| `Unity tests` | ubuntu, GameCI `game-ci/unity-test-runner@v4` (game-ci CLI pinned to `v0.1.77` via `cliVersion`; `latest` gets rate-limited) | `Repo hygiene`, `Detect Unity changes` | **Runs only on PRs into `main`, pushes to `main` and manual runs.** Opens the project in the Editor version from `ProjectVersion.txt`, compiles, and runs all EditMode and PlayMode tests (including the Logic tests). Results are posted as a "Unity test results" check and uploaded as the `test-results` artifact. |
+| `Build Windows` | ubuntu, GameCI `game-ci/unity-builder@v6` | `Repo hygiene`, `Detect Unity changes` | Builds `StandaloneWindows64` (Mono), **in parallel with the tests**. Runs on PRs into `main`, pushes to `main` and manual runs, like `Unity tests`. On pushes to `main`, and on manual runs (`workflow_dispatch`, Actions → CI → Run workflow) on any branch, the build is uploaded as an artifact, `CircusAndCigarettes-Windows-<branch>-<short sha>` (slashes in the branch name become `-`), kept 14 days. Use a manual run to play-test a feature branch before merging it. This is the only "delivery" step so far; there is no Steam or other deploy yet. |
+
+How long a run takes (measured 2026-11-30, warm `Library/` cache):
+
+| Change | Jobs that run | Wall time |
+|---|---|---|
+| Any PR into `dev`, or a push to `dev` | hygiene, logic, changes | about 1 min |
+| Unity change, PR into `main`, or a push to `main` | + Unity tests and Build Windows in parallel | about 11 min |
+
+A skipped job counts as passed for required status checks, so the skipped Unity jobs on `dev`
+never block merging. That also means **nothing on `dev` compiles the project in Unity**: a
+Unity compile error or a broken EditMode/PlayMode test first shows up on the PR from `dev` into
+`main`, or on a manual run. Run the Unity tests locally (or start a manual run on your branch)
+when a change touches Unity code, scenes or prefabs. `workflow_dispatch` always runs everything.
 
 The GameCI Docker images are pinned in `ci.yml` (`UNITY_VERSION`, `GAMECI_IMAGE_VERSION`),
 because the actions' default image version has no Unity 6.6 images. **When the Editor is
 upgraded, update `UNITY_VERSION` in `ci.yml` in the same PR**, and check that
 `unityci/editor:ubuntu-<version>-linux-il2cpp-4` and `-windows-mono-4` exist on Docker Hub.
 
-The `Library/` folder is cached between runs (keyed on `Assets/`, `Packages/`,
-`ProjectSettings/`), so the first run is slow (often 15 to 30 min) and later runs are faster.
-Checkout pulls LFS files, which counts against the GitHub LFS bandwidth quota.
+The game-ci CLI that both GameCI actions download is pinned too (`GAMECI_CLI_VERSION`).
+With the default `latest`, the action looks up the newest release through the GitHub API
+without a token and fails with "GitHub API returned 403" when shared runners hit the rate
+limit. Bump the pin on purpose, not by switching back to `latest`.
+
+A Unity Personal license only allows a couple of activations at once, and overlapping runs
+failed with "Unity did not grant a Personal seat". So each Unity job has its own concurrency
+group (`unity-license-tests`, `unity-license-build`, `cancel-in-progress: false`): at most one
+test run and one build run hold a seat at a time, and the rest wait. GitHub keeps only one
+waiting run per group, so a third run replaces (cancels) the waiting one; re-run it if needed.
+
+Both Unity jobs start with a "Free disk space" step, because the Unity 6 images don't fit
+on a default GitHub runner disk (the job dies with "No space left on device").
+
+The `Library/` folder is cached between runs with `actions/cache`, one cache per job
+(`Library-tests-*`, `Library-StandaloneWindows64-*`), keyed on a hash of `Assets/`,
+`Packages/` and `ProjectSettings/`. A changed hash falls back to the newest cache with the
+same prefix, so only changed assets reimport. **Only pushes to `main` save a
+cache**; PRs only restore, so PR caches don't fill the 10 GB repo limit and
+evict `main`'s cache. The first run on a new key is slow (15 to
+30 min); later runs are much faster. Caches made on `main` are visible to every branch.
+Each Unity job spends about 1.5 min freeing disk space and about 2 min pulling the Unity
+Docker image; those can't be cached on GitHub-hosted runners.
+LFS files are cached in `.git/lfs` (keyed on the list of LFS object ids, saved only on pushes),
+so a run only downloads LFS files that are new since the cached set. Every download counts
+against the GitHub LFS bandwidth quota, so keep large third-party content out of the repo.
 
 ### Secrets
 
 The Unity jobs need these repository secrets (Settings → Secrets and variables → Actions).
 Never write their values anywhere in the repo.
 
-- `UNITY_LICENSE`: the full contents of a Unity Personal `.ulf` license file
-  (see GameCI's "activation" guide for how to get one).
 - `UNITY_EMAIL`: the Unity account email.
 - `UNITY_PASSWORD`: the Unity account password.
+
+This is a Unity Personal license: GameCI activates it on the runner from the email and
+password alone ("Licensing method: personal" in the job log), so no `UNITY_LICENSE` or
+`.ulf` file is needed (Unity no longer issues `.ulf` files for Personal seats). This is
+why the build job uses `unity-builder@v6`: v4 and v5 refuse to build without a `.ulf`. A Pro license would use `UNITY_SERIAL` instead.
+
+The workflow grants `GITHUB_TOKEN` `checks: write` so the test runner can post its
+"Unity test results" check.
 
 Without them `Unity tests` and `Build Windows` fail, and pull requests can't merge.
 `Repo hygiene` needs no secrets.
 
 ### Branch protection
 
-`main`, `staging` and `dev` are all protected with the same rules:
+`main` is protected (set 2026-11-30). `dev` is **not** protected yet. Rules on `main`:
 
 - Changes go in through a pull request; direct pushes are rejected. No approving review is
   required (solo project), so the author can merge their own PR once checks pass.
-- Required status checks: `Repo hygiene`, `Unity tests`, `Build Windows`. The PR branch must
+- Required status checks: `Repo hygiene`, `Logic tests`, `Unity tests`, `Build Windows`. The PR branch must
   be up to date with its target before merging.
 - Force pushes and deleting the branch are blocked.
 - Conversations on the PR must be resolved before merging.
 - Admins (the repo owner) are not forced through these rules and can bypass them in an
   emergency. Agents must never bypass them.
 
-Flow: feature branch → PR into `dev` → PR `dev` → `staging` → PR `staging` → `main`.
+Flow: feature branch → PR into `dev` → PR `dev` → `main`.
 
 ### Running the checks locally
 
 - Hygiene: `bash .github/scripts/repo-hygiene.sh` from the repo root (Git Bash works on
   Windows). Exit code 0 means it passed.
-- Tests: in the Editor, Window → General → Test Runner, run EditMode and PlayMode.
+- Logic tests (no Unity needed, .NET 8 SDK): `dotnet test DotNet/CircusGame.Logic.Tests` from the
+  repo root. Takes seconds. The same tests also show up in Unity's Test Runner.
+- Unity tests: in the Editor, Window → General → Test Runner, run EditMode and PlayMode.
   Headless: `Unity.exe -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml`
   (repeat with `PlayMode`).
 - Build: File → Build Profiles → Windows, or headless with `-batchmode -quit -buildTarget Win64`
