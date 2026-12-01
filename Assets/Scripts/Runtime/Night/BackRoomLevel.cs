@@ -98,7 +98,7 @@ namespace CircusGame.Night
                 new Vector3(0.8f, 0.9f, 0.9f), Get(k_Seeds));
             for (var i = 0; i < GrowTuning.PlantBoxCount; i++)
             {
-                Station(root, FactoryTarget.PlantBox1 + i, $"Plant box {i + 1}", new Vector3(-7.1f, 0.25f, 23.2f + i * 1.4f),
+                Station(root, (FactoryTarget)((int)FactoryTarget.PlantBox1 + i),$"Plant box {i + 1}", new Vector3(-7.1f, 0.25f, 23.2f + i * 1.4f),
                     new Vector3(1.0f, 0.5f, 1.2f), Get(k_Soil));
             }
 
