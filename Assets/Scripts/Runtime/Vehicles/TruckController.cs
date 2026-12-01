@@ -56,6 +56,9 @@ namespace CircusGame.Vehicles
         TruckBody m_Body;
         TruckInput m_Input;
         GUIStyle m_PromptStyle;
+        string m_CrateText;
+        int m_CrateTextCount = -1;
+        int m_CrateTextCapacity = -1;
 
         /// <summary>The truck in the running session, or null.</summary>
         public static TruckController Current { get; private set; }
@@ -600,8 +603,10 @@ namespace CircusGame.Vehicles
 
         static FirstPersonPlayer FindPlayer(ulong clientId)
         {
-            foreach (var player in FirstPersonPlayer.Players)
+            var players = FirstPersonPlayer.Players;
+            for (var i = 0; i < players.Count; i++)
             {
+                var player = players[i];
                 if (player != null && player.OwnerClientId == clientId)
                 {
                     return player;
@@ -651,15 +656,14 @@ namespace CircusGame.Vehicles
             }
 
             var seat = SeatOf(local.OwnerClientId);
-            var crate = $"Gemt kasse: {StashCount}/{StashCapacity} pakker";
             if (seat == TruckSeats.DriverSeat)
             {
-                return $"WASD: kør · Mellemrum: håndbremse · Hold E: stig ud · {crate}";
+                return $"WASD: kør · Mellemrum: håndbremse · Hold E: stig ud · {CrateText()}";
             }
 
             if (seat > 0)
             {
-                return $"Du sidder på ladet · Hold E: hop af · {crate}";
+                return $"Du sidder på ladet · Hold E: hop af · {CrateText()}";
             }
 
             if (local.IsSeated)
@@ -669,7 +673,7 @@ namespace CircusGame.Vehicles
 
             if (IsLookingAtTailgate())
             {
-                return StashPrompt(local.OwnerClientId, crate);
+                return StashPrompt(local.OwnerClientId, CrateText());
             }
 
             var localPosition = transform.InverseTransformPoint(local.transform.position);
@@ -691,6 +695,21 @@ namespace CircusGame.Vehicles
             }
 
             return bedFree ? "Hold E: hop op på ladet" : "Lastbilen er fuld";
+        }
+
+        /// <summary>"Gemt kasse: n/m pakker", rebuilt only when the count or capacity changes.</summary>
+        string CrateText()
+        {
+            var count = StashCount;
+            var capacity = StashCapacity;
+            if (m_CrateText == null || m_CrateTextCount != count || m_CrateTextCapacity != capacity)
+            {
+                m_CrateTextCount = count;
+                m_CrateTextCapacity = capacity;
+                m_CrateText = $"Gemt kasse: {count}/{capacity} pakker";
+            }
+
+            return m_CrateText;
         }
 
         string StashPrompt(ulong clientId, string crate)
