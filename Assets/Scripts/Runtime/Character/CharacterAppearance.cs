@@ -7,8 +7,8 @@ namespace CircusGame.Character
     /// How a player chose to look: 8 sliders, 4 choices and the changing-room extras (face paint and costume, Q29). This is only what the player picked in the wardrobe;
     /// sickness effects (AD3) are layered on top by <see cref="CharacterLook"/> and never change this value.
     /// Packed into a <see cref="ulong"/> (one byte per slider) and a <see cref="uint"/> (one byte per choice), so it
-    /// is cheap to compare and to send over the network. The extras are one more <see cref="uint"/>
-    /// (<see cref="AppearanceExtras"/>, engine-free and tested in Logic); zero means none, so older saves still load.
+    /// is cheap to compare and to send over the network. The extras (paint, costume, hat, accessory) are one more
+    /// <see cref="ulong"/> (<see cref="AppearanceExtras"/>, engine-free and tested in Logic); zero means none, so older saves still load.
     /// </summary>
     [Serializable]
     public readonly struct CharacterAppearance : IEquatable<CharacterAppearance>
@@ -18,7 +18,7 @@ namespace CircusGame.Character
 
         const byte k_Middle = 128;
 
-        static readonly int[] k_OptionCounts = { CharacterPalette.SkinToneCount, 4, CharacterPalette.HairColorCount, 3 };
+        static readonly int[] k_OptionCounts = { CharacterPalette.SkinToneCount, CharacterPalette.HairStyleCount, CharacterPalette.HairColorCount, CharacterPalette.FacialHairCount };
 
         readonly ulong m_Sliders;
         readonly uint m_Choices;
@@ -60,7 +60,7 @@ namespace CircusGame.Character
         public AppearanceExtras Extras => m_Extras;
 
         /// <summary>Raw extras bits, for sending over the network.</summary>
-        public uint PackedExtras => m_Extras.Packed;
+        public ulong PackedExtras => m_Extras.Packed;
 
         public HairStyle Hair => (HairStyle)GetChoice(AppearanceChoice.HairStyle);
 
@@ -72,11 +72,11 @@ namespace CircusGame.Character
         /// </summary>
         public static CharacterAppearance FromPacked(ulong sliders, uint choices)
         {
-            return FromPacked(sliders, choices, 0u);
+            return FromPacked(sliders, choices, 0UL);
         }
 
         /// <summary>Same as the two-value overload, with the changing-room extras (also clamped).</summary>
-        public static CharacterAppearance FromPacked(ulong sliders, uint choices, uint extras)
+        public static CharacterAppearance FromPacked(ulong sliders, uint choices, ulong extras)
         {
             uint clean = 0;
             for (var i = 0; i < ChoiceCount; i++)
@@ -143,8 +143,11 @@ namespace CircusGame.Character
             return new CharacterAppearance(sliders, choices, AppearanceExtras.Random(random));
         }
 
-        /// <summary>Text form for saving the look between sessions (PlayerPrefs). Starts with a version number (2 added the extras; 1 is still read).</summary>
-        public string Serialize() => $"2:{m_Sliders:X16}:{m_Choices:X8}:{m_Extras.Packed:X8}";
+        /// <summary>
+        /// Text form for saving the look between sessions (PlayerPrefs). Starts with a version number: 3 widened the extras to
+        /// 64 bits for hats and accessories, 2 added the extras, 1 had none. All three are still read.
+        /// </summary>
+        public string Serialize() => $"3:{m_Sliders:X16}:{m_Choices:X8}:{m_Extras.Packed:X16}";
 
         /// <summary>Reads text from <see cref="Serialize"/>. Returns false (and the default look) for anything else.</summary>
         public static bool TryDeserialize(string text, out CharacterAppearance appearance)
@@ -158,7 +161,8 @@ namespace CircusGame.Character
             var parts = text.Split(':');
             var isV1 = parts.Length == 3 && parts[0] == "1";
             var isV2 = parts.Length == 4 && parts[0] == "2" && parts[3].Length == 8;
-            if (!(isV1 || isV2) || parts[1].Length != 16 || parts[2].Length != 8)
+            var isV3 = parts.Length == 4 && parts[0] == "3" && parts[3].Length == 16;
+            if (!(isV1 || isV2 || isV3) || parts[1].Length != 16 || parts[2].Length != 8)
             {
                 return false;
             }
@@ -167,7 +171,7 @@ namespace CircusGame.Character
             {
                 var sliders = Convert.ToUInt64(parts[1], 16);
                 var choices = Convert.ToUInt32(parts[2], 16);
-                var extras = isV2 ? Convert.ToUInt32(parts[3], 16) : 0u;
+                var extras = isV1 ? 0UL : Convert.ToUInt64(parts[3], 16);
                 appearance = FromPacked(sliders, choices, extras);
                 return true;
             }
@@ -193,7 +197,7 @@ namespace CircusGame.Character
 
         public override bool Equals(object obj) => obj is CharacterAppearance other && Equals(other);
 
-        public override int GetHashCode() => m_Sliders.GetHashCode() ^ (int)m_Choices ^ (int)m_Extras.Packed * 31;
+        public override int GetHashCode() => m_Sliders.GetHashCode() ^ (int)m_Choices ^ m_Extras.Packed.GetHashCode() * 31;
 
         public static bool operator ==(CharacterAppearance left, CharacterAppearance right) => left.Equals(right);
 

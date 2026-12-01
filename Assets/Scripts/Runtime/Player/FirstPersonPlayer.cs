@@ -280,7 +280,7 @@ namespace CircusGame.Player
                 SetCursorLocked(Cursor.lockState != CursorLockMode.Locked);
             }
 
-            if (Cursor.lockState == CursorLockMode.Locked)
+            if (Cursor.lockState == CursorLockMode.Locked && !CircusGame.UI.UiMenus.WardrobeOpen)
             {
                 var sensitivity = CircusGame.UI.GameSettings.Sensitivity;
                 Look(m_Input.ReadLookDegrees(m_MouseDegreesPerPixel * sensitivity, m_StickDegreesPerSecond * sensitivity, deltaTime));
@@ -397,7 +397,7 @@ namespace CircusGame.Player
         void Move(float deltaTime)
         {
             // A menu that has the cursor (wardrobe, phone, Esc) must not walk the player around.
-            var inputBlocked = MovementLocked || Cursor.lockState != CursorLockMode.Locked;
+            var inputBlocked = MovementLocked || CircusGame.UI.UiMenus.WardrobeOpen || Cursor.lockState != CursorLockMode.Locked;
             var input = inputBlocked ? Vector2.zero : m_Input.Move;
             var direction = transform.right * input.x + transform.forward * input.y;
             var speed = (m_Input.Sprinting ? m_SprintSpeed : m_WalkSpeed) * MoveSpeedMultiplier;

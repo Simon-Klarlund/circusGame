@@ -52,6 +52,14 @@ namespace CircusGame.Character
         /// <summary>Main colour of the costume.</summary>
         public Color CostumeColor { get; private set; }
 
+        /// <summary>Hat (CU-2).</summary>
+        public Hat Hat { get; private set; }
+
+        public Color HatColor { get; private set; }
+
+        /// <summary>Accessory on the face or at the neck (CU-2).</summary>
+        public Accessory Accessory { get; private set; }
+
         /// <summary>How far the face is twisted sideways, in degrees (crooked face).</summary>
         public float FaceTilt { get; private set; }
 
@@ -123,10 +131,19 @@ namespace CircusGame.Character
             look.PaintColor = CharacterPalette.Accent(extras.PaintColor);
             look.Costume = extras.Costume;
             look.CostumeColor = CharacterPalette.Accent(extras.CostumeColor);
+            look.Hat = extras.Hat;
+            look.HatColor = CharacterPalette.Accent(extras.HatColor);
+            look.Accessory = extras.Accessory;
             if (look.Paint == FacePaint.ClownWhite)
             {
                 look.Nose = Color.Lerp(look.PaintColor, CharacterPalette.NoseRed, redNose);
                 look.NoseScale *= 1.25f;
+            }
+            else if (look.Paint == FacePaint.Skull)
+            {
+                // A skull's nose is a painted hole, so it takes the paint colour and shrinks a little.
+                look.Nose = Color.Lerp(look.PaintColor, CharacterPalette.NoseRed, redNose);
+                look.NoseScale *= 0.8f;
             }
 
             look.FaceTilt = sickness.Get(SicknessEffect.CrookedFace) * 15f;
