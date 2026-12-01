@@ -13,7 +13,7 @@ namespace CircusGame.Art
         const float k_SwingDegrees = 22f;
         const float k_FlutterDegrees = 5f;
 
-        readonly List<(Transform Flag, Quaternion Rest, float Phase)> m_Flags = new List<(Transform, Quaternion, float)>();
+        readonly List<(Transform Flag, Quaternion RestRotation, float Phase)> m_Flags = new List<(Transform, Quaternion, float)>();
 
         public void Initialize()
         {
