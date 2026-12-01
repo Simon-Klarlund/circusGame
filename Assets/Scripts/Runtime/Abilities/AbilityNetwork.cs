@@ -124,8 +124,8 @@ namespace CircusGame.Abilities
             }
 
             var text = outcome.Result == AbilityAddResult.Added
-                ? $"Ny evne: {outcome.Ability.Name} ({AbilityDefinition.RarityName(outcome.Ability.Rarity).ToLowerInvariant()})"
-                : $"Ny evne: {outcome.Ability.Name}. Der er fuldt, så hold X og vælg en plads at bytte med.";
+                ? $"New ability: {outcome.Ability.Name} ({AbilityDefinition.RarityName(outcome.Ability.Rarity).ToLowerInvariant()})"
+                : $"New ability: {outcome.Ability.Name}. Your slots are full, so hold X and pick one to swap with.";
 
             if (clientId == NetworkManager.ServerClientId)
             {
@@ -332,7 +332,7 @@ namespace CircusGame.Abilities
             }
             else if (!inventory.ResolvePending(slot) && clientId == NetworkManager.ServerClientId)
             {
-                Notice?.Invoke("Den evne kan ikke erstatte en sjældnere evne.");
+                Notice?.Invoke("That ability can't replace a rarer one.");
             }
         }
 

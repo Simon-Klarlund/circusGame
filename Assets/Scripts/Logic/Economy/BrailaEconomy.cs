@@ -39,7 +39,7 @@ namespace CircusGame.Economy
         {
             if (ticketSalesLei < 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(ticketSalesLei), ticketSalesLei, "Billetsalget kan ikke være negativt.");
+                throw new ArgumentOutOfRangeException(nameof(ticketSalesLei), ticketSalesLei, "Ticket sales cannot be negative.");
             }
 
             return checked(ticketSalesLei * (showSucceeded ? LaunderCapSuccessFactor : LaunderCapFailFactor));

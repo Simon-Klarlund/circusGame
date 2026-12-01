@@ -86,27 +86,27 @@ namespace CircusGame.Night
         }
 
         /// <summary>
-        /// The screen-free hint from the spec: the smoke over the bowl tells you how close you are. Danish.
+        /// The screen-free hint from the spec: the smoke over the bowl tells you how close you are.
         /// </summary>
         public static string SmokeHint(Additive additive, int scoops)
         {
             if (additive == Additive.None || scoops <= 0)
             {
-                return "Røgen er grå";
+                return "The smoke is gray";
             }
 
             if (IsBadBatch(additive, scoops))
             {
-                return "Røgen er sort og stinker";
+                return "The smoke is black and stinks";
             }
 
             var distance = scoops - SweetSpot(additive);
             if (distance == 0)
             {
-                return "Røgen glitrer: lige tilpas";
+                return "The smoke sparkles: just right";
             }
 
-            return distance < 0 ? "Røgen er tynd: mere" : "Røgen er tyk: for meget";
+            return distance < 0 ? "The smoke is thin: add more" : "The smoke is thick: too much";
         }
 
         static int Clamp(int quality) => Math.Max(0, Math.Min(NightItem.MaxQuality, quality));

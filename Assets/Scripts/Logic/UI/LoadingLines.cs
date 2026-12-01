@@ -2,7 +2,7 @@ namespace CircusGame.UI
 {
     /// <summary>
     /// The cards the loading screen cycles through (UI-8 in docs/decision-tree.md): gameplay tips and comic
-    /// "cigarette pack" warnings about the AD3 smoking diseases, taking turns. Danish, player-facing.
+    /// "cigarette pack" warnings about the AD3 smoking diseases, taking turns. English, player-facing.
     /// </summary>
     public static class LoadingLines
     {
@@ -11,34 +11,34 @@ namespace CircusGame.UI
 
         static readonly string[] s_Tips =
         {
-            "Esc frigør musen, når du skal klikke på noget.",
-            "G taber det, du har i hånden.",
-            "Tab åbner telefonen. Butikken tager kun rene penge.",
-            "O åbner omklædningen. Et godt skæg gør underværker.",
-            "Om natten kan du sove med Z. Når alle sover, springes natten over.",
-            "F3 viser billedhastigheden.",
-            "Stefan Lazar har aldrig barberet sig. Ikke én eneste gang.",
-            "Publikum elsker en stige, der vakler. Dommerne knap så meget.",
-            "Dommerne har tomater. Hold øje med dem.",
-            "Showet er det, folk ser. Fabrikken er det, I tjener.",
-            "Sorte penge skal hvidvaskes, før butikken vil have dem.",
-            "Lastbilen er rusten, men den kører. Som regel.",
-            "Politibjørnen patruljerer om natten. Bær ikke rundt på smøger, når den kigger.",
+            "Esc frees the mouse when you need to click something.",
+            "G drops whatever you're holding.",
+            "Tab opens the phone. The shop only takes clean money.",
+            "O opens the dressing room. A good beard works wonders.",
+            "At night you can sleep with Z. When everyone sleeps, the night is skipped.",
+            "F3 shows the frame rate.",
+            "Stefan Lazar has never shaved. Not even once.",
+            "The crowd loves a wobbling ladder. The judges, not so much.",
+            "The judges have tomatoes. Keep an eye on them.",
+            "The show is what people see. The factory is what you earn.",
+            "Dirty money has to be laundered before the shop will take it.",
+            "The truck is rusty, but it runs. Usually.",
+            "The police bear patrols at night. Don't carry smokes around when it's looking.",
         };
 
         static readonly string[] s_Warnings =
         {
-            "Rygning giver grønt ansigt. Publikum elsker det. Din mor knap så meget.",
-            "Rygning kan få tænderne til at falde ud midt i en saltomortale.",
-            "Rygning giver en hæs stemme. Perfekt til at råbe \"Mine damer og herrer!\"",
-            "Rygning giver rystende hænder. Hold dig fra knivkasteren.",
-            "Rygning giver en rød, hævet næse. Klovnen bliver sur over, at du stjæler hans look.",
-            "Rygning giver hostesky. Lægen siger, den snart får sit eget nummer i showet.",
-            "Rygning kan gøre dig meget tyk. Kanonkuglen er stadig ledig.",
-            "Rygning kan få øjnene til at bløde. Det tæller desværre ikke som et trick.",
-            "Rygning får dig til at svede og tabe håret. Parykken hænger i omklædningen.",
-            "Rygning giver et skævt ansigt. Til gengæld ser du altid lidt skeptisk ud.",
-            "Rygning kan give dårlig mave. Hold dig tæt på et toilet. Meget tæt.",
+            "Smoking gives a green face. The crowd loves it. Your mom, not so much.",
+            "Smoking can make your teeth fall out mid-somersault.",
+            "Smoking gives a hoarse voice. Perfect for yelling \"Ladies and gentlemen!\"",
+            "Smoking gives shaky hands. Stay away from the knife thrower.",
+            "Smoking gives a red, swollen nose. The clown is mad you're stealing his look.",
+            "Smoking gives a cough cloud. The doctor says it will soon get its own act in the show.",
+            "Smoking can make you very fat. The cannonball role is still open.",
+            "Smoking can make your eyes bleed. Sadly that doesn't count as a trick.",
+            "Smoking makes you sweat and lose your hair. The wig is hanging in the dressing room.",
+            "Smoking gives a crooked face. On the plus side, you always look a bit skeptical.",
+            "Smoking can give a bad stomach. Stay close to a toilet. Very close.",
         };
 
         public static int TipCount => s_Tips.Length;

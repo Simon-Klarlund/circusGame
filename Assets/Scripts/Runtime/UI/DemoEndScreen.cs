@@ -65,33 +65,33 @@ namespace CircusGame.UI
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 20f, area.y + 16f, area.width - 40f, area.height - 32f));
 
-            GUILayout.Label("Tak for at spille demoen!", UiTheme.Title);
+            GUILayout.Label("Thanks for playing the demo!", UiTheme.Title);
             GUILayout.Space(6f);
             var next = s_Tour.Next;
-            GUILayout.Label($"Crewet forlod Braila og kørte mod {next?.Name ?? "Aarhus"}. Ti byer mere og finalen i Aarhus venter, og baronen venter stadig på resten af gælden.", UiTheme.Body);
+            GUILayout.Label($"The crew left Braila and drove for {next?.Name ?? "Aarhus"}. Ten more cities and the finale in Aarhus await, and the baron is still waiting for the rest of the debt.", UiTheme.Body);
             GUILayout.Space(10f);
-            GUILayout.Label("Jeres Braila i tal", UiTheme.Heading);
+            GUILayout.Label("Your Braila in numbers", UiTheme.Heading);
 
             var truck = TruckController.Current;
             var wallet = SharedWalletNetwork.Current;
-            GUILayout.Label($"Dage i Braila: {progress.DaysSpent}", UiTheme.Body);
-            GUILayout.Label($"Shows: {progress.ShowsPlayed} (heraf {progress.ShowsWon} vellykkede)", UiTheme.Body);
-            GUILayout.Label($"Natskift med salg: {progress.NightsWorked}", UiTheme.Body);
-            GUILayout.Label($"Crew-niveau: {progress.Crew.Level} af {CrewLevels.MaxLevel}", UiTheme.Body);
-            GUILayout.Label($"Lastbil-niveau: {(truck != null ? truck.Level : 1)}", UiTheme.Body);
-            GUILayout.Label($"Betalt til baronen: {progress.Debt.PaidLei} af {progress.Debt.TotalLei} lei", UiTheme.Body);
+            GUILayout.Label($"Days in Braila: {progress.DaysSpent}", UiTheme.Body);
+            GUILayout.Label($"Shows: {progress.ShowsPlayed} ({progress.ShowsWon} successful)", UiTheme.Body);
+            GUILayout.Label($"Night shifts with sales: {progress.NightsWorked}", UiTheme.Body);
+            GUILayout.Label($"Crew level: {progress.Crew.Level} of {CrewLevels.MaxLevel}", UiTheme.Body);
+            GUILayout.Label($"Truck level: {(truck != null ? truck.Level : 1)}", UiTheme.Body);
+            GUILayout.Label($"Paid to the baron: {progress.Debt.PaidLei} of {progress.Debt.TotalLei} lei", UiTheme.Body);
             if (wallet != null && wallet.HasBalance)
             {
-                GUILayout.Label($"Rene penge tilbage: {wallet.Balance.Clean} lei · Sorte penge: {wallet.Balance.Dirty} lei", UiTheme.Body);
+                GUILayout.Label($"Clean money left: {wallet.Balance.Clean} lei · Dirty money: {wallet.Balance.Dirty} lei", UiTheme.Body);
             }
 
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button("Bliv i Braila lidt endnu", GUILayout.Height(32f)))
+            if (GUILayout.Button("Stay in Braila a little longer", GUILayout.Height(32f)))
             {
                 m_Dismissed = true;
             }
 
-            if (GUILayout.Button("Afslut spillet", GUILayout.Height(32f)))
+            if (GUILayout.Button("Quit game", GUILayout.Height(32f)))
             {
                 Application.Quit();
             }

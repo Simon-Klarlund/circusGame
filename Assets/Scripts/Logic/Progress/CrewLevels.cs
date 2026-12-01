@@ -79,7 +79,7 @@ namespace CircusGame.Progress
         {
             if (amount < 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(amount), amount, "XP kan ikke være negativt.");
+                throw new ArgumentOutOfRangeException(nameof(amount), amount, "XP cannot be negative.");
             }
 
             if (amount == 0)

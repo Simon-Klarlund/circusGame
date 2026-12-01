@@ -67,14 +67,14 @@ namespace CircusGame.Night
             var text = new StringBuilder();
             if (result.Value.Paid.Count > 0)
             {
-                text.Append($"Lønnen er betalt: {result.Value.CigarettesTaken} cigaretter fra arbejdsbordet.");
+                text.Append($"Wages paid: {result.Value.CigarettesTaken} cigarettes from the workbench.");
                 UiTheme.PlayConfirm();
             }
 
             if (result.Value.Unpaid.Count > 0)
             {
                 text.Append(text.Length > 0 ? " " : string.Empty);
-                text.Append("Der er ikke pakker nok på arbejdsbordet til alle.");
+                text.Append("Not enough packs on the workbench for everyone.");
                 if (result.Value.Paid.Count == 0)
                 {
                     UiTheme.PlayError();
@@ -131,10 +131,10 @@ namespace CircusGame.Night
             var area = new Rect(16f, 150f, k_Width, height);
             UiTheme.Panel(area);
             GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 8f, area.width - 24f, area.height - 16f));
-            GUILayout.Label("Crewets løn", UiTheme.Heading);
+            GUILayout.Label("Crew wages", UiTheme.Heading);
             GUILayout.Label(due > 0
-                ? $"Lønnen er cigaretter: {due} point skyldes. Gode cigaretter tæller dobbelt."
-                : "Alle er betalt i dag.", UiTheme.Small);
+                ? $"Wages are paid in cigarettes: {due} points owed. Good cigarettes count double."
+                : "Everyone is paid today.", UiTheme.Small);
             GUILayout.Label(lines.ToString().TrimEnd(), UiTheme.Body);
             if (grumbles.Length > 0)
             {
@@ -148,14 +148,14 @@ namespace CircusGame.Night
 
             if (network.IsAuthority && due > 0)
             {
-                if (UiTheme.Button("Betal lønnen (J)", GUILayout.Height(30f)))
+                if (UiTheme.Button("Pay wages (J)", GUILayout.Height(30f)))
                 {
                     Pay(network);
                 }
             }
             else if (!network.IsAuthority && due > 0)
             {
-                GUILayout.Label("Værten betaler lønnen med pakker fra arbejdsbordet.", UiTheme.Hint);
+                GUILayout.Label("The host pays wages with packs from the workbench.", UiTheme.Hint);
             }
 
             GUILayout.EndArea();

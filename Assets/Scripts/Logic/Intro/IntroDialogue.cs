@@ -2,37 +2,37 @@ using System.Collections.Generic;
 
 namespace CircusGame.Intro
 {
-    /// <summary>The intro's Danish text: Stefan's opening talk, the objective lines and the first night's back room tour.</summary>
+    /// <summary>The intro's English text: Stefan's opening talk, the objective lines and the first night's back room tour.</summary>
     public static class IntroDialogue
     {
         public const string Speaker = "Stefan Lazar";
 
         public static readonly IReadOnlyList<IntroLine> Opening = new[]
         {
-            new IntroLine("Nåh, dér kom I da. Jeg er Stefan Lazar. Ja, skægget er ægte. Nej, I må ikke trække i det."),
-            new IntroLine("Den rustne bunke dér er min lastbil. Den lugter af gammel røg og våd hund, og den er alt, jeg ejer. Så den hedder 'hjemme'."),
-            new IntroLine("Vi skylder en tobaksbaron en bunke penge. Han smilede, da han gav os dem. Det er aldrig et godt tegn. Vi betaler af i hver by, og sidste rate er i Aarhus."),
-            new IntroLine("Showet giver ry. Folk klapper, folk fortæller det videre, og ingen stiller dumme spørgsmål."),
-            new IntroLine("Natten giver penge. Når teltet er lukket, bliver ringen til cigaretfabrik. Ikke et ord til bjørnen."),
-            new IntroLine("Okay, jeg tager med jer. Kom, så viser jeg jer teltet."),
+            new IntroLine("Well, there you are. I'm Stefan Lazar. Yes, the beard is real. No, you may not pull it."),
+            new IntroLine("That rusty heap over there is my truck. It smells of old smoke and wet dog, and it's everything I own. So it's called 'home'."),
+            new IntroLine("We owe a tobacco baron a pile of money. He smiled when he handed it over. That's never a good sign. We pay it off in every town, and the last instalment is in Aarhus."),
+            new IntroLine("The show earns fame. People clap, people spread the word, and nobody asks stupid questions."),
+            new IntroLine("The night earns money. When the tent is closed, the ring turns into a cigarette factory. Not a word to the bear."),
+            new IntroLine("Okay, I'm coming with you. Come on, I'll show you the tent."),
         };
 
         public static readonly IReadOnlyList<IntroLine> Tour = new[]
         {
-            new IntroLine("Velkommen i bagrummet. Her bliver teltet til fabrik, så snart publikum er gået hjem. Følg mig rundt.", IntroLocation.BackRoom),
-            new IntroLine("Tobakshylden. Tag en håndfuld og lad være med at spørge, hvor den kommer fra.", IntroLocation.TobaccoShelf),
-            new IntroLine("Blandebordet. Tobak i skålen, krydderier fra krukkerne. Kirsebær er sikkert. Troldmandsstøv er en idé.", IntroLocation.BlendingTable),
-            new IntroLine("Rullebordet. Rul pænt. Dårlige cigaretter falder fra hinanden, og dem ryger ingen.", IntroLocation.RollingTable),
-            new IntroLine("Pakkeholderen. Pak dem, læg dem i lastbilens hemmelige kasse, og sælg dem ved dropsteder i byen. Så kommer pengene ind.", IntroLocation.PackHolder),
-            new IntroLine("Det var hele herligheden. Showet tager ry, natten tager penge. Bagefter: i seng, før bjørnen kommer forbi."),
+            new IntroLine("Welcome to the back room. This is where the tent turns into a factory as soon as the crowd goes home. Follow me.", IntroLocation.BackRoom),
+            new IntroLine("The tobacco shelf. Grab a handful and don't ask where it comes from.", IntroLocation.TobaccoShelf),
+            new IntroLine("The blending table. Tobacco in the bowl, spices from the jars. Cherry is safe. Wizard dust is an idea.", IntroLocation.BlendingTable),
+            new IntroLine("The rolling table. Roll neatly. Bad cigarettes fall apart, and nobody smokes those.", IntroLocation.RollingTable),
+            new IntroLine("The pack holder. Pack them, put them in the truck's secret crate, and sell them at drop-off points around town. That's how the money comes in.", IntroLocation.PackHolder),
+            new IntroLine("That's the whole glorious thing. The show takes fame, the night takes money. Afterwards: bed, before the bear comes by."),
         };
 
-        public const string JoinedText = "Stefan Lazar er med i holdet";
+        public const string JoinedText = "Stefan Lazar has joined the team";
 
-        public const string ObjectiveArrive = "Find Stefans rustne lastbil i udkanten af byen";
-        public const string ObjectiveTalk = "Tal med Stefan Lazar (E)";
-        public const string ObjectiveGoToTent = "Gå hen til teltet og prep-rummet";
-        public const string ObjectiveWaitForNight = "Lav dagens show. Når natten falder på, viser Stefan bagrummet";
-        public const string ObjectiveTourWalk = "Følg Stefan rundt i bagrummet";
+        public const string ObjectiveArrive = "Find Stefan's rusty truck on the edge of town";
+        public const string ObjectiveTalk = "Talk to Stefan Lazar (E)";
+        public const string ObjectiveGoToTent = "Head to the tent and the prep room";
+        public const string ObjectiveWaitForNight = "Do today's show. When night falls, Stefan shows you the back room";
+        public const string ObjectiveTourWalk = "Follow Stefan around the back room";
     }
 }

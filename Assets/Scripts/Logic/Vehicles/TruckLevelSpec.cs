@@ -19,7 +19,7 @@ namespace CircusGame.Vehicles
         /// <summary>Packs the hidden crate holds at this level (#77).</summary>
         public int StashCapacity { get; }
 
-        /// <summary>Packs once "Større gemt kasse" has been bought (M4-11).</summary>
+        /// <summary>Packs once "Bigger hidden crate" has been bought (M4-11).</summary>
         public int UpgradedStashCapacity { get; }
 
         /// <summary>Multiplies the truck's top speed forwards and backwards.</summary>

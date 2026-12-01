@@ -47,7 +47,7 @@ namespace CircusGame.Travel
         /// <summary>True on the host.</summary>
         public bool IsHost => m_NetworkManager != null && m_NetworkManager.IsListening && m_NetworkManager.IsServer;
 
-        /// <summary>The current notice line (Danish), or null when none is showing.</summary>
+        /// <summary>The current notice line (English), or null when none is showing.</summary>
         public string Notice => m_Notice != null && Time.time < m_NoticeUntil ? m_Notice : null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -116,7 +116,7 @@ namespace CircusGame.Travel
             var truck = TruckController.Current;
             if (truck == null || !truck.IsSpawned)
             {
-                ShowNotice("Lastbilen er ikke klar endnu.");
+                ShowNotice("The truck isn't ready yet.");
                 return false;
             }
 

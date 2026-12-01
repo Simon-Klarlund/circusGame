@@ -15,7 +15,7 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void PoolHasTwelveAbilitiesWithUniqueIdsAndDanishTexts()
+        public void PoolHasTwelveAbilitiesWithUniqueIdsAndEnglishTexts()
         {
             // 9 from #72 plus 3 pranks from #73.
             Assert.AreEqual(12, AbilityCatalog.All.Count);

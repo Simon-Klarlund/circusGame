@@ -35,16 +35,7 @@ namespace CircusGame.Pickpocket
 
             if (!string.IsNullOrEmpty(network.Prompt))
             {
-                var area = new Rect((UiTheme.Width - k_Width) * 0.5f, UiTheme.Height - 150f, k_Width, 46f);
-                UiTheme.Panel(area);
-                GUI.Label(new Rect(area.x, area.y + 2f, area.width, 24f), network.Prompt, m_Center);
-                var bar = new Rect(area.x + 16f, area.y + 30f, area.width - 32f, 8f);
-                var previous = GUI.color;
-                GUI.color = UiTheme.Ink;
-                GUI.DrawTexture(bar, Texture2D.whiteTexture);
-                GUI.color = UiTheme.PrintYellow;
-                GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * network.HoldProgress, bar.height), Texture2D.whiteTexture);
-                GUI.color = previous;
+                InteractPrompt.Draw(network.Prompt, null, network.HoldProgress > 0f ? network.HoldProgress : -1f);
             }
         }
     }

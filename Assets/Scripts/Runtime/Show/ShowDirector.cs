@@ -95,7 +95,7 @@ namespace CircusGame.Show
         /// <summary>Raised on every machine for crowd reactions and drum/cymbal cues.</summary>
         public static event Action<CrowdReaction> ReactionPlayed;
 
-        /// <summary>Raised on every machine with a short Danish line for the event feed.</summary>
+        /// <summary>Raised on every machine with a short English line for the event feed.</summary>
         public static event Action<string> Announced;
 
         /// <summary>Raised on every machine when a smoke ring is blown (origin, direction).</summary>
@@ -273,7 +273,7 @@ namespace CircusGame.Show
 
             if (ShowRules.ShouldAbort(m_Phase.Value, CountRole(PerformerRole.Performer)))
             {
-                EndShow("Showet stoppede: der er ingen optrædende tilbage.");
+                EndShow("Show stopped: no performers left.");
             }
 
             m_HypeSyncTimer -= deltaTime;
@@ -363,7 +363,7 @@ namespace CircusGame.Show
             m_StefanYaw.Value = 90f;
             m_PrepStartedAt = Now;
             SetPhase(ShowPhase.PrepRoom, k_PrepRoomSeconds);
-            AnnounceRpc("Showet begynder! Optrædende: vælg tools i prep room. Dommere: sæt jer ved bordet.");
+            AnnounceRpc("The show begins! Performers: pick your tools in the prep room. Judges: take your seats at the table.");
         }
 
         void UpdatePrepRoom()
@@ -413,7 +413,7 @@ namespace CircusGame.Show
 
             if (!m_ActHasLadder.Value)
             {
-                AnnounceRpc("Ingen tog stigen med! Stefan sukker og laver den korte udgave.");
+                AnnounceRpc("Nobody took the ladder! Stefan sighs and does the short version.");
             }
         }
 
@@ -466,12 +466,12 @@ namespace CircusGame.Show
                     continue;
                 }
 
-                var card = participant.Card > 0 ? participant.Card.ToString() : "intet kort";
-                judges.AppendLine($"{participant.DisplayName}: {card} · {participant.Beers} øl · {participant.Throws} kast");
+                var card = participant.Card > 0 ? participant.Card.ToString() : "no card";
+                judges.AppendLine($"{participant.DisplayName}: {card} · {participant.Beers} beers · {participant.Throws} throws");
             }
 
-            var best = m_Model.BestTrick.HasValue ? ShowTexts.Trick(m_Model.BestTrick.Value) : "ingen";
-            var fail = m_Model.FirstFail.HasValue ? ShowTexts.Fail(m_Model.FirstFail.Value) : "ingen";
+            var best = m_Model.BestTrick.HasValue ? ShowTexts.Trick(m_Model.BestTrick.Value) : "none";
+            var fail = m_Model.FirstFail.HasValue ? ShowTexts.Fail(m_Model.FirstFail.Value) : "none";
 
             // Playtest 2: a show with tricks ended on score 0 with no clue why. The board now shows where the hype went.
             var breakdown = ShowTexts.HypeBreakdown(s_Tuning.StartHype, m_Model.FromTricks, m_Model.FromFails, m_Model.FailCount,

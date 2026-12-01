@@ -2,14 +2,14 @@ using CircusGame.Night;
 
 namespace CircusGame.Show
 {
-    /// <summary>Danish player-facing text for blends on stage and the show shelf (#40, #42).</summary>
+    /// <summary>English player-facing text for blends on stage and the show shelf (#40, #42).</summary>
     public static class StageBlendTexts
     {
-        /// <summary>The pack you hold, for the HUD: "Kirsebær, kvalitet 82 (topkvalitet)".</summary>
+        /// <summary>The pack you hold, for the HUD: "Cherry, quality 82 (top quality)".</summary>
         public static string PackLabel(StageBlendModifiers pack)
         {
             var name = Capitalized(NightItem.AdditiveName(pack.Additive));
-            return $"{name}, kvalitet {pack.Quality}{QualitySuffix(pack)}";
+            return $"{name}, quality {pack.Quality}{QualitySuffix(pack)}";
         }
 
         /// <summary>Same as <see cref="PackLabel(StageBlendModifiers)"/> for a pack from the night.</summary>
@@ -20,33 +20,33 @@ namespace CircusGame.Show
         {
             if (pack.IsBadBatch)
             {
-                return "Bad batch: du bliver smadret, vakler og mister publikums hype";
+                return "Bad batch: you get wrecked, stagger and lose crowd hype";
             }
 
             string line;
             switch (pack.Additive)
             {
                 case Additive.Cherry:
-                    line = "Ro: stigen svajer mindre";
+                    line = "Calm: the ladder sways less";
                     break;
                 case Additive.Chili:
-                    line = "Fart: du løber og klatrer hurtigere, men hoster";
+                    line = "Speed: you run and climb faster, but cough";
                     break;
                 case Additive.WizardDust:
                     line = WizardDustTexts.PackLine;
                     break;
                 default:
-                    line = "Ren tobak: ingen virkning";
+                    line = "Plain tobacco: no effect";
                     break;
             }
 
             if (pack.IsTopQuality)
             {
-                line += " · topkvalitet: ekstra hype for røgringe";
+                line += " · top quality: extra hype for smoke rings";
             }
             else if (pack.IsPoorQuality)
             {
-                line += " · dårlig kvalitet: du kan komme til at hoste";
+                line += " · poor quality: you may start coughing";
             }
 
             return line;
@@ -57,23 +57,23 @@ namespace CircusGame.Show
         {
             if (pack.IsBadBatch)
             {
-                return $"{who} røg en bad batch og er helt smadret! Publikum stønner.";
+                return $"{who} smoked a bad batch and is completely wrecked! The crowd groans.";
             }
 
             switch (pack.Additive)
             {
                 case Additive.Cherry:
-                    return $"{who} ryger kirsebær og bliver rolig som en munk.";
+                    return $"{who} smokes cherry and turns calm as a monk.";
                 case Additive.Chili:
-                    return $"{who} ryger chili og får fart på. Host, host!";
+                    return $"{who} smokes chili and speeds up. Cough, cough!";
                 case Additive.WizardDust:
-                    return $"{who} ryger troldmandsstøv. Benene kribler!";
+                    return $"{who} smokes wizard dust. Their legs are tingling!";
                 default:
-                    return pack.IsTopQuality ? $"{who} tænder en cigaret af topkvalitet. Publikum dufter det." : null;
+                    return pack.IsTopQuality ? $"{who} lights a top quality cigarette. The crowd can smell it." : null;
             }
         }
 
-        public static string Cough(string who) => $"{who} hoster midt i røgringen!";
+        public static string Cough(string who) => $"{who} coughs mid smoke ring!";
 
         /// <summary>The prompt at the show shelf for an action, or null for none.</summary>
         public static string ShelfPrompt(ShelfAction action, StageBlendEffects effects, NightItem held, NightItem next)
@@ -81,17 +81,17 @@ namespace CircusGame.Show
             switch (action)
             {
                 case ShelfAction.Put:
-                    return $"E: Læg pakken ({PackLabel(effects, held)}) på showhylden";
+                    return $"E: Put the pack ({PackLabel(effects, held)}) on the show shelf";
                 case ShelfAction.TakeDown:
-                    return $"E: Tag pakken ({PackLabel(effects, next)}) ned fra showhylden";
+                    return $"E: Take the pack ({PackLabel(effects, next)}) off the show shelf";
                 case ShelfAction.ChooseForShow:
-                    return $"E: Tag pakken ({PackLabel(effects, next)}) med på scenen";
+                    return $"E: Take the pack ({PackLabel(effects, next)}) on stage";
                 case ShelfAction.Full:
-                    return "Showhylden er fuld";
+                    return "The show shelf is full";
                 case ShelfAction.Empty:
-                    return "Showhylden er tom. Læg pakker fra natten her, så kan de ryges på scenen";
+                    return "The show shelf is empty. Put packs from the night here and you can smoke them on stage";
                 case ShelfAction.AlreadySmoked:
-                    return "Du har allerede røget af din pakke i dette show";
+                    return "You already smoked your pack this show";
                 default:
                     return null;
             }
@@ -100,8 +100,8 @@ namespace CircusGame.Show
         static string QualitySuffix(StageBlendModifiers pack)
         {
             if (pack.IsBadBatch) return " (BAD BATCH)";
-            if (pack.IsTopQuality) return " (topkvalitet)";
-            if (pack.IsPoorQuality) return " (dårlig)";
+            if (pack.IsTopQuality) return " (top quality)";
+            if (pack.IsPoorQuality) return " (poor)";
             return string.Empty;
         }
 

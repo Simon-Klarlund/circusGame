@@ -16,8 +16,8 @@ namespace CircusGame.Night
         const float k_ResultSeconds = 3f;
         const float k_PanelWidth = 380f;
         const float k_PanelHeight = 150f;
-        const string k_TobaccoLabel = " Tobak";
-        const string k_RolledLabel = " Rullet";
+        const string k_TobaccoLabel = " Tobacco";
+        const string k_RolledLabel = " Rolled";
 
         RollingSession m_Session;
         InputAction m_Interact;
@@ -207,20 +207,20 @@ namespace CircusGame.Night
             switch (session.Failure)
             {
                 case RollFailure.Torn:
-                    return "Papiret revnede! Rul roligere.";
+                    return "The paper tore! Roll gentler.";
                 case RollFailure.Overfilled:
-                    return "For meget tobak: det hele drysser ud.";
+                    return "Too much tobacco: it all spills out.";
             }
 
             var quality = RollQuality.Compute(m_BlendQuality, session.Amount, session.Tempo);
             if (RollQuality.FallsApart(quality))
             {
-                return "Cigaretten faldt fra hinanden i hånden!";
+                return "The cigarette fell apart in your hand!";
             }
 
             return RollQuality.IsTopQuality(quality)
-                ? $"Topkvalitet! ({quality})"
-                : $"En helt almindelig cigaret ({quality})";
+                ? $"Top quality! ({quality})"
+                : $"A perfectly ordinary cigarette ({quality})";
         }
 
         void OnGUI()
@@ -250,7 +250,7 @@ namespace CircusGame.Night
                 k_PanelWidth, k_PanelHeight);
             GUI.Box(area, GUIContent.none);
             m_TitleStyle ??= new GUIStyle(CircusGame.UI.UiTheme.Heading) { alignment = TextAnchor.MiddleCenter };
-            GUI.Label(new Rect(area.x, area.y + 4f, area.width, 24f), "Rullebordet", m_TitleStyle);
+            GUI.Label(new Rect(area.x, area.y + 4f, area.width, 24f), "Rolling table", m_TitleStyle);
 
             var inner = new Rect(area.x + 12f, area.y + 26f, area.width - 24f, 40f);
             GUI.Label(inner, Instruction(m_Session.Step), m_Style);
@@ -260,7 +260,7 @@ namespace CircusGame.Night
                 RollQuality.IdealAmountMin, RollQuality.IdealAmountMax, k_TobaccoLabel);
             DrawBar(new Rect(area.x + 12f, barY + 26f, area.width - 24f, 18f), m_Session.RollProgress, -1f, -1f,
                 k_RolledLabel);
-            GUI.Label(new Rect(area.x + 12f, barY + 48f, area.width - 24f, 22f), "Esc: giv op", m_Style);
+            GUI.Label(new Rect(area.x + 12f, barY + 48f, area.width - 24f, 22f), "Esc: give up", m_Style);
         }
 
         static string Instruction(RollingStep step)
@@ -268,13 +268,13 @@ namespace CircusGame.Night
             switch (step)
             {
                 case RollingStep.Paper:
-                    return "Klik for at lægge et rullepapir";
+                    return "Click to lay down a rolling paper";
                 case RollingStep.Sprinkle:
-                    return "Hold venstre museknap for at drysse tobak på. Slip, når det er nok.";
+                    return "Hold left mouse button to sprinkle tobacco. Release when it's enough.";
                 case RollingStep.Roll:
-                    return "Træk musen op og ned i et roligt tempo. For hurtigt river papiret!";
+                    return "Drag the mouse up and down at a steady pace. Too fast tears the paper!";
                 case RollingStep.Lick:
-                    return "Tryk E for at slikke og lukke";
+                    return "Press E to lick and seal";
                 default:
                     return string.Empty;
             }

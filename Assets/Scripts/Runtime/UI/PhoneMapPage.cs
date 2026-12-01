@@ -50,15 +50,15 @@ namespace CircusGame.UI
             var previousColor = GUI.color;
 
             Fill(area, k_Ground);
-            DrawBlock(area, new Vector3(ShowArena.RingCenter.x, 0f, ShowArena.RingCenter.z), 9f, 9f, k_Tent, "Telt");
+            DrawBlock(area, new Vector3(ShowArena.RingCenter.x, 0f, ShowArena.RingCenter.z), 9f, 9f, k_Tent, "Tent");
             DrawBlock(area, ShowArena.PrepRoomCenter, ShowArena.PrepRoomSize.x, ShowArena.PrepRoomSize.z, k_PrepRoom, "Prep");
-            DrawBlock(area, BackRoomLevel.Center, k_BackRoomHalfWidth * 2f, k_BackRoomNorthZ - k_BackRoomSouthZ, k_BackRoom, "Bagrum");
+            DrawBlock(area, BackRoomLevel.Center, k_BackRoomHalfWidth * 2f, k_BackRoomNorthZ - k_BackRoomSouthZ, k_BackRoom, "Back room");
 
             var truck = TruckController.Current;
             if (truck != null)
             {
                 var position = truck.transform.position;
-                DrawBlock(area, position, 2.6f, 5.5f, k_Truck, "Lastbil");
+                DrawBlock(area, position, 2.6f, 5.5f, k_Truck, "Truck");
             }
 
             var factory = BackRoomNetwork.Current != null ? BackRoomNetwork.Current.Factory : null;
@@ -67,7 +67,7 @@ namespace CircusGame.UI
             for (var i = 0; i < CustomerDefinition.All.Count && i < DropOffLevel.Spots.Count; i++)
             {
                 var wants = isNight && factory != null && factory.DemandLeft(i) > 0;
-                DrawDot(area, DropOffLevel.Spots[i], 12f, wants ? k_Wants : k_Full, wants ? "Køber" : null);
+                DrawDot(area, DropOffLevel.Spots[i], 12f, wants ? k_Wants : k_Full, wants ? "Buyer" : null);
             }
 
             s_PlayerPoints.Clear();
@@ -86,7 +86,7 @@ namespace CircusGame.UI
                     DrawDot(area, position, 16f, Color.white, null);
                 }
 
-                DrawDot(area, position, 11f, k_PlayerColors[slot], player.IsOwner ? "Dig" : player.DisplayName);
+                DrawDot(area, position, 11f, k_PlayerColors[slot], player.IsOwner ? "You" : player.DisplayName);
             }
 
             // The bear is only on the map while someone can see it (TM-2), never from afar.
@@ -94,7 +94,7 @@ namespace CircusGame.UI
             if (police != null && police.BearActive &&
                 MapVisibility.BearVisible(police.BearPosition, s_PlayerPoints, MapTuning.BearVisibleRange))
             {
-                DrawDot(area, new Vector3(police.BearPosition.X, 0f, police.BearPosition.Z), 14f, k_Bear, "Politibjørn");
+                DrawDot(area, new Vector3(police.BearPosition.X, 0f, police.BearPosition.Z), 14f, k_Bear, "Police bear");
             }
 
             GUI.color = previousColor;
@@ -104,29 +104,29 @@ namespace CircusGame.UI
         static void DrawLegend(BackRoomFactory factory, bool isNight)
         {
             GUILayout.Space(6f);
-            GUILayout.Label("Købere", UiTheme.Heading);
+            GUILayout.Label("Buyers", UiTheme.Heading);
             for (var i = 0; i < CustomerDefinition.All.Count; i++)
             {
                 var customer = CustomerDefinition.All[i];
                 string status;
                 if (!isNight)
                 {
-                    status = "åbner i nat";
+                    status = "opens tonight";
                 }
                 else if (factory == null)
                 {
-                    status = "ukendt";
+                    status = "unknown";
                 }
                 else
                 {
                     var left = factory.DemandLeft(i);
-                    status = left > 0 ? $"vil have {left} pakker mere" : "har fået nok i nat";
+                    status = left > 0 ? $"wants {left} more packs" : "has had enough tonight";
                 }
 
                 GUILayout.Label($"{customer.Name}: {customer.Wish} · {status}", UiTheme.Small);
             }
 
-            GUILayout.Label("Prikkerne er spillerne. Politibjørnen vises kun, når en af jer er tæt på den.", UiTheme.Small);
+            GUILayout.Label("The dots are the players. The police bear only shows up when one of you is close to it.", UiTheme.Small);
         }
 
         static void Fill(Rect rect, Color color)

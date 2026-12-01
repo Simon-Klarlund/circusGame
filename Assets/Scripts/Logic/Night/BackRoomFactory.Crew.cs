@@ -138,17 +138,17 @@ namespace CircusGame.Night
             return woken;
         }
 
-        /// <summary>Why the crew member at a post is idle, in Danish, or an empty string while they work.</summary>
+        /// <summary>Why the crew member at a post is idle, in English, or an empty string while they work.</summary>
         public string CrewWaitReason(CrewMemberState crew)
         {
             if (crew.IsAsleep)
             {
-                return "sover ved stationen: væk med E";
+                return "asleep at the station: wake with E";
             }
 
             if (crew.Post != FactoryTarget.None && !Wages.WillWork(crew.Definition.Id))
             {
-                return "strejker: ingen løn";
+                return "on strike: no wages";
             }
 
             if (crew.Post == FactoryTarget.None || CanWork(crew))
@@ -158,30 +158,30 @@ namespace CircusGame.Night
 
             if (!IsOpen)
             {
-                return "venter på natten";
+                return "waiting for night";
             }
 
             if (crew.Post == FactoryTarget.BlendBowl)
             {
                 if (TobaccoStock <= 0)
                 {
-                    return "mangler tobak på hylden";
+                    return "out of tobacco on the shelf";
                 }
 
-                return m_Bowl.HasTobacco ? "venter på at skålen bliver fri" : "har ikke plads til blandingen";
+                return m_Bowl.HasTobacco ? "waiting for the bowl to free up" : "no room for the blend";
             }
 
             if (RollingBlend.IsEmpty)
             {
-                return "mangler en blanding på rullebordet";
+                return "no blend at the rolling table";
             }
 
             if (PaperStock <= 0)
             {
-                return "mangler rullepapir";
+                return "out of rolling paper";
             }
 
-            return m_PackHolder.IsFull ? "pakkeholderen er fuld" : "arbejdsbordet er fuldt";
+            return m_PackHolder.IsFull ? "the pack holder is full" : "the workbench is full";
         }
 
         bool CanWork(CrewMemberState crew)

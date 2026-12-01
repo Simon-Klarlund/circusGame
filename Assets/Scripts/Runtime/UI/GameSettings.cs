@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CircusGame.UI
 {
     /// <summary>
-    /// Per-machine player settings (UI-5): master volume, mouse sensitivity and fullscreen, plus the graphics settings
+    /// Per-machine player settings (UI-5): master volume, mouse sensitivity, UI size and the display mode (<see cref="DisplaySettings"/>), plus the graphics settings
     /// in <see cref="GraphicsOptions"/> (PERF-1). Stored in PlayerPrefs
     /// and applied at startup, so they survive restarts. Not networked: every player sets their own.
     /// </summary>
@@ -13,15 +13,23 @@ namespace CircusGame.UI
         public const float MinSensitivity = 0.2f;
         public const float MaxSensitivity = 3f;
 
-        /// <summary>Extra height <see cref="DrawControls"/> needs for the hint toggle and the reset button (OB-2).</summary>
-        public const float HintControlsHeight = 54f;
+        /// <summary>
+        /// Extra height <see cref="DrawControls"/> needs on top of the old volume/sensitivity rows: the hint toggle and
+        /// reset button (OB-2), the UI size slider and the display rows (UI-11).
+        /// </summary>
+        public const float HintControlsHeight = 54f + 104f;
 
         const string k_VolumeKey = "settings.volume";
         const string k_SensitivityKey = "settings.sensitivity";
+        const string k_UiScaleKey = "settings.uiScale";
+
+        public const float MinUiScale = 0.75f;
+        public const float MaxUiScale = 1.5f;
 
         static bool s_Loaded;
         static float s_Volume = 1f;
         static float s_Sensitivity = 1f;
+        static float s_UiScale = 1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -29,6 +37,7 @@ namespace CircusGame.UI
             s_Loaded = false;
             s_Volume = 1f;
             s_Sensitivity = 1f;
+            s_UiScale = 1f;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -67,11 +76,26 @@ namespace CircusGame.UI
             }
         }
 
-        public static bool Fullscreen
+        /// <summary>
+        /// Multiplier on the size of every HUD panel and menu on top of the automatic resolution scaling (UI-11).
+        /// </summary>
+        public static float UiScale
         {
-            get => Screen.fullScreen;
-            set => Screen.fullScreen = value;
+            get
+            {
+                EnsureLoaded();
+                return s_UiScale;
+            }
+            set
+            {
+                EnsureLoaded();
+                s_UiScale = ClampUiScale(value);
+                PlayerPrefs.SetFloat(k_UiScaleKey, s_UiScale);
+            }
         }
+
+        public static float ClampUiScale(float value) =>
+            float.IsNaN(value) ? 1f : Mathf.Clamp(value, MinUiScale, MaxUiScale);
 
         public static float ClampVolume(float value) => float.IsNaN(value) ? 1f : Mathf.Clamp01(value);
 
@@ -84,7 +108,7 @@ namespace CircusGame.UI
         /// <summary>Draws the settings controls inside a GUILayout area. Call after <see cref="UiTheme.Apply"/>.</summary>
         public static void DrawControls()
         {
-            GUILayout.Label($"Lydstyrke: {Mathf.RoundToInt(Volume * 100f)} %", UiTheme.Small);
+            GUILayout.Label($"Volume: {Mathf.RoundToInt(Volume * 100f)} %", UiTheme.Small);
             var volume = GUILayout.HorizontalSlider(Volume, 0f, 1f);
             if (!Mathf.Approximately(volume, Volume))
             {
@@ -92,33 +116,33 @@ namespace CircusGame.UI
             }
 
             GUILayout.Space(4f);
-            GUILayout.Label($"Musefølsomhed: {Sensitivity:0.0}x", UiTheme.Small);
+            GUILayout.Label($"Mouse sensitivity: {Sensitivity:0.0}x", UiTheme.Small);
             var sensitivity = GUILayout.HorizontalSlider(Sensitivity, MinSensitivity, MaxSensitivity);
             if (!Mathf.Approximately(sensitivity, Sensitivity))
             {
                 Sensitivity = Mathf.Round(sensitivity * 10f) / 10f;
             }
 
-            if (!Application.isEditor)
+            GUILayout.Space(4f);
+            GUILayout.Label($"UI size: {Mathf.RoundToInt(UiScale * 100f)} %", UiTheme.Small);
+            var uiScale = GUILayout.HorizontalSlider(UiScale, MinUiScale, MaxUiScale);
+            if (!Mathf.Approximately(uiScale, UiScale))
             {
-                GUILayout.Space(4f);
-                var fullscreen = GUILayout.Toggle(Fullscreen, " Fuld skærm");
-                if (fullscreen != Fullscreen)
-                {
-                    Fullscreen = fullscreen;
-                    UiTheme.PlayClick();
-                }
+                UiScale = Mathf.Round(uiScale * 20f) / 20f;
             }
 
             GUILayout.Space(4f);
-            var hints = GUILayout.Toggle(OnboardingHints.Enabled, " Vis tips til nye spillere");
+            DisplaySettings.DrawControls();
+
+            GUILayout.Space(4f);
+            var hints = GUILayout.Toggle(OnboardingHints.Enabled, " Show tips for new players");
             if (hints != OnboardingHints.Enabled)
             {
                 OnboardingHints.Enabled = hints;
                 UiTheme.PlayClick();
             }
 
-            if (GUILayout.Button("Vis alle tips igen"))
+            if (GUILayout.Button("Show all tips again"))
             {
                 OnboardingHints.ResetSeen();
                 UiTheme.PlayClick();
@@ -138,6 +162,7 @@ namespace CircusGame.UI
             s_Loaded = true;
             s_Volume = ClampVolume(PlayerPrefs.GetFloat(k_VolumeKey, 1f));
             s_Sensitivity = ClampSensitivity(PlayerPrefs.GetFloat(k_SensitivityKey, 1f));
+            s_UiScale = ClampUiScale(PlayerPrefs.GetFloat(k_UiScaleKey, 1f));
             AudioListener.volume = s_Volume;
         }
     }

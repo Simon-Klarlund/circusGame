@@ -1,3 +1,4 @@
+using CircusGame.UI;
 using System;
 using CircusGame.Player;
 using CircusGame.Show;
@@ -20,7 +21,6 @@ namespace CircusGame.Stage
         const float k_MinClimbForTrick = 1.2f;
         const float k_RingCooldown = 0.8f;
         const float k_ToastSeconds = 1.6f;
-        const float k_ReferenceHeight = 720f;
 
         static readonly TrampolineBounce s_Bounce = new TrampolineBounce();
 
@@ -282,10 +282,9 @@ namespace CircusGame.Stage
             }
 
             CircusGame.UI.UiTheme.Apply();
-            var scale = Mathf.Max(1f, Screen.height / k_ReferenceHeight);
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            var width = Screen.width / scale;
-            var height = Screen.height / scale;
+            UiTheme.BeginScaled();
+            var width = UiTheme.Width;
+            var height = UiTheme.Height;
             CircusGame.UI.UiTheme.Shadowed(new Rect(0f, height * 0.3f, width, 34f), m_Toast, CircusGame.UI.UiTheme.Title);
         }
     }

@@ -28,7 +28,7 @@ namespace CircusGame.Show
             switch (interaction)
             {
                 case ShowInteraction.StartShow:
-                    if (AllJailed()) { AnnounceRpc("Alle sidder i fængsel. Der er intet show i dag."); break; }
+                    if (AllJailed()) { AnnounceRpc("Everyone is in jail. No show today."); break; }
 
                     var rider = SeatedParticipant();
                     if (!string.IsNullOrEmpty(StartLockedReason))
@@ -39,7 +39,7 @@ namespace CircusGame.Show
                     {
                         // The truck pins seated players to their seat every frame, so the show's teleport into
                         // the prep room or onto a judge seat would not stick (PT-9).
-                        AnnounceRpc($"{rider.DisplayName} sidder i lastbilen. Stå af først, så kan showet begynde.");
+                        AnnounceRpc($"{rider.DisplayName} is riding in the truck. Get off first, then the show can start.");
                     }
                     else
                     {
@@ -51,13 +51,13 @@ namespace CircusGame.Show
                 case ShowInteraction.ChoosePerformer:
                 case ShowInteraction.ChooseJudge:
                 {
-                    if (CircusGame.Police.PoliceJail.IsJailed(sender.OwnerClientId)) { AnnounceRpc($"{sender.DisplayName} sidder i fængsel og kan ikke være med i showet."); break; }
+                    if (CircusGame.Police.PoliceJail.IsJailed(sender.OwnerClientId)) { AnnounceRpc($"{sender.DisplayName} is in jail and can't join the show."); break; }
 
                     var wanted = interaction == ShowInteraction.ChoosePerformer ? PerformerRole.Performer : PerformerRole.Judge;
                     var role = ShowRules.ToggleRole(sender.Role, wanted, CountRole(PerformerRole.Performer), out var full, k_MaxPerformers);
                     if (full)
                     {
-                        AnnounceRpc($"Der er allerede {k_MaxPerformers} optrædende. {sender.DisplayName} må dømme.");
+                        AnnounceRpc($"There are already {k_MaxPerformers} performers. {sender.DisplayName} has to judge.");
                     }
                     else if (role != sender.Role)
                     {
@@ -107,7 +107,7 @@ namespace CircusGame.Show
                     break;
 
                 case ShowInteraction.StopShow:
-                    EndShow("Værten stoppede showet.");
+                    EndShow("The host stopped the show.");
                     break;
             }
         }
@@ -162,7 +162,7 @@ namespace CircusGame.Show
             if (beat.Type == BeatType.GrabBeard)
             {
                 sender.TeleportRpc(LadderTop + Vector3.up * 0.1f, m_LadderYaw.Value + 180f);
-                AnnounceRpc($"Stefan hejser {sender.DisplayName} op i skægget!");
+                AnnounceRpc($"Stefan hoists {sender.DisplayName} up by the beard!");
                 m_BeatEndsEarlyAt = Now + 1.0;
             }
             else
@@ -170,7 +170,7 @@ namespace CircusGame.Show
                 var toCenter = ShowArena.RingCenter - sender.transform.position;
                 toCenter.y = 0f;
                 sender.LaunchRpc(Vector3.ClampMagnitude(toCenter, 1f) * 2f + Vector3.up * 11f);
-                AnnounceRpc($"Stefan kaster {sender.DisplayName} op i luften med skægget!");
+                AnnounceRpc($"Stefan flings {sender.DisplayName} into the air with the beard!");
                 m_BeatEndsEarlyAt = Now + 3.5;
             }
         }
@@ -216,7 +216,7 @@ namespace CircusGame.Show
                 return;
             }
 
-            ApplyFail(FailType.StageCollapsed, "Scenen væltede med en optræder på!");
+            ApplyFail(FailType.StageCollapsed, "The stage collapsed with a performer on it!");
         }
 
         bool PassGlobalRateLimit(int key, double seconds)
@@ -328,7 +328,7 @@ namespace CircusGame.Show
             m_Model.ApplySmokeInHall(blend.RingBonusHype);
             ApplyCigaretteTricks(sender, origin, direction);
             ReactionRpc(hit ? CrowdReaction.Cheer : CrowdReaction.Ooh);
-            AnnounceRpc(hit ? $"{sender.DisplayName} puster en røgring, og Stefan stikker skægget igennem!" : $"{sender.DisplayName} puster en røgring.");
+            AnnounceRpc(hit ? $"{sender.DisplayName} blows a smoke ring, and Stefan sticks his beard through it!" : $"{sender.DisplayName} blows a smoke ring.");
 
             var beat = ServerBeat;
             if (beat != null && beat.Type == BeatType.SmokeRing && !m_BeatGoalReached)
@@ -421,8 +421,8 @@ namespace CircusGame.Show
             SicknessDirector.ReportShowMishap(target.OwnerClientId, FailType.HitByProp);
             ReactionRpc(kind == ThrowableKind.Tomato ? CrowdReaction.Splat : CrowdReaction.Clonk);
 
-            var what = kind == ThrowableKind.Tomato ? "en tomat" : "en tom ølflaske";
-            var who = thrower != null ? thrower.DisplayName : "Nogen";
+            var what = kind == ThrowableKind.Tomato ? "a tomato" : "an empty beer bottle";
+            var who = thrower != null ? thrower.DisplayName : "Somebody";
 
             if (IsOnTop(target))
             {
@@ -431,12 +431,12 @@ namespace CircusGame.Show
 
             if (target.Role == PerformerRole.Performer && m_Phase.Value == ShowPhase.Act)
             {
-                ApplyFail(FailType.HitByProp, $"{who} ramte {target.DisplayName} med {what}!");
+                ApplyFail(FailType.HitByProp, $"{who} hit {target.DisplayName} with {what}!");
             }
             else
             {
                 ReactionRpc(CrowdReaction.Laugh);
-                AnnounceRpc($"{who} ramte {target.DisplayName} med {what}!");
+                AnnounceRpc($"{who} hit {target.DisplayName} with {what}!");
             }
         }
     }

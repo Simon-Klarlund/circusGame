@@ -2,7 +2,7 @@ using System;
 
 namespace CircusGame.Abilities
 {
-    /// <summary>One ability: id, Danish name and description, rarity, cooldown and the effect other systems can read.</summary>
+    /// <summary>One ability: id, English name and description, rarity, cooldown and the effect other systems can read.</summary>
     public sealed class AbilityDefinition
     {
         public AbilityDefinition(string id, string name, string description, AbilityRarity rarity, float cooldownSeconds,
@@ -10,12 +10,12 @@ namespace CircusGame.Abilities
         {
             if (string.IsNullOrEmpty(id))
             {
-                throw new ArgumentException("Evnen skal have et id.", nameof(id));
+                throw new ArgumentException("An ability needs an id.", nameof(id));
             }
 
             if (cooldownSeconds < 0f)
             {
-                throw new ArgumentOutOfRangeException(nameof(cooldownSeconds), cooldownSeconds, "Nedkølingen kan ikke være negativ.");
+                throw new ArgumentOutOfRangeException(nameof(cooldownSeconds), cooldownSeconds, "The cooldown cannot be negative.");
             }
 
             Id = id;
@@ -31,10 +31,10 @@ namespace CircusGame.Abilities
 
         public string Id { get; }
 
-        /// <summary>Danish name shown to players.</summary>
+        /// <summary>English name shown to players.</summary>
         public string Name { get; }
 
-        /// <summary>One short Danish sentence.</summary>
+        /// <summary>One short English sentence.</summary>
         public string Description { get; }
 
         public AbilityRarity Rarity { get; }
@@ -52,20 +52,20 @@ namespace CircusGame.Abilities
         /// <summary>True for a prank (#73): it is aimed at another player and its effect runs on them.</summary>
         public bool IsPrank => PrankRules.IsPrank(Effect);
 
-        /// <summary>Danish text shown when it is used, starting with a verb. The player's name is put in front by the caller.</summary>
+        /// <summary>English text shown when it is used, starting with a verb. The player's name is put in front by the caller.</summary>
         public string UseText { get; }
 
-        /// <summary>Danish word for a rarity.</summary>
+        /// <summary>English word for a rarity.</summary>
         public static string RarityName(AbilityRarity rarity)
         {
             switch (rarity)
             {
                 case AbilityRarity.Common:
-                    return "Almindelig";
+                    return "Common";
                 case AbilityRarity.Rare:
-                    return "Sjælden";
+                    return "Rare";
                 default:
-                    return "Legendarisk";
+                    return "Legendary";
             }
         }
     }

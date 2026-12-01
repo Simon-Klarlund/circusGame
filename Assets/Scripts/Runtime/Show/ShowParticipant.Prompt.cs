@@ -32,20 +32,20 @@ namespace CircusGame.Show
                     }
                     else if (isHost)
                     {
-                        Set("E: Start showet", ShowInteraction.StartShow);
+                        Set("E: Start the show", ShowInteraction.StartShow);
                     }
                     else
                     {
-                        Prompt = "Kun værten kan starte showet";
+                        Prompt = "Only the host can start the show";
                     }
                 }
                 else if (Near(position, ShowArena.PerformerSign, 1.6f))
                 {
-                    Set(isPerformer ? "E: Stop med at være optræder" : "E: Bliv optræder (højst 2)", ShowInteraction.ChoosePerformer);
+                    Set(isPerformer ? "E: Stop being a performer" : "E: Become a performer (max 2)", ShowInteraction.ChoosePerformer);
                 }
                 else if (Near(position, ShowArena.JudgeSign, 1.6f))
                 {
-                    Set(Role == PerformerRole.Judge ? "E: Stop med at være dommer" : "E: Bliv dommer", ShowInteraction.ChooseJudge);
+                    Set(Role == PerformerRole.Judge ? "E: Stop being a judge" : "E: Become a judge", ShowInteraction.ChooseJudge);
                 }
                 else
                 {
@@ -58,7 +58,7 @@ namespace CircusGame.Show
 
             if (phase == ShowPhase.Results)
             {
-                Prompt = isHost ? "E: Tilbage til teltet" : "Venter på værten ...";
+                Prompt = isHost ? "E: Back to the tent" : "Waiting for the host ...";
                 if (isHost)
                 {
                     m_PromptAction = ShowInteraction.BackToLobby;
@@ -85,20 +85,20 @@ namespace CircusGame.Show
                 LadderGeometry.HorizontalDistance(position, director.StefanPosition) <= 2.6f &&
                 position.y < TrickDetector.LadderHeight)
             {
-                Set("E: Grib skægget!", ShowInteraction.GrabBeard);
+                Set("E: Grab the beard!", ShowInteraction.GrabBeard);
                 return;
             }
 
             if (carrying)
             {
-                Prompt = "E: Stil stigen op her";
+                Prompt = "E: Set the ladder up here";
                 m_PromptPlacesLadder = true;
                 return;
             }
 
             if (director.LadderMode == LadderMode.InRack && Near(position, ShowArena.LadderRack, k_Reach + 0.4f))
             {
-                Set("E: Tag stigen", ShowInteraction.TakeLadder);
+                Set("E: Take the ladder", ShowInteraction.TakeLadder);
                 return;
             }
 
@@ -106,11 +106,11 @@ namespace CircusGame.Show
             {
                 if (!HasCigarettes)
                 {
-                    Set("E: Tag Stefans standardpakke (ren tobak, kvalitet 50)", ShowInteraction.TakeCigarettes);
+                    Set("E: Take Stefan's standard pack (pure tobacco, quality 50)", ShowInteraction.TakeCigarettes);
                 }
                 else if (PackFromShelf && !HasSmoked)
                 {
-                    Set("E: Byt til Stefans standardpakke (din pakke går tilbage på showhylden)", ShowInteraction.TakeCigarettes);
+                    Set("E: Swap to Stefan's standard pack (your pack goes back on the show shelf)", ShowInteraction.TakeCigarettes);
                 }
                 else
                 {
@@ -129,7 +129,7 @@ namespace CircusGame.Show
 
             if (director.LadderMode == LadderMode.Fallen)
             {
-                Set("E: Tag stigen op", ShowInteraction.PickUpLadder);
+                Set("E: Pick up the ladder", ShowInteraction.PickUpLadder);
             }
             else if (director.LadderMode == LadderMode.Standing)
             {
@@ -137,34 +137,34 @@ namespace CircusGame.Show
                              director.StefanPose == StefanPose.BeardDown || IsAnyoneOnTop(director);
                 if (loaded || (beat != null && beat.Type == BeatType.HoldLadder))
                 {
-                    Prompt = "Hold E: hold stigen, mod-styr svajet med musen";
+                    Prompt = "Hold E: hold the ladder, counter the sway with the mouse";
                     m_PromptHolds = true;
                 }
                 else if (beat == null || beat.Type == BeatType.PlaceLadder)
                 {
-                    Set("E: Tag stigen op igen", ShowInteraction.PickUpLadder);
+                    Set("E: Pick the ladder up again", ShowInteraction.PickUpLadder);
                 }
             }
         }
 
-        const string k_SmokeHelp = "Du har cigaretter. Hold venstre klik for at hive, slip for at puste en røgring";
+        const string k_SmokeHelp = "You have cigarettes. Hold left click to drag, release to blow a smoke ring";
 
-        const string k_JudgeControls = "Dommer: scroll vælger point · venstreklik: vis kort · C: klap · B: bu · hold R: drik · højreklik: kast";
+        const string k_JudgeControls = "Judge: scroll picks score · left click: show card · C: clap · B: boo · hold R: drink · right click: throw";
 
         string LobbyHint(Vector3 position)
         {
             if (Near(position, ShowArena.CigaretteRack, k_Reach) || Near(position, ShowArena.LadderRack, k_Reach + 0.4f))
             {
                 return Role == PerformerRole.Performer
-                    ? "Stige og cigaretter tages i prep room, når værten har startet showet"
-                    : "Bliv optræder ved skiltet, og vent til værten starter showet";
+                    ? "Ladder and cigarettes are in the prep room once the host starts the show"
+                    : "Become a performer at the sign, then wait for the host to start the show";
             }
 
             if (Near(position, ShowArena.JudgeTable, 3f))
             {
                 return Role == PerformerRole.Judge
-                    ? "Dommerbordet virker, når showet er i gang. " + k_JudgeControls
-                    : "Bliv dommer ved skiltet for at bruge dommerbordet under showet";
+                    ? "The judge's table works while the show is on. " + k_JudgeControls
+                    : "Become a judge at the sign to use the judge's table during the show";
             }
 
             return null;

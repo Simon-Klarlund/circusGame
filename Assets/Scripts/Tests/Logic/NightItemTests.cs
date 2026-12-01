@@ -36,12 +36,12 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void DisplayNamesAreDanish()
+        public void DisplayNamesAreEnglish()
         {
-            Assert.AreEqual("Tørret tobak", new NightItem(NightItemKind.DriedTobacco).DisplayName);
-            Assert.AreEqual("Cigaret (kirsebær, kvalitet 74)",
+            Assert.AreEqual("Dried tobacco", new NightItem(NightItemKind.DriedTobacco).DisplayName);
+            Assert.AreEqual("Cigarette (cherry, quality 74)",
                 new NightItem(NightItemKind.Cigarette, Additive.Cherry, 74).DisplayName);
-            Assert.AreEqual("Blanding (ren tobak, 10 portioner)",
+            Assert.AreEqual("Blend (plain tobacco, 10 portions)",
                 new NightItem(NightItemKind.Blend, Additive.None, 60, 10).DisplayName);
         }
     }

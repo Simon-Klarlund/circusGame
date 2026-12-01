@@ -71,10 +71,10 @@ namespace CircusGame.Tests
         [Test]
         public void SmokeHintsGuideTowardsTheSweetSpot()
         {
-            Assert.AreEqual("Røgen er tynd: mere", BlendCalculator.SmokeHint(Additive.Cherry, 1));
-            Assert.AreEqual("Røgen glitrer: lige tilpas", BlendCalculator.SmokeHint(Additive.Cherry, 3));
-            Assert.AreEqual("Røgen er tyk: for meget", BlendCalculator.SmokeHint(Additive.Cherry, 4));
-            Assert.AreEqual("Røgen er sort og stinker", BlendCalculator.SmokeHint(Additive.Cherry, 6));
+            Assert.AreEqual("The smoke is thin: add more", BlendCalculator.SmokeHint(Additive.Cherry, 1));
+            Assert.AreEqual("The smoke sparkles: just right", BlendCalculator.SmokeHint(Additive.Cherry, 3));
+            Assert.AreEqual("The smoke is thick: too much", BlendCalculator.SmokeHint(Additive.Cherry, 4));
+            Assert.AreEqual("The smoke is black and stinks", BlendCalculator.SmokeHint(Additive.Cherry, 6));
         }
     }
 }

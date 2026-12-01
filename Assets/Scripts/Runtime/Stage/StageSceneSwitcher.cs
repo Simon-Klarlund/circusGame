@@ -1,3 +1,4 @@
+using CircusGame.UI;
 using CircusGame.Networking;
 using Unity.Netcode;
 using UnityEngine;
@@ -14,7 +15,6 @@ namespace CircusGame.Stage
         public const string GreyboxScene = "Greybox";
         public const string StageBuilderScene = "StageBuilder";
 
-        const float k_ReferenceHeight = 720f;
 
         static StageSceneSwitcher s_Instance;
 
@@ -48,12 +48,12 @@ namespace CircusGame.Stage
             if (scene == GreyboxScene)
             {
                 target = StageBuilderScene;
-                label = "Prøv stage builderen";
+                label = "Try the stage builder";
             }
             else if (scene == StageBuilderScene)
             {
                 target = GreyboxScene;
-                label = "Tilbage til gården";
+                label = "Back to the yard";
             }
             else
             {
@@ -61,10 +61,9 @@ namespace CircusGame.Stage
             }
 
             CircusGame.UI.UiTheme.Apply();
-            var scale = Mathf.Max(1f, Screen.height / k_ReferenceHeight);
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            var width = Screen.width / scale;
-            var height = Screen.height / scale;
+            UiTheme.BeginScaled();
+            var width = UiTheme.Width;
+            var height = UiTheme.Height;
             if (CircusGame.UI.UiTheme.Button(new Rect((width - 220f) * 0.5f, height - 50f, 220f, 34f), label))
             {
                 SwitchTo(target);
@@ -80,7 +79,7 @@ namespace CircusGame.Stage
                 Destroy(networkManager.gameObject);
             }
 
-            CircusGame.UI.LoadingScreen.LoadScene(scene, scene == StageBuilderScene ? "Stiller scenen op" : "Kører tilbage til gården");
+            CircusGame.UI.LoadingScreen.LoadScene(scene, scene == StageBuilderScene ? "Setting up the stage" : "Driving back to the yard");
         }
     }
 }

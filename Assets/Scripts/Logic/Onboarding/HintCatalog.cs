@@ -1,63 +1,63 @@
 namespace CircusGame.Onboarding
 {
     /// <summary>
-    /// The Danish text of every onboarding hint (OB-3). The hints explain why and what next; the existing prompts
+    /// The English text of every onboarding hint (OB-3). The hints explain why and what next; the existing prompts
     /// (back room HUD, rolling panel, show prompts) already say which key does what at the station, so the hints
     /// don't repeat them. Edit freely.
     /// </summary>
     public static class HintCatalog
     {
-        public const string Footer = "F1: forstået · F2: slå alle tips fra";
+        public const string Footer = "F1: got it · F2: turn off all tips";
 
         public static HintText Get(HintId id)
         {
             switch (id)
             {
                 case HintId.Phone:
-                    return new HintText("Telefonen",
-                        "Tryk Tab for telefonen. Her er butikken (rene penge), kortet og gælden til tobaksbaronen. Alt I køber, deles af hele holdet.");
+                    return new HintText("The phone",
+                        "Press Tab for the phone. It has the shop (clean money), the map and the debt to the tobacco baron. Everything you buy is shared by the whole team.");
                 case HintId.ShowSignUp:
-                    return new HintText("Dagens show",
-                        "Gå til skiltene i teltet og bliv optræder (højst 2) eller dommer. Værten starter showet. Der er kun ét show om dagen, og det låses i dagens sidste 3 minutter.");
+                    return new HintText("Today's show",
+                        "Go to the signs in the tent and become a performer (max 2) or a judge. The host starts the show. There's only one show a day, and it locks in the last 3 minutes of the day.");
                 case HintId.PrepRoom:
-                    return new HintText("Prep-rummet",
-                        "Tag stigen og jeres værktøj, før tiden løber ud. Pakker fra natten ligger på showhylden, og ryger I op her, varer effekten hele nummeret.");
+                    return new HintText("The prep room",
+                        "Grab the ladder and your tools before time runs out. Packs from the night sit on the show shelf, and if you smoke up here, the effect lasts the whole act.");
                 case HintId.Performer:
-                    return new HintText("Du optræder",
-                        "Følg Stefans kort øverst til venstre. Hold stigen stabil, og mod-styr svajet med musen. Jo gladere publikum, jo mere ry.");
+                    return new HintText("You're performing",
+                        "Follow Stefan's cards at the top left. Keep the ladder steady and counter the sway with the mouse. The happier the crowd, the more fame.");
                 case HintId.Judge:
-                    return new HintText("Du er dommer",
-                        "Giv point med scroll og vis kortet med venstreklik. Klap (C), bu (B), drik (hold R) og kast med højreklik. Publikum giver altid også karakter.");
+                    return new HintText("You're a judge",
+                        "Give points with scroll and show the card with left click. Clap (C), boo (B), drink (hold R) and throw with right click. The crowd gives a grade too.");
                 case HintId.ShowResults:
-                    return new HintText("Efter showet",
-                        "Showet giver ry og rene billetpenge. Værten kan hvidvaske nattens sorte penge ved dagtavlen (L), men kun op til dagens loft.");
+                    return new HintText("After the show",
+                        "The show earns fame and clean ticket money. The host can launder the night's dirty money at the day board (L), but only up to the day's cap.");
                 case HintId.NightFactory:
-                    return new HintText("Natten",
-                        "Teltet er nu fabrik: tobak fra hylden, bland i skålen, rul ved rullebordet, pak 10 ens i pakkeholderen, og sælg. Natten giver sorte penge.");
+                    return new HintText("The night",
+                        "The tent is now a factory: tobacco from the shelf, blend in the bowl, roll at the rolling table, pack 10 matching ones in the pack holder, and sell. The night earns dirty money.");
                 case HintId.Blending:
-                    return new HintText("Blandinger",
-                        "Krukkerne giver blandingen smag og effekt: kirsebær er sikkert, chili og troldmandsstøv er vildere. God tobak og god rulning giver højere pris.");
+                    return new HintText("Blends",
+                        "The jars give the blend flavor and effect: cherry is safe, chili and wizard dust are wilder. Good tobacco and good rolling fetch a higher price.");
                 case HintId.Rolling:
-                    return new HintText("Rulning",
-                        "Roligt tempo og den rigtige mængde tobak giver topkvalitet. For hurtigt river papiret, for meget tobak drysser ud. Esc giver op uden at spilde.");
+                    return new HintText("Rolling",
+                        "A calm pace and the right amount of tobacco give top quality. Too fast tears the paper, too much tobacco spills out. Esc gives up without wasting anything.");
                 case HintId.Selling:
-                    return new HintText("Sælg pakken",
-                        "Sælg pakker ved drop-off points i byen (bageriet, kirken, broen), eller læg dem i lastbilens gemte kasse (Y). Hver kunde vil kun have et vist antal pr. nat.");
+                    return new HintText("Sell the pack",
+                        "Sell packs at drop-off points around town (the bakery, the church, the bridge), or put them in the truck's hidden crate (Y). Each customer only wants so many per night.");
                 case HintId.Crew:
-                    return new HintText("Crewet",
-                        "Sig \"Kom med\" ved køjerne, og stil crewet ved en station, så arbejder de selv. De bliver trætte, så send dem i køjen igen. Nyt crew ansættes på telefonen.");
+                    return new HintText("The crew",
+                        "Say \"Come along\" at the bunks, and put the crew at a station so they work on their own. They get tired, so send them back to bed. Hire new crew on the phone.");
                 case HintId.PoliceBear:
-                    return new HintText("Politibjørnen",
-                        "Bjørnen patruljerer om natten. Bliver du fanget, sidder du i cellen til middag og misser dagens show. Hold afstand.");
+                    return new HintText("The police bear",
+                        "The bear patrols at night. If you get caught, you sit in the cell until noon and miss the day's show. Keep your distance.");
                 case HintId.Sleep:
-                    return new HintText("Sengetid",
-                        "Tryk Z for at sove, når I er færdige. Natten slutter tidligt, når alle sover.");
+                    return new HintText("Bedtime",
+                        "Press Z to sleep when you're done. The night ends early when everyone is asleep.");
                 case HintId.Wages:
-                    return new HintText("Lønningsdag",
-                        "Om morgenen vil crewet have løn i pakker. Værten betaler med J. Ubetalt crew strejker.");
+                    return new HintText("Payday",
+                        "In the morning the crew wants wages in packs. The host pays with J. Unpaid crew go on strike.");
                 case HintId.BaronDebt:
-                    return new HintText("Tobaksbaronen",
-                        "Gælden betales i rater på telefonen (Tab, Gæld og afrejse). For at forlade Braila skal lastbilen op i niveau 2, crewet i niveau 3, og første rate være betalt.");
+                    return new HintText("The tobacco baron",
+                        "The debt is paid in instalments on the phone (Tab, Debt and departure). To leave Braila the truck must reach level 2, the crew level 3, and the first instalment must be paid.");
                 default:
                     return null;
             }

@@ -44,6 +44,12 @@ namespace CircusGame.Stage
         /// <summary>True while build mode is on.</summary>
         public bool IsActive { get; private set; }
 
+        /// <summary>True while any build tool on this machine is in build mode (the hotbar leaves 1-9 alone then).</summary>
+        public static bool AnyActive { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => AnyActive = false;
+
         /// <summary>True when the local player is close enough to the stage to build (always in the test scene).</summary>
         public bool NearStage { get; private set; }
 
@@ -73,7 +79,7 @@ namespace CircusGame.Stage
 
         public StagePart Candidate { get; private set; }
 
-        /// <summary>Last message for the HUD (Danish), shown for a few seconds.</summary>
+        /// <summary>Last message for the HUD (English), shown for a few seconds.</summary>
         public string Status { get; private set; } = string.Empty;
 
         float m_StatusUntil;
@@ -130,6 +136,7 @@ namespace CircusGame.Stage
                 action?.Disable();
             }
 
+            AnyActive = false;
             HideGhost();
         }
 
@@ -157,6 +164,7 @@ namespace CircusGame.Stage
             if (m_Network == null || !m_Network.IsRunning || player == null)
             {
                 IsActive = false;
+                AnyActive = IsActive;
                 HideGhost();
                 return;
             }
@@ -167,6 +175,7 @@ namespace CircusGame.Stage
             if (m_Network.IsLocked || !NearStage)
             {
                 IsActive = false;
+                AnyActive = IsActive;
                 HideGhost();
                 return;
             }
@@ -174,6 +183,7 @@ namespace CircusGame.Stage
             if (m_Toggle.WasPressedThisFrame())
             {
                 IsActive = !IsActive;
+                AnyActive = IsActive;
             }
 
             // Only build while the mouse steers the camera (not while a menu has the cursor).
@@ -229,11 +239,11 @@ namespace CircusGame.Stage
                 if (m_Network.IsServer)
                 {
                     m_Network.ServerClearAll();
-                    ShowStatus("Scenen er ryddet.");
+                    ShowStatus("Stage cleared.");
                 }
                 else
                 {
-                    ShowStatus("Kun værten kan rydde scenen.");
+                    ShowStatus("Only the host can clear the stage.");
                 }
             }
         }

@@ -119,7 +119,7 @@ namespace CircusGame.Show
         public int Bottles => m_Bottles.Value;
         public int Throws => m_Throws.Value;
         public bool IsHoldingLadder => m_Holding.Value;
-        public string DisplayName => m_Player != null ? m_Player.DisplayName : "Spiller";
+        public string DisplayName => m_Player != null ? m_Player.DisplayName : "Player";
 
         /// <summary>The first-person player this participant belongs to.</summary>
         public FirstPersonPlayer Player => m_Player;
@@ -127,7 +127,7 @@ namespace CircusGame.Show
         /// <summary>Server: the holder's latest steadying input, −1 to 1, or 0 when it is stale.</summary>
         public float SteadyInput => Time.time - m_SteadyInputTime < 0.3f ? m_SteadyInput : 0f;
 
-        /// <summary>Owner: what pressing E does right now (Danish), or null.</summary>
+        /// <summary>Owner: what pressing E does right now (English), or null.</summary>
         public string Prompt { get; private set; }
 
         /// <summary>Owner: the number on the judge's card that the scroll wheel has picked.</summary>

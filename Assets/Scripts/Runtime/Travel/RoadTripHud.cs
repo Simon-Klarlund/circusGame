@@ -6,7 +6,7 @@ namespace CircusGame.Travel
 {
     /// <summary>
     /// Placeholder screen for the road trip (#80): the objective and distance bar while driving, and in the cutscene a
-    /// second camera that circles the truck, letterbox bars and a few Danish caption cards about the road and the
+    /// second camera that circles the truck, letterbox bars and a few English caption cards about the road and the
     /// tobacco baron. At the gate the arrival card says the next town comes after the demo. No art, only boxes and text.
     /// </summary>
     [DisallowMultipleComponent]
@@ -179,7 +179,7 @@ namespace CircusGame.Travel
 
             if (network.IsHost)
             {
-                UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 28f, 360f, 20f), "Enter: spring cutscenen over (værten)", UiTheme.Hint, 1f);
+                UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 28f, 360f, 20f), "Enter: skip the cutscene (host)", UiTheme.Hint, 1f);
             }
         }
 

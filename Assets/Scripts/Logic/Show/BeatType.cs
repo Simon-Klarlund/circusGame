@@ -1,6 +1,6 @@
 namespace CircusGame.Show
 {
-    /// <summary>The beats of Stefan's act "Skæg og stige" (docs/milestone-2.md, section 4).</summary>
+    /// <summary>The beats of Stefan's act "Beard and Ladder" (docs/milestone-2.md, section 4).</summary>
     public enum BeatType : byte
     {
         PlaceLadder,

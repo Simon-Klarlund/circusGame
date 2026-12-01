@@ -58,10 +58,10 @@ namespace CircusGame.Character
         public static readonly Color CostumeGold = new Color(0.92f, 0.76f, 0.26f);
 
         /// <summary>Danish names for the wardrobe.</summary>
-        public static readonly string[] SkinToneNames = { "Lys", "Lys-mellem", "Mellem", "Mørk-mellem", "Mørk", "Rosa", "Oliven" };
-        public static readonly string[] HairColorNames = { "Sort", "Brun", "Rød", "Blond", "Grå", "Hvid", "Pink", "Blå", "Grøn" };
-        public static readonly string[] HairStyleNames = { "Skaldet", "Kort", "Hanekam", "Langt", "Krøllet", "Knold", "Glatkæmmet", "Hestehale" };
-        public static readonly string[] FacialHairNames = { "Intet", "Overskæg", "Fuldskæg", "Cirkusoverskæg", "Fipskæg", "Bakkenbarter" };
+        public static readonly string[] SkinToneNames = { "Light", "Light-medium", "Medium", "Dark-medium", "Dark", "Rosy", "Olive" };
+        public static readonly string[] HairColorNames = { "Black", "Brown", "Red", "Blond", "Grey", "White", "Pink", "Blue", "Green" };
+        public static readonly string[] HairStyleNames = { "Bald", "Short", "Mohawk", "Long", "Curly", "Top knot", "Slicked back", "Ponytail" };
+        public static readonly string[] FacialHairNames = { "None", "Moustache", "Full beard", "Circus moustache", "Goatee", "Sideburns" };
 
         /// <summary>The green a very sick smoker turns (AD3 "grøn i hovedet").</summary>
         public static readonly Color SickGreen = new Color(0.52f, 0.74f, 0.30f);

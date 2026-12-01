@@ -56,11 +56,11 @@ namespace CircusGame.UI
             var run = RunDirector.Current;
             if (marketing == null || !marketing.IsReady || run == null || !run.IsReady)
             {
-                GUILayout.Label("Ingen forbindelse til værten endnu.", UiTheme.Body);
+                GUILayout.Label("Not connected to the host yet.", UiTheme.Body);
                 return;
             }
 
-            GUILayout.Label("Reklame tager kun rene penge og gælder ét show. Den fylder flere pladser i teltet, men ændrer ikke dit ry.", UiTheme.Small);
+            GUILayout.Label("Advertising only takes clean money and covers one show. It fills more seats in the tent, but doesn't change your reputation.", UiTheme.Small);
             if (!string.IsNullOrEmpty(m_Message))
             {
                 GUILayout.Label(m_Message, UiTheme.Body);
@@ -72,8 +72,8 @@ namespace CircusGame.UI
             if (campaign.HasBooking)
             {
                 var booked = campaign.Booked;
-                var when = campaign.TargetDay <= run.State.DayNumber ? "dagens show" : "i morgens show";
-                GUILayout.Label($"Booket: {booked.Name} til {when}.", UiTheme.Heading);
+                var when = campaign.TargetDay <= run.State.DayNumber ? "today's show" : "tomorrow's show";
+                GUILayout.Label($"Booked: {booked.Name} for {when}.", UiTheme.Heading);
             }
 
             GUILayout.Space(6f);
@@ -88,7 +88,7 @@ namespace CircusGame.UI
                 var check = marketing.Check(promotion.Id);
                 var previous = GUI.enabled;
                 GUI.enabled = check == MarketingResult.Booked;
-                var label = check == MarketingResult.AlreadyBooked ? "Booket" : "Book";
+                var label = check == MarketingResult.AlreadyBooked ? "Booked" : "Book";
                 if (UiTheme.Button(label, GUILayout.Width(72f), GUILayout.Height(32f)))
                 {
                     marketing.RequestBook(promotion.Id);
@@ -113,11 +113,11 @@ namespace CircusGame.UI
             var promoted = TicketSales.Audience(seats, reputation, bonus, tuning);
 
             GUILayout.Space(4f);
-            GUILayout.Label("Næste show", UiTheme.Heading);
-            GUILayout.Label($"Ry: {reputation:0.0} stjerner · {seats} pladser", UiTheme.Body);
+            GUILayout.Label("Next show", UiTheme.Heading);
+            GUILayout.Label($"Reputation: {reputation:0.0} stars · {seats} seats", UiTheme.Body);
             GUILayout.Label(promoted > plain
-                ? $"Forventet publikum: {plain} og med reklame {promoted}."
-                : $"Forventet publikum: {plain}.", UiTheme.Body);
+                ? $"Expected audience: {plain}, or {promoted} with advertising."
+                : $"Expected audience: {plain}.", UiTheme.Body);
         }
     }
 }

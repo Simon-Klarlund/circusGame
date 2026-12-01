@@ -128,7 +128,7 @@ namespace CircusGame.UI
         /// <summary>Draws the graphics controls inside a GUILayout area. Call after <see cref="UiTheme.Apply"/>.</summary>
         public static void DrawControls()
         {
-            GUILayout.Label("Grafik", UiTheme.Small);
+            GUILayout.Label("Graphics", UiTheme.Small);
             var quality = GUILayout.Toolbar((int)Quality, GraphicsPresets.Labels);
             if (quality != (int)Quality)
             {
@@ -137,7 +137,7 @@ namespace CircusGame.UI
             }
 
             GUILayout.Space(4f);
-            GUILayout.Label($"Opløsning: {Mathf.RoundToInt(RenderScale * 100f)} %", UiTheme.Small);
+            GUILayout.Label($"Resolution: {Mathf.RoundToInt(RenderScale * 100f)} %", UiTheme.Small);
             var scale = GUILayout.HorizontalSlider(RenderScale, GraphicsPresets.MinRenderScale, GraphicsPresets.MaxRenderScale);
             if (!Mathf.Approximately(GraphicsPresets.ClampRenderScale(scale), RenderScale))
             {
@@ -155,7 +155,7 @@ namespace CircusGame.UI
             if (!VSync)
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("FPS-loft", UiTheme.Small, GUILayout.Width(58f));
+                GUILayout.Label("FPS cap", UiTheme.Small, GUILayout.Width(58f));
                 var caps = GraphicsPresets.FpsCaps;
                 for (var i = 0; i < caps.Length; i++)
                 {

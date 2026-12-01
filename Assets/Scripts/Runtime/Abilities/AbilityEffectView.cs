@@ -41,8 +41,8 @@ namespace CircusGame.Abilities
             // A prank's line names the target too, so PrankEffectView shows it instead.
             if (!ability.IsPrank)
             {
-                var who = isMe ? "Du" : user != null ? user.DisplayName : "En spiller";
-                // The text starts with a verb in the third person; for "Du" the same form reads fine in Danish.
+                var who = isMe ? "You" : user != null ? user.DisplayName : "A player";
+                // The text starts with a verb in the third person; after "You" it reads a little off, which is fine for a toast.
                 PickupFeedback.Toast($"{who} {ability.UseText}");
                 UiTheme.PlayConfirm();
             }

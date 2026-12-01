@@ -24,12 +24,12 @@ namespace CircusGame.Economy
         {
             if (string.IsNullOrEmpty(itemId))
             {
-                throw new ArgumentException("Varen skal have et id.", nameof(itemId));
+                throw new ArgumentException("An item needs an id.", nameof(itemId));
             }
 
             if (amount < 1)
             {
-                throw new ArgumentOutOfRangeException(nameof(amount), amount, "Antallet skal være mindst 1.");
+                throw new ArgumentOutOfRangeException(nameof(amount), amount, "The count must be at least 1.");
             }
 
             m_Counts[itemId] = checked(Count(itemId) + amount);

@@ -14,11 +14,11 @@ namespace CircusGame.Night
         public static readonly IReadOnlyList<CrewDefinition> All = new[]
         {
             new CrewDefinition(CrewId.Stefan, FactoryTarget.CrewStefan, "Stefan Lazar", 12f, 90, 90),
-            new CrewDefinition(CrewId.Mouse, FactoryTarget.CrewMouse, "Musen", 5f, 0, 40),
-            new CrewDefinition(CrewId.BlindMan, FactoryTarget.CrewBlindMan, "Den blinde mand", 8f, 65, 85),
+            new CrewDefinition(CrewId.Mouse, FactoryTarget.CrewMouse, "The Mouse", 5f, 0, 40),
+            new CrewDefinition(CrewId.BlindMan, FactoryTarget.CrewBlindMan, "The Blind Man", 8f, 65, 85),
             // Slangemennesket (CR-3): folds into corners the others can't reach, so quick, but loose-handed.
             // Show role idea: folds himself through the ring of fire and into the trunk for the finale.
-            new CrewDefinition(CrewId.SnakeMan, FactoryTarget.CrewSnakeMan, "Slangemennesket", 7f, 50, 75),
+            new CrewDefinition(CrewId.SnakeMan, FactoryTarget.CrewSnakeMan, "The Contortionist", 7f, 50, 75),
         };
 
         const float k_BlendWeight = 0.25f;
@@ -39,7 +39,7 @@ namespace CircusGame.Night
         /// <summary>The target players use to talk to this crew member.</summary>
         public FactoryTarget Target { get; }
 
-        /// <summary>Danish name shown to players.</summary>
+        /// <summary>English name shown to players.</summary>
         public string Name { get; }
 
         /// <summary>Seconds per job at a station: one cigarette at the rolling table, one blend at the bowl.</summary>
