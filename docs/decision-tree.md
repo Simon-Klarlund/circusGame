@@ -398,6 +398,7 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | LY-6 | Claudes valg (kan rettes): Hoste fra sygdommen (SY-2) bruger de indspillede hostelyde, hvis der er nogen i `SicknessVfxAssets`, og ellers den hoste, der laves i kode. | Claudes valg (kan rettes) | Demo |
 | LY-7 | Claudes valg (kan rettes): Natfabrikken lyder ved skift i fabrikkens tilstand: ske i blandeskålen (en skefuld eller tobak i skålen), papirraslen når noget rulles, smæk når en pakke bliver fuld eller taget, og dunk på arbejdsbordet, når noget lægges. Alle spillere hører det som 3D fra stationen. | Claudes valg (kan rettes) | Demo |
 | LY-8 | Claudes valg (kan rettes): Kun hornet sendes over nettet. Resten ses ud fra tilstand, alle maskiner allerede har (lastbilens position og sæder, fabrikkens tilstand), så der ikke kommer nye beskeder eller ændringer i `ShowDirector`. | Claudes valg (kan rettes) | Demo |
+| LY-9 | Showmusik (#99): proceduralt cirkusorgel (vals/march) indtil rigtig musik. En otte takters vals i C-dur (bas på 1, akkord på 2-3, melodi fra en fast nodetabel), lavet i kode og afspillet under indgang, nummer og finale. Toner ind og ud, spiller lidt hurtigere og får et lyst lag ved høj hype. Lydstyrken følger indstillingerne (UI-5). Tallene står i `AudioTuning`. | Besluttet (kan rettes) | Demo |
 | Milepæl 1 | Skelet med 2 spillere over LAN/direkte IP og grå klodser. Netcode for GameObjects installeres her. 4 spillere kommer senere. | Besluttet | Demo |
 
 ### 07 Milepæle
