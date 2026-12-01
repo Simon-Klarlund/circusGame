@@ -443,25 +443,13 @@ namespace CircusGame.DayNight
                 return;
             }
 
-            // 0 at dawn/dusk, 1 at noon/midnight. The sun (or moon) crosses the sky once per phase.
-            var progress = (float)state.PhaseProgress;
-            var arc = Mathf.Sin(progress * Mathf.PI);
-            var elevation = Mathf.Lerp(4f, state.IsNight ? 35f : 60f, arc);
-            var heading = Mathf.Lerp(-80f, 80f, progress);
-            m_Sun.transform.rotation = Quaternion.Euler(elevation, m_SunYaw + heading, 0f);
-
-            if (state.IsNight)
-            {
-                m_Sun.color = k_MoonColor;
-                m_Sun.intensity = m_SunIntensity * Mathf.Lerp(0.08f, 0.2f, arc);
-                RenderSettings.ambientIntensity = m_AmbientIntensity * 0.35f;
-            }
-            else
-            {
-                m_Sun.color = Color.Lerp(k_DuskColor, m_SunColor, arc);
-                m_Sun.intensity = m_SunIntensity * Mathf.Lerp(0.45f, 1f, arc);
-                RenderSettings.ambientIntensity = m_AmbientIntensity * Mathf.Lerp(0.6f, 1f, arc);
-            }
+            // One continuous path for sun and moon (SunPath), so nothing jumps at dusk or dawn.
+            var path = SunPath.For(state);
+            m_Sun.transform.rotation = Quaternion.Euler(path.Elevation, m_SunYaw + path.Heading, 0f);
+            var sunColour = Color.Lerp(k_DuskColor, m_SunColor, path.DayArc);
+            m_Sun.color = Color.Lerp(sunColour, k_MoonColor, path.MoonBlend);
+            m_Sun.intensity = m_SunIntensity * path.Intensity;
+            RenderSettings.ambientIntensity = m_AmbientIntensity * path.Ambient;
         }
 
         void RestoreLighting()
