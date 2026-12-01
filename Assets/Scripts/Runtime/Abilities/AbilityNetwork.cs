@@ -12,9 +12,10 @@ namespace CircusGame.Abilities
     /// the server tells everybody, so every machine can play the effect and fill its own <see cref="AbilityEffects"/>
     /// for the static queries in <see cref="AbilityEffectQuery"/>. Other systems on the host hand out abilities with
     /// <see cref="GrantAbility"/>. Uses named messages like the shared wallet, because the scene has no networked objects.
+    /// Pranks (#73) and their lobby setting are in <c>AbilityNetwork.Pranks.cs</c>.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class AbilityNetwork : MonoBehaviour
+    public sealed partial class AbilityNetwork : MonoBehaviour
     {
         const string k_StateMessage = "CircusGame.Abilities.State";
         const string k_UseMessage = "CircusGame.Abilities.Use";
@@ -55,6 +56,9 @@ namespace CircusGame.Abilities
 
         /// <summary>Raised on every machine when anybody uses an ability, so a view can play the effect.</summary>
         public event Action<ulong, AbilityDefinition> AbilityUsed;
+
+        /// <summary>Raised on every machine after <see cref="AbilityUsed"/> for a prank: user, target and the prank (#73).</summary>
+        public event Action<ulong, ulong, AbilityDefinition> PrankLanded;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => Current = null;
@@ -197,6 +201,8 @@ namespace CircusGame.Abilities
                 messaging.RegisterNamedMessageHandler(k_ResolveMessage, ReceiveResolve);
                 m_ServerHandlersRegistered = true;
             }
+
+            ServerStartPranks();
         }
 
         void OnClientStarted()
@@ -214,6 +220,7 @@ namespace CircusGame.Abilities
                 messaging.RegisterNamedMessageHandler(k_UsedMessage, ReceiveUsed);
                 messaging.RegisterNamedMessageHandler(k_GrantedMessage, ReceiveGranted);
                 messaging.RegisterNamedMessageHandler(k_EffectsMessage, ReceiveEffects);
+                messaging.RegisterNamedMessageHandler(k_PrankModeMessage, ReceivePrankMode);
                 m_ClientHandlersRegistered = true;
             }
         }
@@ -224,6 +231,7 @@ namespace CircusGame.Abilities
             {
                 SendState(clientId);
                 SendEffects(clientId);
+                SendPrankMode(clientId);
             }
         }
 
@@ -243,6 +251,7 @@ namespace CircusGame.Abilities
             DropServer();
             m_Effects.Clear();
             m_Mine = new AbilityInventory();
+            m_PrankMode = PrankMode.OutsideShows;
         }
 
         void DropServer()
@@ -269,7 +278,17 @@ namespace CircusGame.Abilities
                 return;
             }
 
-            if (m_Server.Get(clientId).Use(slot, Time.timeAsDouble, out var ability) != AbilityUseResult.Used)
+            var inventory = m_Server.Get(clientId);
+            // A prank needs a target and the lobby's go-ahead before it is spent, so a miss costs no cooldown (PK-2).
+            var target = clientId;
+            var slotted = inventory.Get(slot);
+            if (slotted != null && slotted.IsPrank && inventory.CooldownLeft(slot, Time.timeAsDouble) <= 0f &&
+                !ServerTryAimPrank(clientId, out target))
+            {
+                return;
+            }
+
+            if (inventory.Use(slot, Time.timeAsDouble, out var ability) != AbilityUseResult.Used)
             {
                 return;
             }
@@ -281,16 +300,17 @@ namespace CircusGame.Abilities
                 factory?.WakeAllCrew();
             }
 
-            ApplyUsed(clientId, ability);
+            ApplyUsed(clientId, target, ability);
 
             foreach (var other in m_NetworkManager.ConnectedClientsIds)
             {
                 if (other != NetworkManager.ServerClientId)
                 {
-                    var writer = new FastBufferWriter(16, Allocator.Temp);
+                    var writer = new FastBufferWriter(24, Allocator.Temp);
                     using (writer)
                     {
                         writer.WriteValueSafe(clientId);
+                        writer.WriteValueSafe(target);
                         writer.WriteValueSafe((byte)AbilityCatalog.IndexOf(ability.Id));
                         m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_UsedMessage, other, writer, NetworkDelivery.ReliableSequenced);
                     }
@@ -316,11 +336,18 @@ namespace CircusGame.Abilities
             }
         }
 
-        /// <summary>On every machine: starts the timed effect and lets views play the flourish.</summary>
-        void ApplyUsed(ulong clientId, AbilityDefinition ability)
+        /// <summary>
+        /// On every machine: starts the timed effect and lets views play the flourish. A prank's effect runs on its
+        /// target; every other ability's target is the user.
+        /// </summary>
+        void ApplyUsed(ulong clientId, ulong target, AbilityDefinition ability)
         {
-            m_Effects.Activate(clientId, ability, Time.timeAsDouble);
+            m_Effects.Activate(ability.IsPrank ? target : clientId, ability, Time.timeAsDouble);
             AbilityUsed?.Invoke(clientId, ability);
+            if (ability.IsPrank)
+            {
+                PrankLanded?.Invoke(clientId, target, ability);
+            }
         }
 
         void SendState(ulong clientId)
@@ -457,11 +484,12 @@ namespace CircusGame.Abilities
             }
 
             reader.ReadValueSafe(out ulong clientId);
+            reader.ReadValueSafe(out ulong target);
             reader.ReadValueSafe(out byte index);
             var ability = AbilityCatalog.ByIndex(index);
             if (ability != null)
             {
-                ApplyUsed(clientId, ability);
+                ApplyUsed(clientId, target, ability);
             }
         }
 
@@ -513,6 +541,7 @@ namespace CircusGame.Abilities
                     messaging.UnregisterNamedMessageHandler(k_UsedMessage);
                     messaging.UnregisterNamedMessageHandler(k_GrantedMessage);
                     messaging.UnregisterNamedMessageHandler(k_EffectsMessage);
+                    messaging.UnregisterNamedMessageHandler(k_PrankModeMessage);
                 }
             }
 

@@ -37,6 +37,7 @@ namespace CircusGame.Abilities
             network.Initialize(networkManager);
             host.AddComponent<AbilityMenu>().Initialize(network);
             host.AddComponent<AbilityEffectView>().Initialize(network);
+            host.AddComponent<PrankEffectView>().Initialize(network);
             host.AddComponent<AbilityDevKeys>();
         }
     }

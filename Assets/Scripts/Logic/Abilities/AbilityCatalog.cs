@@ -4,7 +4,8 @@ using System.Collections.Generic;
 namespace CircusGame.Abilities
 {
     /// <summary>
-    /// The small demo pool of 9 abilities (#72): 4 common, 3 rare and 2 legendary. Tobacco only, slapstick and circus.
+    /// The demo pool (#72): 9 abilities (4 common, 3 rare, 2 legendary) plus 3 pranks (#73: 2 common, 1 rare).
+    /// Tobacco only, slapstick and circus.
     /// The index of an ability in <see cref="All"/> is what the network sends, so only ever append to the list.
     /// </summary>
     public static class AbilityCatalog
@@ -18,6 +19,9 @@ namespace CircusGame.Abilities
         public const string Handstand = "handstand";
         public const string SmokeVanish = "smoke-vanish";
         public const string GrandFinale = "grand-finale";
+        public const string SmokeInEyes = "prank-smoke-eyes";
+        public const string JellyLegs = "prank-jelly-legs";
+        public const string UpsideDown = "prank-upside-down";
 
         static readonly AbilityDefinition[] s_All =
         {
@@ -46,6 +50,17 @@ namespace CircusGame.Abilities
             new AbilityDefinition(GrandFinale, "Grande finale", "Showets store afslutning. Giver masser af ekstra point.",
                 AbilityRarity.Legendary, AbilityTuning.LegendaryCooldown, AbilityEffectKind.ShowBonus,
                 AbilityTuning.FinaleShowBonus, AbilityTuning.ShortEffectSeconds, "leverer en grande finale med konfetti!"),
+
+            // Pranks (#73, PK-1): aimed at the nearest player in front; the landed line is built from the name (PrankTexts.LandedLine).
+            new AbilityDefinition(SmokeInEyes, "Smoke in the eyes", "Blow smoke right in another player's face so they can't see a thing.",
+                AbilityRarity.Common, AbilityTuning.CommonCooldown, AbilityEffectKind.PrankSmokeEyes,
+                1f, PrankTuning.SmokeEyesSeconds, "blows smoke in the eyes of"),
+            new AbilityDefinition(JellyLegs, "Jelly legs", "A little kick behind the knee, and another player wobbles about like a newborn calf.",
+                AbilityRarity.Common, AbilityTuning.CommonCooldown, AbilityEffectKind.PrankJellyLegs,
+                PrankTuning.JellyLegsSpeedFactor, PrankTuning.JellyLegsSeconds, "gives jelly legs to"),
+            new AbilityDefinition(UpsideDown, "Upside down", "Turn another player's world upside down for a few seconds.",
+                AbilityRarity.Rare, AbilityTuning.RareCooldown, AbilityEffectKind.PrankUpsideDown,
+                1f, PrankTuning.UpsideDownSeconds, "turns the world upside down for"),
         };
 
         public static IReadOnlyList<AbilityDefinition> All => s_All;

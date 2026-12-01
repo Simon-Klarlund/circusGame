@@ -49,6 +49,9 @@ namespace CircusGame.Abilities
         /// <summary>How long <see cref="Effect"/> lasts in seconds; 0 for instant effects.</summary>
         public float DurationSeconds { get; }
 
+        /// <summary>True for a prank (#73): it is aimed at another player and its effect runs on them.</summary>
+        public bool IsPrank => PrankRules.IsPrank(Effect);
+
         /// <summary>Danish text shown when it is used, starting with a verb. The player's name is put in front by the caller.</summary>
         public string UseText { get; }
 

@@ -2,6 +2,7 @@ using System;
 using CircusGame.DayNight;
 using CircusGame.Economy;
 using CircusGame.Show;
+using CircusGame.World;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -27,6 +28,9 @@ namespace CircusGame.Coupling
         const string k_DraftMessage = "CircusGame.Coupling.LaunderDraft";
 
         static readonly CouplingTuning s_Tuning = new CouplingTuning();
+
+        // Towns travel by their index on the tour (#104), so the message stays small.
+        static readonly TourRoute s_Tour = TourRoute.CreateTour();
 
         RunState m_State = new RunState(s_Tuning);
         NetworkManager m_NetworkManager;
@@ -311,7 +315,7 @@ namespace CircusGame.Coupling
         void SendState(ulong clientId)
         {
             var s = m_State.Snapshot();
-            var writer = new FastBufferWriter(64, Allocator.Temp);
+            var writer = new FastBufferWriter(64 + 2 + s_Tour.Count * (sizeof(byte) + sizeof(double)), Allocator.Temp);
             using (writer)
             {
                 writer.WriteValueSafe(s.DayNumber);
@@ -324,8 +328,64 @@ namespace CircusGame.Coupling
                 writer.WriteValueSafe(s.ShowStars);
                 writer.WriteValueSafe(s.LaunderCap);
                 writer.WriteValueSafe(s.LaunderedToday);
+                WriteTowns(writer);
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer, NetworkDelivery.ReliableSequenced);
             }
+        }
+
+        /// <summary>Every visited town's reputation (#104): count, then tour index and reputation, then the current town's index.</summary>
+        void WriteTowns(FastBufferWriter writer)
+        {
+            var towns = m_State.Towns;
+            var count = 0;
+            foreach (var id in towns.Visited)
+            {
+                if (s_Tour.IndexOf(id) >= 0)
+                {
+                    count++;
+                }
+            }
+
+            writer.WriteValueSafe((byte)count);
+            foreach (var id in towns.Visited)
+            {
+                var index = s_Tour.IndexOf(id);
+                if (index >= 0 && towns.TryGet(id, out var reputation))
+                {
+                    writer.WriteValueSafe((byte)index);
+                    writer.WriteValueSafe(reputation);
+                }
+            }
+
+            writer.WriteValueSafe((byte)Math.Max(0, s_Tour.IndexOf(towns.CurrentTownId)));
+        }
+
+        void ReadTowns(FastBufferReader reader)
+        {
+            reader.ReadValueSafe(out byte count);
+            var towns = m_State.Towns;
+            for (var i = 0; i < count; i++)
+            {
+                reader.ReadValueSafe(out byte index);
+                reader.ReadValueSafe(out double reputation);
+                if (index < s_Tour.Count && !double.IsNaN(reputation) && !double.IsInfinity(reputation))
+                {
+                    towns.Restore(s_Tour.Cities[index].Id, reputation, false);
+                }
+            }
+
+            reader.ReadValueSafe(out byte current);
+            if (current < s_Tour.Count)
+            {
+                towns.Restore(s_Tour.Cities[current].Id, towns.TryGet(s_Tour.Cities[current].Id, out var known) ? known : s_Tuning.StartReputation, true);
+            }
+        }
+
+        /// <summary>The name of the town the crew plays in now, for the boards.</summary>
+        public static string TownName(RunState state)
+        {
+            var index = state != null ? s_Tour.IndexOf(state.Towns.CurrentTownId) : -1;
+            return index >= 0 ? s_Tour.Cities[index].Name : "town";
         }
 
         void SendDraft(ulong clientId)
@@ -378,6 +438,7 @@ namespace CircusGame.Coupling
             reader.ReadValueSafe(out long launderCap);
             reader.ReadValueSafe(out long launderedToday);
 
+            ReadTowns(reader);
             m_State.Restore(new RunSnapshot(dayNumber, showPlayedToday, reputation, ticketSalesLei, audience, seats, showSuccess,
                 showStars, launderCap, launderedToday));
             m_HasState = true;

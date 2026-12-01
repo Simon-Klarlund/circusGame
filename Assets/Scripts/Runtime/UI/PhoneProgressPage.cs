@@ -1,3 +1,4 @@
+using CircusGame.Coupling;
 using CircusGame.Economy;
 using CircusGame.Progress;
 using CircusGame.World;
@@ -142,13 +143,19 @@ namespace CircusGame.UI
                 return;
             }
 
+            var run = RunDirector.Current;
+            var towns = run != null ? run.State?.Towns : null;
             for (var i = 0; i < s_Tour.Count; i++)
             {
                 var city = s_Tour.Cities[i];
                 var marker = i == s_Tour.CurrentIndex ? "> " : i < s_Tour.CurrentIndex ? "[x] " : "    ";
                 var note = i == s_Tour.CurrentIndex ? " (her er I)" : city.InDemo ? string.Empty : " (efter demoen)";
                 var optional = city.Optional ? ", måske" : string.Empty;
-                GUILayout.Label($"{marker}{i + 1}. {city.Label}{note}{optional} · {city.Npc}: {city.Unlock}", UiTheme.Small);
+                // Reputation per town (#104): towns the crew has played in show their stars.
+                var stars = towns != null && towns.TryGet(city.Id, out var reputation)
+                    ? $" · reputation {reputation:0.0} " + new string('*', ReputationModel.WholeStars(reputation))
+                    : string.Empty;
+                GUILayout.Label($"{marker}{i + 1}. {city.Label}{note}{optional}{stars} · {city.Npc}: {city.Unlock}", UiTheme.Small);
             }
 
             GUILayout.Label($"Hele turen: cirka {s_Tour.TotalKm:0} km. Finalen og sidste betaling til baronen er i Aarhus.", UiTheme.Small);

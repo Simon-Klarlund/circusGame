@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using CircusGame.Abilities;
 using CircusGame.Networking;
 using CircusGame.Player;
 using UnityEngine;
@@ -14,6 +15,7 @@ namespace CircusGame.UI
     public sealed class ConnectionMenu : MonoBehaviour
     {
         const float k_ReferenceHeight = 720f;
+        const float k_PrankControlHeight = 34f;
 
         SessionService m_Session;
         string m_JoinAddress = NetworkDefaults.LoopbackAddress;
@@ -201,7 +203,7 @@ namespace CircusGame.UI
             }
 
             m_WasCursorFree = cursorFree;
-            var area = new Rect(12f, 12f, 330f, cursorFree ? 270f + GraphicsOptions.ControlsHeight + GameSettings.HintControlsHeight : 58f);
+            var area = new Rect(12f, 12f, 330f, cursorFree ? 270f + k_PrankControlHeight + GraphicsOptions.ControlsHeight + GameSettings.HintControlsHeight : 58f);
             UiTheme.Panel(area);
             GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 7f, area.width - 24f, area.height - 14f));
 
@@ -233,6 +235,7 @@ namespace CircusGame.UI
             if (cursorFree && m_Session.State != SessionState.Connecting)
             {
                 GUILayout.Space(6f);
+                DrawPrankSetting();
                 GameSettings.DrawControls();
             }
 
@@ -248,6 +251,38 @@ namespace CircusGame.UI
             }
 
             GUILayout.EndArea();
+        }
+
+        /// <summary>
+        /// The lobby setting for pranks (#73, PK-3): the host clicks through the three modes, everyone else only sees
+        /// what the host chose.
+        /// </summary>
+        static void DrawPrankSetting()
+        {
+            var abilities = AbilityNetwork.Current;
+            if (abilities == null || !abilities.IsReady)
+            {
+                GUILayout.Space(k_PrankControlHeight);
+                return;
+            }
+
+            var mode = abilities.PrankMode;
+            GUILayout.BeginHorizontal(GUILayout.Height(k_PrankControlHeight - 4f));
+            GUILayout.Label(PrankTexts.SettingLabel, UiTheme.Body, GUILayout.Width(120f));
+            if (abilities.IsAuthority)
+            {
+                if (UiTheme.Button(PrankTexts.ModeName(mode)))
+                {
+                    abilities.SetPrankMode((PrankMode)(((int)mode + 1) % 3));
+                }
+            }
+            else
+            {
+                GUILayout.Label($"{PrankTexts.ModeName(mode)} (the host decides)", UiTheme.Small);
+            }
+
+            GUILayout.EndHorizontal();
+            GUILayout.Space(4f);
         }
 
         void HostClicked()

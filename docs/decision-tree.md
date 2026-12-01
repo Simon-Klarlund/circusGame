@@ -1,7 +1,7 @@
 # Beslutningstræ: Circus & Cigarettes
 
 Status pr. 1. dec. 2026 (CH-1–CH-14: kapitel 1, se `docs/chapter-1.md`). Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet (SB-11–SB-14 1. dec. 2026: scenenummer, kombinationer og publikumsreaktioner). SC-1–SC-5 er Claudes valg, da blandinger fra natten kom på scenen (#40, #42). LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. ØK-1–ØK-6 (priser og balance, #84) er Claudes valg 30. nov. 2026 under Simons natlige fuldmagt; tallene er gæt. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
-Status pr. 1. dec. 2026 (CH-1–CH-14: kapitel 1, se `docs/chapter-1.md`). Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet (SB-11–SB-14 1. dec. 2026: scenenummer, kombinationer og publikumsreaktioner). LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. ØK-1–ØK-6 (priser og balance, #84) er Claudes valg 30. nov. 2026 under Simons natlige fuldmagt; tallene er gæt. HV-1–HV-6 (billetsalg, ry og hvidvask, #35) er Claudes valg 30. nov. 2026. LT-1–LT-4 (lommetyveri, #51) er Claudes valg 1. dec. 2026; tallene er gæt. FN-1–FN-6 (finalen, #9) er Claudes valg 1. dec. 2026. MB-1–MB-4 (morgentavlen, milepæl 4) er Claudes valg 1. dec. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
+Status pr. 1. dec. 2026 (CH-1–CH-14: kapitel 1, se `docs/chapter-1.md`). Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet (SB-11–SB-14 1. dec. 2026: scenenummer, kombinationer og publikumsreaktioner). LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. ØK-1–ØK-6 (priser og balance, #84) er Claudes valg 30. nov. 2026 under Simons natlige fuldmagt; tallene er gæt. HV-1–HV-6 (billetsalg, ry og hvidvask, #35) er Claudes valg 30. nov. 2026. LT-1–LT-4 (lommetyveri, #51) er Claudes valg 1. dec. 2026; tallene er gæt. FN-1–FN-6 (finalen, #9) er Claudes valg 1. dec. 2026. MB-1–MB-4 (morgentavlen, milepæl 4) er Claudes valg 1. dec. 2026. PK-1–PK-5 (numre/pranks, #73) er Claudes valg 1. dec. 2026; tallene er gæt. RY-1–RY-4 (ry i hver by, #104) og TA-1–TA-5 (byernes smag og publikum, der keder sig, #105) er Claudes valg 1. dec. 2026; tallene er gæt. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
@@ -48,6 +48,7 @@ flowchart TD
     K6a --> SC1["SC-1 til SC-5 Showhylde og blandinger på scenen"]:::demo
     B2 --> SB7["SB-7 til SB-10 Byggede dele giver tricks i showet, scenen står i manegen"]:::later
     SB7 --> SB11["SB-11 til SB-14 Scenenummer, kombinationer og publikumsreaktioner"]:::later
+    B2 --> TA1["TA-1 til TA-5 Byernes smag og publikum, der keder sig"]:::demo
     B2 --> O2["Flere tools end stigen"]:::o
 
     B3 --> N1["Bland, rul, sælg, hvidvask"]:::demo
@@ -65,6 +66,7 @@ flowchart TD
 
     B4 --> K7["K7 Demo = kun Braila"]:::demo
     B4 --> Q36["Q36 Forlad Braila: lastbil 2, crew 3, 1. afdrag"]:::demo
+    B4 --> RY1["RY-1 til RY-4 Ry i hver by, rygtet rejser i forvejen"]:::later
     B4 --> LB1["LB-1–LB-4 Lastbil niveau 2: købes i shoppen, større kasse, hurtigere"]:::demo
     B4 --> Q35c["Q35 Dag 20 min, nat 20 min"]:::demo
     B4 --> K14["K14/Q32 Lommetyveri, politibjørn, fængsel"]:::demo
@@ -81,6 +83,7 @@ flowchart TD
     B5 --> Q30["Q30 Ens start, simple sliders"]:::demo
     B5 --> Q31b["Q31 12-slot evne-inventory"]:::demo
     B5 --> Q40["Q40 Hvor evner kommer fra"]:::d
+    Q40 --> PK1["PK-1 til PK-5 Numre (pranks) og lobby-indstilling"]:::later
     B5 --> CC["CC-1–CC-5 Karakter-customization i grå klodser (omklædning på O)"]:::demo
 
     B6 --> K12["K12 Low-poly, bløde kanter, varmt lys"]:::d
@@ -197,6 +200,11 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | SB-12 | Fire kombinationer giver bonus oven i de tricks, de består af: *Kanonkuglen* (trampolinhop og så gennem ringen inden for 2,5 sek, 18 point), *Gyngeflugten* (spring fra gyngen og så gennem ringen inden for 2,5 sek, 20 point), *Højdespringet* (klatrede helt op og så hop fra højden inden for 5 sek, 14 point) og *Trampolinserien* (4 trampolinhop i træk med højst 2 sek imellem, 10 point, én gang pr. serie). Et flip undervejs bryder ikke en kombination, kun tiden gør. Kombinationer tæller fuldt i frit nummer og scenenummer og keder ved gentagelse som alle andre tricks. Tal i `StageComboTuning`. | Claudes valg (kan rettes) | Senere |
 | SB-13 | Serveren finder kombinationerne selv ud fra de tricks, den allerede har tjekket og betalt; klienten kan ikke melde en kombination. Ét hop starter højst én kombination, og har man både hoppet og gynget, vinder det seneste. Se `StageComboTracker`. | Claudes valg (kan rettes) | Senere |
 | SB-14 | Fem nye publikumsreaktioner: publikum tæller trampolinhop højt fra andet hop ("En! To! Tre!"), piber efter en kombination, laver bølgen hele vejen rundt første gang i et show, hypen når 85 (stående ovationer), en tilskuer besvimer ved et slemt fald (scenen væltede, landede på hovedet, stigen væltede), og et vellykket show med 4 stjerner eller flere ender med stampen og "Ekstranummer!". De er kun stemning og ændrer ikke hypen. Lydene er lavet i kode som de andre. Se `CrowdCues` og `AudienceCrowd`. | Claudes valg (kan rettes) | Senere |
+| TA-1 | Hver by har en smag (#105): tricks deles i fire familier (rutinen: stige op, hold, skæg, buk; stigehop; røgtricks; scenetricks). Hver by elsker én familie (+20 % hype) og synes, én er lidt kedelig (-10 %). Braila elsker røg og har set nok skæg og buk; de andre byers smag står i `TownTaste.For`. Byens smag siges højt, når showet starter. Claudes valg (kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
+| TA-2 | Publikum keder sig: en by husker, hvilke tricks den så i sine sidste 2 shows. Hver gang den har set et trick, giver det 10 % mindre hype (ganget op), men aldrig under 60 %. Det kommer oven i reglen om gentagelser i samme show. Rutinen (stige op, hold stigen, buk) keder aldrig, så selve nummeret ikke straffes. Se `AudienceMemory` og `AudienceTuning`. Claudes valg (kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
+| TA-3 | Noget nyt belønnes: et trick, byen aldrig har set (i de husker), giver +15 % første gang i showet. Det skubber holdet til at prøve scenedele, røgtricks og nye hop. Claudes valg (kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
+| TA-4 | Første gang i et show, publikum ser et trick, de er trætte af (under 80 %), siges det højt: "The audience yawns …". Kun én gang pr. show. Claudes valg (kan rettes) | Besluttet (bygget) | Demo |
+| TA-5 | Resultattavlen får en linje under hypen med byens smag, det trick, byen var mest træt af, og hvor mange nye tricks den så. Hukommelsen gælder for én session (ingen gemning endnu), og et show, der stoppes før resultatet, glemmes. Byen er den, `RunState.Towns` siger, crewet står i (#104). Claudes valg (kan rettes) | Besluttet (bygget) | Demo |
 | – | Hvilke tools findes ud over stigen. | Åben | Senere |
 
 ### 03 Nat: Natskiftet
@@ -313,6 +321,10 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | RU-4 | Afstanden mellem byerne er luftlinjen gange 1,3 (vejfaktor), ca. 230 km fra Braila til Bukarest og ca. 5.700 km for hele turen. Tallet er klar til kørsel og benzin senere (K3). Telefonens side "Gæld og afrejse" viser næste stop med km og hele ruten (fold ud). Claudes valg (kan rettes). | Besluttet (gæt) | Demo |
 | RU-5 | Hver by på ruten har en første palet og tåge i `CityPalette.For(id)` (AD2), fx Wien i Schönbrunn-gul og hvid med klar luft, Prag i røde tage og flodtåge, Aarhus i gule og røde mursten. Kun Braila bruges i demoen; de andre er gæt til at starte fra. Claudes forslag (kan rettes). | Besluttet (gæt) | Senere |
 | RU-6 | Hver by får et vartegn, man kan se fra gården. Braila: et grå-klods-ur-tårn (Turnul cu Ceas) bag nordgaden, ca. 36 m højt, i byens palet, uden kollision (`BrailaLandmarks`). Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
+| RY-1 | Hver by på touren har sit eget ry på 1–5 stjerner (#104), med de samme regler som i Braila (HV-2/M4-6: gennemsnittet af de sidste 3 shows, -0,5 for en dag uden show). Et show flytter kun ryet i den by, crewet står i, og en dag uden show koster kun i den by. Se `TownReputation`. Claudes valg (kan rettes) | Besluttet (bygget) | Senere |
+| RY-2 | Rygtet rejser i forvejen: en ny by starter ikke på 1 stjerne, men på 1 + halvdelen af det, den sidste by lå over 1 (`CouplingTuning.WordOfMouthShare` = 0,5). Forlader man Braila på 5 stjerner, starter Bukarest på 3; et dårligt ry følger også med, men aldrig under 1. Rundet til tiendedele. Claudes valg (kan rettes) | Besluttet (gæt) | Senere |
+| RY-3 | En by, man har forladt, husker ryet, som det var, da man kørte (det falder ikke, mens man er væk). Kommer man tilbage, gælder det gamle ry. Claudes valg (kan rettes) | Besluttet (bygget) | Senere |
+| RY-4 | Dagtavlen viser "Reputation in <town>", og telefonens rute-liste viser ry og stjerner ud for hver by, crewet har spillet i. Demoen har kun Braila, så skiftet til en ny by (`RunState.ArriveIn`) kobles på, når næste by kan spilles (#102/#103). Claudes valg (kan rettes) | Besluttet (bygget) | Senere |
 
 ### 05 Crew og spillere
 
@@ -342,6 +354,11 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | EV-5 | Levering giver en rare evne med 12 % chance pr. vellykket salg ved et afleveringspunkt (til sælgeren). NPC-snak, easter egg-huse og fængslet har ingen kilde endnu og har udviklertaster på værten (F5, F6, F7; kun i debug-builds). | Claudes valg (kan rettes) | Demo |
 | EV-6 | Evner har nedkøling efter rarity (30 / 90 / 180 s) og virker i 20–45 s. Bruges samme evne igen, forlænges effekten i stedet for at lægge sig oven på. Alle tal står i `AbilityTuning`. | Claudes valg (kan rettes) | Demo |
 | EV-7 | Evner med effekt på show, hop eller politi læses gennem statiske forespørgsler i `AbilityEffectQuery` (show-bonus, publikums-latter, hop-højde, politibjørn blind), så andre systemer selv kan koble på senere. Kun to ting er koblet: sleske ord hæver salgsprisen, og det høje fløjt vækker sovende crew. | Claudes valg (kan rettes) | Demo |
+| PK-1 | Numre (pranks, #73) er tre nye evner i den samme pulje: "Smoke in the eyes" (almindelig, skærmen bliver grå af røg i 6 s), "Jelly legs" (almindelig, man går med 55 % fart og vakler i 6 s) og "Upside down" (sjælden, verden vendes på hovedet i 5 s, issuets eksempel). De gives som andre evner efter rarity (Q40), så fængslet (#55) kan give dem senere. Effekten rammer målet, ikke den der bruger evnen, og ændrer ikke penge, point eller hype. Tal i `PrankTuning`. Claudes valg (kan rettes) | Besluttet (bygget, tal er gæt) | Senere |
+| PK-2 | Man sigter med kameraet: nummeret rammer den nærmeste anden spiller inden for 8 m og 30° til hver side foran én. Står der ingen, får man det at vide, og evnen bruges ikke (ingen nedkøling). Værten finder målet. Se `PrankRules.TryPickTarget`. Claudes valg (kan rettes) | Besluttet (bygget, tal er gæt) | Senere |
+| PK-3 | Lobby-indstillingen "Pranks" har tre valg: Off, Not during shows (standard) og Always, even in the show. "Under show" er fra prep room til resultattavlen. Værten skifter i Esc-menuen, valget huskes på værtens maskine til næste spil, og de andre ser det men kan ikke ændre det. Claudes valg (kan rettes) | Besluttet (bygget) | Senere |
+| PK-4 | Man kan ikke lave numre med en spiller i fængslet eller med den, der kører lastbilen. Passagerer på ladet kan godt rammes. Claudes valg (kan rettes) | Besluttet (bygget) | Senere |
+| PK-5 | Samme nummer igen på samme spiller forlænger det i stedet for at lægge sig ovenpå (som EV-6). Alle ser en linje som "Player 1 pranked you: Jelly legs!" (engelsk, CH-1). Sene spillere får de numre, der kører, med. F8 giver værten de tre numre i debug-builds. Claudes valg (kan rettes) | Besluttet (bygget) | Senere |
 | CC-1 | Karakteren kan customizes med 8 sliders (vægt, hovedbredde, næse, øjne, øjenafstand, bryn trist–vred, mund, ører) og 4 valg (hudfarve, hår, hårfarve, skæg). Ikke dybere end det. Alle starter ens (Q30). | Besluttet (grey-box) | Demo |
 | CC-2 | Omklædningen åbnes med O hvor som helst i spillet, og kameraet vender, så man ser sig selv. Den flytter ind i prep room og omklædningsrummet sammen med ansigtsmaling (M2-6). | Besluttet (grey-box) | Demo |
 | CC-3 | Hver spiller vælger selv sit udseende; værten deler det med alle, også dem der joiner senere. Udseendet gemmes lokalt mellem sessioner. Trøjen har spillerens farve, så man kan kende hinanden. | Besluttet (grey-box) | Demo |

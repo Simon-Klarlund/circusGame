@@ -166,6 +166,15 @@ namespace CircusGame.Player
         /// <summary>Owner only: multiplies walking, running and climbing speed (a chili blend on stage, M4-5). 1 is normal.</summary>
         public float MoveSpeedMultiplier { get; set; } = 1f;
 
+        /// <summary>
+        /// Owner only: extra camera roll in degrees from a prank (#73), added on top of <see cref="CameraRoll"/>. Kept
+        /// apart because the show writes <see cref="CameraRoll"/> every frame.
+        /// </summary>
+        public float PrankRoll { get; set; }
+
+        /// <summary>Owner only: multiplies speed on top of <see cref="MoveSpeedMultiplier"/> while pranked (#73). 1 is normal.</summary>
+        public float PrankSpeedMultiplier { get; set; } = 1f;
+
         /// <summary>Owner only: multiplies the jump height (the wizard-dust jump off the ladder, M4-5). 1 is normal.</summary>
         public float JumpHeightMultiplier { get; set; } = 1f;
 
@@ -310,7 +319,7 @@ namespace CircusGame.Player
         {
             if (IsSpawned && IsOwner && m_CameraPivot != null)
             {
-                m_CameraPivot.localRotation = Quaternion.Euler(m_Pitch, 0f, CameraRoll);
+                m_CameraPivot.localRotation = Quaternion.Euler(m_Pitch, 0f, CameraRoll + PrankRoll);
             }
 
             if (!m_Seated)
@@ -402,7 +411,7 @@ namespace CircusGame.Player
             var inputBlocked = MovementLocked || CircusGame.UI.UiMenus.WardrobeOpen || Cursor.lockState != CursorLockMode.Locked;
             var input = inputBlocked ? Vector2.zero : m_Input.Move;
             var direction = transform.right * input.x + transform.forward * input.y;
-            var speed = (m_Input.Sprinting ? m_SprintSpeed : m_WalkSpeed) * MoveSpeedMultiplier;
+            var speed = (m_Input.Sprinting ? m_SprintSpeed : m_WalkSpeed) * MoveSpeedMultiplier * PrankSpeedMultiplier;
             var jumpSpeed = Mathf.Sqrt(2f * m_JumpHeight * Mathf.Max(0.1f, JumpHeightMultiplier) * -m_Gravity);
             var jumped = false;
 
@@ -416,7 +425,7 @@ namespace CircusGame.Player
             if (climbing)
             {
                 // On the ladder: forward climbs up, back climbs down, nothing hangs on.
-                var climbSpeed = m_ClimbSpeed * MoveSpeedMultiplier;
+                var climbSpeed = m_ClimbSpeed * MoveSpeedMultiplier * PrankSpeedMultiplier;
                 m_VerticalVelocity = input.y > 0.1f ? climbSpeed : input.y < -0.1f ? -climbSpeed : 0f;
                 direction *= 0.5f;
                 if (!inputBlocked && m_Input.JumpPressed)

@@ -38,10 +38,14 @@ namespace CircusGame.Abilities
             var user = FirstPersonPlayer.ForClient(clientId);
 
             var isMe = clientId == m_Network.LocalClientId;
-            var who = isMe ? "Du" : user != null ? user.DisplayName : "En spiller";
-            // The text starts with a verb in the third person; for "Du" the same form reads fine in Danish.
-            PickupFeedback.Toast($"{who} {ability.UseText}");
-            UiTheme.PlayConfirm();
+            // A prank's line names the target too, so PrankEffectView shows it instead.
+            if (!ability.IsPrank)
+            {
+                var who = isMe ? "Du" : user != null ? user.DisplayName : "En spiller";
+                // The text starts with a verb in the third person; for "Du" the same form reads fine in Danish.
+                PickupFeedback.Toast($"{who} {ability.UseText}");
+                UiTheme.PlayConfirm();
+            }
 
             if (user == null)
             {

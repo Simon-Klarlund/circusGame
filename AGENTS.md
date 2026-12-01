@@ -143,6 +143,10 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   board), pays tickets as clean money, launders through `SharedWallet.TryLaunder`, sets `ShowDirector.StartLockedReason`
   (M4-8) and the show's start hype, and syncs the run and the host's slider to clients as named messages. Other systems
   read `RunDirector.Current.State`.
+  Reputation per town (#104, RY-1–RY-4): `RunState.Towns` is a `TownReputation` (one `ReputationModel` per tour city id, word of mouth for a new
+  town from `CouplingTuning.WordOfMouthShare`, dotnet-tested in `TownReputationTests`); `RunState.Reputation` is always the current town's.
+  `RunDirector`'s state message ends with every visited town (tour index + reputation) and the current town's index. `RunState.ArriveIn` is not
+  called yet, because no town after Braila is playable.
 - `Truck.prefab` = `NetworkObject` (`DontDestroyWithOwner` on) + `OwnerNetworkTransform` + `TruckController`
   (`Assets/Scripts/Runtime/Vehicles/`). `TruckSpawner` (added by `GameBootstrap`) registers it and spawns one
   truck on the server when a session starts. Hold E by the cab to drive or by the bed to ride (1 driver + 3 on
@@ -190,6 +194,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `Cannonball`, `SwingThroughRing`, `ClimbAndDive` and `BounceStreak` (numbers in `StageComboTuning`); `CrowdCues` decides the new
   `CrowdReaction`s (`Chant`, `Whistle`, `Wave`, `Faint`, `Encore`). Both are dotnet-tested. The server hooks are in
   `ShowDirector.StageActs.cs`; `AudienceCrowd`, `ProceduralSounds` and `ShowEffects` draw and play the reactions.
+- Town tastes and bored audiences (#105, TA-1–TA-5, `CircusGame.Show`): the engine-free `AudienceMemory` (per town, the tricks of its last 2
+  shows), `TownTaste` (each tour town loves one `TrickFamily` and finds one dull; `TrickFamilies` maps tricks), `AudienceTuning` and
+  `AudienceTexts` (dotnet-tested in `AudienceMemoryTests`). `ShowDirector.TownTaste.cs` multiplies every trick through
+  `ShowDirector.ApplyTrick` by `AudienceMemory.Multiplier` (taste × boredom × novelty), announces the town's taste at the start and the first
+  bored trick, and appends the town's note to the result board's hype line. The town is `RunDirector.Current.State.Towns.CurrentTownId` (#104).
 - The police bear, the cell and bail (#52, #53, #54, PB-1–PB-7, `CircusGame.Police`): the rules are plain C# in
   `Assets/Scripts/Logic/Police/` (`PoliceRules`, `PoliceBear`, `JailRoster`, `BailRules`, all numbers in
   `PoliceTuning`, dotnet-tested). `PoliceNetwork` (added by `PoliceInstaller` after the scene loads) ticks the bear on
@@ -226,6 +235,12 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `AbilityNetwork.Current.GrantAbility(clientId, AbilitySource)` (the source picks the rarity, Q40); the drop-off sale in
   `BackRoomNetwork.OnServerSold` already calls it for rare abilities. Other systems read running effects through the static
   `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F5/F6/F7 grant abilities on the host in debug builds.
+  Pranks (#73, PK-1–PK-5): three pranks in the same pool (`AbilityCatalog.SmokeInEyes`, `JellyLegs`, `UpsideDown`, `AbilityDefinition.IsPrank`).
+  The host aims them in `AbilityNetwork.Pranks.cs` with the engine-free `PrankRules` (target in front within `PrankTuning.Range`, lobby setting
+  `PrankMode`, player lines in `PrankTexts`; dotnet-tested in `PrankTests`); a miss costs no cooldown. The "used" message carries the target, and the
+  effect runs on the target in `AbilityEffects`. `PrankEffectView` makes the local target feel it through `FirstPersonPlayer.PrankRoll` and
+  `PrankSpeedMultiplier` (kept apart from `CameraRoll`/`MoveSpeedMultiplier`, which the show writes every frame) and a smoke overlay. The lobby
+  setting lives in the host's PlayerPrefs (`settings.pranks`), is synced as a named message and is changed in the Esc panel (`ConnectionMenu`). F8 grants the pranks.
 - Phone map and marketing (#85, TM-1–TM-6): `PhoneMenu` has four pages (shop, `PhoneProgressPage`, `PhoneMarketingPage`, `PhoneMapPage`). The map
   is local IMGUI over the grey-box positions (`MapProjector` and `MapVisibility` in `Logic/World/`, numbers in `MapTuning`; the bear is only drawn
   within 20 m of a player). Marketing promotions (`Promotion`, `PromotionCatalog`, `MarketingCampaign`, numbers in `MarketingTuning`, `Logic/Coupling/`,
