@@ -383,6 +383,10 @@ namespace CircusGame.Vehicles
             }
         }
 
+        static bool IsFinite(Vector3 v) =>
+            !float.IsNaN(v.x) && !float.IsNaN(v.y) && !float.IsNaN(v.z) &&
+            !float.IsInfinity(v.x) && !float.IsInfinity(v.y) && !float.IsInfinity(v.z);
+
         static int EncodeItem(NightItem item) =>
             (byte)item.Kind | ((byte)item.Additive << 8) | ((byte)item.Quality << 16) | ((byte)item.Count << 24);
 
@@ -455,8 +459,14 @@ namespace CircusGame.Vehicles
         }
 
         [Rpc(SendTo.Everyone)]
-        void TeleportRpc(Vector3 position, float yawDegrees)
+        void TeleportRpc(Vector3 position, float yawDegrees, RpcParams rpcParams = default)
         {
+            // Only the host moves the truck this way; a modified client could otherwise send it anywhere (or to NaN).
+            if (rpcParams.Receive.SenderClientId != NetworkManager.ServerClientId || !IsFinite(position) || float.IsNaN(yawDegrees))
+            {
+                return;
+            }
+
             var rotation = Quaternion.Euler(0f, yawDegrees, 0f);
             var networkTransform = GetComponent<OwnerNetworkTransform>();
             if (networkTransform != null && networkTransform.CanCommitToTransform)

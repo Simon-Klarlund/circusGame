@@ -203,6 +203,8 @@ namespace CircusGame.Character
         {
             m_Model.Clear();
             m_HasLastLocal = false;
+            // A new session starts its own day count, so its first morning must not be skipped.
+            m_LastDay = -1;
         }
     }
 }
