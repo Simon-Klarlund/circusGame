@@ -134,6 +134,15 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `TruckController.Levels`; the shop calls `TruckController.TryLevelUp()`. Level 2 grows the crate (12/16),
   raises top speed by 25 % and repaints the truck. Every machine reads `TruckController.Level` and
   `CanLeaveBraila` (Q36).
+- The police bear, the cell and bail (#52, #53, #54, PB-1–PB-7, `CircusGame.Police`): the rules are plain C# in
+  `Assets/Scripts/Logic/Police/` (`PoliceRules`, `PoliceBear`, `JailRoster`, `BailRules`, all numbers in
+  `PoliceTuning`, dotnet-tested). `PoliceNetwork` (added by `PoliceInstaller` after the scene loads) ticks the bear on
+  the server at night, takes the carried item through the back room factory and 20 % of the dirty money through
+  `SharedWalletNetwork.Current.Wallet`, jails the player until noon of the next day and handles bail (100 dirty lei,
+  key K or the button in `PoliceHud`). Clients get the bear's pose, the roster and event messages as named messages;
+  a jailed local player is teleported into the grey-box cell (`PoliceCellLevel`) and pinned with
+  `FirstPersonPlayer.MovementLocked`. Other systems read `PoliceJail.IsJailed(clientId)`; `ShowDirector` uses it to
+  keep jailed players out of the show. Debug keys (dev builds): F11 bear by day, F12 jail the host.
 - Braila progress (#5, #6, #60, `CircusGame.Progress`/`CircusGame.Economy`): the engine-free rules are `TobaccoDebt` (debt,
   instalments paid with clean money), `CrewLevels` (shared crew XP, level 1–3, BR-1) and `LeaveTownRequirement` (truck 2, crew 3,
   first payment, each checked separately, Danish lines), tested in `BrailaProgressTests`. `BrailaProgressNetwork` (added by
