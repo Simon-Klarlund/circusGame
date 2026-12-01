@@ -170,3 +170,27 @@ de samme som før. Hvis `ArtLibrary` mangler, ser spillet ud som før.
   endnu, fordi de kræver, at teksturerne importeres som normal maps.
 - **Modeller:** skaleres til en ønsket højde i meter ud fra deres egne bounds, så pakkernes forskellige
   enheder ikke betyder noget. Kenney-farverne tones mod paletten.
+
+## Peters inspirationsmappe (AD7, 1. dec. 2026)
+
+Peter har lagt `circus inspo.pdf` i projektets fælles mappe. Den er stemning og retning, ikke noget, der
+skal kopieres: stilen er stadig low-poly (AD1), "det skal ikke være perfekt, og det skal være polygons".
+Det, vi tager med:
+
+- **Lastbil:** en rund 50'er-lastbil, der trækker en malet vogn med store "CIRCUS"-bogstaver og malede
+  sidepaneler.
+- **Pladsen:** støvet plads i gyldent lys, stort telt i røde og cremefarvede striber med vimpler fra
+  masterne, gamle træ-showvogne med skilte ("Side Show").
+- **Teltet:** lodrette røde og cremefarvede baner, en takket kant (kappe) under taget, røde forhæng og en
+  rød løber ved indgangen og et flag på toppen.
+- **Billetbod:** rød og hvid med en guldstjerne og et "TICKETS"-skilt.
+- **Backstage og omklædning:** bag manegen, varm og slidt: mønstrede tæpper, røde stribede vægge, runde
+  pærer, spejle med pærer rundt om, træborde og kufferter.
+- **Inde i teltet:** træbænke i rundkreds, rød manegekant, savsmuld, lyskæder og spots, en scene-portal
+  med forhæng og bannere med stjerner.
+- **Figurer:** 1930'ernes freakshow (skægget dame, mænd med seler og slips, blomstrede kjoler) og
+  sprechstallmeister-looket (rød kjole med guldkant, høj hat, sorte bukser, støvler). Tøj og ansigter skal
+  kunne tilpasses, så det bliver sjovt.
+
+Første skridt fra mappen er teltdugen (GFX-19). Billetbod, scene-portal, backstage-spejle og den malede
+vogn er oplagte næste skridt.
