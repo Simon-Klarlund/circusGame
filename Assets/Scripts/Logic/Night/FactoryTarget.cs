@@ -41,5 +41,17 @@ namespace CircusGame.Night
         CrewMouse = 14,
         CrewBlindMan = 15,
         CrewSnakeMan = 16,
+
+        /// <summary>Free tray of tobacco seeds (#37, choice GD-2: there is no supplier crate yet).</summary>
+        SeedTray = 17,
+
+        /// <summary>The four plant boxes (#37): plant a seed, water it once, harvest when it is grown.</summary>
+        PlantBox1 = 18,
+        PlantBox2 = 19,
+        PlantBox3 = 20,
+        PlantBox4 = 21,
+
+        /// <summary>The drying rack with six hooks (#37).</summary>
+        DryingRack = 22,
     }
 }
