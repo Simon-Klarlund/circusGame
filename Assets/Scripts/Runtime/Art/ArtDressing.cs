@@ -62,6 +62,7 @@ namespace CircusGame.Art
             gameObject.AddComponent<TownWindows>().Initialize(backdrop);
             gameObject.AddComponent<TownSmoke>().Initialize(art, backdrop);
             gameObject.AddComponent<ShowSpotlight>().Initialize();
+            gameObject.AddComponent<FlagWind>().Initialize();
         }
 
         void Update()
