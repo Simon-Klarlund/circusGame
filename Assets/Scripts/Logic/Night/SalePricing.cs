@@ -4,8 +4,8 @@ namespace CircusGame.Night
 {
     /// <summary>
     /// What a customer pays for a pack (#32, spec section 7): base price × quality × "right blend" bonus. Quality 50
-    /// pays the base price, 100 pays half again as much and 0 pays half. The wrong blend sells for half price. Numbers
-    /// are guesses to tune.
+    /// pays the base price, 100 pays half again as much and 0 pays half. The wrong blend sells for half price. A partial
+    /// pack (fewer than <see cref="PackHolder.CigarettesPerPack"/>) pays its share of a full pack. Numbers are guesses to tune.
     /// </summary>
     public static class SalePricing
     {
@@ -26,7 +26,8 @@ namespace CircusGame.Night
             var blendFactor = IsRightBlend(customer, pack)
                 ? (customer.Wants == null ? 1f : customer.WantedBonus)
                 : WrongBlendFactor;
-            return Math.Max(1, (int)Math.Round(customer.BasePrice * qualityFactor * blendFactor));
+            var fillFactor = Math.Min(pack.Count, PackHolder.CigarettesPerPack) / (float)PackHolder.CigarettesPerPack;
+            return Math.Max(1, (int)Math.Round(customer.BasePrice * qualityFactor * blendFactor * fillFactor));
         }
     }
 }
