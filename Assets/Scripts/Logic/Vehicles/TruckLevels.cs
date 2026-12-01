@@ -15,8 +15,8 @@ namespace CircusGame.Vehicles
         /// <summary>The levels in the demo [guess, T1–T4]. Row i is level i + 1.</summary>
         public static readonly TruckLevelSpec[] DemoLevels =
         {
-            new TruckLevelSpec(1, TruckStash.DefaultCapacity, TruckStash.DefaultUpgradedCapacity, 1f),
-            new TruckLevelSpec(2, 12, 16, 1.25f),
+            new TruckLevelSpec(1, TruckStash.DefaultCapacity, TruckStash.DefaultUpgradedCapacity, 1f, TruckStyleTuning.Level1CargoSlots),
+            new TruckLevelSpec(2, 12, 16, 1.25f, TruckStyleTuning.Level2CargoSlots),
         };
 
         readonly TruckLevelSpec[] m_Levels;

@@ -11,5 +11,7 @@ namespace CircusGame.Economy
         Consumable,
         /// <summary>A crew member to hire (CR-1). Not counted in the "buy everything" balance target.</summary>
         Crew,
+        /// <summary>Looks and sounds only, like truck paint (#79). Not counted in the "buy everything" balance target.</summary>
+        Cosmetic,
     }
 }

@@ -75,7 +75,9 @@ namespace CircusGame.Audio
             }
 
             m_NextHorn = Time.time + AudioTuning.HornCooldown;
-            m_OneShots.PlayOneShot(TruckSounds.Horn, 1f);
+            // The bought circus horn (#79, TR-4) is read from the crew's items, which every machine has.
+            var circus = TruckStyleView.CurrentStyle.HasCircusHorn;
+            m_OneShots.PlayOneShot(circus ? TruckSounds.CircusHorn : TruckSounds.Horn, 1f);
             return true;
         }
 
