@@ -358,7 +358,7 @@ namespace CircusGame.Night
                 case FactoryTarget.PackHolder:
                     if (held.IsEmpty)
                     {
-                        return m_PackHolder.IsFull ? FactoryAction.TakePack : FactoryAction.None;
+                        return m_PackHolder.Count > 0 ? FactoryAction.TakePack : FactoryAction.None;
                     }
 
                     return m_PackHolder.CanAdd(held) ? FactoryAction.PutCigaretteInHolder : FactoryAction.None;
@@ -922,7 +922,12 @@ namespace CircusGame.Night
                 return "mangler en blanding på rullebordet";
             }
 
-            return PaperStock <= 0 ? "mangler rullepapir" : "pakkeholderen er fuld";
+            if (PaperStock <= 0)
+            {
+                return "mangler rullepapir";
+            }
+
+            return m_PackHolder.IsFull ? "pakkeholderen er fuld" : "arbejdsbordet er fuldt";
         }
 
         bool CanWork(CrewMemberState crew)
@@ -943,7 +948,8 @@ namespace CircusGame.Night
 
                     var cigarette = new NightItem(NightItemKind.Cigarette, RollingBlend.Additive, 0);
                     return m_PackHolder.CanAdd(cigarette)
-                        || (m_PackHolder.IsFull && m_Workbench.Count < WorkbenchCapacity);
+                        || ((m_PackHolder.IsFull || m_PackHolder.HoldsOtherBlend(cigarette.Additive))
+                            && m_Workbench.Count < WorkbenchCapacity);
 
                 default:
                     return false;
@@ -1005,9 +1011,9 @@ namespace CircusGame.Night
 
         void RollByCrew(CrewMemberState crew, Random random, bool machine)
         {
-            if (m_PackHolder.IsFull)
+            if (m_PackHolder.IsFull || m_PackHolder.HoldsOtherBlend(RollingBlend.Additive))
             {
-                // Packing is part of the job: the full pack goes on the workbench for a player to sell.
+                // Packing is part of the job: a full pack, or a partial pack of another blend, goes on the workbench.
                 m_Workbench.Add(m_PackHolder.TakePack());
             }
 
@@ -1214,7 +1220,9 @@ namespace CircusGame.Night
                 case FactoryAction.PutCigaretteInHolder:
                     return $"Sæt cigaretten i ({m_PackHolder.Count}/{PackHolder.CigarettesPerPack})";
                 case FactoryAction.TakePack:
-                    return "Tag pakken";
+                    return m_PackHolder.IsFull
+                        ? "Tag pakken"
+                        : $"Tag den halve pakke ({m_PackHolder.Count}/{PackHolder.CigarettesPerPack}, sælges for mindre)";
                 case FactoryAction.SellPack:
                     var customer = CustomerDefinition.All[CustomerDefinition.IndexOf(target)];
                     var pack = GetHeld(player);
@@ -1358,7 +1366,7 @@ namespace CircusGame.Night
 
                     return m_PackHolder.IsFull
                         ? "Pakken er fuld: tag den først"
-                        : $"Der er {NightItem.AdditiveName(m_PackHolder.Additive)} i pakken: én blanding pr. pakke";
+                        : $"Der er {NightItem.AdditiveName(m_PackHolder.Additive)} i pakken: én blanding pr. pakke. Tag den halve pakke først";
                 case FactoryTarget.DropOffBaker:
                 case FactoryTarget.DropOffChurch:
                 case FactoryTarget.DropOffDocks:

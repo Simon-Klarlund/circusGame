@@ -20,6 +20,9 @@ namespace CircusGame.Night
 
         public bool IsFull => Count >= CigarettesPerPack;
 
+        /// <summary>True when the holder has cigarettes of a different blend than <paramref name="additive"/>.</summary>
+        public bool HoldsOtherBlend(Additive additive) => Count > 0 && Additive != additive;
+
         public bool CanAdd(NightItem cigarette) =>
             cigarette.Kind == NightItemKind.Cigarette && !IsFull && (Count == 0 || cigarette.Additive == Additive);
 
@@ -30,10 +33,13 @@ namespace CircusGame.Night
             Count++;
         }
 
-        /// <summary>Empties a full holder and returns the pack.</summary>
+        /// <summary>
+        /// Empties the holder and returns what was in it as a pack. A partial pack is allowed, so a holder with
+        /// another blend never blocks rolling; it sells for its share of a full pack (<see cref="SalePricing"/>).
+        /// </summary>
         public NightItem TakePack()
         {
-            if (!IsFull)
+            if (Count == 0)
             {
                 return NightItem.Empty;
             }

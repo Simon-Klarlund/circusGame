@@ -130,6 +130,32 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void APartialPackCanBeTakenOutSoAnotherBlendFits()
+        {
+            var factory = WithBlendOnTable();
+            for (var i = 0; i < 4; i++)
+            {
+                factory.SubmitRoll(k_Client, 0.6f, 1f, RollFailure.None);
+            }
+
+            Assert.AreEqual(FactoryAction.TakePack, factory.Interact(k_Client, FactoryTarget.PackHolder));
+
+            var pack = factory.GetHeld(k_Client);
+            Assert.AreEqual(NightItemKind.Pack, pack.Kind);
+            Assert.AreEqual(4, pack.Count);
+            Assert.AreEqual(0, factory.PackHolder.Count);
+            Assert.IsTrue(factory.PackHolder.CanAdd(new NightItem(NightItemKind.Cigarette, Additive.Chili, 50)));
+        }
+
+        [Test]
+        public void AnEmptyPackHolderHasNothingToTake()
+        {
+            var factory = WithBlendOnTable();
+
+            Assert.AreEqual(FactoryAction.None, factory.Interact(k_Client, FactoryTarget.PackHolder));
+        }
+
+        [Test]
         public void OutOfPaperTheBlendCanBeTakenBack()
         {
             var factory = WithBlendOnTable(0);

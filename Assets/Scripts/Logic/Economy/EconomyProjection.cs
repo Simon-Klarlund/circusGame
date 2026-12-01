@@ -63,7 +63,8 @@ namespace CircusGame.Economy
                 }
 
                 var additive = rightBlends && customer.Wants.HasValue ? customer.Wants.Value : WrongAdditive(customer);
-                var pack = new NightItem(NightItemKind.Pack, additive, Math.Max(0, Math.Min(NightItem.MaxQuality, packQuality)));
+                var pack = new NightItem(NightItemKind.Pack, additive, Math.Max(0, Math.Min(NightItem.MaxQuality, packQuality)),
+                    PackHolder.CigarettesPerPack);
                 var sold = Math.Min(left, customer.DemandPerNight);
                 total += (long)SalePricing.Price(customer, pack) * sold;
                 left -= sold;

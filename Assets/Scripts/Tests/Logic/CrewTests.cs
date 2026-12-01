@@ -187,6 +187,25 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void CrewMoveAPartialPackOfAnotherBlendToTheWorkbench()
+        {
+            var factory = WithBlendOnRollingTable();
+            factory.PackHolder.Load(4, Additive.Chili, 200);
+            PutStefanOn(factory, FactoryTarget.RollingTable);
+
+            Assert.IsEmpty(factory.CrewWaitReason(Stefan(factory)), "a holder with another blend must not block the crew");
+            factory.Tick(CrewDefinition.Get(CrewId.Stefan).JobSeconds, new Random(1));
+
+            Assert.AreEqual(1, factory.PackHolder.Count);
+            Assert.AreEqual(factory.RollingBlend.Additive, factory.PackHolder.Additive);
+            var bench = factory.Workbench;
+            Assert.AreEqual(1, bench.Count);
+            Assert.AreEqual(NightItemKind.Pack, bench[0].Kind);
+            Assert.AreEqual(Additive.Chili, bench[0].Additive);
+            Assert.AreEqual(4, bench[0].Count);
+        }
+
+        [Test]
         public void CrewAtTheBowlBlendByTheLastRecipeOntoTheRollingTable()
         {
             var factory = new BackRoomFactory(3, 20);

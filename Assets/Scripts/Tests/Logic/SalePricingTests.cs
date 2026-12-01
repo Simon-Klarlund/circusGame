@@ -19,6 +19,14 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void APartialPackPaysItsShareOfAFullPack()
+        {
+            var half = new NightItem(NightItemKind.Pack, Additive.Chili, 50, PackHolder.CigarettesPerPack / 2);
+
+            Assert.AreEqual((int)System.Math.Round(Baker.BasePrice / 2f), SalePricing.Price(Baker, half));
+        }
+
+        [Test]
         public void BetterQualityPaysMore()
         {
             Assert.Greater(SalePricing.Price(Baker, Pack(Additive.None, 90)), SalePricing.Price(Baker, Pack(Additive.None, 40)));
