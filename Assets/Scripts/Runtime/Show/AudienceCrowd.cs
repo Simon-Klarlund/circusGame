@@ -10,6 +10,12 @@ namespace CircusGame.Show
     /// </summary>
     public sealed class AudienceCrowd : MonoBehaviour
     {
+        /// <summary>Hides the whole audience, for example while the lot is empty and the tent isn't up yet (CH-6).</summary>
+        public static bool Hidden { get; set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetHidden() => Hidden = false;
+
         // Faded poster colours for coats and dresses (GFX-17), so the benches read as a crowd of different people.
         static readonly Color[] k_Colors =
         {
@@ -137,7 +143,7 @@ namespace CircusGame.Show
             for (var index = 0; index < m_Members.Count; index++)
             {
                 var member = m_Members[index];
-                var gone = inShow && mood == CrowdMood.Hostile && member.LeavesWhenHostile;
+                var gone = Hidden || (inShow && mood == CrowdMood.Hostile && member.LeavesWhenHostile);
                 if (member.Body.gameObject.activeSelf == gone)
                 {
                     member.Body.gameObject.SetActive(!gone);
