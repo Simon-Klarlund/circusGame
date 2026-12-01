@@ -244,7 +244,10 @@ namespace CircusGame.Coupling
             var items = shop != null ? shop.Items : null;
             var benches = items != null ? items.Count(ShopCatalog.ExtraBenchId) : 0;
             var posters = items != null && items.Owns(ShopCatalog.PostersId);
-            if (!m_State.TryRecordShow(outcome.Stars, outcome.Success, benches, posters))
+            var marketing = MarketingNetwork.Current;
+            var showDay = m_State.DayNumber;
+            var fillBonus = marketing != null ? marketing.FillBonusServer(showDay) : 0.0;
+            if (!m_State.TryRecordShow(outcome.Stars, outcome.Success, benches, posters, fillBonus))
             {
                 Debug.LogWarning("A second show ended on the same day; it sold no tickets (M4-8).");
                 return;
@@ -254,6 +257,9 @@ namespace CircusGame.Coupling
             {
                 shop.TryUseServer(ShopCatalog.PostersId);
             }
+
+            // A promotion from the phone's marketing page is used up by the show it filled seats for (#85).
+            marketing?.ConsumeServer(showDay);
 
             var walletNetwork = SharedWalletNetwork.Current;
             var wallet = walletNetwork != null ? walletNetwork.Wallet : null;
