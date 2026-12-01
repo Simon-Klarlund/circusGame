@@ -6,7 +6,7 @@ namespace CircusGame.Abilities
     /// <summary>
     /// Development keys on the host (debug builds and the Editor only) that stand in for the abilities' sources until
     /// the NPCs, the easter-egg houses and the jail exist: F5 gives a common ability (NPC talk), F6 a legendary one
-    /// (easter egg) and F7 a legendary one (jail). The drop-off sale already grants rare abilities for real. Created in
+    /// (easter egg), F7 a legendary one (jail) and F8 the three pranks (#73). The drop-off sale already grants rare abilities for real. Created in
     /// code like the other dev keys, so the shared .inputactions asset stays untouched.
     /// </summary>
     [DisallowMultipleComponent]
@@ -15,6 +15,7 @@ namespace CircusGame.Abilities
         InputAction m_NpcTalk;
         InputAction m_EasterEgg;
         InputAction m_Jail;
+        InputAction m_Pranks;
 
         void Awake()
         {
@@ -26,6 +27,7 @@ namespace CircusGame.Abilities
             m_NpcTalk = Key("GrantNpcTalk", "<Keyboard>/f5");
             m_EasterEgg = Key("GrantEasterEgg", "<Keyboard>/f6");
             m_Jail = Key("GrantJail", "<Keyboard>/f7");
+            m_Pranks = Key("GrantPranks", "<Keyboard>/f8");
         }
 
         static InputAction Key(string name, string binding)
@@ -41,6 +43,7 @@ namespace CircusGame.Abilities
             m_NpcTalk?.Dispose();
             m_EasterEgg?.Dispose();
             m_Jail?.Dispose();
+            m_Pranks?.Dispose();
         }
 
         void Update()
@@ -65,6 +68,11 @@ namespace CircusGame.Abilities
             if (m_Jail.WasPressedThisFrame())
             {
                 network.GrantAbility(me, AbilitySource.Jail);
+            }
+
+            if (m_Pranks.WasPressedThisFrame())
+            {
+                network.DevGrantPranks(me);
             }
         }
     }

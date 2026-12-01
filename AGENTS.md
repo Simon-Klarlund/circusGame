@@ -226,6 +226,12 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `AbilityNetwork.Current.GrantAbility(clientId, AbilitySource)` (the source picks the rarity, Q40); the drop-off sale in
   `BackRoomNetwork.OnServerSold` already calls it for rare abilities. Other systems read running effects through the static
   `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F5/F6/F7 grant abilities on the host in debug builds.
+  Pranks (#73, PK-1–PK-5): three pranks in the same pool (`AbilityCatalog.SmokeInEyes`, `JellyLegs`, `UpsideDown`, `AbilityDefinition.IsPrank`).
+  The host aims them in `AbilityNetwork.Pranks.cs` with the engine-free `PrankRules` (target in front within `PrankTuning.Range`, lobby setting
+  `PrankMode`, Danish lines in `PrankTexts`; dotnet-tested in `PrankTests`); a miss costs no cooldown. The "used" message carries the target, and the
+  effect runs on the target in `AbilityEffects`. `PrankEffectView` makes the local target feel it through `FirstPersonPlayer.PrankRoll` and
+  `PrankSpeedMultiplier` (kept apart from `CameraRoll`/`MoveSpeedMultiplier`, which the show writes every frame) and a smoke overlay. The lobby
+  setting lives in the host's PlayerPrefs (`settings.pranks`), is synced as a named message and is changed in the Esc panel (`ConnectionMenu`). F8 grants the pranks.
 - Phone map and marketing (#85, TM-1–TM-6): `PhoneMenu` has four pages (shop, `PhoneProgressPage`, `PhoneMarketingPage`, `PhoneMapPage`). The map
   is local IMGUI over the grey-box positions (`MapProjector` and `MapVisibility` in `Logic/World/`, numbers in `MapTuning`; the bear is only drawn
   within 20 m of a player). Marketing promotions (`Promotion`, `PromotionCatalog`, `MarketingCampaign`, numbers in `MarketingTuning`, `Logic/Coupling/`,

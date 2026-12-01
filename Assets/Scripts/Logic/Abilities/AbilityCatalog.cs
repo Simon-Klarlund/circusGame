@@ -4,7 +4,8 @@ using System.Collections.Generic;
 namespace CircusGame.Abilities
 {
     /// <summary>
-    /// The small demo pool of 9 abilities (#72): 4 common, 3 rare and 2 legendary. Tobacco only, slapstick and circus.
+    /// The demo pool (#72): 9 abilities (4 common, 3 rare, 2 legendary) plus 3 pranks (#73: 2 common, 1 rare).
+    /// Tobacco only, slapstick and circus.
     /// The index of an ability in <see cref="All"/> is what the network sends, so only ever append to the list.
     /// </summary>
     public static class AbilityCatalog
@@ -18,6 +19,9 @@ namespace CircusGame.Abilities
         public const string Handstand = "handstand";
         public const string SmokeVanish = "smoke-vanish";
         public const string GrandFinale = "grand-finale";
+        public const string SmokeInEyes = "prank-smoke-eyes";
+        public const string JellyLegs = "prank-jelly-legs";
+        public const string UpsideDown = "prank-upside-down";
 
         static readonly AbilityDefinition[] s_All =
         {
@@ -46,6 +50,17 @@ namespace CircusGame.Abilities
             new AbilityDefinition(GrandFinale, "Grande finale", "Showets store afslutning. Giver masser af ekstra point.",
                 AbilityRarity.Legendary, AbilityTuning.LegendaryCooldown, AbilityEffectKind.ShowBonus,
                 AbilityTuning.FinaleShowBonus, AbilityTuning.ShortEffectSeconds, "leverer en grande finale med konfetti!"),
+
+            // Pranks (#73, PK-1): aimed at the nearest player in front; the use text follows "<user> ... <target>".
+            new AbilityDefinition(SmokeInEyes, "Røg i øjnene", "Pust røg lige i ansigtet på en anden spiller, så de ikke kan se noget.",
+                AbilityRarity.Common, AbilityTuning.CommonCooldown, AbilityEffectKind.PrankSmokeEyes,
+                1f, PrankTuning.SmokeEyesSeconds, "puster røg i øjnene på"),
+            new AbilityDefinition(JellyLegs, "Gummiben", "Et lille spark bag knæet, og en anden spiller vakler rundt som en nyfødt kalv.",
+                AbilityRarity.Common, AbilityTuning.CommonCooldown, AbilityEffectKind.PrankJellyLegs,
+                PrankTuning.JellyLegsSpeedFactor, PrankTuning.JellyLegsSeconds, "giver gummiben til"),
+            new AbilityDefinition(UpsideDown, "På hovedet", "Vend en anden spiller på hovedet i et par sekunder.",
+                AbilityRarity.Rare, AbilityTuning.RareCooldown, AbilityEffectKind.PrankUpsideDown,
+                1f, PrankTuning.UpsideDownSeconds, "vender verden på hovedet for"),
         };
 
         public static IReadOnlyList<AbilityDefinition> All => s_All;

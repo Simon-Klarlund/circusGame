@@ -26,5 +26,14 @@ namespace CircusGame.Abilities
 
         /// <summary>The police bear loses track of the user for a while.</summary>
         PoliceEscape = 6,
+
+        /// <summary>Prank (#73): the target sees the world upside down for a while. Runs on the target, not the user.</summary>
+        PrankUpsideDown = 7,
+
+        /// <summary>Prank (#73): smoke in the target's eyes clouds their view for a while.</summary>
+        PrankSmokeEyes = 8,
+
+        /// <summary>Prank (#73): the target walks slowly on wobbly legs for a while; magnitude is the speed factor.</summary>
+        PrankJellyLegs = 9,
     }
 }

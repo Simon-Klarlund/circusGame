@@ -15,12 +15,13 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void PoolHasNineAbilitiesWithUniqueIdsAndDanishTexts()
+        public void PoolHasTwelveAbilitiesWithUniqueIdsAndDanishTexts()
         {
-            Assert.AreEqual(9, AbilityCatalog.All.Count);
-            Assert.AreEqual(9, AbilityCatalog.All.Select(a => a.Id).Distinct().Count());
-            Assert.AreEqual(4, AbilityCatalog.OfRarity(AbilityRarity.Common).Count());
-            Assert.AreEqual(3, AbilityCatalog.OfRarity(AbilityRarity.Rare).Count());
+            // 9 from #72 plus 3 pranks from #73.
+            Assert.AreEqual(12, AbilityCatalog.All.Count);
+            Assert.AreEqual(12, AbilityCatalog.All.Select(a => a.Id).Distinct().Count());
+            Assert.AreEqual(6, AbilityCatalog.OfRarity(AbilityRarity.Common).Count());
+            Assert.AreEqual(4, AbilityCatalog.OfRarity(AbilityRarity.Rare).Count());
             Assert.AreEqual(2, AbilityCatalog.OfRarity(AbilityRarity.Legendary).Count());
             foreach (var ability in AbilityCatalog.All)
             {
