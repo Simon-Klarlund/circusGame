@@ -257,6 +257,14 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   only send "talk" and late joiners get the current step. Stefan is not a new figure: `CrewView` asks
   `IntroNetwork.TryGetStefanSpot` for a temporary position by the truck and in the back room. Host skips with F10 or
   `-skipintro` (`LaunchOptions.SkipIntro`).
+- The road between towns (#80, K3, VJ-1–VJ-6, `CircusGame.Travel`): the engine-free `RoadTrip` state machine (Leaving, Cutscene,
+  Arriving, Arrived, Finished), `RoadTripTuning`, `RoadTripCaptions` (Danish cards) and `RoadTripRiders` (pull-back of anyone who
+  leaves the truck) are in `Assets/Scripts/Logic/Travel/` (dotnet-tested). `RoadTripNetwork` (added with `RoadTripHud` and the
+  grey-box roads `RoadTripLevel`, built 4000 m from the yard, by `RoadTripInstaller`) runs it on the server, teleports the truck
+  (`TruckController.TeleportTo`), puts stragglers back (`TruckController.TryForceSeat`), holds the truck still in the cutscene
+  and at the arrival (`TruckController.DriveLocked`) and syncs phase, time and distance as a named message. `BrailaProgressNetwork.TryLeaveBraila`
+  starts the trip first when `RoadTrip.Enabled` (default on, `-noroadtrip` switches it off) and shows `DemoEndScreen` when it is over.
+  The host skips the cutscene with Enter.
 
 ## Design decisions
 

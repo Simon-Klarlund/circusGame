@@ -3,6 +3,7 @@ using CircusGame.DayNight;
 using CircusGame.Economy;
 using CircusGame.Progress;
 using CircusGame.Show;
+using CircusGame.Travel;
 using CircusGame.Vehicles;
 using Unity.Collections;
 using Unity.Netcode;
@@ -156,12 +157,30 @@ namespace CircusGame.Progress
                 return false;
             }
 
+            // The road trip (#80, VJ-5) comes first: the demo end shows when it is over. Switched off, it ends right away.
+            var roadTrip = RoadTripNetwork.Current;
+            if (RoadTrip.Enabled && roadTrip != null)
+            {
+                return roadTrip.TryBegin(CompleteLeaving);
+            }
+
+            Debug.Log($"[RoadTrip] Skipped (RoadTrip.Enabled = {RoadTrip.Enabled}), going straight to the demo end.");
+            CompleteLeaving();
+            return true;
+        }
+
+        void CompleteLeaving()
+        {
+            if (HasLeft)
+            {
+                return;
+            }
+
             HasLeft = true;
             var cycle = DayNightCycle.Current;
             DaysSpent = cycle != null && cycle.IsRunning ? cycle.State.DayNumber : 1;
             Changed?.Invoke();
             BroadcastState();
-            return true;
         }
 
         void Update()
