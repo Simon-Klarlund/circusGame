@@ -36,6 +36,7 @@ namespace CircusGame.Audio
             host.AddComponent<TruckAudioDirector>().Initialize(networkManager);
             host.AddComponent<SmokingAudio>();
             host.AddComponent<FactoryAudio>();
+            host.AddComponent<ShowMusic>();
         }
     }
 }

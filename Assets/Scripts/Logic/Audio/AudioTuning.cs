@@ -92,5 +92,28 @@ namespace CircusGame.Audio
 
         /// <summary>Volume of one-shot factory sounds.</summary>
         public const float FactoryVolume = 0.8f;
+
+        // Show music (#99).
+
+        /// <summary>Tempo of the show waltz in beats per minute, at playback speed 1.</summary>
+        public const float MusicBaseBpm = 150f;
+
+        /// <summary>Volume of the show music at full fade, before the master volume from the settings.</summary>
+        public const float MusicVolume = 0.28f;
+
+        /// <summary>Playback speed of the music at hype 0.</summary>
+        public const float MusicTempoMin = 0.95f;
+
+        /// <summary>Playback speed of the music at hype 100.</summary>
+        public const float MusicTempoMax = 1.08f;
+
+        /// <summary>Hype share (0 to 1) where the bright upper layer starts to come in.</summary>
+        public const float MusicBrightStart = 0.4f;
+
+        /// <summary>Seconds the music takes to fade in when a show starts.</summary>
+        public const float MusicFadeInSeconds = 2f;
+
+        /// <summary>Seconds the music takes to fade out when a show ends.</summary>
+        public const float MusicFadeOutSeconds = 1.5f;
     }
 }
