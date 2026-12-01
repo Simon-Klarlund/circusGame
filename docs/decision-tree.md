@@ -41,7 +41,7 @@ flowchart TD
     B2 --> K6a["K6 Bad batch smadrer dig, topkvalitet hyper"]:::demo
     B2 --> Q41["Q41 Stage-editor efter milepæl 2"]:::later
     B2 --> SB1["SB-1 til SB-6 Første grå stage builder"]:::later
-    B2 --> SB7["SB-7 til SB-9 Byggede dele giver tricks i showet"]:::later
+    B2 --> SB7["SB-7 til SB-10 Byggede dele giver tricks i showet, scenen står i manegen"]:::later
     B2 --> O2["Flere tools end stigen"]:::o
 
     B3 --> N1["Bland, rul, sælg, hvidvask"]:::demo
@@ -162,6 +162,7 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | HV-2 | Billetterne sælges ved indgangen, så de regnes med ryet *før* showet; showets stjerner tæller først fra næste show. Plakater giver +1 stjerne (højst 5) til næste shows billetsalg og starthype og bruges op, når showet slutter; selve ryet ændres ikke af dem. Starthypen (30 + 2 pr. stjerne over 1) sættes ud fra ryet før showet. (#35) | Claudes valg (kan rettes) | Demo |
 | HV-3 | "Start show" er også låst om natten (ingen shows om natten), og teksten ved startknappen siger, hvorfor den er låst. Et show, der stopper før resultattavlen (ingen optrædende tilbage, eller værten stopper det), tæller ikke som dagens show og sælger ingen billetter. (#35, M4-8) | Claudes valg (kan rettes) | Demo |
 | HV-4 | Hver dag, der ender uden show, trækker ryet 0,5 ned, også dage der springes helt over. Efter næste show er ryet igen gennemsnittet af de sidste 3 shows (M4-6). (#35) | Claudes valg (kan rettes) | Demo |
+| SB-10 | Stage builderen står i manegen i teltet (Greybox): 6 × 6 m midt i manegen, 9 m høj, højst 80 dele. Man bygger med B, når man står inden for 6 m af scenen, og kun mellem shows: fra prep room til resultattavlen er byggeriet låst og bliver stående, så det kan bruges i nummeret. Midten (1 m omkring stigens plads) holdes fri til Stefans stige. `StageBuilder.unity` bliver som testbane. Serveren tjekker hvert stage-trick: delen skal findes, give det trick og stå inden for 4 m af optræderen. | Claudes valg (kan rettes) | Senere |
 | – | Hvilke tools findes ud over stigen. | Åben | Senere |
 
 ### 03 Nat: Natskiftet
@@ -183,6 +184,7 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | HV-5 | Hvidvask efter showet: dagtavlen står i højre side ved siden af resultattavlen, og alle kan se den. Kun værten kan tage den (L, så musen bliver fri; V er lastbilens horn), flytte skyderen og trykke "Vask". Skyderen starter på det højeste beløb, går i trin af 10 lei, men toppen er præcis det, der må vaskes, så de sidste lei også kan komme med. Der er ét "Vask" pr. dag; resten af loftet forsvinder ved "Vask" eller når natten kommer. Slutter et show først efter mørkets frembrud, er loftet åbent til næste morgen. Loftets faktorer står i `BrailaEconomy` (M4-1). (#35) | Claudes valg (kan rettes) | Demo |
 | HV-6 | Med billetsalget efter ry (HV-1) giver første show kun ca. 90 lei, så pacing-testen kræver nu, at dag 1 kan købe plakaterne (60 lei), ikke stigen. Et godt crew kan rejse dag 5 og har alt købt dag 7; et crew, der kæmper, kan rejse dag 9. Det er stadig inden for ØK-1 og ØK-6. Se `docs/economy.md`. (#35, #84) | Claudes valg (kan rettes) | Demo |
 | – | Priser for leverandørkassen (M3-6), bjørnens bøde (M3-5), kaution (Q39) og crew-niveauer (#60) sættes, når de bygges, og lægges i `BrailaEconomy` og projektionen. | Åben | Demo |
+| – | Priser for leverandørkassen (M3-6), bjørnens bøde (M3-5) og kaution (Q39) sættes, når de bygges, og lægges i `BrailaEconomy` og projektionen. | Åben | Demo |
 | Q28 · Q37 | Salg fra lastbilen ved drop-off points i byen. Erstatter morgensalget. | Besluttet | Demo |
 | Q38 | Crewet bemander stationerne. Rigtig artist på rigtig plads. | Besluttet | Demo |
 | Q35 | Nattevagter gør crewet træt. Man kan sove og skippe natten. | Besluttet | Demo |
@@ -202,8 +204,21 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | LB-3 | Niveau 2 kræver kun pengene, ikke crew-niveau eller afdrag. Q36 tjekker de tre krav hver for sig. (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
 | LB-4 | Niveau 2 er det højeste i demoen. Koden kan have flere niveauer efter Braila. (Simon, 30. nov. 2026, #76) | Besluttet | Demo |
 | Q35 | En dag er 20 minutter, en nat 20 minutter. | Besluttet | Demo |
+| BR-1 | Crew-niveau (1–3 i Braila) er én fælles erfaring for hele crewet, ikke pr. spiller: 3 XP for et vellykket show, 1 XP for et mislykket (fails er indhold), 2 XP for en nat, hvor crewet solgte mindst én pakke. Niveau 2 ved 8 XP, niveau 3 ved 20 XP. Et godt crew når niveau 3 omkring dag 4, et crew der kæmper omkring dag 7, så crew-niveauet aldrig er det, der holder dem tilbage længst (ØK-1, ØK-6). Tal står i `CrewLevels` og testes i `BrailaProgressTests`. Claudes valg (kan rettes). (#60) | Besluttet (gæt) | Demo |
+| BR-2 | Crew-niveau købes ikke i telefonshoppen og kan ikke tabes. Niveauet vises i telefonens side "Gæld og afrejse". Hvad hvert niveau giver ud over at åbne for afrejsen er ikke bestemt endnu. Claudes valg (kan rettes). (#60) | Besluttet (gæt) | Demo |
+| BR-3 | Hele gælden til baronen er 20.000 lei (`BrailaEconomy.TotalDebtLei`), betalt i afdrag på 800 lei (ØK-2) by for by. Gælden vises altid i telefonen, også solo, som spillets ramme (K11). Claudes valg (kan rettes). (#5) | Besluttet (gæt) | Demo |
+| BR-4 | I Braila kan kun første afdrag betales (af alle spillere, med rene penge fra den fælles pung). Når det er betalt, står knappen på "Betalt". Resten af gælden hører til de næste byer. Claudes valg (kan rettes). (#5) | Besluttet (gæt) | Demo |
+| BR-5 | Kun værten kan trykke "Forlad Braila", og kun når lastbil niveau 2, crew niveau 3 og første afdrag alle er opfyldt (Q36, LB-3). Telefonen viser de tre krav med hver sin statuslinje på dansk. Claudes valg (kan rettes). (#6) | Besluttet (gæt) | Demo |
+| BR-6 | Når værten forlader Braila, ser alle spillere en afslutningsskærm: "Tak for at spille demoen!" med dage, shows, natskift, crew- og lastbil-niveau og betalt gæld. Man kan blive i Braila lidt endnu eller afslutte spillet. Demoen slutter her (K7). Claudes valg (kan rettes). (#6) | Besluttet (gæt) | Demo |
 | K14 · Q32 | Lommetyveri. Fanget af politibjørnen: mist inventory og penge, fængsel natten over. | Besluttet | Demo |
 | Q39 | Vennerne kan betale kaution i co-op. | Besluttet | Demo |
+| PB-1 | Politibjørnen (#52) patruljerer kun om natten en fast rute i gaderne uden for teltpladsen (syd-, øst- og vestgaden forbi drop-off points), går 3 m/s og ser 14 m. Den ser kun spillere til fods med tobak, blanding, cigaret eller pakke i hænderne, uden for teltpladsen og ikke i lastbilen. Rullepapir alene er lovligt. Pakker i den gemte kasse ses aldrig. (Claudes valg, kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
+| PB-2 | Jagten: bjørnen cykler 6 m/s (hurtigere end gang, langsommere end sprint), fanger inden for 1,5 m og giver op efter 15 sek, ved 30 m afstand, hvis man smider varen, sætter sig i lastbilen eller løber ind på teltpladsen. Efter opgivelse ignorerer den alle i 3 sek. (Claudes valg, kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
+| PB-3 | Fanget (#53): man mister det, man bærer, og 20 % af de sorte penge i den fælles pung (afrundet ned) som bøde. Man teleporteres til en grå celle langt uden for gården, kan ikke bevæge sig, men kan se sig omkring og sove. Cellen har et tralvindue; man ser ikke de andre derigennem endnu. (Claudes valg, kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
+| PB-4 | Kaution (#54, Q39): enhver fri spiller kan betale 100 lei fra de sorte penge i den fælles pung (kontanter, jf. M4-2) for at løslade en ven med det samme (tast K eller knap). Rene penge bruges ikke. Er der ikke nok sorte penge, eller sidder betaleren selv inde, sker intet. Vennerne kan også lade en sidde eller sove natten væk. (Claudes valg, kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
+| PB-5 | Løsladelse: den fangede kommer ud ved middag (halvvejs i dagfasen, 10 min) dagen efter fangsten, jf. M4-9. Fanget om dagen før middag: samme middag. Løsladte sættes uden for sydporten. Forlader en fanget spillet, glemmes vedkommende. (Claudes valg, kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
+| PB-6 | En fanget spiller kan ikke vælge rolle i showet og får ingen rolle, når værten starter det (M4-9). Er alle spillere i fængsel, startes showet ikke; solo betyder det intet show. `PoliceJail.IsJailed(clientId)` er den statiske læsning. (Claudes valg, kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
+| PB-7 | Udviklertaster i udviklerbuilds: F11 på værten lader bjørnen patruljere også om dagen, F12 fængsler eller løslader værten. Alle tal ligger i `PoliceTuning`. (Claudes valg, kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
 | Q31 | Afgrænset by med ekstra huse og easter eggs. | Besluttet | Demo |
 | Q32 | Fængslets NPC'er, face tattoos og prank-evner. | Besluttet | Senere |
 | K3 | Vejen: kør selv 2–5 min, cutscene, 2 min ind i ny by. | Besluttet | Senere |

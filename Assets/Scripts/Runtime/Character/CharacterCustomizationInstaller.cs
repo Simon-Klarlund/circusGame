@@ -2,6 +2,7 @@ using CircusGame.Bootstrap;
 using CircusGame.UI;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CircusGame.Character
 {
@@ -14,7 +15,25 @@ namespace CircusGame.Character
     /// </summary>
     public static class CharacterCustomizationInstaller
     {
+        static bool s_Subscribed;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => s_Subscribed = false;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void InstallOnFirstScene()
+        {
+            if (!s_Subscribed)
+            {
+                s_Subscribed = true;
+                // Later scene switches (e.g. StageSceneSwitcher) need the install again.
+                SceneManager.sceneLoaded += (_, _) => Install();
+            }
+
+            Install();
+        }
+
+        // Idempotent: skips when the component already exists.
         static void Install()
         {
             if (CharacterAppearanceNetwork.Current != null)

@@ -237,6 +237,21 @@ namespace CircusGame.Show
             if (FromOwner(rpcParams)) ShowDirector.Instance.HandleTrick(this, trick);
         }
 
+        /// <summary>Owner only: tells the server about a trick on a built stage part (SB-7). The server checks it.</summary>
+        internal void ReportStageTrick(TrickType trick, int partId)
+        {
+            if (IsOwner && IsSpawned)
+            {
+                StageTrickRpc(trick, partId);
+            }
+        }
+
+        [Rpc(SendTo.Server)]
+        void StageTrickRpc(TrickType trick, int partId, RpcParams rpcParams = default)
+        {
+            if (FromOwner(rpcParams)) ShowDirector.Instance.HandleStageTrick(this, trick, partId);
+        }
+
         [Rpc(SendTo.Server)]
         void FailRpc(FailType fail, RpcParams rpcParams = default)
         {

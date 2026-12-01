@@ -111,7 +111,8 @@ namespace CircusGame.Economy
                 return PurchaseResult.NotAvailable;
             }
 
-            return m_Shop.Check(itemId, wallet.Balance, m_Items);
+            // The effect predicates read server-only state (the truck's crate and level), so a client skips them.
+            return m_Shop.Check(itemId, wallet.Balance, m_Items, m_NetworkManager.IsServer);
         }
 
         /// <summary>Asks the server to buy the item. The answer comes back through <see cref="PurchaseAnswered"/>.</summary>

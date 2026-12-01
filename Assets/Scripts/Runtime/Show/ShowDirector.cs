@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using CircusGame.Character;
 using CircusGame.Player;
+using CircusGame.Stage;
 using Unity.Netcode;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -295,6 +296,16 @@ namespace CircusGame.Show
             m_RateLimits.Clear();
         }
 
+        static bool AllJailed()
+        {
+            foreach (var participant in ShowParticipant.All)
+            {
+                if (!CircusGame.Police.PoliceJail.IsJailed(participant.OwnerClientId)) { return false; }
+            }
+
+            return true;
+        }
+
         void StartShow()
         {
             ResetShowState();
@@ -310,6 +321,9 @@ namespace CircusGame.Show
             var roles = ShowRules.AssignStartRoles(current, k_MaxPerformers);
             for (var i = 0; i < roles.Length; i++)
             {
+                // PB-6: someone in the police cell is not in the show (M4-9).
+                if (CircusGame.Police.PoliceJail.IsJailed(all[i].OwnerClientId)) { roles[i] = PerformerRole.None; }
+
                 if (all[i].Role != roles[i])
                 {
                     all[i].SetRoleServer(roles[i]);
@@ -878,7 +892,28 @@ namespace CircusGame.Show
 
         bool IsAnyoneInDanger()
         {
-            return Mathf.Abs(m_LadderSway.Value) > 4f && CountPlayersOnTop() > 0;
+            return (Mathf.Abs(m_LadderSway.Value) > 4f && CountPlayersOnTop() > 0) || IsAnyoneHighOnSwayingStage();
+        }
+
+        /// <summary>Someone stands high on a built structure that sways or leans (SB-9).</summary>
+        static bool IsAnyoneHighOnSwayingStage()
+        {
+            var stage = StageBuildNetwork.Current;
+            if (stage == null || !stage.IsServer)
+            {
+                return false;
+            }
+
+            foreach (var structure in stage.Structures)
+            {
+                if (structure.Riders > 0 && structure.HeightMeters >= s_Tuning.StageDangerHeightMeters &&
+                    (structure.Sway > 0.3f || structure.Lean > 0.6f))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         // ---------------------------------------------------------------- Stefan (server)
@@ -985,6 +1020,8 @@ namespace CircusGame.Show
             switch (interaction)
             {
                 case ShowInteraction.StartShow:
+                    if (AllJailed()) { AnnounceRpc("Alle sidder i fængsel. Der er intet show i dag."); break; }
+
                     var rider = SeatedParticipant();
                     if (!string.IsNullOrEmpty(StartLockedReason))
                     {
@@ -1006,6 +1043,8 @@ namespace CircusGame.Show
                 case ShowInteraction.ChoosePerformer:
                 case ShowInteraction.ChooseJudge:
                 {
+                    if (CircusGame.Police.PoliceJail.IsJailed(sender.OwnerClientId)) { AnnounceRpc($"{sender.DisplayName} sidder i fængsel og kan ikke være med i showet."); break; }
+
                     var wanted = interaction == ShowInteraction.ChoosePerformer ? PerformerRole.Performer : PerformerRole.Judge;
                     var role = ShowRules.ToggleRole(sender.Role, wanted, CountRole(PerformerRole.Performer), out var full, k_MaxPerformers);
                     if (full)
@@ -1128,9 +1167,64 @@ namespace CircusGame.Show
             }
         }
 
+        /// <summary>
+        /// A trick on a built stage part (SB-7). Only counts when the part is really there, gives that trick and is
+        /// near the performer, so a client can't make up tricks.
+        /// </summary>
+        internal void HandleStageTrick(ShowParticipant sender, TrickType trick, int partId)
+        {
+            var stage = StageBuildNetwork.Current;
+            if (sender.Role != PerformerRole.Performer || m_Phase.Value != ShowPhase.Act || !StageTricks.IsStageTrick(trick) ||
+                stage == null || !stage.Layout.TryGet(partId, out var part) || !StageTricks.Gives(part.Kind, trick) ||
+                !StagePlayZones.IsNear(part, sender.transform.position) || !PassRateLimit(sender, 300 + (int)trick, 0.4))
+            {
+                return;
+            }
+
+            var gain = ApplyTrick(trick, TimingFor(trick));
+            switch (trick)
+            {
+                case TrickType.RingDive:
+                case TrickType.SwingLeap:
+                    ReactionRpc(CrowdReaction.Ooh);
+                    AnnounceRpc($"{sender.DisplayName}: {ShowTexts.Trick(trick).ToLowerInvariant()}!");
+                    break;
+                default:
+                    if (gain > 1f)
+                    {
+                        ReactionRpc(CrowdReaction.Applause);
+                    }
+
+                    break;
+            }
+        }
+
+        /// <summary>A built structure toppled with someone on it (SB-9). Called on the server by the stage bridge.</summary>
+        internal void HandleStageCollapse()
+        {
+            if (!IsServer || m_Phase.Value != ShowPhase.Act || !PassGlobalRateLimit(400, 1.0))
+            {
+                return;
+            }
+
+            ApplyFail(FailType.StageCollapsed, "Scenen væltede med en optræder på!");
+        }
+
+        bool PassGlobalRateLimit(int key, double seconds)
+        {
+            var id = (ulong.MaxValue, key);
+            if (m_RateLimits.TryGetValue(id, out var last) && Now - last < seconds)
+            {
+                return false;
+            }
+
+            m_RateLimits[id] = Now;
+            return true;
+        }
+
         internal void HandleTrick(ShowParticipant sender, TrickType trick)
         {
-            if (sender.Role != PerformerRole.Performer || m_Phase.Value != ShowPhase.Act ||
+            if (sender.Role != PerformerRole.Performer || m_Phase.Value != ShowPhase.Act || StageTricks.IsStageTrick(trick) ||
                 trick == TrickType.HoldSteady || trick == TrickType.GrabBeard || trick == TrickType.LadderPlaced ||
                 trick == TrickType.SmokeRing || !PassRateLimit(sender, 100 + (int)trick, 0.4))
             {

@@ -12,6 +12,15 @@ namespace CircusGame.Tests
         static StageLayout NewLayout() => new StageLayout(StageLimits.Default);
 
         [Test]
+        public void ExtremeCellsAreOutOfBoundsWithoutOverflow()
+        {
+            var layout = NewLayout();
+            Assert.AreEqual(PlacementError.OutOfBounds, layout.Validate(Part(StagePartKind.Platform, int.MinValue, 0, 0)));
+            Assert.AreEqual(PlacementError.OutOfBounds, layout.Validate(Part(StagePartKind.Platform, 0, 0, int.MaxValue)));
+            Assert.AreEqual(PlacementError.OutOfBounds, layout.Validate(Part(StagePartKind.Platform, 0, int.MaxValue, 0)));
+        }
+
+        [Test]
         public void PlatformOnTheFloorCanBePlaced()
         {
             var layout = NewLayout();
