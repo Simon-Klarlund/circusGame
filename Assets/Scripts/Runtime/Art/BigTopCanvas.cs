@@ -1,216 +1,168 @@
 using System.Collections.Generic;
-using CircusGame.Bootstrap;
 using CircusGame.Show;
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
 
 namespace CircusGame.Art
 {
     /// <summary>
-    /// The big top's striped canvas (MM-1, AD5, #90): until now the tent was twelve poles and ropes around the ring, which
-    /// read as an empty frame in the menu shot and in play. This builds a low-poly peaked roof of alternating red and
-    /// cream panels (style lock: circus red #B32621, cream #EDDBB8, gold #F2B838) from the pole tops up to a peak over the ring, with a scalloped valance along the eave, a short king
-    /// pole and a pennant on top. It hangs under the arena's "Centre crown", so the lot setup (CH-18) hides it and lifts
-    /// it with the rest of the tent while the crew raises it. Pure decoration: no colliders, nothing networked. Both sides
-    /// of each panel are real faces, so it also reads from underneath.
+    /// The big top's striped canvas (GFX-19, after Peter's circus inspo board): a low-poly cone of red and cream panels
+    /// over the ring, resting on the tent poles and rising to a peak with a flag, with a scalloped valance hanging from
+    /// its edge. It is a child of "Show Arena" named "Tent canvas" and "Tent flag top", so the lot setup hides it until
+    /// the crew raises the tent and lifts it with the poles, and the flag waves with the others. Flat-shaded panels on
+    /// purpose (low-poly, AD1), canvas texture tinted per panel. It casts no shadow, so the act in the ring stays as
+    /// light as before; no colliders, nothing networked.
     /// </summary>
     public static class BigTopCanvas
     {
-        const int k_Segments = 24;
-        const float k_EaveRadius = 14.4f;
-        const float k_EaveHeight = 8.5f;
-        const float k_PeakHeight = 14f;
-        const float k_PeakRadius = 0.55f;
-        const float k_ValanceDrop = 0.95f;
+        const int k_Panels = 24;
+        const float k_EdgeRadius = 14.4f;
+        const float k_EdgeHeight = 8.95f;
+        const float k_PeakRadius = 0.5f;
+        const float k_PeakHeight = 12.6f;
+        const float k_ValanceDrop = 0.7f;
+        const float k_MetresPerTile = 3f;
 
         static readonly Color k_Red = new Color(0.70f, 0.15f, 0.13f);
         static readonly Color k_Cream = new Color(0.93f, 0.86f, 0.72f);
-        static readonly Color k_Pole = new Color(0.36f, 0.24f, 0.16f);
-        static readonly Color k_Gold = new Color(0.95f, 0.72f, 0.22f);
 
-        static bool s_Subscribed;
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => s_Subscribed = false;
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void InstallOnFirstScene()
+        /// <summary>Builds the canvas under the show arena. Returns false if the arena or its materials are missing.</summary>
+        public static bool Build(ArtLibrary art)
         {
-            if (!s_Subscribed)
+            var arena = GameObject.Find("Show Arena");
+            var template = arena != null ? arena.GetComponentInChildren<MeshRenderer>() : null;
+            if (template == null || template.sharedMaterial == null)
             {
-                s_Subscribed = true;
-                SceneManager.sceneLoaded += (_, _) => Install();
+                return false;
             }
 
-            Install();
+            var canvas = new GameObject("Tent canvas");
+            canvas.transform.SetParent(arena.transform, false);
+            canvas.transform.position = ShowArena.RingCenter;
+
+            Panels(canvas.transform, "Canvas red", 0, k_Red, template.sharedMaterial, art);
+            Panels(canvas.transform, "Canvas cream", 1, k_Cream, template.sharedMaterial, art);
+            Valance(canvas.transform, template.sharedMaterial, art);
+
+            // The peak: a cream cap with a pole and a red pennant on top.
+            var cap = Part(PrimitiveType.Cylinder, "Peak cap", canvas.transform, new Vector3(0f, k_PeakHeight + 0.1f, 0f),
+                new Vector3(k_PeakRadius * 2.2f, 0.2f, k_PeakRadius * 2.2f), template.sharedMaterial);
+            Skin(cap, art, k_Cream, 1f);
+            var pole = Part(PrimitiveType.Cylinder, "Peak pole", canvas.transform, new Vector3(0f, k_PeakHeight + 0.9f, 0f),
+                new Vector3(0.08f, 0.8f, 0.08f), template.sharedMaterial);
+            Skin(pole, art, new Color(0.45f, 0.33f, 0.22f), 1f);
+
+            var flag = Part(PrimitiveType.Cube, "Tent flag top", arena.transform, Vector3.zero, new Vector3(0.04f, 0.5f, 1.1f), template.sharedMaterial);
+            flag.transform.position = ShowArena.RingCenter + new Vector3(0f, k_PeakHeight + 1.45f, 0.5f);
+            Skin(flag, art, k_Red, 1f);
+            return true;
         }
 
-        static void Install()
+        /// <summary>Every other panel of the cone, starting at <paramref name="first"/>, as one double-sided mesh.</summary>
+        static void Panels(Transform parent, string name, int first, Color colour, Material template, ArtLibrary art)
         {
-            if (Object.FindAnyObjectByType<GameBootstrap>() == null)
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var triangles = new List<int>();
+            var slant = Mathf.Sqrt((k_EdgeRadius - k_PeakRadius) * (k_EdgeRadius - k_PeakRadius) + (k_PeakHeight - k_EdgeHeight) * (k_PeakHeight - k_EdgeHeight));
+            var edgeWidth = 2f * Mathf.PI * k_EdgeRadius / k_Panels;
+
+            for (var i = first; i < k_Panels; i += 2)
             {
-                return;
-            }
-
-            var crown = GameObject.Find("Centre crown");
-            if (crown == null || crown.transform.Find("Big top canvas") != null)
-            {
-                return;
-            }
-
-            var renderer = crown.GetComponent<Renderer>();
-            var art = ArtLibrary.Load();
-            Build(crown.transform, renderer != null ? renderer.sharedMaterial : null, art != null ? art.Hessian : null);
-        }
-
-        static void Build(Transform crown, Material source, Texture2D fabric)
-        {
-            if (source == null)
-            {
-                return;
-            }
-
-            // Undo the crown's own squashed scale, so the canvas is built in metres around the ring centre.
-            var root = new GameObject("Big top canvas").transform;
-            root.SetParent(crown, false);
-            var scale = crown.lossyScale;
-            root.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
-            root.position = ShowArena.RingCenter;
-            root.rotation = Quaternion.identity;
-
-            var red = Fabric(source, fabric, k_Red, "Big top red");
-            var cream = Fabric(source, fabric, k_Cream, "Big top cream");
-
-            var redRoof = new MeshBuilder();
-            var creamRoof = new MeshBuilder();
-            for (var i = 0; i < k_Segments; i++)
-            {
-                var a0 = i * Mathf.PI * 2f / k_Segments;
-                var a1 = (i + 1) * Mathf.PI * 2f / k_Segments;
+                var a0 = i * Mathf.PI * 2f / k_Panels;
+                var a1 = (i + 1) * Mathf.PI * 2f / k_Panels;
                 var mid = (a0 + a1) * 0.5f;
-                var eave0 = Ring(a0, k_EaveRadius, k_EaveHeight);
-                var eave1 = Ring(a1, k_EaveRadius, k_EaveHeight);
-                var top0 = Ring(a0, k_PeakRadius, k_PeakHeight);
-                var top1 = Ring(a1, k_PeakRadius, k_PeakHeight);
+                var outer = new Vector3(Mathf.Cos(mid) * (k_PeakHeight - k_EdgeHeight), k_EdgeRadius - k_PeakRadius, Mathf.Sin(mid) * (k_PeakHeight - k_EdgeHeight)).normalized;
 
-                // A slight sag in the middle of each panel, like canvas between ropes.
-                var sag = Ring(mid, k_EaveRadius * 0.55f, Mathf.Lerp(k_EaveHeight, k_PeakHeight, 0.45f) - 0.35f);
-                var roof = i % 2 == 0 ? redRoof : creamRoof;
-                roof.DoubleTriangle(eave0, eave1, sag);
-                roof.DoubleTriangle(eave1, top1, sag);
-                roof.DoubleTriangle(top1, top0, sag);
-                roof.DoubleTriangle(top0, eave0, sag);
+                var e0 = new Vector3(Mathf.Cos(a0) * k_EdgeRadius, k_EdgeHeight, Mathf.Sin(a0) * k_EdgeRadius);
+                var e1 = new Vector3(Mathf.Cos(a1) * k_EdgeRadius, k_EdgeHeight, Mathf.Sin(a1) * k_EdgeRadius);
+                var p0 = new Vector3(Mathf.Cos(a0) * k_PeakRadius, k_PeakHeight, Mathf.Sin(a0) * k_PeakRadius);
+                var p1 = new Vector3(Mathf.Cos(a1) * k_PeakRadius, k_PeakHeight, Mathf.Sin(a1) * k_PeakRadius);
 
-                // Scalloped valance: a pennant hanging from each eave segment, in the other colour.
-                var tip = Ring(mid, k_EaveRadius + 0.05f, k_EaveHeight - k_ValanceDrop);
-                (i % 2 == 0 ? creamRoof : redRoof).DoubleTriangle(eave0 + Outward(a0), eave1 + Outward(a1), tip);
+                var u = edgeWidth / k_MetresPerTile;
+                var v = slant / k_MetresPerTile;
+                var quad = new[] { e0, e1, p1, p0 };
+                var quadUv = new[] { new Vector2(0f, 0f), new Vector2(u, 0f), new Vector2(u * 0.55f, v), new Vector2(u * 0.45f, v) };
+
+                // Outside, then inside with the winding and normal flipped, so the canvas reads from under the tent too.
+                for (var side = 0; side < 2; side++)
+                {
+                    var start = vertices.Count;
+                    for (var k = 0; k < 4; k++)
+                    {
+                        vertices.Add(quad[k]);
+                        normals.Add(side == 0 ? outer : -outer);
+                        uvs.Add(quadUv[k]);
+                    }
+
+                    if (side == 0)
+                    {
+                        triangles.AddRange(new[] { start, start + 2, start + 1, start, start + 3, start + 2 });
+                    }
+                    else
+                    {
+                        triangles.AddRange(new[] { start, start + 1, start + 2, start, start + 2, start + 3 });
+                    }
+                }
             }
 
-            redRoof.Attach(root, "Canvas red", red);
-            creamRoof.Attach(root, "Canvas cream", cream);
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
 
-            var pole = Fabric(source, null, k_Pole, "Big top king pole");
-            var gold = Fabric(source, null, k_Gold, "Big top pennant");
-            Primitive(root, PrimitiveType.Cylinder, "King pole", new Vector3(0f, k_PeakHeight + 0.9f, 0f), new Vector3(0.22f, 1.1f, 0.22f), pole);
-            Primitive(root, PrimitiveType.Sphere, "King pole knob", new Vector3(0f, k_PeakHeight + 2.05f, 0f), Vector3.one * 0.38f, gold);
-            var pennant = Primitive(root, PrimitiveType.Cube, "Tent flag top", new Vector3(0.75f, k_PeakHeight + 1.7f, 0f), new Vector3(1.3f, 0.55f, 0.04f), red);
-            pennant.transform.localRotation = Quaternion.Euler(0f, 0f, -4f);
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = template;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            SurfaceSkin.Apply(renderer, art != null ? art.Hessian : null, colour, 1f, 0.05f);
+            if (art == null || art.Hessian == null)
+            {
+                renderer.sharedMaterial = GreyboxShapes.Tinted(template, colour, name);
+            }
         }
 
-        static Vector3 Ring(float angle, float radius, float height) =>
-            new Vector3(Mathf.Cos(angle) * radius, height, Mathf.Sin(angle) * radius);
-
-        // Pushes the valance's top edge a hair outwards so it doesn't z-fight with the roof's edge.
-        static Vector3 Outward(float angle) => new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 0.04f;
-
-        static Material Fabric(Material source, Texture2D texture, Color color, string name)
+        /// <summary>A hanging scalloped border: one short flap per panel, in the opposite colour to the panel above.</summary>
+        static void Valance(Transform parent, Material template, ArtLibrary art)
         {
-            var material = new Material(source) { name = name };
-            if (material.HasProperty("_BaseMap"))
+            var chord = 2f * k_EdgeRadius * Mathf.Sin(Mathf.PI / k_Panels);
+            for (var i = 0; i < k_Panels; i++)
             {
-                material.SetTexture("_BaseMap", texture);
-                material.SetTextureScale("_BaseMap", new Vector2(3f, 3f));
-            }
+                var mid = (i + 0.5f) * Mathf.PI * 2f / k_Panels;
+                var position = new Vector3(Mathf.Cos(mid), 0f, Mathf.Sin(mid)) * (k_EdgeRadius * Mathf.Cos(Mathf.PI / k_Panels))
+                    + Vector3.up * (k_EdgeHeight - k_ValanceDrop * 0.5f);
+                var flap = Part(PrimitiveType.Cube, $"Valance {i}", parent, position, new Vector3(chord, k_ValanceDrop, 0.04f), template);
+                flap.transform.localRotation = Quaternion.LookRotation(new Vector3(Mathf.Cos(mid), 0f, Mathf.Sin(mid)));
+                Skin(flap, art, i % 2 == 0 ? k_Cream : k_Red, 1.5f);
 
-            if (material.HasProperty("_BaseColor"))
+                // The scallop: a round lobe under each flap.
+                var lobe = Part(PrimitiveType.Sphere, $"Valance lobe {i}", flap.transform, new Vector3(0f, -0.5f, 0f), new Vector3(0.55f, 0.45f, 1f), template);
+                Skin(lobe, art, i % 2 == 0 ? k_Cream : k_Red, 1.5f);
+            }
+        }
+
+        static GameObject Part(PrimitiveType type, string name, Transform parent, Vector3 localPosition, Vector3 localScale, Material template)
+        {
+            var part = GreyboxShapes.Part(type, name, parent, localPosition, localScale, template);
+            part.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            return part;
+        }
+
+        static void Skin(GameObject part, ArtLibrary art, Color colour, float metresPerTile)
+        {
+            var renderer = part.GetComponent<Renderer>();
+            if (art != null && art.Hessian != null)
             {
-                material.SetColor("_BaseColor", color);
+                SurfaceSkin.Apply(renderer, art.Hessian, colour, metresPerTile, 0.05f);
             }
             else
             {
-                material.color = color;
-            }
-
-            if (material.HasProperty("_Smoothness"))
-            {
-                material.SetFloat("_Smoothness", 0.08f);
-            }
-
-            return material;
-        }
-
-        static GameObject Primitive(Transform parent, PrimitiveType type, string name, Vector3 localPosition, Vector3 localScale, Material material)
-        {
-            var go = GameObject.CreatePrimitive(type);
-            go.name = name;
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPosition;
-            go.transform.localScale = localScale;
-            Object.Destroy(go.GetComponent<Collider>());
-            go.GetComponent<Renderer>().sharedMaterial = material;
-            return go;
-        }
-
-        /// <summary>Collects flat-shaded, two-sided triangles with a simple planar UV, then makes one mesh.</summary>
-        sealed class MeshBuilder
-        {
-            readonly List<Vector3> m_Vertices = new List<Vector3>();
-            readonly List<Vector3> m_Normals = new List<Vector3>();
-            readonly List<Vector2> m_Uvs = new List<Vector2>();
-            readonly List<int> m_Triangles = new List<int>();
-
-            public void DoubleTriangle(Vector3 a, Vector3 b, Vector3 c)
-            {
-                var normal = Vector3.Cross(b - a, c - a).normalized;
-                // Outside faces up and out; make sure of it whatever order the corners came in.
-                if (Vector3.Dot(normal, new Vector3(a.x + b.x + c.x, 0f, a.z + b.z + c.z).normalized + Vector3.up) < 0f)
-                {
-                    (b, c) = (c, b);
-                    normal = -normal;
-                }
-
-                Add(a, b, c, normal);
-                Add(a, c, b, -normal);
-            }
-
-            void Add(Vector3 a, Vector3 b, Vector3 c, Vector3 normal)
-            {
-                var start = m_Vertices.Count;
-                foreach (var v in new[] { a, b, c })
-                {
-                    m_Vertices.Add(v);
-                    m_Normals.Add(normal);
-                    m_Uvs.Add(new Vector2(v.x * 0.1f, (v.z + v.y) * 0.1f));
-                }
-
-                m_Triangles.Add(start);
-                m_Triangles.Add(start + 1);
-                m_Triangles.Add(start + 2);
-            }
-
-            public void Attach(Transform parent, string name, Material material)
-            {
-                var mesh = new Mesh { name = name };
-                mesh.SetVertices(m_Vertices);
-                mesh.SetNormals(m_Normals);
-                mesh.SetUVs(0, m_Uvs);
-                mesh.SetTriangles(m_Triangles, 0);
-                mesh.RecalculateBounds();
-
-                var go = new GameObject(name);
-                go.transform.SetParent(parent, false);
-                go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                go.AddComponent<MeshRenderer>().sharedMaterial = material;
+                renderer.sharedMaterial = GreyboxShapes.Tinted(renderer.sharedMaterial, colour, part.name);
             }
         }
     }

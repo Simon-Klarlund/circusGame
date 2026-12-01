@@ -40,7 +40,7 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 ├── .github/             CI workflow (workflows/ci.yml) and scripts/repo-hygiene.sh
 ├── README.md            human setup instructions
 ├── DotNet/            .NET projects that compile Scripts/Logic and Tests/Logic for `dotnet test` (no Unity)
-├── docs/                design docs: decision-tree.md (all design decisions) and milestone-N.md specs
+├── docs/                design docs: HANDOVER.md (current state, start here), decision-tree.md (all design decisions) and milestone-N.md specs
 ├── .gitignore           Unity ignore rules (root-anchored)
 ├── .gitattributes       line endings, Unity YAML merge, Git LFS rules
 ├── Assets/              all game content (committed)
@@ -356,10 +356,12 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `-skipintro` (`LaunchOptions.SkipIntro`).
 - Game HUD (UI-9–UI-12, CH-7–CH-9, `CircusGame.UI`): every interact prompt goes through `InteractPrompt.Draw(prompt, title)` (key chip +
   verb under the crosshair; "E: verb", "Hold E: verb" or "[E] verb", a trailing "(...)" becomes the detail line), never a boxed label.
-  `HotbarHud` (self-installs, adds `InventoryScreen`) shows the hands slot and abilities 1–6; bottom-centre HUD should start above
+  `HotbarHud` (self-installs, adds `InventoryScreen`) shows the bag and a small ability strip; bottom-centre HUD should start above
   `HotbarHud.ReservedHeight`. All IMGUI scales through `UiTheme.BeginScaled()` (`ScaleFactor` = height / 720 × `GameSettings.UiScale`,
   also below 1). `DisplaySettings` owns window mode, resolution and Alt+Enter (Unity's own switch is off in the player settings).
   Esc opens the centred pause menu in `ConnectionMenu.DrawHud`.
+  Context (UI-13): `HudContext` says what fits the moment (`Cinematic`, `Seated`, `Busy`, `SettingUpLot`, `NearRing`, `NearBackRoom`,
+  `ShowsShowHud`); new HUD pieces should ask it instead of drawing everywhere.
   The bag (BAG-1–BAG-3): what a player carries is a `PlayerBag` (6 slots, `Logic/Night/`) per player on `BackRoomFactory.Bags`; the selected
   slot is "the hands", so `GetHeld`, `Plan` and every one-item rule only see that slot. `FactoryInteractor` picks slots (1–6, scroll) and uses
   `BackRoomFactory.PlanAnySlot` so E falls back to a free or matching slot; the slot rides along in the interact message. Stations outside the
@@ -390,6 +392,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   Uncle Viorel's call (AR-5, AR-8): the engine-free `ArrivalCall` runs on every machine from the synced trip progress; `RoadTripHud` draws it
   with the reusable `CallCard` (poster portrait from `Resources/Portraits`, pop-in, shake while ringing, typed subtitle) and plays it through
   `CallVoice` (code-made car-phone ring and phone-filtered gibberish per line). Later calls can reuse both.
+  Viorel's manual (LOT-2, LOT-2b, `CircusGame.Manual`): the engine-free `ViorelManual` (five `ManualPage`s with a `ManualDoodle` each, English text,
+  dotnet-tested in `ViorelManualTests`) and `ManualTuning`. `ManualNetwork` (added with `ManualScreen` by `ManualInstaller`) holds one crew flag
+  "the book is found" (host decides, named messages `CircusGame.Manual.State`/`Found`); it starts false when the lobby's Play fires (not with
+  `-skipintro`, and `-host` keeps the book). A tap of E in the passenger seat or at the cab's passenger door opens the glovebox
+  (`ManualNetwork.CanReachGlovebox`), M opens the book once found. `ManualScreen` draws the pages and doodles with IMGUI lines (no art files).
 - Setting up the empty lot (CH-6, CH-17, CH-18, `CircusGame.Lot`): the engine-free `LotSetup` (tent and three pieces of prep room gear on the
   truck bed, one item carried per player, the crew raises the tent together, `LotSetupTuning`, English `LotSetupTexts`; dotnet-tested in
   `LotSetupTests`). `LotSetupNetwork` (added with `LotSetupView`, `LotSetupInteractor` and `LotSetupHud` by `LotSetupInstaller`) packs the lot on
@@ -397,6 +404,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   messages, checks positions with `LotSpots` and syncs the state. Every machine sets `ShowDirector.SetupLockedReason` (read through
   `ShowDirector.StartLock`) and `AudienceCrowd.Hidden` from its copy. `LotSetupView` hides `ShowArena`'s parts by name until they are built.
   The tent spot is fixed (the ring's centre) until the bigger suburb lot exists. F4 finishes the setup on the host in debug builds.
+- Stefan's hire scene (#258, LOT-1, LOT-3, `CircusGame.Hire`): the engine-free `StefanHire` (phases Off, Pending, Walking, Waiting, Handout, Done; `HireTuning`, English `HireTexts`; dotnet-tested in `StefanHireTests`) runs on the host in `HireNetwork` (added with `HireView` and `HireHud` by `HireInstaller`; named messages `CircusGame.Hire.State`/`Hire`). A new game from the lobby (not `-skipintro`) skips the old Danish intro (`IntroNetwork.SkipForEveryone`), locks the phone (`HireNetwork.PhonesUnlocked`, read by `PhoneMenu`) and the lot's crates (`HireNetwork.LotOpen`, read by `LotSetupInteractor`/`LotSetupHud`) until Stefan, who walks in after the drive, is hired with a tap of E and hands out the phones. `CrewView` places her through `HireNetwork.TryGetStefanSpot`.
 - The finale (#9, FN-1–FN-6, `CircusGame.Progress`): the engine-free `FinaleRun` (phases `WaitingForShow`, `ShowWon`, `PaidOff`;
   the last instalment only after a successful show, all of it at once, clean money) and `FinaleTexts` (Danish epilogue and status
   lines) are in `Assets/Scripts/Logic/Progress/` (dotnet-tested in `FinaleTests`). `BrailaProgressNetwork` owns it on the server when

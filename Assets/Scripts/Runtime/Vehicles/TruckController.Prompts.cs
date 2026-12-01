@@ -53,9 +53,14 @@ namespace CircusGame.Vehicles
                 return $"WASD: drive · Space: handbrake · Hold E: get out · {CrateText()}";
             }
 
+            if (seat > 0 && seat < TruckLayout.CabSeats)
+            {
+                return "Riding up front · Hold E: get out";
+            }
+
             if (seat > 0)
             {
-                return $"You are on the truck bed · Hold E: jump off · {CrateText()}";
+                return "Riding on the truck bed · Hold E: jump off";
             }
 
             if (local.IsSeated)

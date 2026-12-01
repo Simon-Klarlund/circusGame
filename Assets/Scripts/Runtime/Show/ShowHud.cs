@@ -89,7 +89,12 @@ namespace CircusGame.Show
 
             DrawSplat(width, height);
             DrawCrosshair(width, height, local);
-            DrawStatus(director, local, width);
+            // Only near the ring or during a show (UI-13): not in the truck, not while the lot is being unpacked.
+            if (HudContext.ShowsShowHud)
+            {
+                DrawStatus(director, local, width);
+            }
+
             DrawFeed(width);
             DrawBottom(director, local, width, height);
 
@@ -205,7 +210,7 @@ namespace CircusGame.Show
         void DrawBottom(ShowDirector director, ShowParticipant local, float screenWidth, float screenHeight)
         {
             var y = screenHeight - 16f - HotbarHud.ReservedHeight;
-            var controls = Controls(director, local);
+            var controls = HudContext.ShowsShowHud ? Controls(director, local) : null;
             if (!string.IsNullOrEmpty(controls))
             {
                 // Key chips instead of one long sentence (playtest: the judge controls were hard to read).

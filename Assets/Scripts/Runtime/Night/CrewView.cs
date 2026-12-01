@@ -281,6 +281,12 @@ namespace CircusGame.Night
 
         static bool IntroSpot(out Vector3 position, out float yaw)
         {
+            var hire = CircusGame.Hire.HireNetwork.Current;
+            if (hire != null && hire.TryGetStefanSpot(out position, out yaw))
+            {
+                return true;
+            }
+
             var intro = IntroNetwork.Current;
             if (intro != null)
             {

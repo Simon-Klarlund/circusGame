@@ -51,6 +51,8 @@ namespace CircusGame.Art
             Palette = palette;
 
             YardDressing.Apply(art, palette);
+            BigTopCanvas.Build(art);
+            BigTopEntrance.Build(art);
             var backdrop = BrailaBackdrop.Build(art, palette);
             BrailaLandmarks.Build(palette);
             PropDressing.Apply(art, palette);
