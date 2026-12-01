@@ -140,7 +140,7 @@ namespace CircusGame.Coupling
             GUILayout.Label($"{state.Audience} tilskuere på {state.Seats} pladser", UiTheme.Small);
 
             GUILayout.Space(4f);
-            GUILayout.Label($"Ry i {RunDirector.TownName(state)}: {state.Reputation:0.0} stjerner", UiTheme.Body);
+            GUILayout.Label($"Reputation in {RunDirector.TownName(state)}: {state.Reputation:0.0} stars", UiTheme.Body);
             var stars = GUILayoutUtility.GetRect(area.width - 24f, 24f);
             UiTheme.Stars(stars.center.x, stars.y + 2f, ReputationModel.WholeStars(state.Reputation), 18f);
 

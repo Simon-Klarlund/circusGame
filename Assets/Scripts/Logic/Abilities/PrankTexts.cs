@@ -1,20 +1,20 @@
 namespace CircusGame.Abilities
 {
-    /// <summary>Danish lines for the pranks (#73): the lobby setting and why a prank didn't work.</summary>
+    /// <summary>Player-facing lines (English, CH-1) for the pranks (#73): the lobby setting and why a prank didn't work.</summary>
     public static class PrankTexts
     {
-        public const string SettingLabel = "Numre (pranks)";
+        public const string SettingLabel = "Pranks";
 
         public static string ModeName(PrankMode mode)
         {
             switch (mode)
             {
                 case PrankMode.Off:
-                    return "Fra";
+                    return "Off";
                 case PrankMode.Always:
-                    return "Altid, også i showet";
+                    return "Always, even in the show";
                 default:
-                    return "Ikke under shows";
+                    return "Not during shows";
             }
         }
 
@@ -24,17 +24,17 @@ namespace CircusGame.Abilities
             switch (block)
             {
                 case PrankBlock.TurnedOff:
-                    return "Værten har slået numre fra.";
+                    return "The host has turned pranks off.";
                 case PrankBlock.ShowRunning:
-                    return "Ingen numre under showet. Værten kan ændre det i menuen (Esc).";
+                    return "No pranks during the show. The host can change that in the menu (Esc).";
                 case PrankBlock.NoTarget:
-                    return $"Ingen at lave numre med. Kig på en anden spiller inden for {PrankTuning.Range:0} m.";
+                    return $"Nobody to prank. Look at another player within {PrankTuning.Range:0} m.";
                 default:
                     return string.Empty;
             }
         }
 
-        /// <summary>"Spiller 1 giver gummiben til Spiller 2!", with "Du" and "dig" for the local player.</summary>
-        public static string LandedLine(string user, string useText, string target) => $"{user} {useText} {target}!";
+        /// <summary>"Player 1 pranked Player 2: Jelly legs!", with "You" and "you" for the local player (no verb to conjugate).</summary>
+        public static string LandedLine(string user, string prankName, string target) => $"{user} pranked {target}: {prankName}!";
     }
 }

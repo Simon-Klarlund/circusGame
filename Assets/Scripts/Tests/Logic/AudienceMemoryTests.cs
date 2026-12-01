@@ -135,9 +135,9 @@ namespace CircusGame.Tests
             memory.Record(TrickType.Flip);
             memory.Record(TrickType.SmokeRing);
             var note = memory.EndShow();
-            StringAssert.Contains("Braila elsker røg", note);
+            StringAssert.Contains("Braila loves smoke", note);
             StringAssert.Contains("Flip", note);
-            StringAssert.Contains("Ét nyt trick", note);
+            StringAssert.Contains("One trick new", note);
         }
 
         [Test]
@@ -148,8 +148,8 @@ namespace CircusGame.Tests
             memory.Record(TrickType.Flip);
             memory.Record(TrickType.SmokeRing);
             var note = memory.EndShow();
-            StringAssert.DoesNotContain("gaber", note);
-            StringAssert.Contains("2 nye tricks", note);
+            StringAssert.DoesNotContain("yawns", note);
+            StringAssert.Contains("2 tricks new", note);
         }
 
         [Test]

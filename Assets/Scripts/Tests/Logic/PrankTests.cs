@@ -61,13 +61,14 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void EveryBlockButNoneHasADanishLine()
+        public void EveryBlockButNoneHasALine()
         {
             Assert.IsEmpty(PrankTexts.BlockedLine(PrankBlock.None));
             Assert.IsNotEmpty(PrankTexts.BlockedLine(PrankBlock.TurnedOff));
             Assert.IsNotEmpty(PrankTexts.BlockedLine(PrankBlock.ShowRunning));
             StringAssert.Contains("8 m", PrankTexts.BlockedLine(PrankBlock.NoTarget));
-            Assert.AreEqual("Du giver gummiben til Spiller 2!", PrankTexts.LandedLine("Du", "giver gummiben til", "Spiller 2"));
+            Assert.AreEqual("You pranked Player 2: Jelly legs!", PrankTexts.LandedLine("You", "Jelly legs", "Player 2"));
+            Assert.AreEqual("Player 1 pranked you: Upside down!", PrankTexts.LandedLine("Player 1", "Upside down", "you"));
         }
 
         static bool Pick(IReadOnlyList<PrankCandidate> candidates, out ulong target) =>

@@ -51,16 +51,16 @@ namespace CircusGame.Abilities
                 AbilityRarity.Legendary, AbilityTuning.LegendaryCooldown, AbilityEffectKind.ShowBonus,
                 AbilityTuning.FinaleShowBonus, AbilityTuning.ShortEffectSeconds, "leverer en grande finale med konfetti!"),
 
-            // Pranks (#73, PK-1): aimed at the nearest player in front; the use text follows "<user> ... <target>".
-            new AbilityDefinition(SmokeInEyes, "Røg i øjnene", "Pust røg lige i ansigtet på en anden spiller, så de ikke kan se noget.",
+            // Pranks (#73, PK-1): aimed at the nearest player in front; the landed line is built from the name (PrankTexts.LandedLine).
+            new AbilityDefinition(SmokeInEyes, "Smoke in the eyes", "Blow smoke right in another player's face so they can't see a thing.",
                 AbilityRarity.Common, AbilityTuning.CommonCooldown, AbilityEffectKind.PrankSmokeEyes,
-                1f, PrankTuning.SmokeEyesSeconds, "puster røg i øjnene på"),
-            new AbilityDefinition(JellyLegs, "Gummiben", "Et lille spark bag knæet, og en anden spiller vakler rundt som en nyfødt kalv.",
+                1f, PrankTuning.SmokeEyesSeconds, "blows smoke in the eyes of"),
+            new AbilityDefinition(JellyLegs, "Jelly legs", "A little kick behind the knee, and another player wobbles about like a newborn calf.",
                 AbilityRarity.Common, AbilityTuning.CommonCooldown, AbilityEffectKind.PrankJellyLegs,
-                PrankTuning.JellyLegsSpeedFactor, PrankTuning.JellyLegsSeconds, "giver gummiben til"),
-            new AbilityDefinition(UpsideDown, "På hovedet", "Vend en anden spiller på hovedet i et par sekunder.",
+                PrankTuning.JellyLegsSpeedFactor, PrankTuning.JellyLegsSeconds, "gives jelly legs to"),
+            new AbilityDefinition(UpsideDown, "Upside down", "Turn another player's world upside down for a few seconds.",
                 AbilityRarity.Rare, AbilityTuning.RareCooldown, AbilityEffectKind.PrankUpsideDown,
-                1f, PrankTuning.UpsideDownSeconds, "vender verden på hovedet for"),
+                1f, PrankTuning.UpsideDownSeconds, "turns the world upside down for"),
         };
 
         public static IReadOnlyList<AbilityDefinition> All => s_All;

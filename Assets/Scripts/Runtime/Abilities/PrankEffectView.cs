@@ -37,9 +37,9 @@ namespace CircusGame.Abilities
         void OnPrankLanded(ulong userId, ulong targetId, AbilityDefinition prank)
         {
             var me = m_Network.LocalClientId;
-            var user = userId == me ? "Du" : NameOf(userId);
-            var target = targetId == me ? "dig" : NameOf(targetId);
-            PickupFeedback.Toast(PrankTexts.LandedLine(user, prank.UseText, target));
+            var user = userId == me ? "You" : NameOf(userId);
+            var target = targetId == me ? "you" : NameOf(targetId);
+            PickupFeedback.Toast(PrankTexts.LandedLine(user, prank.Name, target));
             if (userId == me || targetId == me)
             {
                 UiTheme.PlayConfirm();
@@ -54,7 +54,7 @@ namespace CircusGame.Abilities
         static string NameOf(ulong clientId)
         {
             var player = FirstPersonPlayer.ForClient(clientId);
-            return player != null ? player.DisplayName : "en spiller";
+            return player != null ? player.DisplayName : "a player";
         }
 
         void Update()

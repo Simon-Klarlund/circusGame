@@ -40,15 +40,15 @@ namespace CircusGame.Show
             trick == TrickType.LadderPlaced || trick == TrickType.HoldSteady || trick == TrickType.Bow ||
             ShowTuning.IsContinuous(trick);
 
-        /// <summary>Danish name of a family, lower case, for lines like "Braila har set nok stigehop".</summary>
+        /// <summary>Name of a family, lower case, for player-facing lines.</summary>
         public static string Name(TrickFamily family)
         {
             switch (family)
             {
-                case TrickFamily.Ladder: return "stigehop";
-                case TrickFamily.Smoke: return "røgtricks";
-                case TrickFamily.Stage: return "scenetricks";
-                default: return "skæg og buk";
+                case TrickFamily.Ladder: return "ladder jumps";
+                case TrickFamily.Smoke: return "smoke tricks";
+                case TrickFamily.Stage: return "stage tricks";
+                default: return "beard and bowing";
             }
         }
     }

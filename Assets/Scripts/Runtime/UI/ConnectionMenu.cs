@@ -278,7 +278,7 @@ namespace CircusGame.UI
             }
             else
             {
-                GUILayout.Label($"{PrankTexts.ModeName(mode)} (værten bestemmer)", UiTheme.Small);
+                GUILayout.Label($"{PrankTexts.ModeName(mode)} (the host decides)", UiTheme.Small);
             }
 
             GUILayout.EndHorizontal();

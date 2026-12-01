@@ -381,11 +381,11 @@ namespace CircusGame.Coupling
             }
         }
 
-        /// <summary>The Danish name of the town the crew plays in now, for the boards.</summary>
+        /// <summary>The name of the town the crew plays in now, for the boards.</summary>
         public static string TownName(RunState state)
         {
             var index = state != null ? s_Tour.IndexOf(state.Towns.CurrentTownId) : -1;
-            return index >= 0 ? s_Tour.Cities[index].Name : "byen";
+            return index >= 0 ? s_Tour.Cities[index].Name : "town";
         }
 
         void SendDraft(ulong clientId)

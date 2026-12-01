@@ -107,7 +107,7 @@ namespace CircusGame.Show
         }
 
         /// <summary>
-        /// Ends the running show and returns the Danish note for the result board (TA-5), built before the show is
+        /// Ends the running show and returns the note for the result board (TA-5), built before the show is
         /// remembered: the town's taste, the trick it was most tired of, and how many new tricks it saw. Empty when no
         /// show runs.
         /// </summary>

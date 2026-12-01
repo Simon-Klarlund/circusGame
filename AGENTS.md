@@ -237,7 +237,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F5/F6/F7 grant abilities on the host in debug builds.
   Pranks (#73, PK-1–PK-5): three pranks in the same pool (`AbilityCatalog.SmokeInEyes`, `JellyLegs`, `UpsideDown`, `AbilityDefinition.IsPrank`).
   The host aims them in `AbilityNetwork.Pranks.cs` with the engine-free `PrankRules` (target in front within `PrankTuning.Range`, lobby setting
-  `PrankMode`, Danish lines in `PrankTexts`; dotnet-tested in `PrankTests`); a miss costs no cooldown. The "used" message carries the target, and the
+  `PrankMode`, player lines in `PrankTexts`; dotnet-tested in `PrankTests`); a miss costs no cooldown. The "used" message carries the target, and the
   effect runs on the target in `AbilityEffects`. `PrankEffectView` makes the local target feel it through `FirstPersonPlayer.PrankRoll` and
   `PrankSpeedMultiplier` (kept apart from `CameraRoll`/`MoveSpeedMultiplier`, which the show writes every frame) and a smoke overlay. The lobby
   setting lives in the host's PlayerPrefs (`settings.pranks`), is synced as a named message and is changed in the Esc panel (`ConnectionMenu`). F8 grants the pranks.

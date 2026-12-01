@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace CircusGame.Show
 {
-    /// <summary>Danish lines for town tastes and bored audiences (#105).</summary>
+    /// <summary>Player-facing lines (English, CH-1) for town tastes and bored audiences (#105).</summary>
     public static class AudienceTexts
     {
         /// <summary>The note on the result board after a show (TA-5). Empty when there is nothing worth saying.</summary>
@@ -40,18 +40,18 @@ namespace CircusGame.Show
 
             if (tired.HasValue)
             {
-                parts.Add($"Publikum har set \"{ShowTexts.Trick(tired.Value)}\" før og gaber.");
+                parts.Add($"The audience has seen \"{ShowTexts.Trick(tired.Value)}\" before and yawns.");
             }
 
             if (fresh > 0)
             {
-                parts.Add(fresh == 1 ? "Ét nyt trick for byen gav ekstra jubel." : $"{fresh} nye tricks for byen gav ekstra jubel.");
+                parts.Add(fresh == 1 ? "One trick new to the town got extra cheers." : $"{fresh} tricks new to the town got extra cheers.");
             }
 
             return string.Join(" ", parts);
         }
 
         /// <summary>Said once in a show the first time the audience shows it has seen a trick before (TA-4).</summary>
-        public static string BoredCallout(TrickType trick) => $"Publikum gaber: \"{ShowTexts.Trick(trick)}\" har de set før.";
+        public static string BoredCallout(TrickType trick) => $"The audience yawns: they have seen \"{ShowTexts.Trick(trick)}\" before.";
     }
 }

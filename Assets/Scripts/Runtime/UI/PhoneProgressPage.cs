@@ -153,7 +153,7 @@ namespace CircusGame.UI
                 var optional = city.Optional ? ", måske" : string.Empty;
                 // Reputation per town (#104): towns the crew has played in show their stars.
                 var stars = towns != null && towns.TryGet(city.Id, out var reputation)
-                    ? $" · ry {reputation:0.0} " + new string('*', ReputationModel.WholeStars(reputation))
+                    ? $" · reputation {reputation:0.0} " + new string('*', ReputationModel.WholeStars(reputation))
                     : string.Empty;
                 GUILayout.Label($"{marker}{i + 1}. {city.Label}{note}{optional}{stars} · {city.Npc}: {city.Unlock}", UiTheme.Small);
             }
