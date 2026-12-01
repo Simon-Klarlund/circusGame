@@ -7,8 +7,10 @@ namespace CircusGame.Character
     /// </summary>
     public static class CharacterPalette
     {
-        public const int SkinToneCount = 5;
-        public const int HairColorCount = 5;
+        public const int SkinToneCount = 7;
+        public const int HairColorCount = 9;
+        public const int HairStyleCount = 8;
+        public const int FacialHairCount = 6;
 
         static readonly Color[] k_SkinTones =
         {
@@ -17,6 +19,9 @@ namespace CircusGame.Character
             new Color(0.78f, 0.57f, 0.40f),
             new Color(0.55f, 0.38f, 0.26f),
             new Color(0.36f, 0.24f, 0.17f),
+            // Added after the first five so saved looks keep their tone (CU-1).
+            new Color(0.99f, 0.80f, 0.74f), // rosy pale
+            new Color(0.84f, 0.66f, 0.42f), // olive
         };
 
         static readonly Color[] k_HairColors =
@@ -26,9 +31,14 @@ namespace CircusGame.Character
             new Color(0.75f, 0.36f, 0.14f), // ginger
             new Color(0.89f, 0.76f, 0.45f), // blond
             new Color(0.70f, 0.70f, 0.68f), // grey
+            // Added later (CU-1): white for old crew, and three dyed circus colours.
+            new Color(0.95f, 0.94f, 0.90f), // white
+            new Color(0.93f, 0.45f, 0.62f), // pink
+            new Color(0.22f, 0.45f, 0.80f), // blue
+            new Color(0.38f, 0.66f, 0.30f), // green
         };
 
-        // Order matches AppearanceExtras.ColorNames: red, blue, black, gold, green, purple.
+        // Order matches AppearanceExtras.ColorNames: red, blue, black, gold, green, purple, white, brown.
         static readonly Color[] k_AccentColors =
         {
             new Color(0.82f, 0.16f, 0.14f),
@@ -37,6 +47,8 @@ namespace CircusGame.Character
             new Color(0.90f, 0.72f, 0.20f),
             new Color(0.20f, 0.55f, 0.28f),
             new Color(0.50f, 0.22f, 0.62f),
+            new Color(0.94f, 0.92f, 0.86f),
+            new Color(0.40f, 0.25f, 0.14f),
         };
 
         /// <summary>White greasepaint and white costume stripes.</summary>
@@ -46,10 +58,10 @@ namespace CircusGame.Character
         public static readonly Color CostumeGold = new Color(0.92f, 0.76f, 0.26f);
 
         /// <summary>Danish names for the wardrobe.</summary>
-        public static readonly string[] SkinToneNames = { "Lys", "Lys-mellem", "Mellem", "Mørk-mellem", "Mørk" };
-        public static readonly string[] HairColorNames = { "Sort", "Brun", "Rød", "Blond", "Grå" };
-        public static readonly string[] HairStyleNames = { "Skaldet", "Kort", "Hanekam", "Langt" };
-        public static readonly string[] FacialHairNames = { "Intet", "Overskæg", "Fuldskæg" };
+        public static readonly string[] SkinToneNames = { "Lys", "Lys-mellem", "Mellem", "Mørk-mellem", "Mørk", "Rosa", "Oliven" };
+        public static readonly string[] HairColorNames = { "Sort", "Brun", "Rød", "Blond", "Grå", "Hvid", "Pink", "Blå", "Grøn" };
+        public static readonly string[] HairStyleNames = { "Skaldet", "Kort", "Hanekam", "Langt", "Krøllet", "Knold", "Glatkæmmet", "Hestehale" };
+        public static readonly string[] FacialHairNames = { "Intet", "Overskæg", "Fuldskæg", "Cirkusoverskæg", "Fipskæg", "Bakkenbarter" };
 
         /// <summary>The green a very sick smoker turns (AD3 "grøn i hovedet").</summary>
         public static readonly Color SickGreen = new Color(0.52f, 0.74f, 0.30f);

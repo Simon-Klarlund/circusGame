@@ -300,7 +300,7 @@ namespace CircusGame.Character
                 return;
             }
 
-            var writer = new FastBufferWriter(sizeof(ulong) + sizeof(uint) * 2, Allocator.Temp);
+            var writer = new FastBufferWriter(sizeof(ulong) * 2 + sizeof(uint), Allocator.Temp);
             using (writer)
             {
                 writer.WriteValueSafe(LocalAppearance.PackedSliders);
@@ -335,7 +335,7 @@ namespace CircusGame.Character
 
             reader.ReadValueSafe(out ulong sliders);
             reader.ReadValueSafe(out uint choices);
-            reader.ReadValueSafe(out uint extras);
+            reader.ReadValueSafe(out ulong extras);
             m_Appearances[senderClientId] = CharacterAppearance.FromPacked(sliders, choices, extras);
             BroadcastLook(senderClientId);
         }
@@ -362,7 +362,7 @@ namespace CircusGame.Character
             reader.ReadValueSafe(out ulong owner);
             reader.ReadValueSafe(out ulong sliders);
             reader.ReadValueSafe(out uint choices);
-            reader.ReadValueSafe(out uint extras);
+            reader.ReadValueSafe(out ulong extras);
             reader.ReadValueSafe(out ulong sickness);
             m_Appearances[owner] = CharacterAppearance.FromPacked(sliders, choices, extras);
             m_Sickness[owner] = SicknessState.FromPacked(sickness);
@@ -384,7 +384,7 @@ namespace CircusGame.Character
             var appearance = m_Appearances.TryGetValue(owner, out var known) ? known : CharacterAppearance.Default;
             var sickness = GetSickness(owner);
 
-            var writer = new FastBufferWriter(sizeof(ulong) * 3 + sizeof(uint) * 2, Allocator.Temp);
+            var writer = new FastBufferWriter(sizeof(ulong) * 4 + sizeof(uint), Allocator.Temp);
             using (writer)
             {
                 writer.WriteValueSafe(owner);

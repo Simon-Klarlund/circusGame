@@ -53,7 +53,16 @@ namespace CircusGame.Character
         readonly Material m_PaintAccent;
         readonly Material m_Costume;
         readonly Material m_Trim;
+        readonly Material m_Dark;
+        readonly Material m_HatMaterial;
+        readonly Material m_Gold;
+        readonly Material m_AccessoryMaterial;
         readonly SicknessVfx m_Vfx;
+
+        // Hat, accessory and the newer hair, beard, paint and costume shapes (CU-1 to CU-3) are built on first use and
+        // hidden when not worn, so a plain character doesn't carry dozens of unused primitives.
+        readonly Dictionary<string, Transform> m_Pieces = new Dictionary<string, Transform>();
+        readonly HashSet<Transform> m_UsedPieces = new HashSet<Transform>();
 
         readonly Transform m_Torso;
         readonly Transform m_Belly;
@@ -117,7 +126,8 @@ namespace CircusGame.Character
             m_Shirt = CreateMaterial("Shirt", Color.grey);
             m_Hair = CreateMaterial("Hair", CharacterPalette.HairColor(1));
             var eyeWhite = CreateMaterial("Eye", k_EyeWhite);
-            var dark = CreateMaterial("Dark", k_Dark);
+            m_Dark = CreateMaterial("Dark", k_Dark);
+            var dark = m_Dark;
             m_Tooth = CreateMaterial("Tooth", k_Tooth);
             var tooth = m_Tooth;
             var blood = CreateMaterial("Blood", k_Blood);
@@ -128,6 +138,9 @@ namespace CircusGame.Character
             m_PaintAccent = CreateMaterial("Paint accent", Color.red);
             m_Costume = CreateMaterial("Costume", Color.grey);
             m_Trim = CreateMaterial("Costume trim", CharacterPalette.CostumeGold);
+            m_HatMaterial = CreateMaterial("Hat", Color.black);
+            m_Gold = CreateMaterial("Gold", CharacterPalette.CostumeGold);
+            m_AccessoryMaterial = CreateMaterial("Accessory", Color.red);
 
             var root = m_Root.transform;
             m_Torso = Part(PrimitiveType.Capsule, "Torso", root, m_Shirt);
@@ -234,16 +247,20 @@ namespace CircusGame.Character
             m_EarLeft.localScale = new Vector3(0.035f, 0.065f, 0.045f) * ear;
             m_EarRight.localScale = new Vector3(0.035f, 0.065f, 0.045f) * ear;
 
-            var hasCap = look.Hair == HairStyle.Short || look.Hair == HairStyle.Long;
+            BeginPieces();
+            var hatOn = look.Hat != Hat.None;
+            var hasCap = look.Hair == HairStyle.Short || look.Hair == HairStyle.Long || look.Hair == HairStyle.TopKnot
+                || look.Hair == HairStyle.Slicked || look.Hair == HairStyle.Ponytail;
             m_HairCap.gameObject.SetActive(hasCap);
-            m_HairCap.localPosition = new Vector3(0f, 0.09f, -0.025f);
-            m_HairCap.localScale = new Vector3(0.31f * head, 0.18f, 0.3f);
-            m_Mohawk.gameObject.SetActive(look.Hair == HairStyle.Mohawk);
+            m_HairCap.localPosition = new Vector3(0f, look.Hair == HairStyle.Slicked ? 0.075f : 0.09f, -0.025f);
+            m_HairCap.localScale = new Vector3(0.31f * head, look.Hair == HairStyle.Slicked ? 0.2f : 0.18f, 0.3f);
+            m_Mohawk.gameObject.SetActive(look.Hair == HairStyle.Mohawk && !hatOn);
             m_Mohawk.localPosition = new Vector3(0f, 0.17f, -0.02f);
             m_Mohawk.localScale = new Vector3(0.04f, 0.1f, 0.26f);
             m_HairBack.gameObject.SetActive(look.Hair == HairStyle.Long);
             m_HairBack.localPosition = new Vector3(0f, -0.06f, -0.12f);
             m_HairBack.localScale = new Vector3(0.3f * head, 0.32f, 0.07f);
+            ApplyExtraHair(look, head, hatOn);
 
             m_Face.localRotation = Quaternion.Euler(0f, 0f, look.FaceTilt);
 
@@ -287,9 +304,13 @@ namespace CircusGame.Character
             m_Beard.gameObject.SetActive(look.Beard == FacialHair.Beard);
             m_Beard.localPosition = new Vector3(0f, -0.14f, 0.06f);
             m_Beard.localScale = new Vector3(0.24f * head, 0.13f, 0.2f);
+            ApplyExtraBeard(look, head, mouth);
 
             ApplyFacePaint(look, head, eye, eyeX, eyeY);
             ApplyCostume(look, width, belly);
+            ApplyHat(look, head);
+            ApplyAccessory(look, head, width, eye, eyeX, eyeY);
+            EndPieces();
 
             var bleeding = look.BleedLength > 0f;
             m_BloodLeft.gameObject.SetActive(bleeding);
@@ -321,7 +342,7 @@ namespace CircusGame.Character
             SetColor(m_PaintAccent, look.PaintColor);
             var paint = look.Paint;
 
-            m_PaintMask.gameObject.SetActive(paint == FacePaint.ClownWhite || paint == FacePaint.PierrotTear);
+            m_PaintMask.gameObject.SetActive(paint == FacePaint.ClownWhite || paint == FacePaint.PierrotTear || paint == FacePaint.Skull);
             m_PaintMask.localPosition = new Vector3(0f, -0.005f, 0.118f);
             m_PaintMask.localScale = new Vector3(0.18f * head, 0.24f, 0.03f);
 
@@ -363,6 +384,36 @@ namespace CircusGame.Character
                         var radius = 0.048f * eye;
                         PaintPart(i, new Vector3(eyeX + Mathf.Cos(angle) * radius, eyeY + Mathf.Sin(angle) * radius, 0.135f),
                             new Vector3(0.04f, 0.011f, 0.01f), angle * Mathf.Rad2Deg);
+                    }
+
+                    break;
+                case FacePaint.Harlequin:
+                    // A diamond above and below each eye; the eyeball pokes through between them.
+                    for (var i = 0; i < 4; i++)
+                    {
+                        var x = (i < 2 ? -1f : 1f) * eyeX;
+                        var y = eyeY + (i % 2 == 0 ? 0.048f : -0.048f) * eye;
+                        PaintPart(i, new Vector3(x, y, 0.13f), new Vector3(0.042f * eye, 0.042f * eye, 0.008f), 45f);
+                    }
+
+                    break;
+                case FacePaint.Skull:
+                    // White mask (above), dark diamond sockets round the eyes and stitched teeth over the mouth.
+                    PaintPart(0, new Vector3(-eyeX, eyeY, 0.128f), new Vector3(0.068f * eye, 0.068f * eye, 0.008f), 45f);
+                    PaintPart(1, new Vector3(eyeX, eyeY, 0.128f), new Vector3(0.068f * eye, 0.068f * eye, 0.008f), 45f);
+                    for (var i = 0; i < 4; i++)
+                    {
+                        PaintPart(2 + i, new Vector3((i - 1.5f) * 0.02f, -0.06f, 0.142f), new Vector3(0.004f, 0.034f, 0.006f), 0f);
+                    }
+
+                    break;
+                case FacePaint.RosyCheeks:
+                    // Two round blushes, like a painted doll.
+                    for (var i = 0; i < 2; i++)
+                    {
+                        var side = i == 0 ? -1f : 1f;
+                        Place(Piece($"Paint cheek {i}", PrimitiveType.Sphere, m_Face, m_PaintAccent),
+                            new Vector3(side * 0.085f * head, -0.028f, 0.112f), new Vector3(0.05f, 0.04f, 0.02f));
                     }
 
                     break;
@@ -444,7 +495,274 @@ namespace CircusGame.Character
                     }
 
                     break;
+                case Costume.ClownSuit:
+                    // Big white pompom buttons and a frilly ruff at the neck.
+                    SetColor(m_Trim, CharacterPalette.PaintWhite);
+                    for (var i = 0; i < 3; i++)
+                    {
+                        TrimPart(i, new Vector3(0f, 0.75f + 0.17f * i, frontZ + 0.02f), Vector3.one * 0.07f, 0f);
+                    }
+
+                    for (var i = 0; i < 8; i++)
+                    {
+                        // The ruff: eight puffs in a ring under the chin.
+                        var angle = i * Mathf.PI / 4f;
+                        Place(Piece($"Ruff {i}", PrimitiveType.Sphere, m_Root.transform, m_Trim),
+                            new Vector3(Mathf.Sin(angle) * 0.15f * width, 1.42f, Mathf.Cos(angle) * 0.13f * width), new Vector3(0.11f, 0.06f, 0.11f));
+                    }
+
+                    break;
+                case Costume.AcrobatLeotard:
+                    // A gold sash across the chest and a gold belt.
+                    SetColor(m_Trim, CharacterPalette.CostumeGold);
+                    TrimPart(3, new Vector3(0f, 0.58f, 0f), new Vector3(0.6f * width, 0.06f, 0.51f * width), 0f);
+                    Place(Piece("Sash", PrimitiveType.Cube, m_Root.transform, m_Trim),
+                        new Vector3(0f, 1.0f, frontZ - 0.01f), new Vector3(0.07f, 0.62f * width, 0.03f), new Vector3(0f, 0f, 38f));
+                    break;
+                case Costume.MagicianCape:
+                    // A long cape behind the body with a tall collar, held by a gold clasp.
+                    Place(Piece("Cape", PrimitiveType.Cube, m_Root.transform, m_Costume),
+                        new Vector3(0f, 0.8f, -0.28f * width), new Vector3(0.72f * width, 1.15f, 0.025f), new Vector3(-6f, 0f, 0f));
+                    Place(Piece("Cape collar", PrimitiveType.Cube, m_Root.transform, m_Costume),
+                        new Vector3(0f, 1.5f, -0.13f * width), new Vector3(0.34f * width, 0.16f, 0.02f), new Vector3(-20f, 0f, 0f));
+                    Place(Piece("Cape clasp", PrimitiveType.Sphere, m_Root.transform, m_Gold),
+                        new Vector3(0f, 1.36f, 0.17f * width + 0.02f), Vector3.one * 0.045f);
+                    break;
             }
+        }
+
+        /// <summary>The newer hair styles (CU-1), built from spheres and capsules around the skull.</summary>
+        void ApplyExtraHair(CharacterLook look, float head, bool hatOn)
+        {
+            switch (look.Hair)
+            {
+                case HairStyle.Curly:
+                    // A cloud of curls round the top and back, leaving the face free. Under a hat only the low ring shows.
+                    if (!hatOn)
+                    {
+                        Place(Piece("Curl top", PrimitiveType.Sphere, m_Head, m_Hair), new Vector3(0f, 0.14f, -0.02f), new Vector3(0.24f * head, 0.16f, 0.24f));
+                    }
+
+                    for (var i = 0; i < 6; i++)
+                    {
+                        var angle = (55f + 50f * i) * Mathf.Deg2Rad;
+                        Place(Piece($"Curl {i}", PrimitiveType.Sphere, m_Head, m_Hair),
+                            new Vector3(Mathf.Sin(angle) * 0.13f * head, 0.07f, Mathf.Cos(angle) * 0.12f), Vector3.one * 0.12f);
+                    }
+
+                    break;
+                case HairStyle.TopKnot:
+                    if (!hatOn)
+                    {
+                        Place(Piece("Top knot", PrimitiveType.Sphere, m_Head, m_Hair), new Vector3(0f, 0.2f, -0.04f), Vector3.one * 0.09f);
+                    }
+
+                    break;
+                case HairStyle.Slicked:
+                    // A shiny quiff swept to one side.
+                    Place(Piece("Quiff", PrimitiveType.Sphere, m_Head, m_Hair), new Vector3(-0.045f * head, 0.145f, 0.07f),
+                        new Vector3(0.14f, 0.05f, 0.09f), new Vector3(0f, 0f, 12f));
+                    break;
+                case HairStyle.Ponytail:
+                    Place(Piece("Ponytail tie", PrimitiveType.Sphere, m_Head, m_Hair), new Vector3(0f, 0.06f, -0.15f), Vector3.one * 0.055f);
+                    Place(Piece("Ponytail", PrimitiveType.Capsule, m_Head, m_Hair), new Vector3(0f, -0.05f, -0.175f),
+                        new Vector3(0.05f, 0.09f, 0.05f), new Vector3(18f, 0f, 0f));
+                    break;
+            }
+        }
+
+        /// <summary>The newer beards (CU-1).</summary>
+        void ApplyExtraBeard(CharacterLook look, float head, float mouth)
+        {
+            switch (look.Beard)
+            {
+                case FacialHair.Handlebar:
+                    // A thick moustache with waxed tips curling up.
+                    Place(Piece("Handlebar", PrimitiveType.Cube, m_Face, m_Hair), new Vector3(0f, -0.04f, 0.15f), new Vector3(0.09f * mouth, 0.024f, 0.024f));
+                    for (var i = 0; i < 2; i++)
+                    {
+                        var side = i == 0 ? -1f : 1f;
+                        Place(Piece($"Handlebar tip {i}", PrimitiveType.Cube, m_Face, m_Hair), new Vector3(side * (0.045f * mouth + 0.02f), -0.03f, 0.145f),
+                            new Vector3(0.045f, 0.012f, 0.014f), new Vector3(0f, 0f, side * 40f));
+                        Place(Piece($"Handlebar curl {i}", PrimitiveType.Sphere, m_Face, m_Hair), new Vector3(side * (0.045f * mouth + 0.038f), -0.012f, 0.142f),
+                            Vector3.one * 0.016f);
+                    }
+
+                    break;
+                case FacialHair.Goatee:
+                    Place(Piece("Goatee", PrimitiveType.Sphere, m_Face, m_Hair), new Vector3(0f, -0.115f, 0.115f), new Vector3(0.055f, 0.075f, 0.05f));
+                    Place(Piece("Goatee moustache", PrimitiveType.Cube, m_Face, m_Hair), new Vector3(0f, -0.042f, 0.148f), new Vector3(0.07f * mouth, 0.012f, 0.016f));
+                    break;
+                case FacialHair.Sideburns:
+                    for (var i = 0; i < 2; i++)
+                    {
+                        var side = i == 0 ? -1f : 1f;
+                        Place(Piece($"Sideburn {i}", PrimitiveType.Cube, m_Head, m_Hair), new Vector3(side * 0.138f * head, -0.035f, 0.035f),
+                            new Vector3(0.03f, 0.1f, 0.06f));
+                    }
+
+                    break;
+            }
+        }
+
+        /// <summary>Hats (CU-2). They sit on the head pivot, so they follow the melt and the camera like the hair does.</summary>
+        void ApplyHat(CharacterLook look, float head)
+        {
+            if (look.Hat == Hat.None)
+            {
+                return;
+            }
+
+            SetColor(m_HatMaterial, look.HatColor);
+            var h = m_Head;
+            switch (look.Hat)
+            {
+                case Hat.TopHat:
+                    Place(Piece("Top hat brim", PrimitiveType.Cylinder, h, m_HatMaterial), new Vector3(0f, 0.15f, 0f), new Vector3(0.38f * head, 0.008f, 0.38f));
+                    Place(Piece("Top hat crown", PrimitiveType.Cylinder, h, m_HatMaterial), new Vector3(0f, 0.27f, 0f), new Vector3(0.23f * head, 0.12f, 0.23f));
+                    Place(Piece("Top hat band", PrimitiveType.Cylinder, h, m_Dark), new Vector3(0f, 0.175f, 0f), new Vector3(0.235f * head, 0.02f, 0.235f));
+                    break;
+                case Hat.Bowler:
+                    Place(Piece("Bowler brim", PrimitiveType.Cylinder, h, m_HatMaterial), new Vector3(0f, 0.135f, 0f), new Vector3(0.34f * head, 0.007f, 0.34f));
+                    Place(Piece("Bowler dome", PrimitiveType.Sphere, h, m_HatMaterial), new Vector3(0f, 0.15f, 0f), new Vector3(0.27f * head, 0.22f, 0.27f));
+                    Place(Piece("Bowler band", PrimitiveType.Cylinder, h, m_Dark), new Vector3(0f, 0.15f, 0f), new Vector3(0.272f * head, 0.016f, 0.272f));
+                    break;
+                case Hat.Fez:
+                    Place(Piece("Fez", PrimitiveType.Cylinder, h, m_HatMaterial), new Vector3(0f, 0.18f, -0.01f), new Vector3(0.19f * head, 0.065f, 0.19f));
+                    Place(Piece("Fez tassel cord", PrimitiveType.Cube, h, m_Dark), new Vector3(0.05f, 0.235f, -0.01f), new Vector3(0.1f, 0.006f, 0.006f));
+                    Place(Piece("Fez tassel", PrimitiveType.Capsule, h, m_Dark), new Vector3(0.1f, 0.2f, -0.01f), new Vector3(0.015f, 0.03f, 0.015f));
+                    break;
+                case Hat.ClownCone:
+                    // A stack of shrinking discs reads as a cone; tipped to one side with a white pompom.
+                    for (var i = 0; i < 4; i++)
+                    {
+                        var r = Mathf.Lerp(0.2f, 0.05f, i / 3f);
+                        Place(Piece($"Clown cone {i}", PrimitiveType.Cylinder, h, m_HatMaterial),
+                            Tilted(new Vector3(0f, 0.17f + 0.06f * i, 0f), -14f), new Vector3(r * head, 0.03f, r), new Vector3(0f, 0f, -14f));
+                    }
+
+                    Place(Piece("Clown pompom", PrimitiveType.Sphere, h, m_PaintWhite), Tilted(new Vector3(0f, 0.4f, 0f), -14f), Vector3.one * 0.06f);
+                    break;
+                case Hat.FlatCap:
+                    Place(Piece("Cap", PrimitiveType.Sphere, h, m_HatMaterial), new Vector3(0f, 0.12f, -0.005f), new Vector3(0.33f * head, 0.12f, 0.32f));
+                    Place(Piece("Cap peak", PrimitiveType.Cube, h, m_HatMaterial), new Vector3(0f, 0.115f, 0.15f), new Vector3(0.2f * head, 0.012f, 0.09f), new Vector3(8f, 0f, 0f));
+                    break;
+                case Hat.Beanie:
+                    Place(Piece("Beanie", PrimitiveType.Sphere, h, m_HatMaterial), new Vector3(0f, 0.095f, -0.01f), new Vector3(0.325f * head, 0.25f, 0.315f));
+                    Place(Piece("Beanie cuff", PrimitiveType.Cylinder, h, m_HatMaterial), new Vector3(0f, 0.065f, -0.01f), new Vector3(0.33f * head, 0.03f, 0.32f));
+                    Place(Piece("Beanie pompom", PrimitiveType.Sphere, h, m_HatMaterial), new Vector3(0f, 0.23f, -0.01f), Vector3.one * 0.07f);
+                    break;
+                case Hat.PaperCrown:
+                    // Folded newspaper crown: a band with five points. Always gold-ish paper with the hat colour as the band.
+                    Place(Piece("Crown band", PrimitiveType.Cylinder, h, m_HatMaterial), new Vector3(0f, 0.13f, 0f), new Vector3(0.3f * head, 0.03f, 0.3f));
+                    for (var i = 0; i < 5; i++)
+                    {
+                        var angle = i * Mathf.PI * 2f / 5f;
+                        var x = Mathf.Sin(angle) * 0.145f * head;
+                        var z = Mathf.Cos(angle) * 0.145f;
+                        Place(Piece($"Crown point {i}", PrimitiveType.Cube, h, m_Gold), new Vector3(x, 0.175f, z), new Vector3(0.05f, 0.05f, 0.008f),
+                            new Vector3(0f, angle * Mathf.Rad2Deg, 45f));
+                    }
+
+                    break;
+            }
+        }
+
+        /// <summary>Accessories (CU-2): face pieces sit on the face pivot so a crooked face twists them too.</summary>
+        void ApplyAccessory(CharacterLook look, float head, float width, float eye, float eyeX, float eyeY)
+        {
+            // Bow tie and scarf follow the costume colour, so a look stays matched without another colour row.
+            SetColor(m_AccessoryMaterial, look.Costume != Costume.Everyday ? look.CostumeColor : look.HatColor);
+            switch (look.Accessory)
+            {
+                case Accessory.Monocle:
+                    Ring("Monocle", eyeX, eyeY, 0.042f * eye, 0.152f, m_Gold);
+                    Place(Piece("Monocle chain", PrimitiveType.Cube, m_Face, m_Gold), new Vector3(eyeX + 0.03f, eyeY - 0.09f, 0.135f),
+                        new Vector3(0.004f, 0.1f, 0.004f), new Vector3(0f, 0f, 12f));
+                    break;
+                case Accessory.RoundGlasses:
+                    Ring("Glasses L", -eyeX, eyeY, 0.038f * eye, 0.155f, m_Dark);
+                    Ring("Glasses R", eyeX, eyeY, 0.038f * eye, 0.155f, m_Dark);
+                    Place(Piece("Glasses bridge", PrimitiveType.Cube, m_Face, m_Dark), new Vector3(0f, eyeY + 0.01f, 0.158f),
+                        new Vector3(Mathf.Max(0.01f, 2f * eyeX - 0.076f * eye), 0.006f, 0.006f));
+                    break;
+                case Accessory.EyePatch:
+                    Place(Piece("Eye patch", PrimitiveType.Sphere, m_Face, m_Dark), new Vector3(-eyeX, eyeY, 0.145f),
+                        new Vector3(0.07f * eye, 0.064f * eye, 0.03f));
+                    // A thin tilted disc through the head shows only where it pokes out: the strap.
+                    Place(Piece("Eye patch strap", PrimitiveType.Cylinder, m_Head, m_Dark), new Vector3(0f, 0.06f, 0f),
+                        new Vector3(0.315f * head, 0.004f, 0.315f), new Vector3(0f, 0f, 20f));
+                    break;
+                case Accessory.BowTie:
+                    var bowZ = 0.17f * width + 0.025f;
+                    Place(Piece("Bow tie L", PrimitiveType.Cube, m_Root.transform, m_AccessoryMaterial), new Vector3(-0.04f, 1.36f, bowZ),
+                        new Vector3(0.06f, 0.05f, 0.02f), new Vector3(0f, 0f, 12f));
+                    Place(Piece("Bow tie R", PrimitiveType.Cube, m_Root.transform, m_AccessoryMaterial), new Vector3(0.04f, 1.36f, bowZ),
+                        new Vector3(0.06f, 0.05f, 0.02f), new Vector3(0f, 0f, -12f));
+                    Place(Piece("Bow tie knot", PrimitiveType.Cube, m_Root.transform, m_AccessoryMaterial), new Vector3(0f, 1.36f, bowZ + 0.008f),
+                        new Vector3(0.025f, 0.03f, 0.02f));
+                    break;
+                case Accessory.Scarf:
+                    Place(Piece("Scarf", PrimitiveType.Cylinder, m_Root.transform, m_AccessoryMaterial), new Vector3(0f, 1.42f, 0f),
+                        new Vector3(0.27f * width, 0.045f, 0.24f * width));
+                    Place(Piece("Scarf end", PrimitiveType.Cube, m_Root.transform, m_AccessoryMaterial), new Vector3(0.06f, 1.27f, 0.17f * width + 0.02f),
+                        new Vector3(0.07f, 0.22f, 0.025f), new Vector3(0f, 0f, 8f));
+                    break;
+                case Accessory.GoldEarring:
+                    Place(Piece("Earring", PrimitiveType.Sphere, m_Head, m_Gold), new Vector3(-0.15f * head - 0.008f, -0.05f * look.EarScale, 0.005f),
+                        Vector3.one * 0.022f);
+                    break;
+            }
+        }
+
+        /// <summary>A round frame of eight small cubes around a point on the face (glasses, monocle).</summary>
+        void Ring(string name, float x, float y, float radius, float z, Material material)
+        {
+            for (var i = 0; i < 8; i++)
+            {
+                var angle = i * Mathf.PI / 4f;
+                Place(Piece($"{name} {i}", PrimitiveType.Cube, m_Face, material),
+                    new Vector3(x + Mathf.Cos(angle) * radius, y + Mathf.Sin(angle) * radius, z),
+                    new Vector3(0.006f, radius * 0.85f, 0.006f), new Vector3(0f, 0f, angle * Mathf.Rad2Deg));
+            }
+        }
+
+        /// <summary>Rotates a point on the head about the head's forward axis (for hats worn at a slant).</summary>
+        static Vector3 Tilted(Vector3 position, float roll) => Quaternion.Euler(0f, 0f, roll) * position;
+
+        void BeginPieces() => m_UsedPieces.Clear();
+
+        /// <summary>Hides every built piece the current look didn't ask for.</summary>
+        void EndPieces()
+        {
+            foreach (var piece in m_Pieces.Values)
+            {
+                if (!m_UsedPieces.Contains(piece) && piece.gameObject.activeSelf)
+                {
+                    piece.gameObject.SetActive(false);
+                }
+            }
+        }
+
+        /// <summary>A named piece, built the first time a look needs it and shown for this look.</summary>
+        Transform Piece(string name, PrimitiveType type, Transform parent, Material material)
+        {
+            if (!m_Pieces.TryGetValue(name, out var piece) || piece == null)
+            {
+                piece = Part(type, name, parent, material);
+                m_Pieces[name] = piece;
+            }
+
+            piece.gameObject.SetActive(true);
+            m_UsedPieces.Add(piece);
+            return piece;
+        }
+
+        static void Place(Transform part, Vector3 position, Vector3 scale, Vector3 euler = default)
+        {
+            part.localPosition = position;
+            part.localScale = scale;
+            part.localRotation = Quaternion.Euler(euler);
         }
 
         void TrimPart(int index, Vector3 position, Vector3 scale, float roll)

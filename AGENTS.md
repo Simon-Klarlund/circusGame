@@ -112,6 +112,10 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   draws them as quads and primitives on the head and over the torso. The changing room is a mirror corner in the prep room
   (`ShowArena.ChangingMirror`): E there opens `WardrobeMenu` on the face paint tab (O still works anywhere). Numbers are in
   `ChangingRoomTuning`. Show hook idea: `AppearanceExtras.IsDressedUp` for a first-entrance hype bonus (not wired, FP-6).
+  More options (CU-1–CU-6): `AppearanceExtras` is now a `ulong` that also holds hat, hat colour and accessory (save format 3; the low
+  four bytes are the old format). New enum values always go at the end. `CharacterPresets` holds the six ready-made looks.
+  `CharacterRig` builds hats, accessories and the newer hair, beard, paint and costume shapes lazily through `Piece`, and
+  hides what the current look doesn't use.
 - `SharedWalletNetwork` (added by `GameBootstrap`, namespace `CircusGame.Economy`) holds the
   crew's shared wallet (#82): dirty and clean lei. Only the server has a `SharedWallet`; it sends
   the balance to clients as a named message, and clients have no way to change it. Game systems on
