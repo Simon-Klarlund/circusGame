@@ -147,19 +147,8 @@ namespace CircusGame.Vehicles
             return new Vector3(column == 0 ? -k_ColumnX : k_ColumnX, k_FloorY + halfHeight, k_FirstZ + row * k_RowStep);
         }
 
-        void Box(string name, Vector3 localPosition, Vector3 size, Material material)
-        {
-            var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            DestroyImmediate(box.GetComponent<Collider>());
-            box.name = name;
-            box.transform.SetParent(m_Root, false);
-            box.transform.localPosition = localPosition;
-            box.transform.localScale = size;
-            if (material != null)
-            {
-                box.GetComponent<Renderer>().sharedMaterial = material;
-            }
-        }
+        void Box(string name, Vector3 localPosition, Vector3 size, Material material) =>
+            CircusGame.Show.GreyboxShapes.Part(PrimitiveType.Cube, name, m_Root, localPosition, size, material);
 
         Material MakeMaterial(Material baseMaterial, Color color)
         {

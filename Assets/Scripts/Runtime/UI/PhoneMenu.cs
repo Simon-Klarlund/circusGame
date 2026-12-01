@@ -106,8 +106,7 @@ namespace CircusGame.UI
                 // Free the mouse so the buttons can be clicked; looking around pauses while the cursor is free.
                 if (Cursor.lockState == CursorLockMode.Locked)
                 {
-                    Cursor.lockState = CursorLockMode.None;
-                    Cursor.visible = true;
+                    UiMenus.FreeCursor();
                     m_UnlockedCursor = true;
                 }
             }

@@ -155,19 +155,9 @@ namespace CircusGame.Vehicles
 
         Transform Box(string name, Vector3 localPosition, Vector3 size, Material material, float yaw = 0f)
         {
-            var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            DestroyImmediate(box.GetComponent<Collider>());
-            box.name = name;
-            box.transform.SetParent(m_Root, false);
-            box.transform.localPosition = localPosition;
-            box.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            box.transform.localScale = size;
-            if (material != null)
-            {
-                box.GetComponent<Renderer>().sharedMaterial = material;
-            }
-
-            return box.transform;
+            var box = CircusGame.Show.GreyboxShapes.Part(PrimitiveType.Cube, name, m_Root, localPosition, size, material).transform;
+            box.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            return box;
         }
 
         Material MakeMaterial(Color color, bool glow)
