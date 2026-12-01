@@ -9,5 +9,11 @@ namespace CircusGame.Night
         RollingPaper = 3,
         Cigarette = 4,
         Pack = 5,
+
+        /// <summary>A tobacco seed from the seed tray, planted in a plant box (#37).</summary>
+        Seed = 6,
+
+        /// <summary>Harvested green leaves; <see cref="NightItem.Count"/> is the bundles. Hung on the drying rack (#37).</summary>
+        FreshLeaves = 7,
     }
 }

@@ -33,6 +33,9 @@ namespace CircusGame.Night
         static readonly Color k_Cherry = new Color(0.95f, 0.55f, 0.65f);
         static readonly Color k_Chili = new Color(0.85f, 0.18f, 0.12f);
         static readonly Color k_WizardDust = new Color(0.62f, 0.38f, 0.90f);
+        static readonly Color k_Soil = new Color(0.30f, 0.22f, 0.15f);
+        static readonly Color k_Seeds = new Color(0.78f, 0.70f, 0.40f);
+        static readonly Color k_Rack = new Color(0.50f, 0.38f, 0.24f);
         static readonly Color k_Lamp = new Color(1f, 0.78f, 0.52f);
 
         static readonly int k_BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -86,6 +89,19 @@ namespace CircusGame.Night
                 new Vector3(2.4f, 0.9f, 1.2f), Get(k_Bench));
             Station(root, FactoryTarget.PackHolder, "Pack holder", new Vector3(3.1f, 0.55f, 20.9f),
                 new Vector3(0.8f, 1.1f, 0.8f), Get(k_Shelf));
+
+            // Growing and drying (#37, choice GD-1: in the back room, not on the truck bed). A free seed tray and four plant
+            // boxes along the west wall, the drying rack on the north wall.
+            Station(root, FactoryTarget.SeedTray, "Seed tray", new Vector3(-7.2f, 0.45f, 21.7f),
+                new Vector3(0.8f, 0.9f, 0.9f), Get(k_Seeds));
+            for (var i = 0; i < GrowTuning.PlantBoxCount; i++)
+            {
+                Station(root, FactoryTarget.PlantBox1 + i, $"Plant box {i + 1}", new Vector3(-7.1f, 0.25f, 23.2f + i * 1.4f),
+                    new Vector3(1.0f, 0.5f, 1.2f), Get(k_Soil));
+            }
+
+            Station(root, FactoryTarget.DryingRack, "Drying rack", new Vector3(-1f, 1.0f, 28.8f),
+                new Vector3(3f, 1.6f, 0.4f), Get(k_Rack));
 
             // One warm bulb: the factory should feel cosy and a bit shady (K12).
             var lamp = new GameObject("Lamp");

@@ -27,6 +27,7 @@ namespace CircusGame.Night
         readonly List<NightItem> m_Workbench = new List<NightItem>();
         readonly BlendingBowl m_Bowl = new BlendingBowl();
         readonly PackHolder m_PackHolder = new PackHolder();
+        readonly PlantBox[] m_Boxes = CreateBoxes();
         readonly int[] m_DemandLeft = new int[CustomerDefinition.All.Count];
         readonly CrewMemberState[] m_Crew = new CrewMemberState[CrewDefinition.All.Count];
 
@@ -40,6 +41,37 @@ namespace CircusGame.Night
                 m_Crew[i] = new CrewMemberState(CrewDefinition.All[i]);
             }
         }
+
+        static PlantBox[] CreateBoxes()
+        {
+            var boxes = new PlantBox[GrowTuning.PlantBoxCount];
+            for (var i = 0; i < boxes.Length; i++)
+            {
+                boxes[i] = new PlantBox();
+            }
+
+            return boxes;
+        }
+
+        /// <summary>The plant boxes (#37), in the order of <see cref="FactoryTarget.PlantBox1"/> to <see cref="FactoryTarget.PlantBox4"/>.</summary>
+        public IReadOnlyList<PlantBox> PlantBoxes => m_Boxes;
+
+        /// <summary>The drying rack (#37).</summary>
+        public DryingRack Rack { get; } = new DryingRack();
+
+        /// <summary>Index of a plant box target in <see cref="PlantBoxes"/>, or -1 if the target is not a plant box.</summary>
+        public static int PlantBoxIndex(FactoryTarget target)
+        {
+            var index = (int)target - (int)FactoryTarget.PlantBox1;
+            return index >= 0 && index < GrowTuning.PlantBoxCount ? index : -1;
+        }
+
+        /// <summary>
+        /// True if this dried tobacco is the shelf's own kind. Home-grown tobacco has its own quality, so it is never put
+        /// back on the shelf (that would flatten it to the starter quality); it goes on the workbench instead.
+        /// </summary>
+        public static bool GoesToShelf(NightItem item) =>
+            item.Kind == NightItemKind.DriedTobacco && item.Quality == StartingTobaccoQuality;
 
         /// <summary>The crew members (#33), indexed by <see cref="CrewId"/>. They rest at the bunks until called.</summary>
         public IReadOnlyList<CrewMemberState> Crew => m_Crew;
@@ -216,7 +248,7 @@ namespace CircusGame.Night
                         return TobaccoStock > 0 ? FactoryAction.TakeTobacco : FactoryAction.None;
                     }
 
-                    return held.Kind == NightItemKind.DriedTobacco ? FactoryAction.ReturnTobacco : FactoryAction.None;
+                    return GoesToShelf(held) ? FactoryAction.ReturnTobacco : FactoryAction.None;
 
                 case FactoryTarget.Workbench:
                     if (held.IsEmpty)
@@ -232,7 +264,7 @@ namespace CircusGame.Night
                         return FactoryAction.None;
                     }
 
-                    return held.Kind == NightItemKind.DriedTobacco || m_Workbench.Count < WorkbenchCapacity
+                    return held.Kind == NightItemKind.Seed || GoesToShelf(held) || m_Workbench.Count < WorkbenchCapacity
                         ? FactoryAction.Drop
                         : FactoryAction.None;
 
@@ -282,6 +314,35 @@ namespace CircusGame.Night
                     // Scooping needs a free hand for the spoon.
                     return held.IsEmpty && m_Bowl.CanScoop(JarAdditive(target)) ? FactoryAction.ScoopAdditive : FactoryAction.None;
 
+                case FactoryTarget.SeedTray:
+                    return held.IsEmpty ? FactoryAction.TakeSeed : FactoryAction.None;
+
+                case FactoryTarget.PlantBox1:
+                case FactoryTarget.PlantBox2:
+                case FactoryTarget.PlantBox3:
+                case FactoryTarget.PlantBox4:
+                    var box = m_Boxes[PlantBoxIndex(target)];
+                    if (box.CanHarvest)
+                    {
+                        return held.IsEmpty ? FactoryAction.HarvestPlant : FactoryAction.None;
+                    }
+
+                    if (box.CanPlant)
+                    {
+                        return held.Kind == NightItemKind.Seed ? FactoryAction.PlantSeed : FactoryAction.None;
+                    }
+
+                    // Watering needs no free hand: the can is by the box.
+                    return box.CanWater ? FactoryAction.WaterPlant : FactoryAction.None;
+
+                case FactoryTarget.DryingRack:
+                    if (held.Kind == NightItemKind.FreshLeaves)
+                    {
+                        return Rack.HasFreeHook ? FactoryAction.HangLeaves : FactoryAction.None;
+                    }
+
+                    return held.IsEmpty && Rack.HasFinished ? FactoryAction.TakeDried : FactoryAction.None;
+
                 default:
                     return FactoryAction.None;
             }
@@ -320,7 +381,11 @@ namespace CircusGame.Night
                 case FactoryAction.Drop:
                     // Goods never lie loose on the floor (decision M3-PT1): they go back where they are kept.
                     var dropped = GetHeld(player);
-                    if (dropped.Kind == NightItemKind.DriedTobacco)
+                    if (dropped.Kind == NightItemKind.Seed)
+                    {
+                        // The seed tray never runs out, so a dropped seed simply goes back.
+                    }
+                    else if (GoesToShelf(dropped))
                     {
                         TobaccoStock++;
                     }
@@ -345,6 +410,33 @@ namespace CircusGame.Night
                     RecipeAdditive = m_Bowl.Additive;
                     RecipeScoops = m_Bowl.Scoops;
                     SetHeld(player, m_Bowl.TakeBlend());
+                    break;
+
+                case FactoryAction.TakeSeed:
+                    SetHeld(player, new NightItem(NightItemKind.Seed));
+                    break;
+
+                case FactoryAction.PlantSeed:
+                    m_Boxes[PlantBoxIndex(target)].Plant();
+                    SetHeld(player, NightItem.Empty);
+                    break;
+
+                case FactoryAction.WaterPlant:
+                    m_Boxes[PlantBoxIndex(target)].TryWater();
+                    break;
+
+                case FactoryAction.HarvestPlant:
+                    SetHeld(player, m_Boxes[PlantBoxIndex(target)].Harvest());
+                    break;
+
+                case FactoryAction.HangLeaves:
+                    var leaves = GetHeld(player);
+                    Rack.TryHang(leaves.Quality);
+                    SetHeld(player, leaves.WithCount(leaves.Count - 1));
+                    break;
+
+                case FactoryAction.TakeDried:
+                    SetHeld(player, Rack.TakeFinished());
                     break;
 
                 case FactoryAction.CallCrew:
@@ -604,6 +696,17 @@ namespace CircusGame.Night
                 }
 
                 changed = true;
+            }
+
+            // Plants grow and leaves dry while the factory is open (decision GD-4); the crew doesn't tend them (GD-5).
+            if (IsOpen)
+            {
+                foreach (var box in m_Boxes)
+                {
+                    changed |= box.Tick(deltaTime);
+                }
+
+                changed |= Rack.Tick(deltaTime);
             }
 
             if (changed)
@@ -884,6 +987,15 @@ namespace CircusGame.Night
                     return "Rullebordet";
                 case FactoryTarget.PackHolder:
                     return "Pakkeholderen";
+                case FactoryTarget.SeedTray:
+                    return "Frøbakken";
+                case FactoryTarget.PlantBox1:
+                case FactoryTarget.PlantBox2:
+                case FactoryTarget.PlantBox3:
+                case FactoryTarget.PlantBox4:
+                    return $"Plantekasse {PlantBoxIndex(target) + 1}";
+                case FactoryTarget.DryingRack:
+                    return "Tørrestativet";
                 case FactoryTarget.CrewStefan:
                 case FactoryTarget.CrewMouse:
                 case FactoryTarget.CrewBlindMan:
@@ -902,12 +1014,29 @@ namespace CircusGame.Night
                     return $"Tag tørret tobak ({TobaccoStock} tilbage)";
                 case FactoryAction.ReturnTobacco:
                     return "Læg tobakken tilbage";
+                case FactoryAction.TakeSeed:
+                    return "Tag et tobaksfrø";
+                case FactoryAction.PlantSeed:
+                    return "Sæt frøet i kassen";
+                case FactoryAction.WaterPlant:
+                    return m_Boxes[PlantBoxIndex(target)].Percent <= GrowTuning.WaterWindowSeconds / GrowTuning.GrowSeconds * 100f
+                        ? "Vand planten (nu er det i tide)"
+                        : "Vand planten (lidt sent)";
+                case FactoryAction.HarvestPlant:
+                    return $"Høst bladene ({GrowTuning.BundlesPerHarvest} bundter)";
+                case FactoryAction.HangLeaves:
+                    return $"Hæng et bundt blade op ({Rack.FreeHookCount} kroge fri)";
+                case FactoryAction.TakeDried:
+                    var finished = Rack.FinishedHook();
+                    return Rack.StateOf(finished) == HookState.Crisp
+                        ? "Tag den tørre tobak (den er blevet sprød: lavere kvalitet)"
+                        : "Tag den tørre tobak";
                 case FactoryAction.PutOnWorkbench:
                     return $"Læg {GetHeld(player).DisplayName.ToLowerInvariant()} på bordet";
                 case FactoryAction.TakeFromWorkbench:
                     return $"Tag {m_Workbench[m_Workbench.Count - 1].DisplayName.ToLowerInvariant()}";
                 case FactoryAction.Drop:
-                    return GetHeld(player).Kind == NightItemKind.DriedTobacco
+                    return GoesToShelf(GetHeld(player))
                         ? "Smid tobakken (tilbage på hylden)"
                         : $"Smid {GetHeld(player).DisplayName.ToLowerInvariant()} (på bordet)";
                 case FactoryAction.PutTobaccoInBowl:
@@ -966,6 +1095,10 @@ namespace CircusGame.Night
             {
                 case NightItemKind.DriedTobacco:
                     return "Læg tobakken i blandeskålen ved sydvæggen, og kom tilsætning i fra en krukke.";
+                case NightItemKind.Seed:
+                    return "Sæt frøet i en tom plantekasse og vand planten.";
+                case NightItemKind.FreshLeaves:
+                    return "Hæng et bundt ad gangen op på tørrestativet.";
                 case NightItemKind.Blend:
                     return "Læg blandingen på rullebordet og rul cigaretter af den.";
                 case NightItemKind.Cigarette:
@@ -991,7 +1124,36 @@ namespace CircusGame.Night
             switch (target)
             {
                 case FactoryTarget.TobaccoShelf:
-                    return held.IsEmpty ? "Hylden er tom" : "Du har allerede noget i hænderne";
+                    if (held.IsEmpty)
+                    {
+                        return "Hylden er tom";
+                    }
+
+                    return held.Kind == NightItemKind.DriedTobacco
+                        ? "Hjemmedyrket tobak hører ikke på hylden: brug blandeskålen"
+                        : "Du har allerede noget i hænderne";
+                case FactoryTarget.SeedTray:
+                    return "Du har allerede noget i hænderne";
+                case FactoryTarget.PlantBox1:
+                case FactoryTarget.PlantBox2:
+                case FactoryTarget.PlantBox3:
+                case FactoryTarget.PlantBox4:
+                    var plant = m_Boxes[PlantBoxIndex(target)];
+                    if (plant.CanPlant)
+                    {
+                        return "Tom kasse: kom et frø i (tag et fra frøbakken)";
+                    }
+
+                    return plant.CanHarvest ? "Du skal have hænderne fri til at høste" : $"Planten gror ({plant.Percent} %)";
+                case FactoryTarget.DryingRack:
+                    if (held.Kind == NightItemKind.FreshLeaves)
+                    {
+                        return "Alle krogene er optaget";
+                    }
+
+                    return Rack.FreeHookCount == Rack.HookCount
+                        ? "Hæng friske blade op her"
+                        : "Bladene tørrer endnu (brun betyder færdig)";
                 case FactoryTarget.Workbench:
                     return held.IsEmpty ? "Bordet er tomt" : "Bordet er fyldt";
                 case FactoryTarget.Hands:
