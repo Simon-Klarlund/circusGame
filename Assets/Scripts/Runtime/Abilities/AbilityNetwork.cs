@@ -21,6 +21,8 @@ namespace CircusGame.Abilities
         const string k_ResolveMessage = "CircusGame.Abilities.Resolve";
         const string k_UsedMessage = "CircusGame.Abilities.Used";
         const string k_GrantedMessage = "CircusGame.Abilities.Granted";
+        const string k_EffectsMessage = "CircusGame.Abilities.Effects";
+        const int k_MaxEffects = 64;
         const byte k_Decline = 255;
 
         NetworkManager m_NetworkManager;
@@ -211,6 +213,7 @@ namespace CircusGame.Abilities
                 messaging.RegisterNamedMessageHandler(k_StateMessage, ReceiveState);
                 messaging.RegisterNamedMessageHandler(k_UsedMessage, ReceiveUsed);
                 messaging.RegisterNamedMessageHandler(k_GrantedMessage, ReceiveGranted);
+                messaging.RegisterNamedMessageHandler(k_EffectsMessage, ReceiveEffects);
                 m_ClientHandlersRegistered = true;
             }
         }
@@ -220,6 +223,7 @@ namespace CircusGame.Abilities
             if (m_Server != null && clientId != NetworkManager.ServerClientId)
             {
                 SendState(clientId);
+                SendEffects(clientId);
             }
         }
 
@@ -343,6 +347,37 @@ namespace CircusGame.Abilities
             }
         }
 
+        /// <summary>Tells a late joiner which effects are running right now and for how long.</summary>
+        void SendEffects(ulong clientId)
+        {
+            var active = m_Effects.Snapshot(Time.timeAsDouble);
+            if (active.Count > k_MaxEffects)
+            {
+                active.RemoveRange(k_MaxEffects, active.Count - k_MaxEffects);
+            }
+
+            if (active.Count == 0)
+            {
+                return;
+            }
+
+            var size = sizeof(byte) + active.Count * (sizeof(ulong) + sizeof(byte) + 2 * sizeof(float));
+            var writer = new FastBufferWriter(size + 16, Allocator.Temp);
+            using (writer)
+            {
+                writer.WriteValueSafe((byte)active.Count);
+                foreach (var effect in active)
+                {
+                    writer.WriteValueSafe(effect.ClientId);
+                    writer.WriteValueSafe((byte)effect.Kind);
+                    writer.WriteValueSafe(effect.SecondsLeft);
+                    writer.WriteValueSafe(effect.Magnitude);
+                }
+
+                m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_EffectsMessage, clientId, writer, NetworkDelivery.ReliableSequenced);
+            }
+        }
+
         void SendGranted(ulong clientId, string text)
         {
             var writer = new FastBufferWriter(256, Allocator.Temp, 1024);
@@ -430,6 +465,26 @@ namespace CircusGame.Abilities
             }
         }
 
+        void ReceiveEffects(ulong senderClientId, FastBufferReader reader)
+        {
+            if (senderClientId != NetworkManager.ServerClientId || m_NetworkManager.IsServer)
+            {
+                return;
+            }
+
+            reader.ReadValueSafe(out byte count);
+            var now = Time.timeAsDouble;
+            for (var i = 0; i < count && i < k_MaxEffects; i++)
+            {
+                reader.ReadValueSafe(out ulong clientId);
+                reader.ReadValueSafe(out byte kind);
+                reader.ReadValueSafe(out float secondsLeft);
+                reader.ReadValueSafe(out float magnitude);
+                // Load ignores unknown kinds and non-finite or non-positive times.
+                m_Effects.Load(clientId, (AbilityEffectKind)kind, secondsLeft, magnitude, now);
+            }
+        }
+
         void ReceiveGranted(ulong senderClientId, FastBufferReader reader)
         {
             if (senderClientId != NetworkManager.ServerClientId || m_NetworkManager.IsServer)
@@ -457,6 +512,7 @@ namespace CircusGame.Abilities
                     messaging.UnregisterNamedMessageHandler(k_StateMessage);
                     messaging.UnregisterNamedMessageHandler(k_UsedMessage);
                     messaging.UnregisterNamedMessageHandler(k_GrantedMessage);
+                    messaging.UnregisterNamedMessageHandler(k_EffectsMessage);
                 }
             }
 
