@@ -21,9 +21,10 @@ namespace CircusGame.Progress
     /// which the crew sold at least one pack (BR-1).
     /// A host started with <c>-finale</c> plays the finale instead (issue #9, FN-1 to FN-6): only the last instalment is
     /// left, the baron takes it after a successful show (<see cref="FinaleRun"/>), and paying it ends the game.
+    /// After that the host can start a new season (issue #10, see <c>BrailaProgressNetwork.Season.cs</c>).
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class BrailaProgressNetwork : MonoBehaviour
+    public sealed partial class BrailaProgressNetwork : MonoBehaviour
     {
         const string k_StateMessage = "CircusGame.Progress.State";
         const string k_PayRequestMessage = "CircusGame.Progress.PayRequest";
@@ -271,6 +272,7 @@ namespace CircusGame.Progress
                 {
                     var cycle = DayNightCycle.Current;
                     DaysSpent = cycle != null && cycle.IsRunning ? cycle.State.DayNumber : 1;
+                    ServerFinishSeason();
                     BroadcastState();
                 }
 
@@ -298,6 +300,7 @@ namespace CircusGame.Progress
             m_Debt.SetPaid(0);
             m_Crew.SetXp(0);
             m_Finale.Reset();
+            ServerStartSeasonSession();
             IsFinale = LaunchOptions.Parse(Environment.GetCommandLineArgs()).Finale;
             if (IsFinale)
             {
@@ -333,6 +336,7 @@ namespace CircusGame.Progress
 
             // Wait for the host to send the state.
             m_HasState = false;
+            m_Season.SetState(1, false, 0, 0, 0);
             if (!m_ClientHandlersRegistered && m_NetworkManager.CustomMessagingManager != null)
             {
                 m_NetworkManager.CustomMessagingManager.RegisterNamedMessageHandler(k_StateMessage, ReceiveState);
@@ -369,7 +373,7 @@ namespace CircusGame.Progress
 
         void SendState(ulong clientId)
         {
-            var writer = new FastBufferWriter(64, Allocator.Temp);
+            var writer = new FastBufferWriter(96, Allocator.Temp);
             using (writer)
             {
                 writer.WriteValueSafe(m_Debt.PaidLei);
@@ -383,6 +387,7 @@ namespace CircusGame.Progress
                 writer.WriteValueSafe((byte)m_Finale.Phase);
                 writer.WriteValueSafe(m_Finale.ShowsPlayed);
                 writer.WriteValueSafe(m_Finale.ShowsFailed);
+                WriteSeason(writer);
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer, NetworkDelivery.ReliableSequenced);
             }
         }
@@ -405,6 +410,7 @@ namespace CircusGame.Progress
             reader.ReadValueSafe(out byte finalePhase);
             reader.ReadValueSafe(out int finaleShows);
             reader.ReadValueSafe(out int finaleFailed);
+            ReadSeason(reader);
 
             m_Debt.SetPaid(paid);
             m_Crew.SetXp(xp);

@@ -392,6 +392,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `FinaleRun.RecordShow`, the pay request goes through `FinaleRun.TryPayFinal`, "Forlad Braila" is off, and the state message carries
   the finale at its end. `PhoneProgressPage` shows the finale instead of the Braila requirements; `FinaleEndScreen` (added by
   `BrailaProgressInstaller`) draws the status line and the ending. When Aarhus exists, start the finale on arrival there instead.
+  New seasons (#10, NS-1–NS-7): the engine-free `Season` (season number, cups, career shows, `TrophyCase` of `Trophy` bits, `Keeps(SeasonPart)`),
+  `SeasonTuning` and English `SeasonTexts` are in `Logic/Progress/`; the harder audience is `AudienceDifficulty` (`Logic/Coupling/`), the one
+  place a season reaches the rules (`RunState.SetDifficulty` -> fill in `TryRecordShow`; `RunDirector` applies start hype and idle loss to
+  `ShowDirector.Tuning`). Dotnet-tested in `SeasonTests`. `BrailaProgressNetwork.Season.cs` finishes the season when the finale is paid
+  (shelf saved in the host's PlayerPrefs, `season.*`), and `TryStartNewSeason` (host; button on `FinaleEndScreen` and `PhoneProgressPage`)
+  empties the wallet, resets debt, crew XP and finale, calls `DayNightCycle.RestartDayOne` and `RunDirector.ServerStartNewSeason`. The season
+  and shelf are appended to `CircusGame.Progress.State`. Gear is kept for now (NS-4).
 - The tour route and city looks (K8 draft, RU-1–RU-6, `docs/cities.md`): `TourRoute`/`TourCity` (`Assets/Scripts/Logic/World/`,
   dotnet-tested in `TourRouteTests`) hold the 12 stops from Braila to Aarhus with NPC ideas, road kilometres and the demo rule (only
   `InDemo` cities are playable, so only Braila). `CityPalette.For(id)` has a first palette per city (AD2); `BrailaLandmarks` builds

@@ -69,6 +69,14 @@ namespace CircusGame.UI
                 GUILayout.Label(m_Message, UiTheme.Body);
             }
 
+            // A later season (#10, NS-3) says how much harder its audience is.
+            var season = progress.CurrentSeason;
+            var seasonLine = SeasonTexts.Difficulty(season.Number, season.Difficulty);
+            if (!string.IsNullOrEmpty(seasonLine))
+            {
+                GUILayout.Label(seasonLine, UiTheme.Small);
+            }
+
             GUILayout.Space(6f);
             GUILayout.Label("Debt to the tobacco baron", UiTheme.Heading);
             GUILayout.Label($"Paid: {debt.PaidLei} of {debt.TotalLei} lei · Remaining: {debt.RemainingLei} lei", UiTheme.Body);
@@ -183,6 +191,30 @@ namespace CircusGame.UI
 
             GUI.enabled = previous;
             GUILayout.EndHorizontal();
+
+            // After the finale the host can start a new season (#10, NS-1), also after closing the ending.
+            if (!finale.IsOver)
+            {
+                return;
+            }
+
+            GUILayout.Space(8f);
+            GUILayout.Label(SeasonTexts.NewSeasonPitch, UiTheme.Small);
+            if (progress.IsHost)
+            {
+                previous = GUI.enabled;
+                GUI.enabled = progress.CanStartNewSeason;
+                if (GUILayout.Button(SeasonTexts.StartButton, GUILayout.Height(36f)))
+                {
+                    progress.TryStartNewSeason();
+                }
+
+                GUI.enabled = previous;
+            }
+            else
+            {
+                GUILayout.Label(SeasonTexts.WaitingForHost, UiTheme.Small);
+            }
         }
     }
 }
