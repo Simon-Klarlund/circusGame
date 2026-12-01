@@ -37,6 +37,7 @@ namespace CircusGame.Progress
             host.AddComponent<BrailaProgressNetwork>().Initialize(networkManager);
             host.AddComponent<DemoEndScreen>();
             host.AddComponent<FinaleEndScreen>();
+            host.AddComponent<MorningBoard>();
         }
     }
 }

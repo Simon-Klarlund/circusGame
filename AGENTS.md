@@ -214,6 +214,10 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   with sales, and syncs with named messages (`CircusGame.Progress.State`, `PayRequest`, `PayResult`). The phone has a second
   page, `PhoneProgressPage` ("Gæld og afrejse"), with the pay button and the three requirements; the host's "Forlad Braila"
   shows `DemoEndScreen` to everyone. Numbers: `BrailaEconomy.TotalDebtLei`/`FirstDebtPaymentLei` and the constants in `CrewLevels`.
+  The morning board (MB-1–MB-4): `MorningBoard` (added by the same installer) shows on every machine at dawn what the night gave,
+  what needs care today and the leave requirements with one next step. The lines come from the engine-free `MorningReport`
+  (built from `MorningFacts`) and `BrailaNextStep` (dotnet-tested in `MorningReportTests`, which also walks a paper Braila to leaving).
+  Each machine measures the night from the synced wallet and crew XP, so there is no message. N toggles it.
 - Abilities (#71, #72, EV-1–EV-7, `CircusGame.Abilities`): the engine-free rules are in `Assets/Scripts/Logic/Abilities/`
   (`AbilityCatalog` with the 9 demo abilities, `AbilityInventory` with 12 slots, cooldowns and the swap-when-full rule,
   `AbilityInventories` per client, `AbilityEffects` for timed effects, all numbers in `AbilityTuning`; dotnet-tested).

@@ -11,6 +11,9 @@ namespace CircusGame.Police
         /// <summary>True while the player sits in the cell. False when no session runs.</summary>
         public static bool IsJailed(ulong clientId) => s_Roster != null && s_Roster.IsJailed(clientId);
 
+        /// <summary>How many players sit in the cell right now, for the morning board.</summary>
+        public static int Count => s_Roster != null ? s_Roster.Count : 0;
+
         /// <summary>Points the static read at a roster. Pass null to unbind.</summary>
         public static void Bind(JailRoster roster) => s_Roster = roster;
     }
