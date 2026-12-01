@@ -219,6 +219,11 @@ namespace CircusGame.Pickpocket
             }
 
             var position = client.PlayerObject.transform.position;
+            if (Mathf.Abs(seats[seat].y - position.y) > k_SeatHeightReach)
+            {
+                return;
+            }
+
             var thief = new PlanePoint(position.x, position.z);
             var seatPoint = new PlanePoint(seats[seat].x, seats[seat].z);
             if (!PickpocketRules.InReach(seatPoint, thief))
