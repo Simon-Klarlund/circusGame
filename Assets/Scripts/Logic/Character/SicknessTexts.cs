@@ -1,6 +1,6 @@
 namespace CircusGame.Character
 {
-    /// <summary>Danish player-facing lines for the AD3 sicknesses.</summary>
+    /// <summary>English player-facing lines for the AD3 sicknesses.</summary>
     public static class SicknessTexts
     {
         /// <summary>The short line the player sees when an effect first shows on them, or null for none.</summary>
@@ -8,17 +8,17 @@ namespace CircusGame.Character
         {
             switch (effect)
             {
-                case SicknessEffect.CrookedFace: return "Dit ansigt sidder skævt";
-                case SicknessEffect.GreenFace: return "Du er grøn i hovedet";
-                case SicknessEffect.CoughCloud: return "Du hoster røg";
-                case SicknessEffect.ShakyHands: return "Dine hænder ryster";
-                case SicknessEffect.RedNose: return "Din næse er rød og hævet";
-                case SicknessEffect.HoarseVoice: return "Din stemme er hæs";
-                case SicknessEffect.LostTooth: return "Du har tabt en tand!";
-                case SicknessEffect.Sweat: return "Du sveder";
-                case SicknessEffect.BleedingEyes: return "Dine øjne bløder!";
-                case SicknessEffect.Obesity: return "Du bliver fed";
-                case SicknessEffect.Diarrhea: return "Du skider over det hele!";
+                case SicknessEffect.CrookedFace: return "Your face is crooked";
+                case SicknessEffect.GreenFace: return "Your face is green";
+                case SicknessEffect.CoughCloud: return "You're coughing smoke";
+                case SicknessEffect.ShakyHands: return "Your hands are shaking";
+                case SicknessEffect.RedNose: return "Your nose is red and swollen";
+                case SicknessEffect.HoarseVoice: return "Your voice is hoarse";
+                case SicknessEffect.LostTooth: return "You lost a tooth!";
+                case SicknessEffect.Sweat: return "You're sweating";
+                case SicknessEffect.BleedingEyes: return "Your eyes are bleeding!";
+                case SicknessEffect.Obesity: return "You're getting fat";
+                case SicknessEffect.Diarrhea: return "You're crapping everywhere!";
                 default: return null;
             }
         }
@@ -40,6 +40,6 @@ namespace CircusGame.Character
         };
 
         /// <summary>The line when the whole crew has slept it off a bit.</summary>
-        public const string SleptItOff = "Du har sovet lidt af rygningen af dig";
+        public const string SleptItOff = "You slept off some of the smoking";
     }
 }

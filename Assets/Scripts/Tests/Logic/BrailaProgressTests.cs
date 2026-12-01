@@ -125,18 +125,18 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void LeaveRequirementLinesAreInDanish()
+        public void LeaveRequirementLinesAreInEnglish()
         {
             var open = LeaveTownRequirement.ForBraila(1, 2, false);
-            StringAssert.Contains("Lastbil", open.TruckLine);
+            StringAssert.Contains("Truck", open.TruckLine);
             StringAssert.Contains("Crew", open.CrewLine);
-            StringAssert.Contains("afdrag", open.PaymentLine);
-            StringAssert.Contains("ikke", open.PaymentLine);
+            StringAssert.Contains("instalment", open.PaymentLine);
+            StringAssert.Contains("n't", open.PaymentLine);
 
             var done = LeaveTownRequirement.ForBraila(2, 3, true);
-            StringAssert.Contains("klar", done.TruckLine);
-            StringAssert.Contains("klar", done.CrewLine);
-            StringAssert.Contains("klar", done.PaymentLine);
+            StringAssert.Contains("ready", done.TruckLine);
+            StringAssert.Contains("ready", done.CrewLine);
+            StringAssert.Contains("ready", done.PaymentLine);
         }
 
         static int DayReachingLevelThree(bool goodCrew)

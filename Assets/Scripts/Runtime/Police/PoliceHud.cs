@@ -62,7 +62,7 @@ namespace CircusGame.Police
             {
                 var area = new Rect((UiTheme.Width - k_Width) * 0.5f, y, k_Width, 70f);
                 UiTheme.Panel(area);
-                GUI.Label(area, $"<b>Du sidder i fængsel.</b>\nDu slipper ud ved middag, eller hvis en ven betaler {PoliceTuning.BailPrice} lei i kaution. Du kan også sove (Z).", m_Center);
+                GUI.Label(area, $"<b>You're in jail.</b>\nYou get out at noon, or if a friend pays {PoliceTuning.BailPrice} lei bail. You can also sleep (Z).", m_Center);
                 return;
             }
 
@@ -73,11 +73,11 @@ namespace CircusGame.Police
                 var area = new Rect((UiTheme.Width - k_Width) * 0.5f, y, k_Width, height);
                 UiTheme.Panel(area);
                 GUI.Label(new Rect(area.x, area.y + 4f, area.width, 24f),
-                    $"I fængsel · kaution {PoliceTuning.BailPrice} lei sorte penge · <color=#F2C14E>[K]</color> betal", m_Center);
+                    $"In jail · bail {PoliceTuning.BailPrice} lei dirty money · <color=#F2C14E>[K]</color> pay", m_Center);
                 for (var i = 0; i < m_Prisoners.Count; i++)
                 {
                     var button = new Rect(area.x + 20f, area.y + 34f + 34f * i, area.width - 40f, 28f);
-                    if (GUI.Button(button, $"Betal kaution for {PoliceNetwork.NameOf(m_Prisoners[i])}"))
+                    if (GUI.Button(button, $"Pay bail for {PoliceNetwork.NameOf(m_Prisoners[i])}"))
                     {
                         network.RequestBail(m_Prisoners[i]);
                     }
@@ -87,7 +87,7 @@ namespace CircusGame.Police
             if (Debug.isDebugBuild && network.IsAuthority)
             {
                 GUI.Label(new Rect(12f, UiTheme.Height - 40f, 520f, 24f),
-                    $"Udvikler: F11 bjørnen patruljerer også om dagen ({(network.ForceActive ? "tændt" : "slukket")}), F12 fængsl/løslad værten");
+                    $"Dev: F11 bear also patrols by day ({(network.ForceActive ? "on" : "off")}), F12 jail/release the host");
             }
         }
 

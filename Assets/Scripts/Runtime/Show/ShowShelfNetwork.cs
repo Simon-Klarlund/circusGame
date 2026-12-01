@@ -53,7 +53,7 @@ namespace CircusGame.Show
         /// <summary>What E at the shelf does for the local player right now.</summary>
         public ShelfAction LocalAction { get; private set; }
 
-        /// <summary>Danish prompt for the local player at the shelf, or null.</summary>
+        /// <summary>English prompt for the local player at the shelf, or null.</summary>
         public string LocalPrompt { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

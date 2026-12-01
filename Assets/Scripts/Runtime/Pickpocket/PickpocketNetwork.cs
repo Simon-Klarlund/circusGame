@@ -47,7 +47,7 @@ namespace CircusGame.Pickpocket
         /// <summary>How far the local hold has come, 0 to 1. Zero when not holding.</summary>
         public float HoldProgress => Mathf.Clamp01(m_Hold / PickpocketTuning.HoldSeconds);
 
-        /// <summary>The Danish prompt to show at the audience member in reach, or null.</summary>
+        /// <summary>The English prompt to show at the audience member in reach, or null.</summary>
         public string Prompt => m_Prompt;
 
         /// <summary>The latest result line and when it expires.</summary>

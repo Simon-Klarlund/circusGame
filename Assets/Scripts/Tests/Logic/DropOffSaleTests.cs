@@ -64,7 +64,7 @@ namespace CircusGame.Tests
             factory.LoadMarket(new[] { 0, 2, 3 }, 0, 0);
 
             Assert.AreEqual(FactoryAction.None, factory.Interact(k_Host, FactoryTarget.DropOffBaker));
-            Assert.AreEqual("\"Jeg har nok for i nat.\"", factory.Prompt(k_Host, FactoryTarget.DropOffBaker));
+            Assert.AreEqual("\"I've got enough for tonight.\"", factory.Prompt(k_Host, FactoryTarget.DropOffBaker));
 
             factory.StartNewNight();
             Assert.AreEqual(CustomerDefinition.All[index].DemandPerNight, factory.DemandLeft(index));
@@ -96,8 +96,8 @@ namespace CircusGame.Tests
         {
             var factory = WithPackInHands(k_Host, Additive.Chili);
 
-            StringAssert.Contains("Kirsebær, sagde jeg!", factory.Prompt(k_Host, FactoryTarget.DropOffChurch));
-            StringAssert.Contains("Det brænder. Godt.", factory.Prompt(k_Host, FactoryTarget.DropOffDocks));
+            StringAssert.Contains("Cherry, I said!", factory.Prompt(k_Host, FactoryTarget.DropOffChurch));
+            StringAssert.Contains("It burns. Good.", factory.Prompt(k_Host, FactoryTarget.DropOffDocks));
         }
 
         [Test]

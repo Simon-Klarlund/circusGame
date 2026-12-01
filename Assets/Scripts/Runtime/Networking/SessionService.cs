@@ -80,12 +80,12 @@ namespace CircusGame.Networking
             // OnClientConnectedCallback (and so Changed) synchronously. If State were still Offline then, listeners
             // that react to "back at the menu" (GameBootstrap moving the camera to the overview spot) would pull the
             // camera off the host's freshly spawned player, leaving the host with a bird's-eye view and no player.
-            SetState(SessionState.Hosting, $"Du er vært ({method.Description}).");
+            SetState(SessionState.Hosting, $"You are the host ({method.Description}).");
 
             if (!m_NetworkManager.StartHost())
             {
                 m_Slots.Clear();
-                SetState(SessionState.Offline, $"Kunne ikke starte spillet på port {DescribePort(method)}. Kører spillet allerede, eller bruger et andet program porten?");
+                SetState(SessionState.Offline, $"Couldn't start the game on port {DescribePort(method)}. Is the game already running, or is another program using the port?");
                 return false;
             }
 
@@ -105,11 +105,11 @@ namespace CircusGame.Networking
 
             if (!m_NetworkManager.StartClient())
             {
-                SetState(SessionState.Offline, $"Kunne ikke forbinde til {method.Description}.");
+                SetState(SessionState.Offline, $"Couldn't connect to {method.Description}.");
                 return false;
             }
 
-            SetState(SessionState.Connecting, $"Forbinder til {method.Description} ...");
+            SetState(SessionState.Connecting, $"Connecting to {method.Description} ...");
             return true;
         }
 
@@ -121,7 +121,7 @@ namespace CircusGame.Networking
                 return;
             }
 
-            var message = State == SessionState.Connecting ? "Forbindelsen blev annulleret." : "Du forlod spillet.";
+            var message = State == SessionState.Connecting ? "Connection cancelled." : "You left the game.";
 
             // Go offline first, so the disconnect callbacks fired by Shutdown() don't overwrite the message.
             SetState(SessionState.Offline, message);
@@ -163,7 +163,7 @@ namespace CircusGame.Networking
 
             if (m_NetworkManager.IsListening || m_NetworkManager.ShutdownInProgress)
             {
-                SetState(SessionState.Offline, "Netværket lukker stadig ned. Prøv igen om et øjeblik.");
+                SetState(SessionState.Offline, "The network is still shutting down. Try again in a moment.");
                 return false;
             }
 
@@ -176,7 +176,7 @@ namespace CircusGame.Networking
             if (!m_Slots.TryAssign(request.ClientNetworkId, out var slot))
             {
                 response.Approved = false;
-                response.Reason = $"Spillet er fuldt ({MaxPlayers}/{MaxPlayers} spillere).";
+                response.Reason = $"The game is full ({MaxPlayers}/{MaxPlayers} players).";
                 return;
             }
 
@@ -191,7 +191,7 @@ namespace CircusGame.Networking
         {
             if (!m_NetworkManager.IsServer && clientId == m_NetworkManager.LocalClientId)
             {
-                SetState(SessionState.Connected, $"Forbundet til {ConnectionMethod?.Description}.");
+                SetState(SessionState.Connected, $"Connected to {ConnectionMethod?.Description}.");
                 return;
             }
 
@@ -215,8 +215,8 @@ namespace CircusGame.Networking
 
             // As a client we only get this for our own connection: the host left, kicked us or never answered.
             var message = State == SessionState.Connecting
-                ? $"Kunne ikke forbinde til {ConnectionMethod?.Description}. Tjek IP-adressen, og at værten er startet."
-                : "Forbindelsen til værten blev afbrudt.";
+                ? $"Couldn't connect to {ConnectionMethod?.Description}. Check the IP address and that the host has started."
+                : "The connection to the host was lost.";
 
             var reason = m_NetworkManager.DisconnectReason;
             if (!string.IsNullOrEmpty(reason))
@@ -235,7 +235,7 @@ namespace CircusGame.Networking
             }
 
             m_Slots.Clear();
-            SetState(SessionState.Offline, "Netværksfejl: forbindelsen gik tabt.");
+            SetState(SessionState.Offline, "Network error: connection lost.");
         }
 
         void SetState(SessionState state, string message)

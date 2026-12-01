@@ -13,7 +13,6 @@ namespace CircusGame.Show
     /// </summary>
     public sealed class ShowHud : MonoBehaviour
     {
-        const float k_ReferenceHeight = 720f;
         const float k_FeedSeconds = 6f;
 
         readonly List<(string text, float until)> m_Feed = new List<(string, float)>();
@@ -84,10 +83,9 @@ namespace CircusGame.Show
 
             UiTheme.Apply();
             EnsureStyles();
-            var scale = Mathf.Max(1f, Screen.height / k_ReferenceHeight);
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            var width = Screen.width / scale;
-            var height = Screen.height / scale;
+            UiTheme.BeginScaled();
+            var width = UiTheme.Width;
+            var height = UiTheme.Height;
 
             DrawSplat(width, height);
             DrawCrosshair(width, height, local);
@@ -122,32 +120,32 @@ namespace CircusGame.Show
             }
 
             lines.AppendLine();
-            lines.AppendLine($"Du er: {ShowTexts.Role(local.Role)}");
+            lines.AppendLine($"You are: {ShowTexts.Role(local.Role)}");
 
             if (local.Role == PerformerRole.Performer && director.InShow)
             {
                 var carrying = director.LadderMode == LadderMode.Carried && director.LadderCarrier == local.OwnerClientId;
-                lines.AppendLine($"Stige: {(carrying ? "bærer den" : director.LadderMode == LadderMode.InRack ? "i prep room" : "på scenen")}");
-                // What you hold (#40): the blend and quality in Danish, and what it does once you have smoked.
+                lines.AppendLine($"Ladder: {(carrying ? "carrying it" : director.LadderMode == LadderMode.InRack ? "in prep room" : "on stage")}");
+                // What you hold (#40): the blend and quality in English, and what it does once you have smoked.
                 if (local.HasCigarettes)
                 {
                     var pack = local.Pack;
-                    lines.AppendLine($"Cigaretter: {StageBlendTexts.PackLabel(pack)} (venstre klik)");
+                    lines.AppendLine($"Cigarettes: {StageBlendTexts.PackLabel(pack)} (left click)");
                     var effectLine = pack.Additive == CircusGame.Night.Additive.WizardDust && !pack.IsBadBatch && local.ActiveWizardEffect != WizardEffect.None
                         ? WizardDustTexts.EffectLine(local.ActiveWizardEffect)
                         : StageBlendTexts.EffectLine(pack);
-                    lines.AppendLine(local.HasSmoked ? $"Virker: {effectLine}" : "Ryg i prep room, så virker den hele nummeret");
+                    lines.AppendLine(local.HasSmoked ? $"Active: {effectLine}" : "Smoke in prep room and it lasts the whole act");
                 }
                 else
                 {
-                    lines.AppendLine("Cigaretter: nej");
+                    lines.AppendLine("Cigarettes: none");
                 }
             }
 
             if (local.Role == PerformerRole.Judge && director.InShow)
             {
-                lines.AppendLine($"Dit kort: {local.PendingCard} (scroll) · holdt op: {(local.Card > 0 ? local.Card.ToString() : "-")}");
-                lines.AppendLine($"Øl drukket: {local.Beers} · tomater: {local.Tomatoes} · flasker: {local.Bottles}");
+                lines.AppendLine($"Your card: {local.PendingCard} (scroll) · raised: {(local.Card > 0 ? local.Card.ToString() : "-")}");
+                lines.AppendLine($"Beers drunk: {local.Beers} · tomatoes: {local.Tomatoes} · bottles: {local.Bottles}");
             }
 
             // Everyone sees the judges' raised cards.
@@ -155,7 +153,7 @@ namespace CircusGame.Show
             {
                 if (participant.Role == PerformerRole.Judge && participant.Card > 0 && director.InShow)
                 {
-                    lines.AppendLine($"{participant.DisplayName} holder {participant.Card} op");
+                    lines.AppendLine($"{participant.DisplayName} holds up {participant.Card}");
                 }
             }
 
@@ -167,8 +165,8 @@ namespace CircusGame.Show
                     if (participant.Role == PerformerRole.Performer) performers++;
                 }
 
-                lines.AppendLine($"Optrædende valgt: {performers}/{ShowRules.MaxPerformers}");
-                lines.AppendLine("Gå til skiltene ved manegen for at vælge rolle.");
+                lines.AppendLine($"Performers picked: {performers}/{ShowRules.MaxPerformers}");
+                lines.AppendLine("Walk up to the signs by the ring to pick a role.");
             }
 
             // The first line (phase and timer) is the panel's heading; the rest is body text.
@@ -205,7 +203,7 @@ namespace CircusGame.Show
 
         void DrawBottom(ShowDirector director, ShowParticipant local, float screenWidth, float screenHeight)
         {
-            var y = screenHeight - 16f;
+            var y = screenHeight - 16f - HotbarHud.ReservedHeight;
             var controls = Controls(director, local);
             if (!string.IsNullOrEmpty(controls))
             {
@@ -217,16 +215,16 @@ namespace CircusGame.Show
 
             if (!string.IsNullOrEmpty(local.Prompt))
             {
-                // Prompts written as "key: action · ..." (like the judge controls) get chips too.
-                if (local.Prompt.Contains(" · "))
+                // Long control lists (the judge's table) stay as key chips along the bottom; a single action is a
+                // small "[E] verb" under the crosshair (UI-9, playtest: hover text was too big and boxed).
+                if (local.Prompt.Split(new[] { " · " }, System.StringSplitOptions.None).Length >= 3)
                 {
                     var used = UiTheme.KeyHints(screenWidth * 0.5f, y, Mathf.Min(720f, screenWidth - 40f), local.Prompt);
                     y -= used + 12f;
                 }
                 else
                 {
-                    Shadowed(new Rect(0f, y - 30f, screenWidth, 30f), local.Prompt, m_Medium);
-                    y -= 36f;
+                    InteractPrompt.Draw(local.Prompt);
                 }
             }
 
@@ -263,16 +261,16 @@ namespace CircusGame.Show
             {
                 case ShowPhase.PrepRoom:
                     return local.Role == PerformerRole.Performer
-                        ? "Tag stigen og/eller cigaretterne, og gå ud gennem døren til manegen"
-                        : local.Role == PerformerRole.Judge ? "Sæt dig ved dommerbordet. Showet starter snart" : "Showet starter snart";
+                        ? "Grab the ladder and/or cigarettes, then head through the door to the ring"
+                        : local.Role == PerformerRole.Judge ? "Take a seat at the judge's table. The show starts soon" : "The show starts soon";
                 case ShowPhase.Entre:
-                    return "Lyset går ned ... Stefan Lazar går ind i manegen!";
+                    return "Lights down ... Stefan Lazar enters the ring!";
                 case ShowPhase.Act:
                     var beat = director.CurrentBeat;
                     if (beat == null) return null;
-                    return local.Role == PerformerRole.Performer ? beat.HelperText : $"Optrædende: {beat.HelperText}";
+                    return local.Role == PerformerRole.Performer ? beat.HelperText : $"Performers: {beat.HelperText}";
                 case ShowPhase.Finale:
-                    return director.Mood >= CrowdMood.Cheer ? "Stående ovationer!" : director.Mood >= CrowdMood.Murmur ? "Høflig klapsalve ..." : "Tomaterne flyver!";
+                    return director.Mood >= CrowdMood.Cheer ? "Standing ovation!" : director.Mood >= CrowdMood.Murmur ? "Polite applause ..." : "Tomatoes incoming!";
                 default:
                     return null;
             }
@@ -281,18 +279,18 @@ namespace CircusGame.Show
         static string Controls(ShowDirector director, ShowParticipant local)
         {
             var isHost = local.OwnerClientId == Unity.Netcode.NetworkManager.ServerClientId;
-            var host = isHost && director.InShow ? " · Backspace: stop showet" : string.Empty;
+            var host = isHost && director.InShow ? " · Backspace: stop the show" : string.Empty;
             if (local.Role == PerformerRole.Judge && director.InShow)
             {
-                return "Scroll: vælg tal · Venstre klik: løft kort · Hold R: drik øl · Højreklik: kast tomat/flaske · C: klap · B: buh" + host;
+                return "Scroll: pick number · Left click: raise card · Hold R: drink beer · Right click: throw tomato/bottle · C: clap · B: boo" + host;
             }
 
             if (local.Role == PerformerRole.Performer && director.InShow)
             {
-                return "E: brug · Q: posér (på stigen) / buk (på gulvet) · W ved stigen: klatr · Mellemrum: hop · Venstre klik: røgring" + host;
+                return "E: use · Q: pose (on ladder) / bow (on floor) · W at ladder: climb · Space: jump · Left click: smoke ring" + host;
             }
 
-            return director.InShow ? "H: hype-måler" + host : "E ved skiltene: vælg rolle · H: hype-måler";
+            return director.InShow ? "H: hype meter" + host : "E at the signs: pick role · H: hype meter";
         }
 
         void DrawResults(ShowResults results, float screenWidth, float screenHeight)
@@ -319,7 +317,7 @@ namespace CircusGame.Show
 
             if (results.HadJudges)
             {
-                text.AppendLine($"Dommerne flyttede scoren {results.JudgeShift:+0.0;-0.0;0}");
+                text.AppendLine($"The judges shifted the score {results.JudgeShift:+0.0;-0.0;0}");
             }
 
             if (!string.IsNullOrEmpty(results.JudgeLines))
@@ -327,9 +325,9 @@ namespace CircusGame.Show
                 text.Append(results.JudgeLines);
             }
 
-            text.AppendLine($"Aftenens trick: <b>{results.BestTrick}</b>");
-            text.AppendLine($"Aftenens fail: <b>{results.FirstFail}</b>");
-            text.Append($"Billetsalg: <color=#9EE09A><b>{results.TicketSalesLei} lei</b></color>");
+            text.AppendLine($"Trick of the night: <b>{results.BestTrick}</b>");
+            text.AppendLine($"Fail of the night: <b>{results.FirstFail}</b>");
+            text.Append($"Ticket sales: <color=#9EE09A><b>{results.TicketSalesLei} lei</b></color>");
 
             var body = text.ToString();
             var bodyHeight = m_Medium.CalcHeight(new GUIContent(body), width - 40f);
@@ -346,13 +344,13 @@ namespace CircusGame.Show
             UiTheme.Panel(area);
             UiTheme.Panel(area);
 
-            var title = results.Success ? "SUCCESFULDT SHOW!" : "Publikum gik hjem ...";
+            var title = results.Success ? "SUCCESSFUL SHOW!" : "The crowd went home ...";
             m_ResultTitle.normal.textColor = results.Success ? UiTheme.PrintYellow : UiTheme.DirtyMoney;
             UiTheme.Shadowed(new Rect(area.x, area.y + 14f, area.width, 36f), title, m_ResultTitle);
 
             var target = Mathf.RoundToInt(ShowDirector.Tuning.SuccessScore);
             UiTheme.Shadowed(new Rect(area.x, area.y + 52f, area.width, 44f), results.Score.ToString(), m_ScoreStyle);
-            GUI.Label(new Rect(area.x, area.y + 94f, area.width, 18f), $"slutscore · succes ved {target}", UiTheme.Center);
+            GUI.Label(new Rect(area.x, area.y + 94f, area.width, 18f), $"final score · success at {target}", UiTheme.Center);
 
             UiTheme.Stars(area.center.x, area.y + 116f, results.Stars, 22f);
 
@@ -385,7 +383,7 @@ namespace CircusGame.Show
 
             if (Time.time < m_ClonkUntil)
             {
-                Shadowed(new Rect(0f, screenHeight * 0.3f, screenWidth, 60f), "KLONK!", m_Big);
+                Shadowed(new Rect(0f, screenHeight * 0.3f, screenWidth, 60f), "CLONK!", m_Big);
             }
         }
 

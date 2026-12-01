@@ -149,18 +149,18 @@ namespace CircusGame.World
         /// </summary>
         public static TourRoute CreateTour(int currentIndex = 0) => new TourRoute(new[]
         {
-            new TourCity(BrailaId, "Braila", "Rumænien", 45.27, 27.96, "Den skæggede dame (Stefan Lazar)", "Introen og cirkusset", true, false),
-            new TourCity("bukarest", "Bukarest", "Rumænien", 44.43, 26.10, "Stærkmand", "Tunge løft", false, false),
-            new TourCity("sofia", "Sofia", "Bulgarien", 42.70, 23.32, "Bjørnetræner", "Bjørn og bjørnesnus", false, false),
-            new TourCity("beograd", "Beograd", "Serbien", 44.79, 20.45, "Mekaniker", "Hurtigere motor", false, false),
-            new TourCity("sarajevo", "Sarajevo", "Bosnien", 43.86, 18.41, "Ildsluger", "Ild-beats", false, false),
-            new TourCity("venedig", "Venedig", "Italien", 45.44, 12.32, "Kostumemager", "Dyreoutfits", false, true),
-            new TourCity("budapest", "Budapest", "Ungarn", 47.50, 19.04, "Trapezfamilie", "Dobbelt sving", false, false),
-            new TourCity("wien", "Wien", "Østrig", 48.21, 16.37, "Magiker", "Sjældne spellbooks og troldmandsstøv", false, false),
-            new TourCity("prag", "Prag", "Tjekkiet", 50.08, 14.44, "Dukkefører", "Scenetæppe", false, false),
-            new TourCity("krakow", "Krakow", "Polen", 50.06, 19.94, "Tigertæmmer", "Tiger", false, false),
-            new TourCity("kaunas", "Kaunas", "Litauen", 54.90, 23.90, "Djævlesamler", "Sjældne prank-spells", false, false),
-            new TourCity(AarhusId, "Aarhus", "Danmark", 56.16, 10.20, "Pølsemand eller tivoli-artist", "Finalen og sidste betaling", false, false),
+            new TourCity(BrailaId, "Braila", "Romania", 45.27, 27.96, "The Bearded Lady (Stefan Lazar)", "The intro and the circus", true, false),
+            new TourCity("bukarest", "Bucharest", "Romania", 44.43, 26.10, "Strongman", "Heavy lifts", false, false),
+            new TourCity("sofia", "Sofia", "Bulgaria", 42.70, 23.32, "Bear trainer", "Bear and bear snuff", false, false),
+            new TourCity("beograd", "Belgrade", "Serbia", 44.79, 20.45, "Mechanic", "Faster engine", false, false),
+            new TourCity("sarajevo", "Sarajevo", "Bosnia", 43.86, 18.41, "Fire eater", "Fire beats", false, false),
+            new TourCity("venedig", "Venice", "Italy", 45.44, 12.32, "Costume maker", "Animal outfits", false, true),
+            new TourCity("budapest", "Budapest", "Hungary", 47.50, 19.04, "Trapeze family", "Double swing", false, false),
+            new TourCity("wien", "Vienna", "Austria", 48.21, 16.37, "Magician", "Rare spellbooks and wizard dust", false, false),
+            new TourCity("prag", "Prague", "Czechia", 50.08, 14.44, "Puppeteer", "Stage curtain", false, false),
+            new TourCity("krakow", "Krakow", "Poland", 50.06, 19.94, "Tiger tamer", "Tiger", false, false),
+            new TourCity("kaunas", "Kaunas", "Lithuania", 54.90, 23.90, "Devil collector", "Rare prank spells", false, false),
+            new TourCity(AarhusId, "Aarhus", "Denmark", 56.16, 10.20, "Hot dog vendor or fairground artist", "The finale and the last payment", false, false),
         }, currentIndex);
     }
 }

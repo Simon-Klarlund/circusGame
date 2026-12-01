@@ -120,7 +120,7 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void WhispersWrapAndEveryEffectHasDanishText()
+        public void WhispersWrapAndEveryEffectHasEnglishText()
         {
             Assert.AreEqual(WizardDustTexts.Whisper(0), WizardDustTexts.Whisper(WizardDustTexts.WhisperCount));
             Assert.IsNotNull(WizardDustTexts.Whisper(-1));

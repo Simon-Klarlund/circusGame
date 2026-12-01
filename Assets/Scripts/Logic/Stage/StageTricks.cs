@@ -6,7 +6,7 @@ namespace CircusGame.Stage
     /// <summary>
     /// Which built stage parts give which show tricks (docs/stage-builder.md, SB-7). Platforms, poles, crates and
     /// stairs give no trick of their own: they give height, and a jump from 2.4 m or more already counts as
-    /// <see cref="TrickType.JumpFromLadder"/> ("hop fra højden").
+    /// <see cref="TrickType.JumpFromLadder"/> ("jump from the height").
     /// </summary>
     public static class StageTricks
     {

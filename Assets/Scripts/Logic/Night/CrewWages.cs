@@ -123,7 +123,7 @@ namespace CircusGame.Night
             m_PaidMask = paidMask & ((1 << CrewDefinition.All.Count) - 1);
         }
 
-        /// <summary>What a crew member says about their pay, in Danish, or an empty string when content (WG-4).</summary>
+        /// <summary>What a crew member says about their pay, in English, or an empty string when content (WG-4).</summary>
         public static string Grumble(CrewId id, WageMood mood)
         {
             if (mood == WageMood.Content)
@@ -135,36 +135,36 @@ namespace CircusGame.Night
             switch (id)
             {
                 case CrewId.Mouse:
-                    return strike ? "Musen har lagt sig på ryggen: ingen cigaretter, intet arbejde."
-                        : "Musen piber surt: \"Hvor er mine cigaretter?\"";
+                    return strike ? "The Mouse has lain down on its back: no cigarettes, no work."
+                        : "The Mouse squeaks sourly: \"Where are my cigarettes?\"";
                 case CrewId.BlindMan:
-                    return strike ? "Den blinde mand krydser armene: \"Jeg kan lugte, at jeg ikke er betalt.\""
-                        : "Den blinde mand brummer: \"Jeg hørte ikke en eneste pakke rasle i dag.\"";
+                    return strike ? "The Blind Man crosses his arms: \"I can smell that I haven't been paid.\""
+                        : "The Blind Man grumbles: \"I didn't hear a single pack rattle today.\"";
                 case CrewId.SnakeMan:
-                    return strike ? "Slangemennesket har foldet sig sammen i en kuffert og nægter at komme ud."
-                        : "Slangemennesket hvæser: \"Løn. Cigaretter. Nu.\"";
+                    return strike ? "The Contortionist has folded into a suitcase and refuses to come out."
+                        : "The Contortionist hisses: \"Wages. Cigarettes. Now.\"";
                 default:
-                    return strike ? "Stefan Lazar sætter sig på sin køje: \"Ingen cigaretter, ingen sved.\""
-                        : "Stefan Lazar mumler ind i skægget: \"Man skal også have noget at ryge.\"";
+                    return strike ? "Stefan Lazar sits down on his bunk: \"No cigarettes, no sweat.\""
+                        : "Stefan Lazar mumbles into his beard: \"A man needs something to smoke, too.\"";
             }
         }
 
-        /// <summary>One short Danish line about a crew member's pay for the morning panel.</summary>
+        /// <summary>One short English line about a crew member's pay for the morning panel.</summary>
         public string StatusLine(CrewId id)
         {
             var name = CrewDefinition.Get(id).Name;
             if (IsPaid(id))
             {
-                return $"{name}: betalt";
+                return $"{name}: paid";
             }
 
-            var due = $"{name}: {WagePoints(id)} point";
+            var due = $"{name}: {WagePoints(id)} points";
             switch (Mood(id))
             {
                 case WageMood.OnStrike:
-                    return $"{due} (strejker)";
+                    return $"{due} (on strike)";
                 case WageMood.Grumpy:
-                    return $"{due} (sur)";
+                    return $"{due} (grumpy)";
                 default:
                     return due;
             }

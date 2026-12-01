@@ -22,12 +22,12 @@ namespace CircusGame.Coupling
             {
                 if (item == null)
                 {
-                    throw new ArgumentException("Kataloget indeholder en tom reklame.", nameof(items));
+                    throw new ArgumentException("The catalog contains an empty promotion.", nameof(items));
                 }
 
                 if (TryGet(item.Id, out _))
                 {
-                    throw new ArgumentException($"Reklamen '{item.Id}' står to gange i kataloget.", nameof(items));
+                    throw new ArgumentException($"The promotion '{item.Id}' appears twice in the catalog.", nameof(items));
                 }
 
                 m_Items.Add(item);
@@ -58,11 +58,11 @@ namespace CircusGame.Coupling
 
         public static PromotionCatalog CreateBraila() => new PromotionCatalog(new[]
         {
-            new Promotion(StreetCrierId, "Udråber på torvet",
-                "En mand med megafon råber om showet. Fylder cirka 15 % mere af teltet.",
+            new Promotion(StreetCrierId, "Town crier",
+                "A man with a megaphone shouts about the show. Fills about 15% more of the tent.",
                 MarketingTuning.StreetCrierPriceLei, MarketingTuning.StreetCrierFillBonus),
-            new Promotion(RadioSpotId, "Radiospot",
-                "30 sekunder på den lokale radio. Fylder cirka 35 % mere af teltet.",
+            new Promotion(RadioSpotId, "Radio spot",
+                "30 seconds on local radio. Fills about 35% more of the tent.",
                 MarketingTuning.RadioSpotPriceLei, MarketingTuning.RadioSpotFillBonus),
         });
     }

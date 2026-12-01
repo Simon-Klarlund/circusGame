@@ -45,7 +45,7 @@ namespace CircusGame.Tests
 
             Assert.AreEqual(FinalePhase.WaitingForShow, finale.Phase);
             Assert.AreEqual(2, finale.ShowsFailed);
-            StringAssert.Contains("2 mislykkede", FinaleTexts.Status(finale));
+            StringAssert.Contains("2 failed", FinaleTexts.Status(finale));
 
             finale.RecordShow(true);
             Assert.AreEqual(FinalePhase.ShowWon, finale.Phase);

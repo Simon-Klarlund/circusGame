@@ -42,7 +42,7 @@ namespace CircusGame.Night
         /// <summary>The same item with a different count. A count of 0 or less gives <see cref="Empty"/>.</summary>
         public NightItem WithCount(int count) => new NightItem(Kind, Additive, Quality, count);
 
-        /// <summary>Name shown to players (older kinds are still Danish, CH-1 moves them to English).</summary>
+        /// <summary>English name shown to players.</summary>
         public string DisplayName
         {
             get
@@ -50,40 +50,40 @@ namespace CircusGame.Night
                 switch (Kind)
                 {
                     case NightItemKind.DriedTobacco:
-                        return "Tørret tobak";
+                        return "Dried tobacco";
                     case NightItemKind.Blend:
-                        return $"Blanding ({AdditiveName(Additive)}, {Count} portioner)";
+                        return $"Blend ({AdditiveName(Additive)}, {Count} portions)";
                     case NightItemKind.RollingPaper:
-                        return "Rullepapir";
+                        return "Rolling paper";
                     case NightItemKind.Cigarette:
-                        return $"Cigaret ({AdditiveName(Additive)}, kvalitet {Quality})";
+                        return $"Cigarette ({AdditiveName(Additive)}, quality {Quality})";
                     case NightItemKind.Pack:
-                        return $"Pakke med {Count} cigaretter ({AdditiveName(Additive)}, kvalitet {Quality})";
+                        return $"Pack of {Count} cigarettes ({AdditiveName(Additive)}, quality {Quality})";
                     case NightItemKind.Seed:
-                        return "Tobaksfrø";
+                        return "Tobacco seeds";
                     case NightItemKind.FreshLeaves:
-                        return $"Friske blade ({Count} bundter, kvalitet {Quality})";
+                        return $"Fresh leaves ({Count} bundles, quality {Quality})";
                     case NightItemKind.Cigar:
                         return $"Cigar (quality {Quality})";
                     default:
-                        return "Ingenting";
+                        return "Nothing";
                 }
             }
         }
 
-        /// <summary>Danish name of an additive, lower case, for use inside sentences.</summary>
+        /// <summary>English name of an additive, lower case, for use inside sentences.</summary>
         public static string AdditiveName(Additive additive)
         {
             switch (additive)
             {
                 case Additive.Cherry:
-                    return "kirsebær";
+                    return "cherry";
                 case Additive.Chili:
                     return "chili";
                 case Additive.WizardDust:
-                    return "troldmandsstøv";
+                    return "wizard dust";
                 default:
-                    return "ren tobak";
+                    return "plain tobacco";
             }
         }
 

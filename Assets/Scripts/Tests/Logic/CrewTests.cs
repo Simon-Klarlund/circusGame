@@ -266,7 +266,7 @@ namespace CircusGame.Tests
             Assert.AreEqual(FactoryTarget.RollingTable, mirror.Crew[0].Post);
             Assert.AreEqual(k_Client, mirror.Crew[1].Following);
             Assert.AreEqual(FactoryTarget.None, mirror.Crew[2].Post, "Not a post");
-            Assert.AreEqual("2 skefulde chili", mirror.RecipeText());
+            Assert.AreEqual("2 scoops of chili", mirror.RecipeText());
         }
     }
 }

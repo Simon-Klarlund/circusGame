@@ -84,29 +84,29 @@ namespace CircusGame.UI
             }
 
             GUILayout.Space(6f);
-            GUILayout.Label("Jeres tour i tal", UiTheme.Heading);
+            GUILayout.Label("Your tour in numbers", UiTheme.Heading);
             var truck = TruckController.Current;
             var wallet = SharedWalletNetwork.Current;
             var finale = progress.Finale;
-            GUILayout.Label($"Finaleshows: {finale.ShowsPlayed} (heraf {finale.ShowsFailed} mislykkede før det store)", UiTheme.Body);
-            GUILayout.Label($"Shows i alt: {progress.ShowsPlayed} (heraf {progress.ShowsWon} vellykkede)", UiTheme.Body);
-            GUILayout.Label($"Natskift med salg: {progress.NightsWorked}", UiTheme.Body);
-            GUILayout.Label($"Crew-niveau: {progress.Crew.Level} af {CrewLevels.MaxLevel} · Lastbil-niveau: {(truck != null ? truck.Level : 1)}", UiTheme.Body);
-            GUILayout.Label($"Betalt til baronen: {progress.Debt.PaidLei} af {progress.Debt.TotalLei} lei", UiTheme.Body);
+            GUILayout.Label($"Finale shows: {finale.ShowsPlayed} ({finale.ShowsFailed} failed before the big one)", UiTheme.Body);
+            GUILayout.Label($"Total shows: {progress.ShowsPlayed} ({progress.ShowsWon} successful)", UiTheme.Body);
+            GUILayout.Label($"Night shifts with sales: {progress.NightsWorked}", UiTheme.Body);
+            GUILayout.Label($"Crew level: {progress.Crew.Level} of {CrewLevels.MaxLevel} · Truck level: {(truck != null ? truck.Level : 1)}", UiTheme.Body);
+            GUILayout.Label($"Paid to the baron: {progress.Debt.PaidLei} of {progress.Debt.TotalLei} lei", UiTheme.Body);
             if (wallet != null && wallet.HasBalance)
             {
-                GUILayout.Label($"Rene penge tilbage: {wallet.Balance.Clean} lei · Sorte penge: {wallet.Balance.Dirty} lei", UiTheme.Body);
+                GUILayout.Label($"Clean money left: {wallet.Balance.Clean} lei · Dirty money: {wallet.Balance.Dirty} lei", UiTheme.Body);
             }
 
             GUILayout.Space(8f);
             GUILayout.Label(FinaleTexts.Credits, UiTheme.Small);
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button("Bliv i manegen lidt endnu", GUILayout.Height(32f)))
+            if (GUILayout.Button("Stay in the ring a little longer", GUILayout.Height(32f)))
             {
                 m_Dismissed = true;
             }
 
-            if (GUILayout.Button("Afslut spillet", GUILayout.Height(32f)))
+            if (GUILayout.Button("Quit game", GUILayout.Height(32f)))
             {
                 Application.Quit();
             }

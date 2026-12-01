@@ -90,17 +90,36 @@ namespace CircusGame.UI
         public static float Height { get; private set; } = 720f;
 
         /// <summary>
-        /// Scales the rest of this OnGUI call to a 720 px tall reference like the show HUD and menus, so every panel
-        /// keeps the same size relative to the screen on 1080p and 4K. Lay out with <see cref="Width"/> and
-        /// <see cref="Height"/> instead of Screen.width/height.
+        /// The factor from the 720 px tall reference to real pixels, including the player's UI scale setting
+        /// (UI-11). It goes below 1 too, so a small window shrinks the HUD instead of letting panels overlap; the
+        /// floor keeps text readable.
         /// </summary>
-        public static void BeginScaled()
+        public static float ScaleFactor => Mathf.Max(0.5f, Screen.height / 720f * GameSettings.UiScale);
+
+        /// <summary>
+        /// Scales the rest of this OnGUI call to a 720 px tall reference like the show HUD and menus, so every panel
+        /// keeps the same size relative to the screen on 720p, 1080p and 4K, in a window or fullscreen. Lay out with
+        /// <see cref="Width"/> and <see cref="Height"/> instead of Screen.width/height. Returns the scale used.
+        /// </summary>
+        public static float BeginScaled()
         {
-            var scale = Mathf.Max(1f, Screen.height / 720f);
+            var scale = ScaleFactor;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             Width = Screen.width / scale;
             Height = Screen.height / scale;
+            return scale;
         }
+
+        /// <summary>
+        /// A rounded square for hotbar and inventory slots: dark ink with a thin paper edge, or a yellow edge when
+        /// <paramref name="selected"/>. Each call makes a new texture, so cache it.
+        /// </summary>
+        public static Texture2D SlotTexture(bool selected) =>
+            RoundedTexture(new Color(0.08f, 0.07f, 0.06f, 0.72f), selected ? PrintYellow : new Color(Paper.r, Paper.g, Paper.b, 0.35f), selected ? 3 : 2, 8);
+
+        /// <summary>A label style in the house fonts for HUD code that needs its own size or colour.</summary>
+        public static GUIStyle HudStyle(int size, Color color, TextAnchor alignment, bool heading = false) =>
+            MakeStyle(heading ? HeadingFont : BodyFont, size, color, alignment, false);
 
         /// <summary>Uses the circus skin for the rest of this OnGUI call. Only valid inside OnGUI.</summary>
         public static void Apply()
@@ -252,6 +271,47 @@ namespace CircusGame.UI
 
             GUI.color = previous;
             return total;
+        }
+
+        /// <summary>How many rows <see cref="KeyHints"/> will use for these hints at this width.</summary>
+        public static int KeyHintRows(float maxWidth, string hints)
+        {
+            if (string.IsNullOrEmpty(hints))
+            {
+                return 0;
+            }
+
+            s_KeyStyle ??= new GUIStyle(MakeStyle(HeadingFont, 13, Ink, TextAnchor.MiddleCenter, false)) { padding = new RectOffset(0, 0, 0, 1) };
+            s_KeyActionStyle ??= MakeStyle(BodyFont, 13, Paper, TextAnchor.MiddleLeft, false);
+            const float chipPadding = 10f;
+            const float gap = 16f;
+            var rows = 1;
+            var rowWidth = 0f;
+            foreach (var raw in hints.Split(k_HintSeparator, System.StringSplitOptions.RemoveEmptyEntries))
+            {
+                var part = raw.Trim();
+                var colon = part.IndexOf(": ", System.StringComparison.Ordinal);
+                var width = 0f;
+                if (colon > 0 && colon <= 22)
+                {
+                    width += s_KeyStyle.CalcSize(new GUIContent(part.Substring(0, colon))).x + chipPadding + 5f;
+                    part = part.Substring(colon + 2);
+                }
+
+                width += s_KeyActionStyle.CalcSize(new GUIContent(part)).x;
+                var add = (rowWidth > 0f ? gap : 0f) + width;
+                if (rowWidth > 0f && rowWidth + add > maxWidth)
+                {
+                    rows++;
+                    rowWidth = width;
+                }
+                else
+                {
+                    rowWidth += add;
+                }
+            }
+
+            return rows;
         }
 
         /// <summary>Draws a row of five rating stars (filled up to <paramref name="filled"/>), centred.</summary>

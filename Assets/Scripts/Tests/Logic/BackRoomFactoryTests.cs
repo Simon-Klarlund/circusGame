@@ -172,7 +172,7 @@ namespace CircusGame.Tests
 
             Assert.IsFalse(mirror.IsNight);
             Assert.IsFalse(mirror.IsOpen);
-            Assert.AreEqual("Fabrikken åbner, når det bliver nat", mirror.Prompt(k_Host, FactoryTarget.TobaccoShelf));
+            Assert.AreEqual("The factory opens when night falls", mirror.Prompt(k_Host, FactoryTarget.TobaccoShelf));
         }
 
         [Test]
@@ -183,7 +183,7 @@ namespace CircusGame.Tests
 
             Assert.IsFalse(factory.IsOpen);
             Assert.AreEqual(FactoryAction.None, factory.Interact(k_Host, FactoryTarget.TobaccoShelf));
-            Assert.AreEqual("Fabrikken åbner, når det bliver nat", factory.Prompt(k_Host, FactoryTarget.TobaccoShelf));
+            Assert.AreEqual("The factory opens when night falls", factory.Prompt(k_Host, FactoryTarget.TobaccoShelf));
 
             factory.SetForcedOpen(true);
             Assert.AreEqual(FactoryAction.TakeTobacco, factory.Interact(k_Host, FactoryTarget.TobaccoShelf));
@@ -213,16 +213,16 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void PromptsAreDanish()
+        public void PromptsAreEnglish()
         {
             var factory = new BackRoomFactory(5, 0);
 
-            Assert.AreEqual("Tag tørret tobak (5 tilbage)", factory.Prompt(k_Host, FactoryTarget.TobaccoShelf));
-            Assert.AreEqual("Bordet er tomt", factory.Prompt(k_Host, FactoryTarget.Workbench));
+            Assert.AreEqual("Take dried tobacco (5 left)", factory.Prompt(k_Host, FactoryTarget.TobaccoShelf));
+            Assert.AreEqual("The table is empty", factory.Prompt(k_Host, FactoryTarget.Workbench));
 
             factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
-            Assert.AreEqual("Læg tobakken tilbage", factory.Prompt(k_Host, FactoryTarget.TobaccoShelf));
-            Assert.AreEqual("Læg tørret tobak på bordet", factory.Prompt(k_Host, FactoryTarget.Workbench));
+            Assert.AreEqual("Put the tobacco back", factory.Prompt(k_Host, FactoryTarget.TobaccoShelf));
+            Assert.AreEqual("Put dried tobacco on the table", factory.Prompt(k_Host, FactoryTarget.Workbench));
         }
 
         [Test]

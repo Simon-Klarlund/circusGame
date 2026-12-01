@@ -147,7 +147,7 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void EveryHouseAndResultHasADanishLine()
+        public void EveryHouseAndResultHasAnEnglishLine()
         {
             foreach (EasterEggHouse house in System.Enum.GetValues(typeof(EasterEggHouse)))
             {

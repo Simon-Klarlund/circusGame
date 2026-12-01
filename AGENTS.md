@@ -315,6 +315,12 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   only send "talk" and late joiners get the current step. Stefan is not a new figure: `CrewView` asks
   `IntroNetwork.TryGetStefanSpot` for a temporary position by the truck and in the back room. Host skips with F10 or
   `-skipintro` (`LaunchOptions.SkipIntro`).
+- Game HUD (UI-9–UI-12, CH-7–CH-9, `CircusGame.UI`): every interact prompt goes through `InteractPrompt.Draw(prompt, title)` (key chip +
+  verb under the crosshair; "E: verb", "Hold E: verb" or "[E] verb", a trailing "(...)" becomes the detail line), never a boxed label.
+  `HotbarHud` (self-installs, adds `InventoryScreen`) shows the hands slot and abilities 1–6; bottom-centre HUD should start above
+  `HotbarHud.ReservedHeight`. All IMGUI scales through `UiTheme.BeginScaled()` (`ScaleFactor` = height / 720 × `GameSettings.UiScale`,
+  also below 1). `DisplaySettings` owns window mode, resolution and Alt+Enter (Unity's own switch is off in the player settings).
+  Esc opens the centred pause menu in `ConnectionMenu.DrawHud`.
 - Onboarding hint cards (OB-1–OB-4, `CircusGame.Onboarding`): the engine-free `HintTracker` (queue, shown once, stale drop, pause,
   save/load), `HintRules` + `HintSituation` (when each hint applies), `HintCatalog` (Danish text) and `HintTuning` are in
   `Assets/Scripts/Logic/Onboarding/` (dotnet-tested in `OnboardingHintTests`). `OnboardingHud` (added by `OnboardingInstaller` after

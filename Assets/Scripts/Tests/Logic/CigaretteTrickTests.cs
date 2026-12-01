@@ -141,7 +141,7 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void EveryCigaretteTrickHasPointsAndADanishName()
+        public void EveryCigaretteTrickHasPointsAndAnEnglishName()
         {
             foreach (var trick in new[] { TrickType.RingThroughRing, TrickType.DoubleRing, TrickType.SmokeFromTop, TrickType.StefanHop })
             {
@@ -154,9 +154,9 @@ namespace CircusGame.Tests
         [Test]
         public void BreakdownShowsTheSmokeBonusOnlyWhenThereIsOne()
         {
-            Assert.AreEqual("start 30 · tricks +22 (røgtricks +6) · fejl 0 (0) · kedsomhed 0 · andet 0",
+            Assert.AreEqual("start 30 · tricks +22 (smoke tricks +6) · fails 0 (0) · boredom 0 · other 0",
                 ShowTexts.HypeBreakdown(30f, 22f, 0f, 0, 0f, 0f, 6f));
-            Assert.AreEqual("start 30 · tricks +22 · fejl 0 (0) · kedsomhed 0 · andet 0",
+            Assert.AreEqual("start 30 · tricks +22 · fails 0 (0) · boredom 0 · other 0",
                 ShowTexts.HypeBreakdown(30f, 22f, 0f, 0, 0f, 0f));
         }
     }

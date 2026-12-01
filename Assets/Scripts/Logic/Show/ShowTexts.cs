@@ -1,19 +1,19 @@
 namespace CircusGame.Show
 {
-    /// <summary>Danish player-facing names for tricks, fails and phases.</summary>
+    /// <summary>English player-facing names for tricks, fails and phases.</summary>
     public static class ShowTexts
     {
         /// <summary>
-        /// Danish one-liner for the result board on where the hype came from and went, rounded to whole points,
-        /// for example "start 30 · tricks +22 · fejl -15 (4) · kedsomhed -31 · andet -6".
+        /// English one-liner for the result board on where the hype came from and went, rounded to whole points,
+        /// for example "start 30 · tricks +22 · fails -15 (4) · boredom -31 · other -6".
         /// </summary>
         public static string HypeBreakdown(float start, float tricks, float fails, int failCount, float idle, float other,
             float cigaretteTricks = 0f)
         {
             // Cigarette tricks are part of "tricks"; they get their own note so the board shows the bonus (#43).
-            var smoke = Round(cigaretteTricks) != 0 ? $" (røgtricks {Signed(cigaretteTricks)})" : string.Empty;
-            return $"start {Round(start)} · tricks {Signed(tricks)}{smoke} · fejl {Signed(fails)} ({failCount}) · " +
-                   $"kedsomhed {Signed(idle)} · andet {Signed(other)}";
+            var smoke = Round(cigaretteTricks) != 0 ? $" (smoke tricks {Signed(cigaretteTricks)})" : string.Empty;
+            return $"start {Round(start)} · tricks {Signed(tricks)}{smoke} · fails {Signed(fails)} ({failCount}) · " +
+                   $"boredom {Signed(idle)} · other {Signed(other)}";
         }
 
         static int Round(float value) => (int)System.Math.Round(value, System.MidpointRounding.AwayFromZero);
@@ -28,27 +28,27 @@ namespace CircusGame.Show
         {
             switch (trick)
             {
-                case TrickType.LadderPlaced: return "Stigen stillet op";
-                case TrickType.HoldSteady: return "Holdt stigen";
-                case TrickType.GrabBeard: return "Greb skægget";
-                case TrickType.Pose: return "Posering på toppen";
-                case TrickType.JumpFromLadder: return "Hop fra stigen";
+                case TrickType.LadderPlaced: return "Ladder set up";
+                case TrickType.HoldSteady: return "Held the ladder";
+                case TrickType.GrabBeard: return "Grabbed the beard";
+                case TrickType.Pose: return "Pose on top";
+                case TrickType.JumpFromLadder: return "Jump from the ladder";
                 case TrickType.Flip: return "Flip";
-                case TrickType.Landing: return "Landing på benene";
-                case TrickType.SmokeRing: return "Røgring";
-                case TrickType.Bow: return "Buk";
-                case TrickType.TrampolineBounce: return "Trampolinhop";
-                case TrickType.RingDive: return "Hop gennem ringen";
-                case TrickType.SwingLeap: return "Spring fra gyngen";
-                case TrickType.RopeClimb: return "Klatrede helt op";
-                case TrickType.RingThroughRing: return "Ring gennem ringen";
-                case TrickType.DoubleRing: return "Dobbeltring";
-                case TrickType.SmokeFromTop: return "Røg fra toppen";
-                case TrickType.StefanHop: return "Stefan hopper gennem røgringen";
-                case TrickType.Cannonball: return "Kanonkuglen";
-                case TrickType.SwingThroughRing: return "Gyngeflugten";
-                case TrickType.ClimbAndDive: return "Højdespringet";
-                case TrickType.BounceStreak: return "Trampolinserien";
+                case TrickType.Landing: return "Landed on their feet";
+                case TrickType.SmokeRing: return "Smoke ring";
+                case TrickType.Bow: return "Bow";
+                case TrickType.TrampolineBounce: return "Trampoline bounce";
+                case TrickType.RingDive: return "Dive through the ring";
+                case TrickType.SwingLeap: return "Leap from the swing";
+                case TrickType.RopeClimb: return "Climbed all the way up";
+                case TrickType.RingThroughRing: return "Ring through the ring";
+                case TrickType.DoubleRing: return "Double ring";
+                case TrickType.SmokeFromTop: return "Smoke from the top";
+                case TrickType.StefanHop: return "Stefan hops through the smoke ring";
+                case TrickType.Cannonball: return "The Cannonball";
+                case TrickType.SwingThroughRing: return "The Swing Escape";
+                case TrickType.ClimbAndDive: return "The High Dive";
+                case TrickType.BounceStreak: return "The Trampoline Streak";
                 default: return trick.ToString();
             }
         }
@@ -57,15 +57,15 @@ namespace CircusGame.Show
         {
             switch (fail)
             {
-                case FailType.LadderFell: return "Stigen væltede";
-                case FailType.FellDown: return "Faldt ned";
-                case FailType.LandedBadly: return "Landede på hovedet";
-                case FailType.Coughed: return "Hostede midt i røgringen";
-                case FailType.MissedBeard: return "Missede skægget";
-                case FailType.BowedWrong: return "Bukkede med numsen mod publikum";
-                case FailType.HitByProp: return "Ramt af en dommer";
-                case FailType.LadderNotPlaced: return "Stigen kom aldrig op";
-                case FailType.StageCollapsed: return "Scenen væltede under en optræder";
+                case FailType.LadderFell: return "The ladder fell over";
+                case FailType.FellDown: return "Fell down";
+                case FailType.LandedBadly: return "Landed on their head";
+                case FailType.Coughed: return "Coughed mid smoke ring";
+                case FailType.MissedBeard: return "Missed the beard";
+                case FailType.BowedWrong: return "Bowed with their butt to the crowd";
+                case FailType.HitByProp: return "Hit by a judge";
+                case FailType.LadderNotPlaced: return "The ladder never went up";
+                case FailType.StageCollapsed: return "The stage collapsed under a performer";
                 default: return fail.ToString();
             }
         }
@@ -74,12 +74,12 @@ namespace CircusGame.Show
         {
             switch (fail)
             {
-                case FailType.FellDown: return "faldt ned!";
-                case FailType.LandedBadly: return "landede på hovedet!";
-                case FailType.Coughed: return "hostede midt i røgringen!";
-                case FailType.MissedBeard: return "missede skægget!";
-                case FailType.BowedWrong: return "bukkede med numsen mod publikum!";
-                case FailType.StageCollapsed: return "stod på scenen, da den væltede!";
+                case FailType.FellDown: return "fell down!";
+                case FailType.LandedBadly: return "landed on their head!";
+                case FailType.Coughed: return "coughed mid smoke ring!";
+                case FailType.MissedBeard: return "missed the beard!";
+                case FailType.BowedWrong: return "bowed with their butt to the crowd!";
+                case FailType.StageCollapsed: return "was standing on the stage when it collapsed!";
                 default: return Fail(fail).ToLowerInvariant() + "!";
             }
         }
@@ -88,12 +88,12 @@ namespace CircusGame.Show
         {
             switch (phase)
             {
-                case ShowPhase.Lobby: return "Teltet";
+                case ShowPhase.Lobby: return "Tent";
                 case ShowPhase.PrepRoom: return "Prep room";
-                case ShowPhase.Entre: return "Entré";
-                case ShowPhase.Act: return "Nummeret";
+                case ShowPhase.Entre: return "Entrance";
+                case ShowPhase.Act: return "The act";
                 case ShowPhase.Finale: return "Finale";
-                case ShowPhase.Results: return "Resultat";
+                case ShowPhase.Results: return "Results";
                 default: return phase.ToString();
             }
         }
@@ -102,9 +102,9 @@ namespace CircusGame.Show
         {
             switch (role)
             {
-                case PerformerRole.Performer: return "Optræder";
-                case PerformerRole.Judge: return "Dommer";
-                default: return "Tilskuer";
+                case PerformerRole.Performer: return "Performer";
+                case PerformerRole.Judge: return "Judge";
+                default: return "Spectator";
             }
         }
     }

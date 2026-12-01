@@ -176,10 +176,10 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void LockTextsAreDanishAndOpenHasNone()
+        public void LockTextsAreEnglishAndOpenHasNone()
         {
             Assert.IsNull(CouplingTexts.StartLockReason(ShowStartLock.Open));
-            StringAssert.Contains("Dagens show er spillet", CouplingTexts.StartLockReason(ShowStartLock.AlreadyPlayed));
+            StringAssert.Contains("Today's show is done", CouplingTexts.StartLockReason(ShowStartLock.AlreadyPlayed));
         }
     }
 }

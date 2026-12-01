@@ -163,7 +163,7 @@ namespace CircusGame.UI
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 10f, area.width - 24f, area.height - 20f));
 
-            GUILayout.Label("Telefon · " + TabTitle(m_Tab), UiTheme.Title);
+            GUILayout.Label("Phone · " + TabTitle(m_Tab), UiTheme.Title);
 
             GUILayout.BeginHorizontal();
             DrawTabButton(PhoneTab.Shop);
@@ -175,7 +175,7 @@ namespace CircusGame.UI
             var wallet = SharedWalletNetwork.Current;
             if (wallet != null && wallet.HasBalance)
             {
-                GUILayout.Label($"Rene penge: {wallet.Balance.Clean} lei · Sorte penge: {wallet.Balance.Dirty} lei", m_WrapStyle);
+                GUILayout.Label($"Clean money: {wallet.Balance.Clean} lei · Dirty money: {wallet.Balance.Dirty} lei", m_WrapStyle);
             }
 
             if (m_Tab != PhoneTab.Shop)
@@ -198,7 +198,7 @@ namespace CircusGame.UI
             }
             else
             {
-                GUILayout.Label("Butikken tager kun rene penge. Det, du køber, deles af hele crewet.", m_SmallStyle);
+                GUILayout.Label("The shop only takes clean money. Whatever you buy is shared by the whole crew.", m_SmallStyle);
 
                 if (!string.IsNullOrEmpty(m_Message))
                 {
@@ -206,16 +206,16 @@ namespace CircusGame.UI
                 }
 
                 m_Scroll = GUILayout.BeginScrollView(m_Scroll);
-                DrawKind(shop, ShopItemKind.Tool, "Udstyr til prep room");
-                DrawKind(shop, ShopItemKind.Upgrade, "Opgraderinger");
-                DrawKind(shop, ShopItemKind.Consumable, "Engangsting");
-                DrawKind(shop, ShopItemKind.Crew, "Ansæt crew");
-                DrawKind(shop, ShopItemKind.Expansion, "Udvidelser til bagrummet");
-                DrawKind(shop, ShopItemKind.Cosmetic, "Lastbilens udseende");
+                DrawKind(shop, ShopItemKind.Tool, "Prep room equipment");
+                DrawKind(shop, ShopItemKind.Upgrade, "Upgrades");
+                DrawKind(shop, ShopItemKind.Consumable, "Consumables");
+                DrawKind(shop, ShopItemKind.Crew, "Hire crew");
+                DrawKind(shop, ShopItemKind.Expansion, "Back room expansions");
+                DrawKind(shop, ShopItemKind.Cosmetic, "Truck appearance");
                 GUILayout.EndScrollView();
             }
 
-            if (GUILayout.Button("Læg telefonen væk (Tab)"))
+            if (GUILayout.Button("Put the phone away (Tab)"))
             {
                 SetOpen(false);
             }
@@ -227,10 +227,10 @@ namespace CircusGame.UI
         {
             switch (tab)
             {
-                case PhoneTab.Progress: return "Gæld og afrejse";
+                case PhoneTab.Progress: return "Debt & departure";
                 case PhoneTab.Marketing: return "Marketing";
-                case PhoneTab.Map: return "Kort";
-                default: return "Butik";
+                case PhoneTab.Map: return "Map";
+                default: return "Shop";
             }
         }
 
@@ -259,8 +259,8 @@ namespace CircusGame.UI
                 GUILayout.BeginVertical();
                 var owned = shop.Items.Count(item.Id);
                 var ownedText = owned == 0 ? string.Empty :
-                    item.MaxCount == 1 ? " · ejet" :
-                    item.HasLimit ? $" · har {owned}/{item.MaxCount}" : $" · har {owned}";
+                    item.MaxCount == 1 ? " · owned" :
+                    item.HasLimit ? $" · have {owned}/{item.MaxCount}" : $" · have {owned}";
                 GUILayout.Label($"{item.Name} · {item.Price} lei{ownedText}", m_WrapStyle);
                 GUILayout.Label(item.Description, m_SmallStyle);
                 GUILayout.EndVertical();
@@ -268,7 +268,7 @@ namespace CircusGame.UI
                 var check = shop.Check(item.Id);
                 var previous = GUI.enabled;
                 GUI.enabled = check == PurchaseResult.Bought;
-                var label = check == PurchaseResult.LimitReached ? (item.MaxCount == 1 ? "Ejet" : "Fuldt") : "Køb";
+                var label = check == PurchaseResult.LimitReached ? (item.MaxCount == 1 ? "Owned" : "Full") : "Buy";
                 if (GUILayout.Button(label, GUILayout.Width(64f), GUILayout.Height(32f)))
                 {
                     shop.RequestBuy(item.Id);

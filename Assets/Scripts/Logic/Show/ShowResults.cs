@@ -14,7 +14,7 @@ namespace CircusGame.Show
         public string JudgeLines { get; }
         public bool HadJudges { get; }
 
-        /// <summary>One Danish line on where the hype came from and went, for example "start 30 · tricks +22 · ...".</summary>
+        /// <summary>One English line on where the hype came from and went, for example "start 30 · tricks +22 · ...".</summary>
         public string HypeBreakdown { get; }
 
         public ShowResults(int score, int audienceHype, float judgeShift, int stars, bool success, string bestTrick,

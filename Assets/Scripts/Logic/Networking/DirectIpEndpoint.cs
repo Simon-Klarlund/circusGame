@@ -23,7 +23,7 @@ namespace CircusGame.Networking
         /// Parses "1.2.3.4", "1.2.3.4:7777", "localhost" or "localhost:7777".
         /// When no port is given, <paramref name="defaultPort"/> is used.
         /// </summary>
-        /// <param name="error">A player-facing (Danish) explanation when parsing fails.</param>
+        /// <param name="error">A player-facing (English) explanation when parsing fails.</param>
         public static bool TryParse(string input, ushort defaultPort, out DirectIpEndpoint endpoint, out string error)
         {
             endpoint = default;
@@ -31,7 +31,7 @@ namespace CircusGame.Networking
 
             if (string.IsNullOrWhiteSpace(input))
             {
-                error = "Skriv værtens IP-adresse, fx 192.168.1.20.";
+                error = "Enter the host's IP address, e.g. 192.168.1.20.";
                 return false;
             }
 
@@ -43,7 +43,7 @@ namespace CircusGame.Networking
             {
                 if (host.IndexOf(':', colon + 1) >= 0)
                 {
-                    error = "IPv6-adresser understøttes ikke endnu. Brug en IPv4-adresse, fx 192.168.1.20.";
+                    error = "IPv6 addresses aren't supported yet. Use an IPv4 address, e.g. 192.168.1.20.";
                     return false;
                 }
 
@@ -51,7 +51,7 @@ namespace CircusGame.Networking
                 host = host.Substring(0, colon).Trim();
                 if (!TryParsePort(portText, out port))
                 {
-                    error = $"\"{portText}\" er ikke en gyldig port. Brug et tal mellem 1 og 65535.";
+                    error = $"\"{portText}\" is not a valid port. Use a number between 1 and 65535.";
                     return false;
                 }
             }
@@ -63,7 +63,7 @@ namespace CircusGame.Networking
 
             if (!TryNormalizeIPv4(host, out var address))
             {
-                error = $"\"{host}\" er ikke en gyldig IPv4-adresse. Den skal ligne 192.168.1.20.";
+                error = $"\"{host}\" is not a valid IPv4 address. It should look like 192.168.1.20.";
                 return false;
             }
 

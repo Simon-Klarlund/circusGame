@@ -119,7 +119,7 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void EveryOptionHasADanishName()
+        public void EveryOptionHasAnEnglishName()
         {
             Assert.AreEqual(AppearanceExtras.FacePaintCount, AppearanceExtras.FacePaintNames.Length);
             Assert.AreEqual(AppearanceExtras.CostumeCount, AppearanceExtras.CostumeNames.Length);

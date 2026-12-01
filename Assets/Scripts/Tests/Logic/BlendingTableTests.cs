@@ -84,7 +84,7 @@ namespace CircusGame.Tests
             factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
 
             Assert.AreEqual(FactoryAction.None, factory.Plan(k_Host, FactoryTarget.BlendBowl));
-            Assert.AreEqual("Der er allerede tobak i skålen", factory.Prompt(k_Host, FactoryTarget.BlendBowl));
+            Assert.AreEqual("There's already tobacco in the bowl", factory.Prompt(k_Host, FactoryTarget.BlendBowl));
         }
 
         [Test]

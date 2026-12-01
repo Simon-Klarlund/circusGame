@@ -91,7 +91,7 @@ namespace CircusGame.Police
         /// <summary>True while the local player sits in the cell.</summary>
         public bool LocalIsJailed => m_Roster.IsJailed(LocalClientId);
 
-        /// <summary>Raised on every machine with a Danish line to show (for example "Politibjørnen har set dig!").</summary>
+        /// <summary>Raised on every machine with an English line to show (for example "The police bear has spotted you!").</summary>
         public event Action<string> MessageRaised;
 
         /// <summary>The latest message and when it expires, for the HUD.</summary>
@@ -226,11 +226,11 @@ namespace CircusGame.Police
             }
         }
 
-        /// <summary>Danish name of a player for messages.</summary>
+        /// <summary>English name of a player for messages.</summary>
         public static string NameOf(ulong clientId)
         {
             var player = FirstPersonPlayer.ForClient(clientId);
-            return player != null ? player.DisplayName : "En spiller";
+            return player != null ? player.DisplayName : "A player";
         }
 
         // ---------------------------------------------------------------- Server
@@ -659,26 +659,26 @@ namespace CircusGame.Police
             {
                 case EventKind.Noticed:
                     text = a == local
-                        ? "Politibjørnen har set dig! Smid varerne, løb væk, eller gem dig i lastbilen."
-                        : $"Politibjørnen har set {NameOf(a)} og cykler efter!";
+                        ? "The police bear has spotted you! Drop the goods, run, or hide in the truck."
+                        : $"The police bear has spotted {NameOf(a)} and is cycling after them!";
                     break;
                 case EventKind.Caught:
                     text = a == local
-                        ? $"Du er fanget! Du mistede det, du bar, og {amount} lei i bøde. Du sidder i fængsel til middag."
-                        : $"{NameOf(a)} blev fanget af politibjørnen! Betal kaution med B, eller lad vedkommende sidde.";
+                        ? $"You're busted! You lost what you were carrying plus a {amount} lei fine. You're in jail until noon."
+                        : $"{NameOf(a)} was caught by the police bear! Pay bail with B, or let them sit.";
                     break;
                 case EventKind.Bailed:
                     text = b == local
-                        ? $"{NameOf(a)} betalte {amount} lei i kaution. Du er fri!"
-                        : $"{(a == local ? "Du" : NameOf(a))} betalte {amount} lei i kaution for {NameOf(b)}.";
+                        ? $"{NameOf(a)} paid {amount} lei bail. You're free!"
+                        : $"{(a == local ? "You" : NameOf(a))} paid {amount} lei bail for {NameOf(b)}.";
                     break;
                 case EventKind.Released:
-                    text = a == local ? "Det er middag. Du er løsladt." : $"{NameOf(a)} er løsladt.";
+                    text = a == local ? "It's noon. You're released." : $"{NameOf(a)} is released.";
                     break;
                 case EventKind.Reported:
                     text = a == local
-                        ? "Politibjørnen er blevet tilkaldt! Løb væk, eller gem dig i lastbilen."
-                        : $"Politibjørnen er blevet tilkaldt efter {NameOf(a)}!";
+                        ? "The police bear has been called! Run, or hide in the truck."
+                        : $"The police bear has been called on {NameOf(a)}!";
                     break;
                 default:
                     text = BailFailText((BailResult)b);
@@ -695,15 +695,15 @@ namespace CircusGame.Police
             switch (result)
             {
                 case BailResult.NotEnoughMoney:
-                    return $"Der er ikke sorte penge nok til kaution ({PoliceTuning.BailPrice} lei).";
+                    return $"Not enough dirty money for bail ({PoliceTuning.BailPrice} lei).";
                 case BailResult.PayerIsJailed:
-                    return "Du sidder selv i fængsel.";
+                    return "You're in jail yourself.";
                 case BailResult.CannotBailSelf:
-                    return "Du kan ikke betale kaution for dig selv.";
+                    return "You can't pay your own bail.";
                 case BailResult.NotJailed:
-                    return "Den spiller sidder ikke i fængsel.";
+                    return "That player isn't in jail.";
                 default:
-                    return "Kautionen kunne ikke betales.";
+                    return "The bail couldn't be paid.";
             }
         }
 

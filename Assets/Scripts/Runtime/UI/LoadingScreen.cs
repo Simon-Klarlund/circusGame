@@ -23,7 +23,6 @@ namespace CircusGame.UI
     [DisallowMultipleComponent]
     public sealed class LoadingScreen : MonoBehaviour
     {
-        const float k_ReferenceHeight = 720f;
         const float k_MinSeconds = 1.1f;
         const float k_GiveUpSeconds = 25f;
         const float k_FadeInSeconds = 0.2f;
@@ -160,7 +159,7 @@ namespace CircusGame.UI
             {
                 if (m_LastState == SessionState.Offline && state != SessionState.Offline)
                 {
-                    Begin(state == SessionState.Hosting ? "Rejser teltet" : "Kører mod værtens lejr");
+                    Begin(state == SessionState.Hosting ? "Pitching the tent" : "Driving to the host's camp");
                 }
                 else if (state == SessionState.Offline && !m_WaitingForScene)
                 {
@@ -169,7 +168,7 @@ namespace CircusGame.UI
                 }
                 else if (state == SessionState.Connected && m_Loading)
                 {
-                    m_Status = "Forbundet! Finder din plads i lejren";
+                    m_Status = "Connected! Finding your spot in the camp";
                 }
 
                 m_LastState = state;
@@ -211,10 +210,9 @@ namespace CircusGame.UI
             UiTheme.Apply();
             GUI.depth = -1000;
 
-            var scale = Mathf.Max(1f, Screen.height / k_ReferenceHeight);
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            var width = Screen.width / scale;
-            var height = Screen.height / scale;
+            UiTheme.BeginScaled();
+            var width = UiTheme.Width;
+            var height = UiTheme.Height;
             var previous = GUI.color;
 
             if (m_FlashAlpha > 0.001f)
@@ -291,7 +289,7 @@ namespace CircusGame.UI
             if (session != null && session.State == SessionState.Connecting && m_Loading)
             {
                 GUI.color = new Color(1f, 1f, 1f, alpha);
-                if (UiTheme.Button(new Rect(width * 0.5f - 70f, cigaretteY + 30f, 140f, 30f), "Annullér"))
+                if (UiTheme.Button(new Rect(width * 0.5f - 70f, cigaretteY + 30f, 140f, 30f), "Cancel"))
                 {
                     session.Leave();
                 }
@@ -316,7 +314,7 @@ namespace CircusGame.UI
             LoadingPosterArt.Frame(Inset(rect, 18f), 1.5f, WithAlpha(red, 0.8f * alpha));
 
             GUI.color = WithAlpha(ink, 0.85f * alpha);
-            GUI.Label(new Rect(rect.x, rect.y + 26f, rect.width, 22f), "DEN OMREJSENDE FAMILIECIRKUS PRÆSENTERER", s_Kicker);
+            GUI.Label(new Rect(rect.x, rect.y + 26f, rect.width, 22f), "THE TRAVELLING FAMILY CIRCUS PRESENTS", s_Kicker);
 
             // Logo printed in three passes that don't quite line up, like a cheap poster press.
             var wobble = Mathf.Sin(time * 1.3f) * 0.8f;
@@ -337,7 +335,7 @@ namespace CircusGame.UI
             GUI.Label(ribbon, RibbonText(), s_Ribbon);
 
             GUI.color = WithAlpha(ink, 0.8f * alpha);
-            GUI.Label(new Rect(rect.x, rect.y + 238f, rect.width, 20f), "Entré: én pakke smøger  ·  Rygning tilladt overalt  ·  Ingen refusion", s_Fine);
+            GUI.Label(new Rect(rect.x, rect.y + 238f, rect.width, 20f), "Admission: one pack of smokes  ·  Smoking allowed everywhere  ·  No refunds", s_Fine);
 
             DrawStars(center.x, rect.y + 266f, 16f, alpha);
 
@@ -469,7 +467,7 @@ namespace CircusGame.UI
                 GUI.DrawTexture(rect, Texture2D.whiteTexture);
                 LoadingPosterArt.Frame(rect, 4f, new Color(0f, 0f, 0f, a));
                 GUI.color = new Color(0f, 0f, 0f, a);
-                GUI.Label(new Rect(rect.x + 10f, rect.y, 120f, rect.height), "ADVARSEL", s_CardHead);
+                GUI.Label(new Rect(rect.x + 10f, rect.y, 120f, rect.height), "WARNING", s_CardHead);
                 GUI.DrawTexture(new Rect(rect.x + 136f, rect.y + 12f, 2f, rect.height - 24f), Texture2D.whiteTexture);
                 GUI.Label(new Rect(rect.x + 150f, rect.y + 4f, rect.width - 164f, rect.height - 8f), text, s_CardBody);
             }
@@ -487,7 +485,7 @@ namespace CircusGame.UI
             }
         }
 
-        /// <summary>"I AFTEN: BRAILA, RUMÆNIEN" for the current <see cref="CityId"/>, worked out once per city.</summary>
+        /// <summary>"TONIGHT: BRAILA, ROMANIA" for the current <see cref="CityId"/>, worked out once per city.</summary>
         static string RibbonText()
         {
             if (s_RibbonCity == CityId && s_RibbonText != null)
@@ -495,7 +493,7 @@ namespace CircusGame.UI
                 return s_RibbonText;
             }
 
-            var label = "Braila, Rumænien";
+            var label = "Braila, Romania";
             foreach (var city in TourRoute.CreateTour().Cities)
             {
                 if (city.Id == CityId)
@@ -506,7 +504,7 @@ namespace CircusGame.UI
             }
 
             s_RibbonCity = CityId;
-            s_RibbonText = "I AFTEN: " + label.ToUpperInvariant();
+            s_RibbonText = "TONIGHT: " + label.ToUpperInvariant();
             return s_RibbonText;
         }
 

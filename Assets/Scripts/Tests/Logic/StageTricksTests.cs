@@ -46,7 +46,7 @@ namespace CircusGame.Tests
 
                 Assert.IsTrue(hasPart, trick.ToString());
                 Assert.Greater(tuning.BasePoints(trick), 0f, trick.ToString());
-                Assert.AreNotEqual(trick.ToString(), ShowTexts.Trick(trick), "needs a Danish name");
+                Assert.AreNotEqual(trick.ToString(), ShowTexts.Trick(trick), "needs an English name");
             }
         }
 
@@ -78,14 +78,14 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void StageCollapseHasDanishTexts()
+        public void StageCollapseHasEnglishTexts()
         {
             Assert.AreNotEqual(FailType.StageCollapsed.ToString(), ShowTexts.Fail(FailType.StageCollapsed));
             StringAssert.EndsWith("!", ShowTexts.FailVerb(FailType.StageCollapsed));
         }
 
         [Test]
-        public void LockAndReservedHaveDanishTexts()
+        public void LockAndReservedHaveEnglishTexts()
         {
             var fallback = StageTexts.ForError((PlacementError)200);
             Assert.AreNotEqual(fallback, StageTexts.ForError(PlacementError.Locked));

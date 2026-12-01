@@ -21,7 +21,7 @@ namespace CircusGame.Stage
         StagePalette m_Palette;
         Transform m_Root;
 
-        /// <summary>Raised on this machine when parts fall or topple, with a Danish line for the HUD.</summary>
+        /// <summary>Raised on this machine when parts fall or topple, with an English line for the HUD.</summary>
         public event System.Action<string> Announced;
 
         public void Initialize(StageBuildNetwork network, StagePalette palette)

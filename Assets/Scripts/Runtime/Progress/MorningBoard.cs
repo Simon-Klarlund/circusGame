@@ -194,7 +194,7 @@ namespace CircusGame.Progress
             if (report.Warnings.Count > 0)
             {
                 GUILayout.Space(4f);
-                GUILayout.Label("I dag", UiTheme.Heading);
+                GUILayout.Label("Today", UiTheme.Heading);
                 foreach (var warning in report.Warnings)
                 {
                     GUILayout.Label(warning, UiTheme.Small);
@@ -202,16 +202,16 @@ namespace CircusGame.Progress
             }
 
             GUILayout.Space(4f);
-            GUILayout.Label("Vejen ud af Braila", UiTheme.Heading);
+            GUILayout.Label("The road out of Braila", UiTheme.Heading);
             GUILayout.Label(Check(report.Requirement.TruckMet) + report.Requirement.TruckLine, UiTheme.Small);
             GUILayout.Label(Check(report.Requirement.CrewMet) + report.Requirement.CrewLine, UiTheme.Small);
             GUILayout.Label(Check(report.Requirement.PaymentMet) + report.Requirement.PaymentLine, UiTheme.Small);
 
             GUILayout.Space(4f);
-            GUILayout.Label("Næste skridt: " + report.NextStep, UiTheme.Body);
+            GUILayout.Label("Next step: " + report.NextStep, UiTheme.Body);
 
             GUILayout.FlexibleSpace();
-            GUILayout.Label("N: luk eller åbn morgentavlen", UiTheme.Hint);
+            GUILayout.Label("N: open or close the morning board", UiTheme.Hint);
             GUILayout.EndArea();
         }
 

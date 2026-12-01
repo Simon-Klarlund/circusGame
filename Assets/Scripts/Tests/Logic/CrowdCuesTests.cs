@@ -33,11 +33,11 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void ChantCountsInDanish()
+        public void ChantCountsInEnglish()
         {
             Assert.IsFalse(CrowdCues.Chants(1));
             Assert.IsTrue(CrowdCues.Chants(2));
-            Assert.AreEqual("En! To! Tre!", CrowdCues.ChantLine(3));
+            Assert.AreEqual("One! Two! Three!", CrowdCues.ChantLine(3));
             Assert.AreEqual("12!", CrowdCues.ChantLine(12));
             Assert.AreEqual(string.Empty, CrowdCues.ChantLine(0));
         }

@@ -12,13 +12,13 @@ namespace CircusGame.Night
         /// <summary>The three grey-box customers of milestone 3, in the order of their targets.</summary>
         public static readonly IReadOnlyList<CustomerDefinition> All = new[]
         {
-            new CustomerDefinition(FactoryTarget.DropOffBaker, "Den nervøse bager", null, 2, 30, 1f,
-                "1–2 pakker, hvad som helst", "Hurtigt, før nogen ser os!", string.Empty),
-            new CustomerDefinition(FactoryTarget.DropOffChurch, "Den gamle dame ved kirken", Additive.Cherry, 2, 40, 1.5f,
-                "kirsebær, gerne topkvalitet", "Åh, kirsebær! Gud velsigne dig.",
-                "Kirsebær, sagde jeg! Nå, jeg tager den for det halve."),
-            new CustomerDefinition(FactoryTarget.DropOffDocks, "Havnearbejderen under broen", Additive.Chili, 3, 35, 1.25f,
-                "chili, gerne mange pakker", "Det brænder. Godt.", "Hvor er chilien? Halv pris."),
+            new CustomerDefinition(FactoryTarget.DropOffBaker, "The nervous baker", null, 2, 30, 1f,
+                "1–2 packs, anything goes", "Quick, before anyone sees us!", string.Empty),
+            new CustomerDefinition(FactoryTarget.DropOffChurch, "The old lady by the church", Additive.Cherry, 2, 40, 1.5f,
+                "cherry, top quality preferred", "Oh, cherry! God bless you.",
+                "Cherry, I said! Oh well, I'll take it for half."),
+            new CustomerDefinition(FactoryTarget.DropOffDocks, "The dock worker under the bridge", Additive.Chili, 3, 35, 1.25f,
+                "chili, lots of packs preferred", "It burns. Good.", "Where's the chili? Half price."),
         };
 
         CustomerDefinition(FactoryTarget target, string name, Additive? wants, int demandPerNight, int basePrice,
@@ -37,7 +37,7 @@ namespace CircusGame.Night
 
         public FactoryTarget Target { get; }
 
-        /// <summary>Danish name shown to players.</summary>
+        /// <summary>English name shown to players.</summary>
         public string Name { get; }
 
         /// <summary>The blend this customer wants, or null for any.</summary>
@@ -52,12 +52,12 @@ namespace CircusGame.Night
         /// <summary>Multiplier when the pack is the blend they asked for.</summary>
         public float WantedBonus { get; }
 
-        /// <summary>Danish: what they ask for.</summary>
+        /// <summary>English: what they ask for.</summary>
         public string Wish { get; }
 
         public string HappyLine { get; }
 
-        /// <summary>Danish: what they grumble when the blend is wrong. Empty when any blend will do.</summary>
+        /// <summary>English: what they grumble when the blend is wrong. Empty when any blend will do.</summary>
         public string SourLine { get; }
 
         /// <summary>Index in <see cref="All"/>, or -1 if the target is not a drop-off point.</summary>

@@ -21,12 +21,12 @@ namespace CircusGame.Economy
         {
             if (totalLei < 1)
             {
-                throw new ArgumentOutOfRangeException(nameof(totalLei), totalLei, "Gælden skal være mindst 1 lei.");
+                throw new ArgumentOutOfRangeException(nameof(totalLei), totalLei, "The debt must be at least 1 lei.");
             }
 
             if (installmentLei < 1 || installmentLei > totalLei)
             {
-                throw new ArgumentOutOfRangeException(nameof(installmentLei), installmentLei, "Afdraget skal være mellem 1 lei og hele gælden.");
+                throw new ArgumentOutOfRangeException(nameof(installmentLei), installmentLei, "The instalment must be between 1 lei and the whole debt.");
             }
 
             TotalLei = totalLei;
@@ -93,21 +93,21 @@ namespace CircusGame.Economy
             Changed?.Invoke();
         }
 
-        /// <summary>A short Danish line for the answer to a payment.</summary>
+        /// <summary>A short English line for the answer to a payment.</summary>
         public static string Describe(DebtPaymentResult result, long amountLei)
         {
             switch (result)
             {
                 case DebtPaymentResult.Paid:
-                    return $"Afdrag på {amountLei} lei betalt til baronen.";
+                    return $"Instalment of {amountLei} lei paid to the baron.";
                 case DebtPaymentResult.NotEnoughCleanMoney:
-                    return $"Baronen vil have {amountLei} lei i rene penge. Vask flere sorte penge først.";
+                    return $"The baron wants {amountLei} lei in clean money. Launder more dirty money first.";
                 case DebtPaymentResult.NothingToPay:
-                    return "Der er ikke mere at betale i Braila.";
+                    return "There's nothing left to pay in Braila.";
                 case DebtPaymentResult.ShowFirst:
-                    return "Baronen vil se et vellykket finaleshow, før han tager imod pengene.";
+                    return "The baron wants to see a successful finale show before he takes the money.";
                 default:
-                    return "Du kan ikke betale lige nu.";
+                    return "You can't pay right now.";
             }
         }
     }

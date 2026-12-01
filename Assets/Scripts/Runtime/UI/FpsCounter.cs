@@ -17,7 +17,7 @@ namespace CircusGame.UI
         static FpsCounter s_Instance;
 
         InputAction m_Toggle;
-        bool m_Visible = true;
+        bool m_Visible;
         float m_WindowTime;
         int m_WindowFrames;
         float m_WindowWorst;
@@ -81,7 +81,7 @@ namespace CircusGame.UI
             var fps = m_WindowFrames / m_WindowTime;
             var gcCount = System.GC.CollectionCount(0);
             var collections = gcCount - m_GcAtWindowStart;
-            m_Text = $"{fps:0} FPS · værste {m_WindowWorst * 1000f:0} ms" + (collections > 0 ? $" · GC {collections}" : string.Empty);
+            m_Text = $"{fps:0} FPS · worst {m_WindowWorst * 1000f:0} ms" + (collections > 0 ? $" · GC {collections}" : string.Empty);
             m_Color = fps >= 55f && m_WindowWorst < 0.05f ? new Color(0.6f, 1f, 0.6f)
                 : fps >= 30f ? new Color(1f, 0.85f, 0.4f)
                 : new Color(1f, 0.45f, 0.4f);

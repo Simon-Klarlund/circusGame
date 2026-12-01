@@ -30,11 +30,11 @@ namespace CircusGame.Vehicles
 
         [SerializeField] TruckDriveSettings m_Drive = new TruckDriveSettings();
 
-        [Header("Gemt kasse (#77)")]
-        [Tooltip("Pakker, den gemte kasse rummer fra start (M4-11).")]
+        [Header("Hidden crate (#77)")]
+        [Tooltip("Packs the hidden crate holds from the start (M4-11).")]
         [SerializeField] int m_StashCapacity = TruckStash.DefaultCapacity;
 
-        [Tooltip("Pakker efter opgraderingen \"Større gemt kasse\" i telefonshoppen (M4-11).")]
+        [Tooltip("Packs after the \"Bigger hidden crate\" upgrade in the phone shop (M4-11).")]
         [SerializeField] int m_UpgradedStashCapacity = TruckStash.DefaultUpgradedCapacity;
 
         // Client id per seat (TruckSeats.Empty when free), written by the server only.
@@ -55,7 +55,6 @@ namespace CircusGame.Vehicles
         TruckDriveModel m_Model;
         TruckBody m_Body;
         TruckInput m_Input;
-        GUIStyle m_PromptStyle;
         string m_CrateText;
         int m_CrateTextCount = -1;
         int m_CrateTextCapacity = -1;

@@ -44,7 +44,7 @@ namespace CircusGame.Intro
 
             if (network.IsAuthority)
             {
-                UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 28f, 360f, 20f), "F10: spring introen over (værten)", UiTheme.Hint, 1f);
+                UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 28f, 360f, 20f), "F10: skip intro (host)", UiTheme.Hint, 1f);
             }
         }
 
@@ -63,7 +63,7 @@ namespace CircusGame.Intro
 
             if (network.Script.WaitsForTalk)
             {
-                var hint = network.LocalPlayerCanTalk() ? "E: videre" : "Gå tættere på Stefan";
+                var hint = network.LocalPlayerCanTalk() ? "E: continue" : "Move closer to Stefan";
                 UiTheme.KeyHints(UiTheme.Width * 0.5f, area.yMax + 26f, k_BoxWidth, hint);
             }
         }
@@ -78,7 +78,7 @@ namespace CircusGame.Intro
 
             var world = IntroLocations.PositionOf(location) + Vector3.up * k_MarkerHeight;
             var screen = camera.WorldToScreenPoint(world);
-            var scale = Mathf.Max(1f, Screen.height / 720f);
+            var scale = UiTheme.ScaleFactor;
             var x = screen.x / scale;
             var y = (Screen.height - screen.y) / scale;
             if (screen.z < 0f)

@@ -128,7 +128,7 @@ namespace CircusGame.Coupling
             UiTheme.Panel(area);
             GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 8f, area.width - 24f, area.height - 16f));
 
-            GUILayout.Label($"Dagtavle · dag {state.DayNumber}", UiTheme.Heading);
+            GUILayout.Label($"Day board · day {state.DayNumber}", UiTheme.Heading);
             if (showResult)
             {
                 GUILayout.Label(m_ResultText, UiTheme.Body);
@@ -136,8 +136,8 @@ namespace CircusGame.Coupling
                 return;
             }
 
-            GUILayout.Label($"Billetsalg: {state.TicketSalesLei} lei rene penge", UiTheme.Body);
-            GUILayout.Label($"{state.Audience} tilskuere på {state.Seats} pladser", UiTheme.Small);
+            GUILayout.Label($"Ticket sales: {state.TicketSalesLei} lei clean money", UiTheme.Body);
+            GUILayout.Label($"{state.Audience} spectators in {state.Seats} seats", UiTheme.Small);
 
             GUILayout.Space(4f);
             GUILayout.Label($"Reputation in {RunDirector.TownName(state)}: {state.Reputation:0.0} stars", UiTheme.Body);
@@ -146,19 +146,19 @@ namespace CircusGame.Coupling
 
             GUILayout.Space(4f);
             var factor = LaunderingModel.CapFactor(state.ShowSuccess);
-            var why = state.ShowSuccess ? "succesfuldt show" : "mislykket show";
-            GUILayout.Label($"Hvidvask-loft: {state.LaunderCap} lei", UiTheme.Body);
-            GUILayout.Label($"Billetsalg × {factor} ({why}). Ubrugt loft forsvinder, når natten kommer.", UiTheme.Small);
+            var why = state.ShowSuccess ? "successful show" : "failed show";
+            GUILayout.Label($"Laundering cap: {state.LaunderCap} lei", UiTheme.Body);
+            GUILayout.Label($"Ticket sales × {factor} ({why}). Unused cap disappears when night falls.", UiTheme.Small);
 
             var wallet = SharedWalletNetwork.Current;
             var dirty = wallet != null && wallet.HasBalance ? wallet.Balance.Dirty : 0;
             var max = LaunderingModel.MaxLaunder(state.LaunderCap, dirty);
             var draft = System.Math.Min(run.LaunderDraft, max);
-            GUILayout.Label($"Sorte penge: {dirty} lei", UiTheme.Small);
+            GUILayout.Label($"Dirty money: {dirty} lei", UiTheme.Small);
 
             if (max <= 0)
             {
-                GUILayout.Label("Ingen sorte penge at vaske i dag.", UiTheme.Body);
+                GUILayout.Label("No dirty money to launder today.", UiTheme.Body);
             }
             else
             {
@@ -172,22 +172,22 @@ namespace CircusGame.Coupling
                     draft = System.Math.Min(run.LaunderDraft, max);
                 }
 
-                GUILayout.Label($"Vask {draft} lei af {max} lei mulige", UiTheme.Body);
+                GUILayout.Label($"Launder {draft} lei of {max} lei possible", UiTheme.Body);
             }
 
             GUILayout.FlexibleSpace();
             if (!run.IsAuthority)
             {
-                GUILayout.Label("Værten vælger beløbet og trykker \"Vask\".", UiTheme.Hint);
+                GUILayout.Label("The host picks the amount and hits \"Launder\".", UiTheme.Hint);
             }
             else if (!m_InHand)
             {
-                GUILayout.Label("L: tag dagtavlen og vask penge", UiTheme.Hint);
+                GUILayout.Label("L: pick up the day board and launder money", UiTheme.Hint);
             }
             else
             {
                 GUILayout.BeginHorizontal();
-                if (UiTheme.Button(draft > 0 ? $"Vask {draft} lei" : "Færdig", GUILayout.Height(32f)))
+                if (UiTheme.Button(draft > 0 ? $"Launder {draft} lei" : "Done", GUILayout.Height(32f)))
                 {
                     var laundered = run.RequestLaunder(draft);
                     if (laundered > 0)
@@ -198,14 +198,14 @@ namespace CircusGame.Coupling
                     SetInHand(false);
                 }
 
-                if (draft > 0 && UiTheme.Button("Vask intet", GUILayout.Height(32f)))
+                if (draft > 0 && UiTheme.Button("Launder nothing", GUILayout.Height(32f)))
                 {
                     run.RequestLaunder(0);
                     SetInHand(false);
                 }
 
                 GUILayout.EndHorizontal();
-                GUILayout.Label("L eller Esc: læg tavlen fra dig", UiTheme.Hint);
+                GUILayout.Label("L or Esc: put the board down", UiTheme.Hint);
             }
 
             GUILayout.EndArea();

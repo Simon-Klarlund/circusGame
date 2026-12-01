@@ -127,24 +127,24 @@ namespace CircusGame.Coupling
             }
         }
 
-        /// <summary>Danish message for the phone.</summary>
+        /// <summary>English message for the phone.</summary>
         public static string Describe(MarketingResult result, Promotion promotion, int targetDay, int dayNumber)
         {
-            var name = promotion != null ? promotion.Name : "Reklamen";
+            var name = promotion != null ? promotion.Name : "The promotion";
             switch (result)
             {
                 case MarketingResult.Booked:
                     return targetDay <= dayNumber
-                        ? $"Booket: {name}. Den virker til dagens show."
-                        : $"Booket: {name}. Den virker til i morgens show.";
+                        ? $"Booked: {name}. It works for today's show."
+                        : $"Booked: {name}. It works for tomorrow's show.";
                 case MarketingResult.NotEnoughCleanMoney:
-                    return "Ikke nok rene penge. Reklame betales med rene penge.";
+                    return "Not enough clean money. Ads are paid in clean money.";
                 case MarketingResult.AlreadyBooked:
-                    return "Der er allerede booket reklame til næste show.";
+                    return "An ad is already booked for the next show.";
                 case MarketingResult.NotAvailable:
-                    return "Reklamebureauet svarer ikke lige nu.";
+                    return "The ad agency isn't picking up right now.";
                 default:
-                    return "Den reklame findes ikke.";
+                    return "That promotion doesn't exist.";
             }
         }
 

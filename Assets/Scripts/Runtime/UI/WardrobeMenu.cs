@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 namespace CircusGame.UI
 {
     /// <summary>
-    /// Placeholder IMGUI wardrobe ("Omklædning"): press O in a game to change weight, face and hair with simple
+    /// Placeholder IMGUI wardrobe ("Wardrobe"): press O in a game to change weight, face and hair with simple
     /// sliders (decision Q30). The camera turns around so you see yourself. While the grey-box sickness test is on,
     /// the panel also has sliders for the comic AD3 effects. Tabs: ready-made looks and face sliders, hair and skin,
     /// face paint, costume, and hat with accessory (Q29, CU-1 to CU-5). E at the mirror in the prep room
@@ -27,16 +27,16 @@ namespace CircusGame.UI
 
         static readonly string[] k_SliderNames =
         {
-            "Vægt", "Hovedbredde", "Næse", "Øjne", "Øjenafstand", "Bryn (trist – vred)", "Mund", "Ører",
+            "Weight", "Head width", "Nose", "Eyes", "Eye distance", "Brows (sad – angry)", "Mouth", "Ears",
         };
 
         static readonly string[] k_SicknessNames =
         {
-            "Skævt ansigt", "Grøn i hovedet", "Hosteanfald", "Rystende hænder", "Rød, hævet næse",
-            "Hæs stemme (ingen lyd endnu)", "Mistet tand", "Sved", "Blod fra øjnene", "Mega fed", "Skider over det hele",
+            "Lopsided face", "Green in the face", "Coughing fits", "Shaky hands", "Red, swollen nose",
+            "Hoarse voice (no sound yet)", "Missing tooth", "Sweat", "Blood from the eyes", "Mega fat", "Shits everywhere",
         };
 
-        static readonly string[] k_TabNames = { "Ansigt", "Hår og hud", "Maling", "Kostume", "Hat og pynt" };
+        static readonly string[] k_TabNames = { "Face", "Hair and skin", "Paint", "Costume", "Hat and trim" };
 
         const int k_FacePaintTab = 2;
 
@@ -206,11 +206,11 @@ namespace CircusGame.UI
 
             if (!m_Open)
             {
-                UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 28f, 260f, 22f), "O: Omklædning", m_HintStyle, 1f);
+                UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 28f, 260f, 22f), "O: Wardrobe", m_HintStyle, 1f);
                 if (NearMirror(FirstPersonPlayer.Local) && UiMenus.CanOpenPanel)
                 {
                     UiTheme.Shadowed(new Rect(UiTheme.Width * 0.5f - 130f, UiTheme.Height - 110f, 260f, 22f),
-                        "E: Omklædningsrum (ansigtsmaling og kostume)", m_HintStyle, 1f);
+                        "E: Changing room (face paint and costume)", m_HintStyle, 1f);
                 }
 
                 return;
@@ -219,7 +219,7 @@ namespace CircusGame.UI
             var area = new Rect(12f, 12f, k_Width, UiTheme.Height - 24f);
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 10f, area.y + 8f, area.width - 20f, area.height - 16f));
-            GUILayout.Label("Omklædning", m_HeaderStyle);
+            GUILayout.Label("Wardrobe", m_HeaderStyle);
             var tab = GUILayout.SelectionGrid(m_Tab, k_TabNames, 3);
             if (tab != m_Tab)
             {
@@ -249,9 +249,9 @@ namespace CircusGame.UI
                     edited = DrawHairAndSkin(edited);
                     break;
                 case 2:
-                    GUILayout.Label("Ansigtsmaling");
+                    GUILayout.Label("Face paint");
                     extras = extras.WithPaint((FacePaint)GUILayout.SelectionGrid((int)extras.Paint, AppearanceExtras.FacePaintNames, 2));
-                    GUILayout.Label("Farve");
+                    GUILayout.Label("Colour");
                     extras = extras.WithPaintColor(GUILayout.SelectionGrid(extras.PaintColor, AppearanceExtras.ColorNames, 4));
                     edited = edited.With(extras);
                     if (extras.FaceTattoo != FaceTattoo.None)
@@ -263,18 +263,18 @@ namespace CircusGame.UI
 
                     break;
                 case 3:
-                    GUILayout.Label("Kostume");
+                    GUILayout.Label("Costume");
                     extras = extras.WithCostume((Costume)GUILayout.SelectionGrid((int)extras.Costume, AppearanceExtras.CostumeNames, 2));
-                    GUILayout.Label("Farve (også butterfly og halstørklæde)");
+                    GUILayout.Label("Colour (also bow tie and scarf)");
                     extras = extras.WithCostumeColor(GUILayout.SelectionGrid(extras.CostumeColor, AppearanceExtras.ColorNames, 4));
                     edited = edited.With(extras);
                     break;
                 default:
                     GUILayout.Label("Hat");
                     extras = extras.WithHat((Hat)GUILayout.SelectionGrid((int)extras.Hat, AppearanceExtras.HatNames, 2));
-                    GUILayout.Label("Hattens farve");
+                    GUILayout.Label("Hat colour");
                     extras = extras.WithHatColor(GUILayout.SelectionGrid(extras.HatColor, AppearanceExtras.ColorNames, 4));
-                    GUILayout.Label("Tilbehør");
+                    GUILayout.Label("Accessory");
                     extras = extras.WithAccessory((Accessory)GUILayout.SelectionGrid((int)extras.Accessory, AppearanceExtras.AccessoryNames, 2));
                     edited = edited.With(extras);
                     break;
@@ -282,12 +282,12 @@ namespace CircusGame.UI
 
             GUILayout.Space(6f);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Tilfældig"))
+            if (GUILayout.Button("Randomise"))
             {
                 edited = CharacterAppearance.Random(new System.Random());
             }
 
-            if (GUILayout.Button("Nulstil"))
+            if (GUILayout.Button("Reset"))
             {
                 edited = CharacterAppearance.Default;
             }
@@ -311,7 +311,7 @@ namespace CircusGame.UI
             }
 
             GUILayout.EndScrollView();
-            if (GUILayout.Button("Færdig (O)"))
+            if (GUILayout.Button("Done (O)"))
             {
                 Close();
             }
@@ -322,7 +322,7 @@ namespace CircusGame.UI
         static CharacterAppearance DrawFace(CharacterAppearance edited)
         {
             // Ready-made circus looks (CU-4): one click replaces the whole look, then the player tweaks it.
-            GUILayout.Label("Færdige figurer");
+            GUILayout.Label("Ready-made characters");
             var preset = GUILayout.SelectionGrid(-1, CharacterPresets.Names, 2);
             if (preset >= 0)
             {
@@ -342,16 +342,16 @@ namespace CircusGame.UI
 
         static CharacterAppearance DrawHairAndSkin(CharacterAppearance edited)
         {
-            edited = Choice(edited, AppearanceChoice.SkinTone, "Hudfarve", CharacterPalette.SkinToneNames, 4);
-            edited = Choice(edited, AppearanceChoice.HairStyle, "Hår", CharacterPalette.HairStyleNames, 3);
-            edited = Choice(edited, AppearanceChoice.HairColor, "Hårfarve", CharacterPalette.HairColorNames, 3);
-            return Choice(edited, AppearanceChoice.FacialHair, "Skæg", CharacterPalette.FacialHairNames, 2);
+            edited = Choice(edited, AppearanceChoice.SkinTone, "Skin tone", CharacterPalette.SkinToneNames, 4);
+            edited = Choice(edited, AppearanceChoice.HairStyle, "Hair", CharacterPalette.HairStyleNames, 3);
+            edited = Choice(edited, AppearanceChoice.HairColor, "Hair colour", CharacterPalette.HairColorNames, 3);
+            return Choice(edited, AppearanceChoice.FacialHair, "Facial hair", CharacterPalette.FacialHairNames, 2);
         }
 
         void DrawSicknessTest(CharacterAppearanceNetwork network)
         {
             GUILayout.Space(10f);
-            GUILayout.Label("Test sygdomsfølger (kun grey-box)", m_HeaderStyle);
+            GUILayout.Label("Test sickness effects (grey-box only)", m_HeaderStyle);
 
             var sickness = m_TestSickness;
             for (var i = 0; i < SicknessState.EffectCount; i++)
@@ -361,7 +361,7 @@ namespace CircusGame.UI
                 sickness = sickness.With(effect, GUILayout.HorizontalSlider(sickness.Get(effect), 0f, 1f));
             }
 
-            if (GUILayout.Button("Rask igen"))
+            if (GUILayout.Button("Healthy again"))
             {
                 sickness = SicknessState.Healthy;
             }

@@ -8,7 +8,7 @@ namespace CircusGame.Abilities
     /// The ability menu (#71): hold X (D-pad up on a gamepad) to open a grid of the 12 slots like an emote menu, point at
     /// a slot and let go of X to use it (or click it). The mouse is free while it is open, so looking around pauses.
     /// When the inventory was full and a new ability waits, the menu shows it and a click on a slot swaps it in
-    /// (only over a slot of the same or lower rarity, EV-3), or "Smid væk" declines it. Drawn with IMGUI and
+    /// (only over a slot of the same or lower rarity, EV-3), or "Discard" declines it. Drawn with IMGUI and
     /// <see cref="UiTheme"/> as a placeholder; it only sends requests, the host decides.
     /// </summary>
     [DisallowMultipleComponent]
@@ -135,16 +135,16 @@ namespace CircusGame.Abilities
             var area = new Rect((UiTheme.Width - width) * 0.5f, (UiTheme.Height - height) * 0.5f, width, height);
             UiTheme.Panel(area);
 
-            GUI.Label(new Rect(area.x + 16f, area.y + 10f, area.width - 32f, 30f), $"Evner · {inventory.Count}/{inventory.SlotCount}", UiTheme.Heading);
+            GUI.Label(new Rect(area.x + 16f, area.y + 10f, area.width - 32f, 30f), $"Abilities · {inventory.Count}/{inventory.SlotCount}", UiTheme.Heading);
 
             var top = area.y + 46f;
             var pending = inventory.Pending;
             if (pending != null)
             {
                 GUI.Label(new Rect(area.x + 16f, top, area.width - 200f, 48f),
-                    $"Ny evne: {pending.Name} ({AbilityDefinition.RarityName(pending.Rarity).ToLowerInvariant()}). Klik en plads for at bytte, eller smid den væk.",
+                    $"New ability: {pending.Name} ({AbilityDefinition.RarityName(pending.Rarity).ToLowerInvariant()}). Click a slot to swap, or discard it.",
                     UiTheme.Body);
-                if (UiTheme.Button(new Rect(area.xMax - 176f, top + 4f, 160f, 36f), "Smid væk"))
+                if (UiTheme.Button(new Rect(area.xMax - 176f, top + 4f, 160f, 36f), "Discard"))
                 {
                     m_Network.RequestResolve(-1);
                     m_Acted = true;
@@ -170,8 +170,8 @@ namespace CircusGame.Abilities
                 var cooldown = inventory.CooldownLeft(i, now);
                 var usable = pending != null ? inventory.CanReplace(i, pending) : ability != null && cooldown <= 0f;
                 var label = ability == null
-                    ? "Tom plads"
-                    : $"{ability.Name}\n{(cooldown > 0f ? $"Klar om {Mathf.CeilToInt(cooldown)} s" : AbilityDefinition.RarityName(ability.Rarity))}";
+                    ? "Empty slot"
+                    : $"{ability.Name}\n{(cooldown > 0f ? $"Ready in {Mathf.CeilToInt(cooldown)} s" : AbilityDefinition.RarityName(ability.Rarity))}";
 
                 var previousEnabled = GUI.enabled;
                 var previousColor = GUI.contentColor;
@@ -206,7 +206,7 @@ namespace CircusGame.Abilities
             var hovered = m_Hover >= 0 ? inventory.Get(m_Hover) : null;
             var infoTop = top + rows * (k_SlotHeight + k_Gap);
             GUI.Label(new Rect(area.x + 16f, infoTop, area.width - 32f, 40f),
-                hovered != null ? $"{hovered.Name}: {hovered.Description}" : "Hold X, peg på en evne og slip for at bruge den.", UiTheme.Small);
+                hovered != null ? $"{hovered.Name}: {hovered.Description}" : "Hold X, point at an ability and release to use it.", UiTheme.Small);
         }
 
         static Color RarityColor(AbilityRarity rarity)

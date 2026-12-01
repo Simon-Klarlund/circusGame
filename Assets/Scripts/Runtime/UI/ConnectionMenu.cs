@@ -14,7 +14,6 @@ namespace CircusGame.UI
     /// </summary>
     public sealed class ConnectionMenu : MonoBehaviour
     {
-        const float k_ReferenceHeight = 720f;
         const float k_PrankControlHeight = 34f;
 
         SessionService m_Session;
@@ -38,7 +37,7 @@ namespace CircusGame.UI
             m_Session = session;
             m_PortText = port.ToString();
             m_LocalAddresses = FindLocalAddresses();
-            m_LocalAddressesLabel = $"Din IP: {m_LocalAddresses}";
+            m_LocalAddressesLabel = $"Your IP: {m_LocalAddresses}";
         }
 
         /// <summary>Called by the launch options so the fields show what was used.</summary>
@@ -62,10 +61,9 @@ namespace CircusGame.UI
             UiTheme.Apply();
             EnsureStyles();
 
-            var scale = Mathf.Max(1f, Screen.height / k_ReferenceHeight);
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            var width = Screen.width / scale;
-            var height = Screen.height / scale;
+            UiTheme.BeginScaled();
+            var width = UiTheme.Width;
+            var height = UiTheme.Height;
 
             if (m_Session.State == SessionState.Offline)
             {
@@ -99,14 +97,14 @@ namespace CircusGame.UI
             GUI.Label(new Rect(logo.x + 3f, logo.y + 3f, logo.width, logo.height), "Circus & Cigarettes", UiTheme.Logo);
             GUI.color = previous;
             GUI.Label(logo, "Circus & Cigarettes", UiTheme.Logo);
-            UiTheme.Shadowed(new Rect(0f, logo.yMax, screenWidth, 24f), "Et omrejsende freakshow om dagen. En cigaretfabrik om natten.", UiTheme.Center, 1f);
+            UiTheme.Shadowed(new Rect(0f, logo.yMax, screenWidth, 24f), "A travelling freak show by day. A cigarette factory by night.", UiTheme.Center, 1f);
 
             var area = new Rect((screenWidth - width) * 0.5f, top + logoHeight, width, height);
             UiTheme.Panel(area);
             GUILayout.BeginArea(new Rect(area.x + 18f, area.y + 14f, area.width - 36f, area.height - 28f));
 
-            GUILayout.Label("Start et spil", UiTheme.Heading);
-            GUILayout.Label("Co-op for 1 til 4 spillere over LAN eller direkte IP.", UiTheme.Small);
+            GUILayout.Label("Start a game", UiTheme.Heading);
+            GUILayout.Label("Co-op for 1 to 4 players over LAN or direct IP.", UiTheme.Small);
             GUILayout.Space(8f);
 
             GUILayout.BeginHorizontal();
@@ -115,17 +113,17 @@ namespace CircusGame.UI
             GUILayout.EndHorizontal();
             GUILayout.Space(6f);
 
-            if (UiTheme.Button("Host spil", GUILayout.Height(36f)))
+            if (UiTheme.Button("Host game", GUILayout.Height(36f)))
             {
                 HostClicked();
             }
 
             GUILayout.Space(12f);
-            GUILayout.Label("Værtens IP-adresse (fx 192.168.1.20 eller 100.x.y.z fra Tailscale)", UiTheme.Small);
+            GUILayout.Label("Host IP address (e.g. 192.168.1.20 or 100.x.y.z from Tailscale)", UiTheme.Small);
             m_JoinAddress = GUILayout.TextField(m_JoinAddress, 64);
             GUILayout.Space(4f);
 
-            if (UiTheme.Button("Join spil", GUILayout.Height(36f)))
+            if (UiTheme.Button("Join game", GUILayout.Height(36f)))
             {
                 JoinClicked();
             }
@@ -142,7 +140,7 @@ namespace CircusGame.UI
             GUILayout.FlexibleSpace();
             GUILayout.Label(m_LocalAddressesLabel, UiTheme.Small);
             GUILayout.BeginHorizontal();
-            if (UiTheme.Button(m_ShowSettings ? "Skjul indstillinger" : "Indstillinger"))
+            if (UiTheme.Button(m_ShowSettings ? "Hide settings" : "Settings"))
             {
                 m_ShowSettings = !m_ShowSettings;
                 if (!m_ShowSettings)
@@ -151,7 +149,7 @@ namespace CircusGame.UI
                 }
             }
 
-            if (!Application.isEditor && UiTheme.Button("Afslut", GUILayout.Width(80f)))
+            if (!Application.isEditor && UiTheme.Button("Quit", GUILayout.Width(80f)))
             {
                 Application.Quit();
             }
@@ -172,7 +170,7 @@ namespace CircusGame.UI
 
                 UiTheme.Panel(settingsArea);
                 GUILayout.BeginArea(new Rect(settingsArea.x + 14f, settingsArea.y + 10f, settingsArea.width - 28f, settingsArea.height - 20f));
-                GUILayout.Label("Indstillinger", UiTheme.Heading);
+                GUILayout.Label("Settings", UiTheme.Heading);
                 GameSettings.DrawControls();
                 GUILayout.EndArea();
             }
@@ -186,26 +184,48 @@ namespace CircusGame.UI
                 return;
             }
 
-            // Playtest: the in-game panel was big and cluttered. It is now two short lines; the leave button only
-            // shows while the mouse is free (Esc), when the player actually can click it.
+            // Playtest: the corner panel made the game look like a dev build. While playing nothing is drawn here; Esc
+            // opens a centred pause menu with the session line, settings and leave (UI-12). Other panels that free
+            // the mouse (phone, inventory) don't count as pausing.
             var cursorFree = Cursor.lockState != CursorLockMode.Locked;
-            if (WardrobeMenu.AnyOpen)
+            var connecting = m_Session.State == SessionState.Connecting;
+            if (WardrobeMenu.AnyOpen || (!connecting && (!cursorFree || UiMenus.AnyOpen)))
             {
-                // The wardrobe fills the left side; the session panel would sit on top of it.
+                if (m_WasCursorFree && !cursorFree)
+                {
+                    GameSettings.Save();
+                }
+
+                m_WasCursorFree = cursorFree;
                 return;
             }
 
-            // When the mouse is free this panel holds the settings, so it must draw over the show's status box.
-            GUI.depth = cursorFree ? -10 : 0;
-            if (m_WasCursorFree && !cursorFree)
+            m_WasCursorFree = cursorFree;
+            GUI.depth = -10;
+            var screenWidth = UiTheme.Width;
+            var screenHeight = UiTheme.Height;
+            if (!connecting)
             {
-                GameSettings.Save();
+                var previous = GUI.color;
+                GUI.color = new Color(0f, 0f, 0f, 0.5f * previous.a);
+                GUI.DrawTexture(new Rect(0f, 0f, screenWidth, screenHeight), Texture2D.whiteTexture);
+                GUI.color = previous;
             }
 
-            m_WasCursorFree = cursorFree;
-            var area = new Rect(12f, 12f, 330f, cursorFree ? 270f + k_PrankControlHeight + GraphicsOptions.ControlsHeight + GameSettings.HintControlsHeight : 58f);
+            var panelHeight = connecting ? 90f : Mathf.Min(screenHeight - 24f, 330f + k_PrankControlHeight + GraphicsOptions.ControlsHeight + GameSettings.HintControlsHeight);
+            var area = new Rect((screenWidth - 360f) * 0.5f, (screenHeight - panelHeight) * 0.5f, 360f, panelHeight);
             UiTheme.Panel(area);
-            GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 7f, area.width - 24f, area.height - 14f));
+            GUILayout.BeginArea(new Rect(area.x + 14f, area.y + 8f, area.width - 28f, area.height - 16f));
+            if (!connecting)
+            {
+                GUILayout.Label("PAUSED", UiTheme.Title);
+                if (UiTheme.Button("Resume"))
+                {
+                    UiMenus.RelockCursor();
+                }
+
+                GUILayout.Space(4f);
+            }
 
             if (m_Session.State == SessionState.Connecting)
             {
@@ -213,7 +233,7 @@ namespace CircusGame.UI
             }
             else
             {
-                var role = m_Session.State == SessionState.Hosting ? "Vært" : "Forbundet";
+                var role = m_Session.State == SessionState.Hosting ? "Host" : "Connected";
                 var local = FirstPersonPlayer.Local;
                 var you = local != null ? local.DisplayName : null;
                 var count = FirstPersonPlayer.Players.Count;
@@ -224,12 +244,12 @@ namespace CircusGame.UI
                     m_HudYou = you;
                     m_HudPlayerCount = count;
                     m_HudMaxPlayers = max;
-                    var youText = you != null ? $" · Du er {you}" : string.Empty;
-                    m_HudLine = $"<b>{role}</b> · {count}/{max} spillere{youText}";
+                    var youText = you != null ? $" · You are {you}" : string.Empty;
+                    m_HudLine = $"<b>{role}</b> · {count}/{max} players{youText}";
                 }
 
                 GUILayout.Label(m_HudLine, UiTheme.Body);
-                GUILayout.Label(cursorFree ? m_Session.StatusMessage : "Esc: frigør musen (og vis menuen)", UiTheme.Hint);
+                GUILayout.Label(m_Session.StatusMessage, UiTheme.Hint);
             }
 
             if (cursorFree && m_Session.State != SessionState.Connecting)
@@ -242,8 +262,8 @@ namespace CircusGame.UI
             if (cursorFree || m_Session.State == SessionState.Connecting)
             {
                 GUILayout.FlexibleSpace();
-                var leaveLabel = m_Session.State == SessionState.Connecting ? "Annullér" :
-                    m_Session.State == SessionState.Hosting ? "Stop spillet" : "Forlad spillet";
+                var leaveLabel = m_Session.State == SessionState.Connecting ? "Cancel" :
+                    m_Session.State == SessionState.Hosting ? "Quit to menu" : "Leave game";
                 if (UiTheme.Button(leaveLabel))
                 {
                     m_Session.Leave();
@@ -290,7 +310,7 @@ namespace CircusGame.UI
             m_InputError = null;
             if (!DirectIpEndpoint.TryParsePort(m_PortText, out var port))
             {
-                m_InputError = "Porten skal være et tal mellem 1 og 65535.";
+                m_InputError = "The port must be a number between 1 and 65535.";
                 UiTheme.PlayError();
                 return;
             }
@@ -303,7 +323,7 @@ namespace CircusGame.UI
             m_InputError = null;
             if (!DirectIpEndpoint.TryParsePort(m_PortText, out var port))
             {
-                m_InputError = "Porten skal være et tal mellem 1 og 65535.";
+                m_InputError = "The port must be a number between 1 and 65535.";
                 UiTheme.PlayError();
                 return;
             }
@@ -351,7 +371,7 @@ namespace CircusGame.UI
                 Debug.LogWarning($"Could not list local IP addresses: {exception.Message}");
             }
 
-            return addresses.Count > 0 ? string.Join(", ", addresses) : "ukendt";
+            return addresses.Count > 0 ? string.Join(", ", addresses) : "unknown";
         }
     }
 }
