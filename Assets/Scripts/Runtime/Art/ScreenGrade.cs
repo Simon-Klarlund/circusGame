@@ -73,7 +73,7 @@ namespace CircusGame.Art
         public static TimeOfDayLook CurrentLook()
         {
             var cycle = DayNightCycle.Current;
-            return cycle != null && cycle.IsRunning ? TimeOfDayLook.For(cycle.State) : TimeOfDayLook.Noon;
+            return cycle != null && cycle.HasLook ? TimeOfDayLook.For(cycle.LookState) : TimeOfDayLook.Noon;
         }
 
         void Update()

@@ -7,8 +7,8 @@ using UnityEngine.SceneManagement;
 namespace CircusGame.Stage
 {
     /// <summary>
-    /// A small button on the main menu (only while not in a game) that switches between the grey-box yard and the
-    /// stage builder test scene. Added at startup by itself, so neither bootstrap needs to know about it.
+    /// Switches between the grey-box yard and the stage builder test scene: the main menu's "Stage builder" link calls
+    /// <see cref="OpenStageBuilder"/>, and a small button in the stage builder scene goes back. Added at startup by itself, so neither bootstrap needs to know about it.
     /// </summary>
     public sealed class StageSceneSwitcher : MonoBehaviour
     {
@@ -47,10 +47,11 @@ namespace CircusGame.Stage
             string label;
             if (scene == GreyboxScene)
             {
-                target = StageBuilderScene;
-                label = "Try the stage builder";
+                // The main menu has its own small "Stage builder" link now (MM-1), so nothing floats over the shot.
+                return;
             }
-            else if (scene == StageBuilderScene)
+
+            if (scene == StageBuilderScene)
             {
                 target = GreyboxScene;
                 label = "Back to the yard";
@@ -69,6 +70,9 @@ namespace CircusGame.Stage
                 SwitchTo(target);
             }
         }
+
+        /// <summary>Opens the stage builder test scene from the main menu (MM-1).</summary>
+        public static void OpenStageBuilder() => SwitchTo(StageBuilderScene);
 
         static void SwitchTo(string scene)
         {
