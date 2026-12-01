@@ -107,6 +107,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `Assets/Scripts/Logic/Character/` (with `SicknessState`, dotnet-tested). The host-side `SicknessDirector`
   (added by the same installer) runs them and feeds `SetSickness`; other systems report through its static
   `ReportSmoked(clientId, quality)` (quality ≤ 15 = bad batch) and `ReportShowMishap(clientId, FailType)`.
+  Face paint and costume (#19, FP-1–FP-6): `AppearanceExtras` (engine-free, `Logic/Character/`, dotnet-tested) packs paint, costume
+  and their colours into one `uint` carried as `CharacterAppearance.Extras` (save format 2; format 1 still loads). `CharacterRig`
+  draws them as quads and primitives on the head and over the torso. The changing room is a mirror corner in the prep room
+  (`ShowArena.ChangingMirror`): E there opens `WardrobeMenu` on the face paint tab (O still works anywhere). Numbers are in
+  `ChangingRoomTuning`. Show hook idea: `AppearanceExtras.IsDressedUp` for a first-entrance hype bonus (not wired, FP-6).
 - `SharedWalletNetwork` (added by `GameBootstrap`, namespace `CircusGame.Economy`) holds the
   crew's shared wallet (#82): dirty and clean lei. Only the server has a `SharedWallet`; it sends
   the balance to clients as a named message, and clients have no way to change it. Game systems on
@@ -144,6 +149,14 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `TruckController.Levels`; the shop calls `TruckController.TryLevelUp()`. Level 2 grows the crate (12/16),
   raises top speed by 25 % and repaints the truck. Every machine reads `TruckController.Level` and
   `CanLeaveBraila` (Q36).
+- Blends on stage (#40, #42, M4-4/M4-5, SC-1–SC-5, `CircusGame.Show`): the engine-free `StageBlendEffects` turns a
+  pack's blend and quality into `StageBlendModifiers` (ladder sway, speed, jump height and points, coughs, ring hype, bad
+  batch); numbers in `StageBlendTuning`, shelf rules in `ShowShelf`, Danish text in `StageBlendTexts` (all dotnet-tested).
+  `ShowParticipant` carries the pack's blend, quality and "has smoked" as NetworkVariables; the server-side hooks are in
+  `ShowDirector.StageBlends.cs` (a partial of the director, so `ShowDirector.cs` only has one-line hooks). Each smoke ring
+  reports the pack's quality to `SicknessDirector.ReportSmoked`. `ShowShelfNetwork` (added by `ShowShelfInstaller` after
+  the scene loads) is the server-owned shelf in the prep room, synced with named messages; packs move between the shelf
+  and hands through `BackRoomFactory.TryTakeHeld`/`TryGiveToHands`. `ShowShelfView` (added by `ShowWorld`) draws it.
 - The police bear, the cell and bail (#52, #53, #54, PB-1–PB-7, `CircusGame.Police`): the rules are plain C# in
   `Assets/Scripts/Logic/Police/` (`PoliceRules`, `PoliceBear`, `JailRoster`, `BailRules`, all numbers in
   `PoliceTuning`, dotnet-tested). `PoliceNetwork` (added by `PoliceInstaller` after the scene loads) ticks the bear on

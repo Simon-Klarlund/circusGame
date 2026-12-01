@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using CircusGame.Character;
+using CircusGame.Night;
 using CircusGame.Player;
 using CircusGame.Stage;
 using Unity.Netcode;
@@ -20,7 +21,7 @@ namespace CircusGame.Show
     /// </para>
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class ShowDirector : NetworkBehaviour
+    public sealed partial class ShowDirector : NetworkBehaviour
     {
         const float k_PrepRoomSeconds = 45f;
         const float k_EntreSeconds = 7f;
@@ -173,6 +174,7 @@ namespace CircusGame.Show
             ReactionPlayed = null;
             Announced = null;
             SmokeRingBlown = null;
+            SmokeRingBlended = null;
             PropThrown = null;
             ShowFinished = null;
             StartLockedReason = null;
@@ -241,6 +243,7 @@ namespace CircusGame.Show
             var deltaTime = Time.deltaTime;
             UpdateLadder(deltaTime);
             UpdateStefanOnLadder(deltaTime);
+            UpdateStageBlends();
 
             switch (m_Phase.Value)
             {
@@ -778,7 +781,7 @@ namespace CircusGame.Show
             }
 
             var instability = climbing ? 1.3f : 0.5f;
-            var noise = holders > 0 ? 12f : climbing ? 30f : 8f + 4f * playersOnTop;
+            var noise = (holders > 0 ? 12f : climbing ? 30f : 8f + 4f * playersOnTop) * LadderBlendSwayFactor();
             var holderPush = 0f;
             foreach (var participant in ShowParticipant.All)
             {
@@ -1239,7 +1242,7 @@ namespace CircusGame.Show
                 return;
             }
 
-            var gain = ApplyTrick(trick, TimingFor(trick));
+            var gain = ApplyTrick(trick, TimingFor(trick), BlendTrickFactor(sender, trick));
             switch (trick)
             {
                 case TrickType.Flip:
@@ -1298,12 +1301,14 @@ namespace CircusGame.Show
                 origin = mouth;
             }
 
-            SmokeRingRpc(origin, direction);
+            SmokeRingRpc(origin, direction, sender.PackAdditive, sender.PackQuality);
 
-            // Every smoke ring is a cigarette's worth of smoke for the AD3 sickness rules (SY-1), in the act or not.
-            SicknessDirector.ReportSmoked(sender.OwnerClientId, SicknessDirector.ShowPackQuality);
+            // Every smoke ring is a cigarette from the performer's pack: it counts for the sickness rules (SY-1) and
+            // starts the pack's blend on stage, in the prep room or in the act (M4-5).
+            var blend = sender.Pack;
+            OnPackSmoked(sender, blend);
 
-            if (m_Phase.Value != ShowPhase.Act)
+            if (m_Phase.Value != ShowPhase.Act || RingCoughed(sender, blend))
             {
                 return;
             }
@@ -1313,7 +1318,7 @@ namespace CircusGame.Show
             var hit = m_StefanPose.Value != StefanPose.Hidden && toStefan.magnitude < 9f && Vector3.Angle(direction, toStefan) < 20f;
 
             ApplyTrick(TrickType.SmokeRing, TimingFor(TrickType.SmokeRing), hit ? s_Tuning.SmokeRingHitMultiplier : 1f);
-            m_Model.ApplySmokeInHall();
+            m_Model.ApplySmokeInHall(blend.RingBonusHype);
             ReactionRpc(hit ? CrowdReaction.Cheer : CrowdReaction.Ooh);
             AnnounceRpc(hit ? $"{sender.DisplayName} puster en røgring, og Stefan stikker skægget igennem!" : $"{sender.DisplayName} puster en røgring.");
 
@@ -1539,8 +1544,9 @@ namespace CircusGame.Show
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        void SmokeRingRpc(Vector3 origin, Vector3 direction)
+        void SmokeRingRpc(Vector3 origin, Vector3 direction, Additive additive, int quality)
         {
+            SmokeRingBlended?.Invoke(origin, direction, additive, quality);
             SmokeRingBlown?.Invoke(origin, direction);
         }
 

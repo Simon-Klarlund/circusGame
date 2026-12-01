@@ -6,7 +6,7 @@ namespace CircusGame.Show
     /// <summary>
     /// Shows a small cigarette pack in the hand of every performer who has taken one (playtest 2: "nothing in my
     /// hand"). The local player sees it in the lower right of their view; everyone else sees it at the chest. While a
-    /// player inhales the pack is lifted towards the mouth. Purely visual and local.
+    /// player inhales the pack is lifted towards the mouth. The pack is tinted by its blend (SC-5). Purely visual and local.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CigarettePackView : MonoBehaviour
@@ -18,11 +18,11 @@ namespace CircusGame.Show
 
         readonly Dictionary<ShowParticipant, Transform> m_Packs = new Dictionary<ShowParticipant, Transform>();
         readonly List<ShowParticipant> m_Stale = new List<ShowParticipant>();
-        Material m_Material;
+        Material[] m_Materials;
 
         public void Initialize(Material baseMaterial)
         {
-            m_Material = GreyboxShapes.Tinted(baseMaterial, new Color(0.85f, 0.15f, 0.12f), "Cigarette pack");
+            m_Materials = StageBlendColors.Materials(baseMaterial, StageBlendColors.Pack, "Cigarette pack");
         }
 
         void LateUpdate()
@@ -38,7 +38,9 @@ namespace CircusGame.Show
                 }
 
                 m_Stale.Remove(participant);
-                Place(GetPack(participant), participant);
+                var pack = GetPack(participant);
+                Tint(pack, participant);
+                Place(pack, participant);
             }
 
             foreach (var participant in m_Stale)
@@ -75,15 +77,21 @@ namespace CircusGame.Show
             var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
             box.name = $"Cigarette pack ({participant.OwnerClientId})";
             Destroy(box.GetComponent<Collider>());
-            if (m_Material != null)
-            {
-                box.GetComponent<Renderer>().sharedMaterial = m_Material;
-            }
 
             box.transform.localScale = k_Size;
             pack = box.transform;
             m_Packs[participant] = pack;
             return pack;
+        }
+
+        void Tint(Transform pack, ShowParticipant participant)
+        {
+            var material = m_Materials != null ? m_Materials[StageBlendColors.Index(participant.PackAdditive, participant.PackQuality)] : null;
+            var renderer = pack.GetComponent<Renderer>();
+            if (material != null && renderer != null && renderer.sharedMaterial != material)
+            {
+                renderer.sharedMaterial = material;
+            }
         }
 
         static void Place(Transform pack, ShowParticipant participant)
