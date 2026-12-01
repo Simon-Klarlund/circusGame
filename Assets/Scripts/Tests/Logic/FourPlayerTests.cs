@@ -164,14 +164,14 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void ALeaverReleasesOnlyTheirOwnFollowerAndTheirHeldItemLandsOnTheWorkbench()
+        public void ALeaverReleasesOnlyTheirOwnFollowerAndTheirTobaccoGoesBackOnTheShelf()
         {
             var factory = new BackRoomFactory();
             factory.Interact(0, FactoryTarget.CrewStefan);
             factory.Interact(1, FactoryTarget.CrewMouse);
             factory.Interact(2, FactoryTarget.TobaccoShelf);
             Assert.IsFalse(factory.GetHeld(2).IsEmpty);
-            var workbenchBefore = factory.Workbench.Count;
+            var stockBefore = factory.TobaccoStock;
 
             factory.RemovePlayer(1);
             factory.RemovePlayer(2);
@@ -179,7 +179,7 @@ namespace CircusGame.Tests
             Assert.IsTrue(factory.Crew[(int)CrewId.Stefan].IsFollowing);
             Assert.IsFalse(factory.Crew[(int)CrewId.Mouse].IsFollowing);
             Assert.IsTrue(factory.GetHeld(2).IsEmpty);
-            Assert.AreEqual(workbenchBefore + 1, factory.Workbench.Count);
+            Assert.AreEqual(stockBefore + 1, factory.TobaccoStock);
         }
     }
 }
