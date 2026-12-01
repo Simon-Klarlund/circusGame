@@ -137,15 +137,8 @@ namespace CircusGame.Pickpocket
 
         static bool IsPerformer(ulong clientId)
         {
-            foreach (var participant in ShowParticipant.All)
-            {
-                if (participant != null && participant.OwnerClientId == clientId)
-                {
-                    return participant.Role == PerformerRole.Performer;
-                }
-            }
-
-            return false;
+            var participant = ShowParticipant.ForClient(clientId);
+            return participant != null && participant.Role == PerformerRole.Performer;
         }
 
         /// <summary>The nearest audience seat within reach of the position, or -1.</summary>

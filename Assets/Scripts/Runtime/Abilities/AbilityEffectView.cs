@@ -35,15 +35,7 @@ namespace CircusGame.Abilities
 
         void OnUsed(ulong clientId, AbilityDefinition ability)
         {
-            FirstPersonPlayer user = null;
-            foreach (var player in FirstPersonPlayer.Players)
-            {
-                if (player != null && player.OwnerClientId == clientId)
-                {
-                    user = player;
-                    break;
-                }
-            }
+            var user = FirstPersonPlayer.ForClient(clientId);
 
             var isMe = clientId == m_Network.LocalClientId;
             var who = isMe ? "Du" : user != null ? user.DisplayName : "En spiller";
