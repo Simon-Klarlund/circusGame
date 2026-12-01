@@ -70,6 +70,32 @@ namespace CircusGame.Night
                     return ArtistTuning.DwarfPrice;
                 case CrewId.FatMan:
                     return ArtistTuning.FatManPrice;
+                case CrewId.KnifeThrower:
+                    return FreakshowTuning.KnifeThrowerPrice;
+                case CrewId.TwoHeadedMan:
+                    return FreakshowTuning.TwoHeadedManPrice;
+                case CrewId.CannonballMan:
+                    return FreakshowTuning.CannonballManPrice;
+                case CrewId.FireEater:
+                    return FreakshowTuning.FireEaterPrice;
+                case CrewId.Fakir:
+                    return FreakshowTuning.FakirPrice;
+                case CrewId.CigaretteWoman:
+                    return FreakshowTuning.CigaretteWomanPrice;
+                case CrewId.GlassStrongman:
+                    return FreakshowTuning.GlassStrongmanPrice;
+                case CrewId.FortuneTeller:
+                    return FreakshowTuning.FortuneTellerPrice;
+                case CrewId.Hypnotist:
+                    return FreakshowTuning.HypnotistPrice;
+                case CrewId.SmallestHorse:
+                    return FreakshowTuning.SmallestHorsePrice;
+                case CrewId.TattooedGrandmother:
+                    return FreakshowTuning.TattooedGrandmotherPrice;
+                case CrewId.Mime:
+                    return FreakshowTuning.MimePrice;
+                case CrewId.Clown:
+                    return FreakshowTuning.ClownPrice;
                 default:
                     return 0;
             }

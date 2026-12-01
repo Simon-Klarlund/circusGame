@@ -68,5 +68,20 @@ namespace CircusGame.Night
         CrewTiger = 27,
         CrewDwarf = 28,
         CrewFatMan = 29,
+
+        /// <summary>The freakshow artists (#67, FA-1), in <see cref="CrewId"/> order from the knife thrower on.</summary>
+        CrewKnifeThrower = 30,
+        CrewTwoHeadedMan = 31,
+        CrewCannonballMan = 32,
+        CrewFireEater = 33,
+        CrewFakir = 34,
+        CrewCigaretteWoman = 35,
+        CrewGlassStrongman = 36,
+        CrewFortuneTeller = 37,
+        CrewHypnotist = 38,
+        CrewSmallestHorse = 39,
+        CrewTattooedGrandmother = 40,
+        CrewMime = 41,
+        CrewClown = 42,
     }
 }

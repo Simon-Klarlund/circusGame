@@ -330,6 +330,7 @@ namespace CircusGame.Show
             ClearResultsRpc();
             BeginTownAudience();
             BeginCrewTalents();
+            BeginFreakshowArtists();
 
             var all = ShowParticipant.All;
             var current = new PerformerRole[all.Count];
@@ -524,7 +525,7 @@ namespace CircusGame.Show
 
         float ApplyTrick(TrickType trick, float timing, float extra = 1f, ShowParticipant actor = null)
         {
-            var gain = m_Model.ApplyTrick(trick, timing, extra * TownTasteFactor(trick));
+            var gain = m_Model.ApplyTrick(trick, timing, extra * TownTasteFactor(trick) * ArtistFamilyFactor(trick));
             MarkStunt(trick, gain, actor);
             return gain;
         }
