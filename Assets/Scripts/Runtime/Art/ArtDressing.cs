@@ -57,6 +57,7 @@ namespace CircusGame.Art
             gameObject.AddComponent<SkyAtmosphere>().Initialize(art, palette);
             gameObject.AddComponent<ScreenGrade>().Initialize(palette);
             gameObject.AddComponent<DustMotes>().Initialize(art, palette);
+            new GameObject("Ground mist").AddComponent<GroundMist>().Initialize(art);
             gameObject.AddComponent<ShowEffects>().Initialize(art, palette);
             gameObject.AddComponent<NightLights>().Initialize(art);
             gameObject.AddComponent<TownWindows>().Initialize(backdrop);
