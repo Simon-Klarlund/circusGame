@@ -32,6 +32,15 @@ namespace CircusGame.Night
         /// <summary>True while the local player is rolling. The interactor stays quiet meanwhile.</summary>
         public bool IsActive => m_Session != null;
 
+        /// <summary>
+        /// The frame a roll last ended (finished or cancelled). The interact key that licks the paper must not also
+        /// start the next roll or another action in the same frame (QA #3), whichever script runs first.
+        /// </summary>
+        public int EndedFrame { get; private set; } = -1;
+
+        /// <summary>True on the frame a roll ended; interact input that frame belongs to the minigame.</summary>
+        public bool EndedThisFrame => EndedFrame == Time.frameCount;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => Current = null;
 
@@ -68,7 +77,7 @@ namespace CircusGame.Night
         /// <summary>Starts a roll with the blend that lies on the rolling table.</summary>
         public void Begin(int blendQuality)
         {
-            if (IsActive)
+            if (IsActive || EndedThisFrame)
             {
                 return;
             }
@@ -136,6 +145,16 @@ namespace CircusGame.Night
                 return true;
             }
 
+            // The host would reject the roll anyway (QA #2): stop as soon as this machine sees the blend, the paper or
+            // the night run out, or the hands fill, instead of showing a result that never happened.
+            var network = BackRoomNetwork.Current;
+            var factory = network != null ? network.Factory : null;
+            if (factory == null || !factory.IsOpen || factory.RollingBlend.IsEmpty || factory.PaperStock <= 0
+                || !factory.GetHeld(network.LocalClientId).IsEmpty)
+            {
+                return true;
+            }
+
             var local = FirstPersonPlayer.Local;
             if (local == null || !FactoryTargetMarker.TryGet(FactoryTarget.RollingTable, out var table))
             {
@@ -152,6 +171,7 @@ namespace CircusGame.Night
         {
             var session = m_Session;
             m_Session = null;
+            EndedFrame = Time.frameCount;
 
             if (session.Failure != RollFailure.Cancelled)
             {

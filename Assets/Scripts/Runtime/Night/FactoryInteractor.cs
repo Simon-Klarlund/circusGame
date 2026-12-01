@@ -69,7 +69,7 @@ namespace CircusGame.Night
         void Update()
         {
             var minigame = RollingMinigame.Current;
-            if (minigame != null && minigame.IsActive)
+            if (minigame != null && (minigame.IsActive || minigame.EndedThisFrame))
             {
                 LookedAt = FactoryTarget.None;
                 return;
