@@ -514,7 +514,11 @@ namespace CircusGame.Show
             {
                 if (Near(position, ShowArena.StartButton, k_Reach))
                 {
-                    if (isHost)
+                    if (!string.IsNullOrEmpty(ShowDirector.StartLockedReason))
+                    {
+                        Prompt = ShowDirector.StartLockedReason;
+                    }
+                    else if (isHost)
                     {
                         Set("E: Start showet", ShowInteraction.StartShow);
                     }

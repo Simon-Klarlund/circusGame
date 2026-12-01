@@ -299,6 +299,13 @@ assembly `CircusGame.Runtime`. Forslaget er [gæt] og må gerne ændres, når ko
 
 ### Nye dele
 
+**Status (#35):** `TicketSales`, `LaunderingModel`, `ReputationModel`, `RunState` og `CouplingTuning` ligger i
+`Assets/Scripts/Logic/Coupling/` med tests. `CouplingTuning` er en almindelig klasse som `ShowTuning`, ikke et
+ScriptableObject endnu, og loftets faktorer står i `BrailaEconomy` (#84). `RunDirector` (tilføjet af
+`CouplingInstaller`) gør også `LaunderingService`s arbejde, fordi kun værten vasker. `DayBoard` står ved siden af
+milepæl 2's resultattavle i stedet for at udvide den. Showets krog er `ShowDirector.ShowFinished` og
+`ShowDirector.StartLockedReason`. Valgene undervejs er HV-1 til HV-6 i `docs/decision-tree.md`.
+
 | Del | Type | Ansvar |
 |---|---|---|
 | `RunDirector` | MonoBehaviour på serveren + named messages (samme mønster som pungen og cyklussen) | Lytter på cyklussens `PhaseChanged`, showets "show slut" og nattens "nat slut". Låser "Start show" efter dagens show. Holder `RunState` og sender den til klienterne. |
@@ -388,11 +395,11 @@ Tal i milepæl 4 (lei, minutter, procenter, hype) er gæt og tunes efter playtes
 ## 12. Færdig når
 
 - [ ] Man kan spille mindst tre døgn i træk (dag, nat, dag, nat, dag) uden at sidde fast.
-- [ ] Hvert show giver billetsalg i rene penge, og antallet af tilskuere følger ryet.
-- [ ] Efter et show kan holdet vaske sorte penge op til loftet, og loftet er højere efter et
-      succesfuldt show.
-- [ ] Ryet stiger efter gode shows, falder efter dårlige og uden show, og publikum starter varmere
-      med højt ry.
+- [x] Hvert show giver billetsalg i rene penge, og antallet af tilskuere følger ryet. (bygget i #35, ikke playtestet endnu)
+- [x] Efter et show kan holdet vaske sorte penge op til loftet, og loftet er højere efter et
+      succesfuldt show. (bygget i #35, ikke playtestet endnu)
+- [x] Ryet stiger efter gode shows, falder efter dårlige og uden show, og publikum starter varmere
+      med højt ry. (bygget i #35, ikke playtestet endnu)
 - [ ] Telefonshoppen kan købe de 6 varer for rene penge, sorte penge tæller ikke, og varerne virker.
 - [ ] En pakke fra natten kan lægges på showhylden, vælges i prep room og ryges på scenen, og hver
       blanding, topkvalitet og bad batch kan mærkes i nummeret.
@@ -400,7 +407,7 @@ Tal i milepæl 4 (lei, minutter, procenter, hype) er gæt og tunes efter playtes
       og mærkes i showet.
 - [ ] Lastbilens gemte kasse rummer 6 pakker, og 10 efter købet.
 - [ ] En spiller, der blev fanget om natten, kan ikke optræde i næste dags show.
-- [ ] Kun ét show pr. dag, og "Start show" er låst efter det.
+- [x] Kun ét show pr. dag, og "Start show" er låst efter det. (bygget i #35, ikke playtestet endnu)
 - [ ] Hvis en spiller forlader spillet, går døgnet ikke i stå, og pungen, ryet og købene er der stadig.
 - [ ] EditMode-tests af `TicketSales`, `LaunderingModel`, `ReputationModel`, `FatigueModel`,
       `StageBlendEffects`, `RunState` og shop-reglerne er grønne i CI.
