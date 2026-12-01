@@ -387,6 +387,9 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   The arrival in Braila (CH-3, CH-16): `RoadTrip.BeginArrival` starts straight in the cutscene with `IsArrival` set (sent at the end of the
   state message); `RoadTripNetwork.TryBeginArrival` force-seats everyone (host at the wheel), plays the city flyover and English `ArrivalCaptions`
   in `RoadTripHud`, and ends with the truck back at the lot. `ArrivalDirector` starts it on the host when `LobbyNetwork.Started` fires.
+  Uncle Viorel's call (AR-5, AR-8): the engine-free `ArrivalCall` runs on every machine from the synced trip progress; `RoadTripHud` draws it
+  with the reusable `CallCard` (poster portrait from `Resources/Portraits`, pop-in, shake while ringing, typed subtitle) and plays it through
+  `CallVoice` (code-made car-phone ring and phone-filtered gibberish per line). Later calls can reuse both.
 - Setting up the empty lot (CH-6, CH-17, CH-18, `CircusGame.Lot`): the engine-free `LotSetup` (tent and three pieces of prep room gear on the
   truck bed, one item carried per player, the crew raises the tent together, `LotSetupTuning`, English `LotSetupTexts`; dotnet-tested in
   `LotSetupTests`). `LotSetupNetwork` (added with `LotSetupView`, `LotSetupInteractor` and `LotSetupHud` by `LotSetupInstaller`) packs the lot on
