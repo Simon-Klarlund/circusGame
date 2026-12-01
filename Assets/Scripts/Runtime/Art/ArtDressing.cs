@@ -92,6 +92,11 @@ namespace CircusGame.Art
             {
                 truck.gameObject.AddComponent<TruckLights>();
             }
+
+            if (truck != null && !truck.TryGetComponent<TruckExhaust>(out _))
+            {
+                truck.gameObject.AddComponent<TruckExhaust>().Initialize(m_Art);
+            }
         }
     }
 }
