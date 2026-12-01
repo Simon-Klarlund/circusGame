@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CircusGame.Art
 {
     /// <summary>
-    /// Braila's landmark (TR-6): a grey-box copy of the old-town clock tower (Turnul cu Ceas) behind the north street,
+    /// Braila's landmark (RU-6): a grey-box copy of the old-town clock tower (Turnul cu Ceas) behind the north street,
     /// tall enough to rise over the backdrop houses, so players can tell which city they are in from the yard. Built
     /// from primitives tinted with the city palette. Pure decoration: no colliders, nothing networked, same on every
     /// client. Each later city gets its own landmark the same way.

@@ -277,6 +277,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   and at the arrival (`TruckController.DriveLocked`) and syncs phase, time and distance as a named message. `BrailaProgressNetwork.TryLeaveBraila`
   starts the trip first when `RoadTrip.Enabled` (default on, `-noroadtrip` switches it off) and shows `DemoEndScreen` when it is over.
   The host skips the cutscene with Enter.
+- The tour route and city looks (K8 draft, RU-1–RU-6, `docs/cities.md`): `TourRoute`/`TourCity` (`Assets/Scripts/Logic/World/`,
+  dotnet-tested in `TourRouteTests`) hold the 12 stops from Braila to Aarhus with NPC ideas, road kilometres and the demo rule (only
+  `InDemo` cities are playable, so only Braila). `CityPalette.For(id)` has a first palette per city (AD2); `BrailaLandmarks` builds
+  Braila's grey-box clock tower behind the north street. The route shows on the phone's "Gæld og afrejse" page, and `DemoEndScreen`
+  names the next city. `RoadTripCaptions` could later name `TourRoute.Next` instead of "næste by".
 
 ## Design decisions
 

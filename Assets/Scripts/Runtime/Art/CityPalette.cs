@@ -5,7 +5,7 @@ namespace CircusGame.Art
     /// <summary>
     /// A city's colours and air (AD2: every city has its own palette and light). Braila is the direction A palette in
     /// <c>docs/art-direction.md</c>. The other tour cities (<c>TourRoute</c>, docs/cities.md) have first-guess palettes
-    /// (TR-5) so a new city can be dressed without new models; only Braila is used in the demo.
+    /// (RU-5) so a new city can be dressed without new models; only Braila is used in the demo.
     /// </summary>
     public readonly struct CityPalette
     {

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace CircusGame.World
 {
     /// <summary>
-    /// The tour from Braila to the finale in Aarhus (docs/cities.md, TR-1..TR-4). An ordered list of
+    /// The tour from Braila to the finale in Aarhus (docs/cities.md, RU-1..RU-4). An ordered list of
     /// <see cref="TourCity"/> plus where the crew is now. Moving on is only allowed once the town's leave requirement is
     /// met (Q35) and only into a city that is playable; in the demo nothing after Braila is (K7), so leaving Braila ends
     /// the demo. Distances are straight-line kilometres times a road factor, for later driving and fuel. Plain C#; the
@@ -144,7 +144,7 @@ namespace CircusGame.World
         public const string AarhusId = "aarhus";
 
         /// <summary>
-        /// The tour from the handover, in driving order (TR-1): north-west through the Balkans, a detour to Venice
+        /// The tour from the handover, in driving order (RU-1): north-west through the Balkans, a detour to Venice
         /// (optional, K8), up through Central Europe to Kaunas, and the ferry to Aarhus for the finale.
         /// </summary>
         public static TourRoute CreateTour(int currentIndex = 0) => new TourRoute(new[]

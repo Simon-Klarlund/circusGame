@@ -8,7 +8,7 @@ namespace CircusGame.UI
     /// <summary>
     /// The "Gæld og afrejse" page of the phone (#5, #6, #60): the debt to the baron with a pay button, the crew level and
     /// the three requirements for leaving Braila (Q36). The host gets the "Forlad Braila" button when all three are met.
-    /// At the bottom the tour (TR-1..TR-4) lists the stops from Braila to Aarhus; only Braila is playable in the demo.
+    /// At the bottom the tour (RU-1..RU-4) lists the stops from Braila to Aarhus; only Braila is playable in the demo.
     /// Drawn by <see cref="PhoneMenu"/>; all changes are requests to the host.
     /// </summary>
     public sealed class PhoneProgressPage

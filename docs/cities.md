@@ -1,7 +1,7 @@
 # Byer og ruten
 
 **Status:** Udkast. Demoen er kun Braila (K7). Antallet af byer og rækkefølgen venter (K8), så alt efter
-Braila her er Claudes forslag til at starte fra (TR-1 til TR-6 i `docs/decision-tree.md`).
+Braila her er Claudes forslag til at starte fra (RU-1 til RU-6 i `docs/decision-tree.md`).
 
 ## Ruten i koden
 
@@ -59,7 +59,7 @@ afstand. Kun Braila (retning A, "Braila i støv") bruges i spillet nu.
 | Kaunas | Mellemkrigs-hvid, rød mursten, grå, djævlerød; koldt nordligt lys |
 | Aarhus | Gule og røde danske mursten, hvid, havgråblå; lyst og festligt til finalen |
 
-## Vartegn (TR-6)
+## Vartegn (RU-6)
 
 Hver by får et vartegn, man kan se fra gården, så man ved, hvor man er. Braila har et grå-klods-ur-tårn
 (Turnul cu Ceas fra den gamle bydel) bag nordgaden, ca. 36 m højt, i byens palet og uden kollision
