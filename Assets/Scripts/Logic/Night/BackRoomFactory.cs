@@ -24,6 +24,7 @@ namespace CircusGame.Night
         public const int WorkbenchCapacity = 8;
 
         readonly Dictionary<ulong, NightItem> m_Hands = new Dictionary<ulong, NightItem>();
+        readonly Dictionary<ulong, float> m_RollStarts = new Dictionary<ulong, float>();
         readonly List<NightItem> m_Workbench = new List<NightItem>();
         readonly BlendingBowl m_Bowl = new BlendingBowl();
         readonly PackHolder m_PackHolder = new PackHolder();
@@ -66,6 +67,7 @@ namespace CircusGame.Night
         public SecretStash Secret { get; } = new SecretStash();
 
         float m_MachineCooldown;
+        float m_Clock;
 
         /// <summary>Unlocks an expansion after the shop took the money (server only). Returns false if the crew had it.</summary>
         public bool UnlockExpansion(Expansion expansion)
@@ -262,6 +264,20 @@ namespace CircusGame.Night
 
         /// <summary>The back room is a factory only at night (#29), unless a developer forced it open.</summary>
         public bool IsOpen => IsNight || ForcedOpen;
+
+        /// <summary>
+        /// The shortest time a hand roll can really take. With <see cref="RequireRollStart"/> on, a finished roll sent
+        /// sooner after its start is rejected (QA #5).
+        /// </summary>
+        public const float MinRollSeconds = 2f;
+
+        /// <summary>
+        /// When true (the networked host), <see cref="SubmitRoll"/> only accepts one roll per started roll
+        /// (<see cref="FactoryAction.StartRolling"/> through <see cref="Interact"/>), and a finished cigarette only after
+        /// <see cref="MinRollSeconds"/> of <see cref="Tick"/> time, so a modified client cannot submit perfect rolls in
+        /// a loop (QA #5). Off by default so rules can be tested without starting each roll.
+        /// </summary>
+        public bool RequireRollStart { get; set; }
 
         public NightItem GetHeld(ulong player) => m_Hands.TryGetValue(player, out var item) ? item : NightItem.Empty;
 
@@ -574,7 +590,8 @@ namespace CircusGame.Night
                     break;
 
                 case FactoryAction.StartRolling:
-                    // The minigame runs on the player's machine; the host acts on SubmitRoll.
+                    // The minigame runs on the player's machine; the host only notes the start and acts on SubmitRoll.
+                    m_RollStarts[player] = m_Clock;
                     return action;
 
                 case FactoryAction.PutCigaretteInHolder:
@@ -694,7 +711,20 @@ namespace CircusGame.Night
         {
             if (failure == RollFailure.Cancelled)
             {
+                m_RollStarts.Remove(player);
                 return RollOutcome.Cancelled;
+            }
+
+            if (RequireRollStart)
+            {
+                // One submit per started roll; a quick tear is fine, a finished cigarette takes real time.
+                if (!m_RollStarts.TryGetValue(player, out var started)
+                    || (failure == RollFailure.None && m_Clock - started < MinRollSeconds))
+                {
+                    return RollOutcome.Rejected;
+                }
+
+                m_RollStarts.Remove(player);
             }
 
             if (!IsOpen || RollingBlend.IsEmpty || PaperStock <= 0 || !GetHeld(player).IsEmpty)
@@ -770,6 +800,7 @@ namespace CircusGame.Night
                 return;
             }
 
+            m_Clock += deltaTime;
             m_MachineCooldown = Math.Max(0f, m_MachineCooldown - deltaTime);
             var changed = false;
             foreach (var crew in m_Crew)
@@ -1069,6 +1100,7 @@ namespace CircusGame.Night
         /// </summary>
         public void RemovePlayer(ulong player)
         {
+            m_RollStarts.Remove(player);
             var follower = CrewFollowing(player);
             if (follower != null)
             {

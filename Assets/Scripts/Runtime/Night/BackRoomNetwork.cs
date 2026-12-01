@@ -172,7 +172,7 @@ namespace CircusGame.Night
             // A new session starts with a fresh back room and Stefan's starting stock. Saving comes later.
             DropFactory();
             m_IsAuthority = true;
-            m_Factory = new BackRoomFactory();
+            m_Factory = new BackRoomFactory { RequireRollStart = true };
             m_Factory.Changed += OnServerFactoryChanged;
             m_Factory.Sold += OnServerSold;
 

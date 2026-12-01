@@ -156,6 +156,35 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void WithRollStartsRequiredARollNeedsAStartAndTime()
+        {
+            var factory = WithBlendOnTable();
+            factory.RequireRollStart = true;
+
+            Assert.AreEqual(RollOutcome.Rejected, factory.SubmitRoll(k_Client, 0.6f, 1f, RollFailure.None), "never started");
+
+            Assert.AreEqual(FactoryAction.StartRolling, factory.Interact(k_Client, FactoryTarget.RollingTable));
+            Assert.AreEqual(RollOutcome.Rejected, factory.SubmitRoll(k_Client, 0.6f, 1f, RollFailure.None), "too fast");
+
+            factory.Tick(BackRoomFactory.MinRollSeconds, new System.Random(1));
+            Assert.AreNotEqual(RollOutcome.Rejected, factory.SubmitRoll(k_Client, 0.6f, 1f, RollFailure.None));
+            Assert.AreEqual(1, factory.PackHolder.Count);
+
+            factory.Tick(BackRoomFactory.MinRollSeconds, new System.Random(1));
+            Assert.AreEqual(RollOutcome.Rejected, factory.SubmitRoll(k_Client, 0.6f, 1f, RollFailure.None), "one roll per start");
+        }
+
+        [Test]
+        public void WithRollStartsRequiredAQuickTearIsAccepted()
+        {
+            var factory = WithBlendOnTable();
+            factory.RequireRollStart = true;
+            factory.Interact(k_Client, FactoryTarget.RollingTable);
+
+            Assert.AreEqual(RollOutcome.Torn, factory.SubmitRoll(k_Client, 0.3f, 1f, RollFailure.Torn));
+        }
+
+        [Test]
         public void OutOfPaperTheBlendCanBeTakenBack()
         {
             var factory = WithBlendOnTable(0);

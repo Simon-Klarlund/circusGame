@@ -69,7 +69,7 @@ namespace CircusGame.Night
         void Update()
         {
             var minigame = RollingMinigame.Current;
-            if (minigame != null && minigame.IsActive)
+            if (minigame != null && (minigame.IsActive || minigame.EndedThisFrame))
             {
                 LookedAt = FactoryTarget.None;
                 return;
@@ -107,6 +107,8 @@ namespace CircusGame.Night
                     minigame.Begin(factory.RollingBlend.Quality);
                 }
 
+                // The host notes the start, so it accepts exactly one roll from this start (QA #5).
+                network.RequestInteract(LookedAt);
                 return;
             }
 
