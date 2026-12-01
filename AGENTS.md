@@ -286,6 +286,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   the secret room is `SecretStash` (4 packs, `FactoryTarget.SecretRoom`) plus a smaller fine (`PoliceRules.FinePercentFor`). All numbers in
   `ExpansionTuning`; tests in `ExpansionTests`. The state is appended at the very end of the back room state message (mask, 4 extra hooks, stash count
   and 4 item slots, fixed size). `ExpansionView` hides the machine and hatch until bought and widens the rack.
+- Cigars (#46, CG-1–CG-7, `CircusGame.Night`): a fourth one-time expansion, `Expansion.CigarBench` (`ShopCatalog.CigarBenchId`, clean money,
+  `ShopItemKind.Expansion`). `CigarBench` (Logic, on `BackRoomFactory.Cigars`) takes one home-grown dried leaf (`CigarBench.IsWrapLeaf`: dried
+  tobacco that `GoesToShelf` rejects), is wrapped in turns with a rest between them (`FactoryAction.WrapCigar`), presses while the factory is open
+  and gives a `NightItemKind.Cigar`. Drop-offs buy it with `FactoryAction.SellCigar` (`SalePricing.CigarPrice`, one of the customer's nightly sales);
+  it is illegal to carry and fits nowhere but hands and the workbench. All numbers in `CigarTuning`; tests in `CigarTests`. The bench state is 4 bytes
+  appended after the expansions in the back room state message. `ExpansionView` hides the bench until bought; `CigarBenchView` draws the leaf and cigar.
+  No crew post and no stage effect yet (CG-7).
 - Crew wages in cigarettes (#36, WG-1–WG-7, `CircusGame.Night`): every morning each hired crew member expects a wage (`CrewWages`, `WagePayment`,
   `WageMood`, all numbers in `WageTuning`; Logic, dotnet-tested in `CrewWagesTests`). The wage is taken from finished packs on the back room
   workbench (lowest quality first, good cigarettes count double). Unpaid crew get grumpy (slower, sloppier, more tired) and strike after 3 unpaid

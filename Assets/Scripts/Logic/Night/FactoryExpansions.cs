@@ -23,6 +23,6 @@ namespace CircusGame.Night
 
         /// <summary>Replaces the owned set with a mask received from the server. Unknown bits are dropped.</summary>
         public void Load(int mask) =>
-            Owned = (Expansion)(mask & (int)(Expansion.RollingMachine | Expansion.BiggerRack | Expansion.SecretRoom));
+            Owned = (Expansion)(mask & (int)(Expansion.RollingMachine | Expansion.BiggerRack | Expansion.SecretRoom | Expansion.CigarBench));
     }
 }

@@ -29,5 +29,25 @@ namespace CircusGame.Night
             var fillFactor = Math.Min(pack.Count, PackHolder.CigarettesPerPack) / (float)PackHolder.CigarettesPerPack;
             return Math.Max(1, (int)Math.Round(customer.BasePrice * qualityFactor * blendFactor * fillFactor));
         }
+
+        /// <summary>
+        /// Lei for one cigar (#46, CG-5): the customer's base price × <see cref="CigarTuning.PriceFactor"/> × the same
+        /// quality factor as a pack. A cigar has no blend, so the customer's wish neither helps nor hurts. 0 if it is
+        /// not a cigar.
+        /// </summary>
+        public static int CigarPrice(CustomerDefinition customer, NightItem cigar)
+        {
+            if (customer == null || cigar.Kind != NightItemKind.Cigar)
+            {
+                return 0;
+            }
+
+            var qualityFactor = 0.5f + cigar.Quality / (float)NightItem.MaxQuality;
+            return Math.Max(1, (int)Math.Round(customer.BasePrice * CigarTuning.PriceFactor * qualityFactor));
+        }
+
+        /// <summary>Lei for whatever sellable item is carried: a pack or a cigar. 0 for anything else.</summary>
+        public static int PriceOf(CustomerDefinition customer, NightItem item) =>
+            item.Kind == NightItemKind.Cigar ? CigarPrice(customer, item) : Price(customer, item);
     }
 }

@@ -10,5 +10,8 @@ namespace CircusGame.Night
         RollingMachine = 1,
         BiggerRack = 2,
         SecretRoom = 4,
+
+        /// <summary>The cigar bench (#46). Same kind of one-time shop item as the three from #38.</summary>
+        CigarBench = 8,
     }
 }

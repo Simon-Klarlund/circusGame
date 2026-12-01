@@ -62,6 +62,9 @@ namespace CircusGame.Night
                 changed |= Rack.Tick(deltaTime);
             }
 
+            // The cigar press only works while the factory is open; the wrapping hands rest at any time (#46).
+            changed |= Cigars.Tick(deltaTime, IsOpen);
+
             if (changed)
             {
                 Changed?.Invoke();
@@ -231,6 +234,8 @@ namespace CircusGame.Night
                     return Expansions.Has(Expansion.RollingMachine);
                 case FactoryTarget.SecretRoom:
                     return Expansions.Has(Expansion.SecretRoom);
+                case FactoryTarget.CigarBench:
+                    return Expansions.Has(Expansion.CigarBench);
                 default:
                     return true;
             }

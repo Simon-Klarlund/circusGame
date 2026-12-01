@@ -66,6 +66,9 @@ namespace CircusGame.Night
         /// <summary>The secret room's hidden packs (#38). Only usable once <see cref="Expansion.SecretRoom"/> is bought.</summary>
         public SecretStash Secret { get; } = new SecretStash();
 
+        /// <summary>The cigar bench (#46). Only usable once <see cref="Expansion.CigarBench"/> is bought.</summary>
+        public CigarBench Cigars { get; } = new CigarBench();
+
         float m_MachineCooldown;
         float m_Clock;
 
@@ -97,6 +100,10 @@ namespace CircusGame.Night
 
             Secret.Load(secretPacks);
         }
+
+        /// <summary>Loads the cigar bench part of a state received from the server (#46). Clients only.</summary>
+        public void LoadCigarBench(CigarBenchState state, int leafQuality, int turns, int pressPercent) =>
+            Cigars.Load(state, leafQuality, turns, pressPercent);
 
         /// <summary>Index of a plant box target in <see cref="PlantBoxes"/>, or -1 if the target is not a plant box.</summary>
         public static int PlantBoxIndex(FactoryTarget target)
@@ -391,6 +398,24 @@ namespace CircusGame.Night
                     SetHeld(player, Secret.TakeLast());
                     break;
 
+                case FactoryAction.PutLeafOnCigarBench:
+                    Cigars.TryPutLeaf(GetHeld(player));
+                    SetHeld(player, NightItem.Empty);
+                    break;
+
+                case FactoryAction.WrapCigar:
+                    if (!Cigars.TryWrap())
+                    {
+                        // The hands rest between turns, like the machine's cooldown.
+                        return FactoryAction.None;
+                    }
+
+                    break;
+
+                case FactoryAction.TakeCigar:
+                    SetHeld(player, Cigars.TakeCigar());
+                    break;
+
                 case FactoryAction.CallCrew:
                     var called = CrewFor(m_Crew, target);
                     called.Post = FactoryTarget.None;
@@ -440,11 +465,17 @@ namespace CircusGame.Night
                     break;
 
                 case FactoryAction.SellPack:
+                case FactoryAction.SellCigar:
+                    // A cigar takes one of the customer's sales tonight, like a pack (CG-5).
                     var index = CustomerDefinition.IndexOf(target);
-                    var price = SalePricing.Price(CustomerDefinition.All[index], GetHeld(player));
+                    var price = SalePricing.PriceOf(CustomerDefinition.All[index], GetHeld(player));
                     m_DemandLeft[index]--;
                     SetHeld(player, NightItem.Empty);
-                    PacksSoldTonight++;
+                    if (action == FactoryAction.SellPack)
+                    {
+                        PacksSoldTonight++;
+                    }
+
                     EarnedTonight += price;
                     Changed?.Invoke();
                     Sold?.Invoke(player, price);

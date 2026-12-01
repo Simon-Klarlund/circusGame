@@ -75,6 +75,8 @@ namespace CircusGame.Economy
             new ShopItem(RollingMachineId, "Rullemaskine", "Ny station ved rullebordet: ruller hurtigt og jævnt (kvalitet 50 til 75), også for crewet.", ExpansionTuning.MachinePrice, ShopItemKind.Expansion, 1),
             new ShopItem(BiggerRackId, "Større tørrestativ", "4 kroge mere (10 i alt), og bladene tørrer 25 % hurtigere.", ExpansionTuning.BiggerRackPrice, ShopItemKind.Expansion, 1),
             new ShopItem(SecretRoomId, "Hemmeligt rum", "En skjult hylde i bagrummet til 4 pakker, som politibjørnen aldrig tager. Bøden bliver mindre.", ExpansionTuning.SecretRoomPrice, ShopItemKind.Expansion, 1),
+            // The cigar bench (#46, CG-1): the same kind of one-time expansion, so the early Braila economy is unchanged.
+            new ShopItem(CigarBenchId, "Cigar bench", "A bench for wrapping home-grown dried leaves into cigars. Slow work, but one cigar sells for about a whole pack.", CigarTuning.BenchPrice, ShopItemKind.Expansion, 1),
             // Truck styling (#79, TR-1 to TR-4): looks and sound only, clean money like everything else.
             new ShopItem(PaintBlueId, "Maling: tivoliblå", "Lastbilen får et lag blå maling. Den sidste farve på listen vinder.", TruckStyleTuning.PaintPrice, ShopItemKind.Cosmetic, 1),
             new ShopItem(PaintGreenId, "Maling: flaskegrøn", "Lastbilen får et lag grøn maling. Den sidste farve på listen vinder.", TruckStyleTuning.PaintPrice, ShopItemKind.Cosmetic, 1),
@@ -95,6 +97,7 @@ namespace CircusGame.Economy
         public const string RollingMachineId = "rolling_machine";
         public const string BiggerRackId = "bigger_rack";
         public const string SecretRoomId = "secret_room";
+        public const string CigarBenchId = "cigar_bench";
         public const string PaintBlueId = "truck_paint_blue";
         public const string PaintGreenId = "truck_paint_green";
         public const string PaintYellowId = "truck_paint_yellow";

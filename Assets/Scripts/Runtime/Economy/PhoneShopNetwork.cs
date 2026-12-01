@@ -74,6 +74,7 @@ namespace CircusGame.Economy
             RegisterExpansion(ShopCatalog.RollingMachineId, Expansion.RollingMachine);
             RegisterExpansion(ShopCatalog.BiggerRackId, Expansion.BiggerRack);
             RegisterExpansion(ShopCatalog.SecretRoomId, Expansion.SecretRoom);
+            RegisterExpansion(ShopCatalog.CigarBenchId, Expansion.CigarBench);
         }
 
         void RegisterExpansion(string itemId, Expansion expansion)

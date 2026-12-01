@@ -40,6 +40,7 @@ niveau med det samme og kan kun købes, mens lastbilen ikke er på højeste nive
 | Rullemaskine | 450 | Udvidelse | 1 | Station ved rullebordet: hurtig, jævn kvalitet 50 til 75, også for crewet (UD-1, UD-2) |
 | Større tørrestativ | 220 | Udvidelse | 1 | 10 kroge i stedet for 6, 25 % hurtigere tørring (UD-3) |
 | Hemmeligt rum | 350 | Udvidelse | 1 | Skjult hylde til 4 pakker, som politibjørnen ikke tager, og 15 % bøde i stedet for 20 % (UD-5, UD-6) |
+| Cigar bench | 400 | Udvidelse | 1 | Station i baglokalet: rul et hjemmedyrket, tørret blad til en cigar, der sælges stykvis ved drop-offs (CG-1–CG-6) |
 
 ## Forslag til flere varer senere (venter på svar)
 

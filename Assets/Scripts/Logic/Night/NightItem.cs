@@ -42,7 +42,7 @@ namespace CircusGame.Night
         /// <summary>The same item with a different count. A count of 0 or less gives <see cref="Empty"/>.</summary>
         public NightItem WithCount(int count) => new NightItem(Kind, Additive, Quality, count);
 
-        /// <summary>Danish name shown to players.</summary>
+        /// <summary>Name shown to players (older kinds are still Danish, CH-1 moves them to English).</summary>
         public string DisplayName
         {
             get
@@ -63,6 +63,8 @@ namespace CircusGame.Night
                         return "Tobaksfrø";
                     case NightItemKind.FreshLeaves:
                         return $"Friske blade ({Count} bundter, kvalitet {Quality})";
+                    case NightItemKind.Cigar:
+                        return $"Cigar (quality {Quality})";
                     default:
                         return "Ingenting";
                 }

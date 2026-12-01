@@ -38,6 +38,7 @@ namespace CircusGame.Night
         static readonly Color k_Rack = new Color(0.50f, 0.38f, 0.24f);
         static readonly Color k_Machine = new Color(0.45f, 0.50f, 0.55f);
         static readonly Color k_Hatch = new Color(0.30f, 0.24f, 0.20f);
+        static readonly Color k_CigarBench = new Color(0.40f, 0.26f, 0.18f);
         static readonly Color k_Lamp = new Color(1f, 0.78f, 0.52f);
 
         static readonly int k_BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -111,6 +112,10 @@ namespace CircusGame.Night
                 new Vector3(1.0f, 1.1f, 0.9f), Get(k_Machine));
             Station(root, FactoryTarget.SecretRoom, "Secret room hatch", new Vector3(7.0f, 0.8f, 28.7f),
                 new Vector3(1.2f, 1.6f, 0.8f), Get(k_Hatch));
+
+            // The cigar bench (#46, CG-2) in the free south-east corner, just south of the door. Hidden until bought.
+            Station(root, FactoryTarget.CigarBench, "Cigar bench", new Vector3(5.8f, 0.45f, 20.9f),
+                new Vector3(1.6f, 0.9f, 1.0f), Get(k_CigarBench));
 
             // One warm bulb: the factory should feel cosy and a bit shady (K12).
             var lamp = new GameObject("Lamp");

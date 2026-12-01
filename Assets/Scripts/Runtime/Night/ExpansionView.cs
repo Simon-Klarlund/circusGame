@@ -3,8 +3,8 @@ using UnityEngine;
 namespace CircusGame.Night
 {
     /// <summary>
-    /// Shows the back room expansions the crew has bought (#38): the rolling machine and the secret room's hatch only
-    /// exist once bought, and the drying rack gets wider with its extra hooks. Purely visual and local; it reads the
+    /// Shows the back room expansions the crew has bought (#38, #46): the rolling machine, the secret room's hatch and
+    /// the cigar bench only exist once bought, and the drying rack gets wider with its extra hooks. Purely visual and local; it reads the
     /// synced factory state. Deactivating a station also unregisters its <see cref="FactoryTargetMarker"/>, so nobody
     /// can look at or use a station the crew doesn't have.
     /// </summary>
@@ -15,6 +15,7 @@ namespace CircusGame.Night
 
         GameObject m_Machine;
         GameObject m_Hatch;
+        GameObject m_CigarBench;
         Transform m_Rack;
         float m_RackBaseWidth;
 
@@ -23,6 +24,7 @@ namespace CircusGame.Night
             // Stations are found while they are still active; once cached they can be switched off and on.
             Cache(ref m_Machine, FactoryTarget.RollingMachine);
             Cache(ref m_Hatch, FactoryTarget.SecretRoom);
+            Cache(ref m_CigarBench, FactoryTarget.CigarBench);
             if (m_Rack == null && FactoryTargetMarker.TryGet(FactoryTarget.DryingRack, out var rack))
             {
                 m_Rack = rack.transform;
@@ -35,6 +37,7 @@ namespace CircusGame.Night
 
             SetActive(m_Machine, owned != null && owned.Has(Expansion.RollingMachine));
             SetActive(m_Hatch, owned != null && owned.Has(Expansion.SecretRoom));
+            SetActive(m_CigarBench, owned != null && owned.Has(Expansion.CigarBench));
 
             if (m_Rack != null)
             {
