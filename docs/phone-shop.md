@@ -66,3 +66,12 @@ Kun tobak, ingen stoffer (K6). Hvilke tools der findes ud over stigen, er stadig
 Telefonen er `Assets/Scripts/Runtime/UI/PhoneMenu.cs`. Et system, der selv udfører en vares effekt, kobler sig på med `PhoneShopNetwork.Current.SetEffect(id,
 kanAnvendes, anvend)` på serveren; slår `anvend` fejl, får crewet pengene tilbage. Andre systemer slår en vare op med
 `PhoneShopNetwork.Current.Items.Count(ShopCatalog.ExtraBenchId)` osv.
+
+## Kort og marketing (#85)
+
+Telefonen har fire sider: Butik, Gæld og afrejse, Marketing og Kort (TM-1 til TM-6 i `docs/decision-tree.md`).
+
+- **Marketing** sælger reklamer for rene penge. De er ikke i butikken, så "Plakater i byen" er der kun ét sted. Udråber på torvet (30 lei,
+  +15 % af pladserne) og Radiospot (80 lei, +35 %) gælder ét show og lægges oven i ryets fyldningsgrad. Koden: `MarketingCampaign` og
+  `MarketingNetwork`.
+- **Kort** viser gården ovenfra med telt, baglokale, lastbil, købere og spillere. Politibjørnen ses kun, når en spiller er tæt på.

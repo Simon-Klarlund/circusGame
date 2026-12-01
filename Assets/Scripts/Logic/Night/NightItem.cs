@@ -59,6 +59,10 @@ namespace CircusGame.Night
                         return $"Cigaret ({AdditiveName(Additive)}, kvalitet {Quality})";
                     case NightItemKind.Pack:
                         return $"Pakke med {Count} cigaretter ({AdditiveName(Additive)}, kvalitet {Quality})";
+                    case NightItemKind.Seed:
+                        return "Tobaksfrø";
+                    case NightItemKind.FreshLeaves:
+                        return $"Friske blade ({Count} bundter, kvalitet {Quality})";
                     default:
                         return "Ingenting";
                 }

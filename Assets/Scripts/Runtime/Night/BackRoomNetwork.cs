@@ -344,6 +344,7 @@ namespace CircusGame.Night
             var factory = m_Factory;
             var size = sizeof(int) * 7 + sizeof(byte) * (10 + CustomerDefinition.All.Count) + k_ItemSize * 2
                 + CrewDefinition.All.Count * (sizeof(byte) * 4 + sizeof(ulong)) + sizeof(byte)
+                + sizeof(byte) * (GrowTuning.PlantBoxCount * 3 + GrowTuning.DryingHooks * 3)
                 + factory.Workbench.Count * k_ItemSize
                 + factory.Hands.Count * (sizeof(ulong) + k_ItemSize);
 
@@ -407,6 +408,21 @@ namespace CircusGame.Night
                 }
 
                 writer.WriteValueSafe((byte)factory.Wages.PaidMask);
+
+                // Plant boxes and the drying rack (#37): the server sends whole-percent steps, clients mirror them.
+                foreach (var box in factory.PlantBoxes)
+                {
+                    writer.WriteValueSafe((byte)box.State);
+                    writer.WriteValueSafe((byte)box.Water);
+                    writer.WriteValueSafe((byte)box.Percent);
+                }
+
+                for (var i = 0; i < factory.Rack.HookCount; i++)
+                {
+                    writer.WriteValueSafe((byte)factory.Rack.StateOf(i));
+                    writer.WriteValueSafe((byte)factory.Rack.LeafQualityOf(i));
+                    writer.WriteValueSafe((byte)factory.Rack.PercentOf(i));
+                }
 
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer,
                     NetworkDelivery.ReliableFragmentedSequenced);
@@ -490,7 +506,30 @@ namespace CircusGame.Night
 
             reader.ReadValueSafe(out byte paidMask);
 
+            var plantStates = new byte[GrowTuning.PlantBoxCount * 3];
+            for (var i = 0; i < plantStates.Length; i++)
+            {
+                reader.ReadValueSafe(out plantStates[i]);
+            }
+
+            var hookStates = new byte[GrowTuning.DryingHooks * 3];
+            for (var i = 0; i < hookStates.Length; i++)
+            {
+                reader.ReadValueSafe(out hookStates[i]);
+            }
+
             m_Factory ??= new BackRoomFactory(0, 0);
+            for (var i = 0; i < GrowTuning.PlantBoxCount; i++)
+            {
+                m_Factory.PlantBoxes[i].Load((PlantState)plantStates[i * 3], (WaterCare)plantStates[i * 3 + 1],
+                    plantStates[i * 3 + 2]);
+            }
+
+            for (var i = 0; i < GrowTuning.DryingHooks; i++)
+            {
+                m_Factory.Rack.Load(i, (HookState)hookStates[i * 3], hookStates[i * 3 + 1], hookStates[i * 3 + 2]);
+            }
+
             m_Factory.LoadMarket(demand, packsSold, earned);
             m_Factory.LoadCrew(posts, following, (Additive)recipeAdditive, recipeScoops, fatigue, asleep, rosterMask);
             m_Factory.LoadWages(missedDays, paidMask);

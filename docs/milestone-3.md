@@ -111,6 +111,8 @@ Handoveren siger tobaksplanter i kasser på ladet. 4 plantekasser står på last
 - **Fail:** kører man med lastbilen, mens planterne står der, vælter de ved hårde sving og må
   plantes igen [gæt]. Det giver et valg mellem at køre ud og at lade planterne gro.
 
+**Bygget i grå kasser (#37, GD-1–GD-6):** plantekasserne og tørrestativet står i baglokalet, ikke på ladet, og frøene kommer fra en gratis frøbakke. Se `docs/decision-tree.md`.
+
 Korte timere er et kompromis for milepæl 3 (M3-3). Senere kan dyrkning gå over flere døgn.
 
 ### 4.2 Tør (tørrestativet)
