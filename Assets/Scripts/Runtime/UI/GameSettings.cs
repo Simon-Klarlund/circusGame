@@ -1,3 +1,4 @@
+using CircusGame.Onboarding;
 using UnityEngine;
 
 namespace CircusGame.UI
@@ -11,6 +12,9 @@ namespace CircusGame.UI
     {
         public const float MinSensitivity = 0.2f;
         public const float MaxSensitivity = 3f;
+
+        /// <summary>Extra height <see cref="DrawControls"/> needs for the hint toggle and the reset button (OB-2).</summary>
+        public const float HintControlsHeight = 54f;
 
         const string k_VolumeKey = "settings.volume";
         const string k_SensitivityKey = "settings.sensitivity";
@@ -104,6 +108,20 @@ namespace CircusGame.UI
                     Fullscreen = fullscreen;
                     UiTheme.PlayClick();
                 }
+            }
+
+            GUILayout.Space(4f);
+            var hints = GUILayout.Toggle(OnboardingHints.Enabled, " Vis tips til nye spillere");
+            if (hints != OnboardingHints.Enabled)
+            {
+                OnboardingHints.Enabled = hints;
+                UiTheme.PlayClick();
+            }
+
+            if (GUILayout.Button("Vis alle tips igen"))
+            {
+                OnboardingHints.ResetSeen();
+                UiTheme.PlayClick();
             }
 
             GUILayout.Space(6f);
