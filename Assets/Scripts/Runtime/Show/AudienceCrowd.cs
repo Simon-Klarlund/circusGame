@@ -1,18 +1,26 @@
 using System.Collections.Generic;
+using CircusGame.Character;
 using UnityEngine;
 
 namespace CircusGame.Show
 {
     /// <summary>
-    /// The audience: grey capsules on the benches that show the hype without a bar (docs/milestone-2.md, section 7).
+    /// The audience: simple people with faces, hats and coloured coats on the benches that show the hype without a bar (docs/milestone-2.md, section 7).
     /// Local graphics only; driven by the replicated hype and the server's reaction events.
     /// </summary>
     public sealed class AudienceCrowd : MonoBehaviour
     {
+        // Faded poster colours for coats and dresses (GFX-17), so the benches read as a crowd of different people.
         static readonly Color[] k_Colors =
         {
-            new Color(0.55f, 0.55f, 0.58f), new Color(0.62f, 0.58f, 0.52f), new Color(0.48f, 0.52f, 0.56f),
-            new Color(0.66f, 0.60f, 0.60f), new Color(0.52f, 0.50f, 0.46f),
+            new Color(0.62f, 0.26f, 0.20f), // brick
+            new Color(0.78f, 0.60f, 0.26f), // mustard
+            new Color(0.24f, 0.42f, 0.44f), // teal
+            new Color(0.38f, 0.42f, 0.26f), // olive
+            new Color(0.22f, 0.27f, 0.42f), // navy
+            new Color(0.70f, 0.64f, 0.52f), // cream
+            new Color(0.45f, 0.30f, 0.42f), // plum
+            new Color(0.36f, 0.33f, 0.31f), // charcoal
         };
 
         sealed class Member
@@ -64,10 +72,10 @@ namespace CircusGame.Show
                 root.rotation = Quaternion.LookRotation(toRing);
 
                 var height = 0.75f + (float)random.NextDouble() * 0.2f;
+                var width = 0.44f + (float)random.NextDouble() * 0.16f;
                 GreyboxShapes.Part(PrimitiveType.Capsule, "Body", root, new Vector3(0f, height * 0.5f, 0f),
-                    new Vector3(0.5f, height * 0.5f, 0.5f), materials[random.Next(materials.Length)]);
-                GreyboxShapes.Part(PrimitiveType.Sphere, "Head", root, new Vector3(0f, height + 0.15f, 0f), Vector3.one * 0.32f,
-                    materials[random.Next(materials.Length)]);
+                    new Vector3(width, height * 0.5f, width * 0.85f), materials[random.Next(materials.Length)]);
+                NpcFace.Build(root, new Vector3(0f, height + 0.15f, 0f), 0.17f, baseMaterial, NpcFace.RandomStyle(random), true);
 
                 m_Members.Add(new Member
                 {
