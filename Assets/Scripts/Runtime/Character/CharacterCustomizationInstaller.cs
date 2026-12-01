@@ -59,6 +59,7 @@ namespace CircusGame.Character
             appearance.Initialize(networkManager);
             host.AddComponent<SicknessDirector>().Initialize(networkManager, appearance);
             host.AddComponent<WardrobeMenu>();
+            host.AddComponent<FirstPersonHands>();
         }
     }
 }
