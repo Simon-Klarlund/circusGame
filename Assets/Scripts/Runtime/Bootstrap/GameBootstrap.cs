@@ -124,7 +124,8 @@ namespace CircusGame.Bootstrap
             m_LastSessionState = state;
         }
 
-        static NetworkManager CreateNetworkManager(GameObject playerPrefab)
+        /// <summary>Builds the NetworkManager and transport every bootstrap scene uses (also <c>StageBuilderBootstrap</c>).</summary>
+        internal static NetworkManager CreateNetworkManager(GameObject playerPrefab)
         {
             // Build it inactive so the config is in place before NetworkManager.Awake/OnEnable run.
             var go = new GameObject("NetworkManager");

@@ -1,4 +1,4 @@
-using System;
+using CircusGame.Audio;
 using UnityEngine;
 using Random = System.Random;
 
@@ -10,7 +10,7 @@ namespace CircusGame.Show
     /// </summary>
     static class ProceduralSounds
     {
-        const int k_Rate = 22050;
+        const int k_Rate = SoundSynth.Rate;
 
         public static AudioClip CrowdLoop(CrowdMood mood)
         {
@@ -65,7 +65,7 @@ namespace CircusGame.Show
                     for (var i = 0; i < data.Length; i++)
                     {
                         var t = (float)i / data.Length;
-                        data[i] = Noise(random) * Mathf.Sin(t * Mathf.PI) * 0.35f * (0.4f + t);
+                        data[i] = SoundSynth.Noise(random) * Mathf.Sin(t * Mathf.PI) * 0.35f * (0.4f + t);
                     }
 
                     LowPass(data, 0.25f);
@@ -116,7 +116,7 @@ namespace CircusGame.Show
                     var data = new float[(int)(k_Rate * 2.5f)];
                     for (var hit = 0f; hit < 2.4f; hit += 0.045f)
                     {
-                        Burst(data, random, hit, 0.04f, 0.18f + hit * 0.08f);
+                        SoundSynth.Burst(data, random, hit, 0.04f, 0.18f + hit * 0.08f);
                     }
 
                     LowPass(data, 0.12f);
@@ -128,16 +128,16 @@ namespace CircusGame.Show
                     for (var i = 0; i < data.Length; i++)
                     {
                         var t = (float)i / k_Rate;
-                        data[i] = Noise(random) * Mathf.Exp(-t * 3f) * 0.5f;
+                        data[i] = SoundSynth.Noise(random) * Mathf.Exp(-t * 3f) * 0.5f;
                     }
 
-                    HighPass(data, 0.6f);
+                    SoundSynth.HighPass(data, 0.6f);
                     return Make("Cymbal", data);
                 }
                 case CrowdReaction.Splat:
                 {
                     var data = new float[(int)(k_Rate * 0.35f)];
-                    Burst(data, random, 0f, 0.3f, 0.7f);
+                    SoundSynth.Burst(data, random, 0f, 0.3f, 0.7f);
                     LowPass(data, 0.08f);
                     return Make("Splat", data);
                 }
@@ -151,9 +151,9 @@ namespace CircusGame.Show
                 case CrowdReaction.Cough:
                 {
                     var data = new float[(int)(k_Rate * 0.9f)];
-                    Burst(data, random, 0.0f, 0.18f, 0.6f);
-                    Burst(data, random, 0.32f, 0.15f, 0.5f);
-                    Burst(data, random, 0.6f, 0.12f, 0.35f);
+                    SoundSynth.Burst(data, random, 0.0f, 0.18f, 0.6f);
+                    SoundSynth.Burst(data, random, 0.32f, 0.15f, 0.5f);
+                    SoundSynth.Burst(data, random, 0.6f, 0.12f, 0.35f);
                     LowPass(data, 0.2f);
                     return Make("Cough", data);
                 }
@@ -209,7 +209,7 @@ namespace CircusGame.Show
                 {
                     // A thud on the bench and a gasp from the neighbours.
                     var data = new float[(int)(k_Rate * 1.0f)];
-                    Burst(data, random, 0.05f, 0.25f, 0.9f);
+                    SoundSynth.Burst(data, random, 0.05f, 0.25f, 0.9f);
                     LowPass(data, 0.06f);
                     Voices(data, random, 0.25f, 0.7f, 240f, 0.35f, 8, true);
                     return Make("Faint", data);
@@ -220,7 +220,7 @@ namespace CircusGame.Show
                     var data = new float[(int)(k_Rate * 3f)];
                     for (var stomp = 0f; stomp < 2.9f; stomp += 0.42f)
                     {
-                        Burst(data, random, stomp, 0.12f, 0.8f);
+                        SoundSynth.Burst(data, random, stomp, 0.12f, 0.8f);
                     }
 
                     LowPass(data, 0.08f);
@@ -252,14 +252,12 @@ namespace CircusGame.Show
             return clip;
         }
 
-        static float Noise(Random random) => (float)(random.NextDouble() * 2.0 - 1.0);
-
         static void Murmur(float[] data, Random random, float volume)
         {
             var smooth = 0f;
             for (var i = 0; i < data.Length; i++)
             {
-                smooth += (Noise(random) - smooth) * 0.05f;
+                smooth += (SoundSynth.Noise(random) - smooth) * 0.05f;
                 var wobble = 0.6f + 0.4f * Mathf.Sin(i / (float)k_Rate * 3.1f);
                 data[i] += smooth * volume * 4f * wobble;
             }
@@ -270,22 +268,10 @@ namespace CircusGame.Show
             var seconds = data.Length / (float)k_Rate;
             for (var c = 0; c < count; c++)
             {
-                Burst(data, random, (float)random.NextDouble() * seconds, 0.02f, volume * (0.5f + (float)random.NextDouble() * 0.5f));
+                SoundSynth.Burst(data, random, (float)random.NextDouble() * seconds, 0.02f, volume * (0.5f + (float)random.NextDouble() * 0.5f));
             }
 
-            HighPass(data, 0.3f);
-        }
-
-        static void Burst(float[] data, Random random, float startSeconds, float lengthSeconds, float volume)
-        {
-            var start = (int)(startSeconds * k_Rate);
-            var length = Math.Max(1, (int)(lengthSeconds * k_Rate));
-            for (var i = 0; i < length && start + i < data.Length; i++)
-            {
-                if (start + i < 0) continue;
-                var envelope = 1f - (float)i / length;
-                data[start + i] += Noise(random) * volume * envelope * envelope;
-            }
+            SoundSynth.HighPass(data, 0.3f);
         }
 
         static void Tone(float[] data, float startSeconds, float lengthSeconds, float frequency, float volume, bool vowel)
@@ -331,16 +317,6 @@ namespace CircusGame.Show
             {
                 value += (data[i] - value) * amount;
                 data[i] = value * 1.5f;
-            }
-        }
-
-        static void HighPass(float[] data, float amount)
-        {
-            var low = 0f;
-            for (var i = 0; i < data.Length; i++)
-            {
-                low += (data[i] - low) * (1f - amount);
-                data[i] -= low;
             }
         }
     }
