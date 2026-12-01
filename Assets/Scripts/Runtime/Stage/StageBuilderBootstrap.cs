@@ -2,7 +2,6 @@ using CircusGame.Bootstrap;
 using CircusGame.Networking;
 using CircusGame.UI;
 using Unity.Netcode;
-using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 
 namespace CircusGame.Stage
@@ -44,7 +43,7 @@ namespace CircusGame.Stage
             StageYard.Build(palette, StageLimits.Default);
             PlaceOverviewCamera();
 
-            m_NetworkManager = CreateNetworkManager(m_PlayerPrefab);
+            m_NetworkManager = GameBootstrap.CreateNetworkManager(m_PlayerPrefab);
             m_Session = new SessionService(m_NetworkManager, NetworkDefaults.MaxPlayers, StageYard.SpawnCenter);
             m_Session.Changed += OnSessionChanged;
 
@@ -116,29 +115,6 @@ namespace CircusGame.Stage
             }
 
             m_LastSessionState = state;
-        }
-
-        // Same setup as GameBootstrap.CreateNetworkManager. Kept as a copy for now because GameBootstrap is being
-        // changed by several open PRs; fold the two together once they have landed.
-        static NetworkManager CreateNetworkManager(GameObject playerPrefab)
-        {
-            var go = new GameObject("NetworkManager");
-            go.SetActive(false);
-
-            var transport = go.AddComponent<UnityTransport>();
-            var networkManager = go.AddComponent<NetworkManager>();
-            networkManager.NetworkConfig = new NetworkConfig
-            {
-                NetworkTransport = transport,
-                NetworkTopology = NetworkTopologyTypes.ClientServer,
-                PlayerPrefab = playerPrefab,
-                ConnectionApproval = true,
-                TickRate = 30,
-                EnableSceneManagement = false,
-            };
-
-            go.SetActive(true);
-            return networkManager;
         }
 
         static void PlaceOverviewCamera()
