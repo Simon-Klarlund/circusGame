@@ -247,7 +247,8 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   owner's with named messages; the hold-X `AbilityMenu` is the IMGUI grid. Host-side systems hand out abilities with
   `AbilityNetwork.Current.GrantAbility(clientId, AbilitySource)` (the source picks the rarity, Q40); the drop-off sale in
   `BackRoomNetwork.OnServerSold` already calls it for rare abilities. Other systems read running effects through the static
-  `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F5/F6/F7 grant abilities on the host in debug builds.
+  `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F6/F7 grant abilities on the host in debug builds; the
+  townsfolk give the common ones for real now (#74, see below), and F5 still works for testing.
   Pranks (#73, PK-1–PK-5): three pranks in the same pool (`AbilityCatalog.SmokeInEyes`, `JellyLegs`, `UpsideDown`, `AbilityDefinition.IsPrank`).
   The host aims them in `AbilityNetwork.Pranks.cs` with the engine-free `PrankRules` (target in front within `PrankTuning.Range`, lobby setting
   `PrankMode`, player lines in `PrankTexts`; dotnet-tested in `PrankTests`); a miss costs no cooldown. The "used" message carries the target, and the
@@ -275,6 +276,18 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   loads) keeps the rules on the host only: players press E at a door and ask with a named message, the host checks where they
   stand, the time of day and what they carry, grants through `AbilityNetwork.Current.GrantAbility` and answers; the plate's
   state is synced to everyone. Positions are in `EasterEggLocations`.
+- Townsfolk and town-unique abilities (#74, NA-1–NA-5, `CircusGame.Townsfolk`): three grey-box Braila townsfolk (Vasile the
+  fisherman, Rodica the baker, old Petru the accordion player) stand in the south half of the yard by day and go home at night.
+  The engine-free rules are in `Assets/Scripts/Logic/Townsfolk/` (`TownsfolkRules`: a common ability per townsperson, player and
+  in-game day, the town NPC's gift once per player and session, `Check` then `Record` so a failed grant claims nothing;
+  `TownsfolkCatalog`: who, where (x/z) and which one is the town's NPC; English lines in `TownsfolkTexts`, numbers in
+  `TownsfolkTuning`; dotnet-tested in `TownsfolkTests`, which also keeps them clear of the other E spots). Braila's
+  `TourCity.Npc` is Stefan, who is already crew, so Petru stands in and gives `AbilityCatalog.BrailaCharm` (the first
+  town-unique ability: `AbilityDefinition.TownId`, `AbilityCatalog.TownAbilityFor`; `AbilityCatalog.PoolOf` and so `Pick` leave
+  town-unique abilities out of the random pools). `TownsfolkNetwork` (added with `TownsfolkLevel`, `TownsfolkView` and
+  `TownsfolkHud` by `TownsfolkInstaller`) works like the easter-egg houses: E within reach, a named message, the host checks
+  position and time, grants through `AbilityNetwork.GrantAbility(..., AbilitySource.NpcTalk)` or the new
+  `AbilityNetwork.GrantSpecific(clientId, abilityId)`, and answers only the talking player. Grant notices are English now (`AbilityTexts`).
 - Truck, smoking and night factory sounds (#101, LY-1–LY-8, `Assets/Scripts/Runtime/Audio/`, namespace
   `CircusGame.Audio`): all made in code (`SoundSynth` helpers, clips in `TruckSounds`, `SmokingSounds`,
   `FactorySounds`; no audio files). `SoundEffectsInstaller` adds them after the scene loads. `TruckAudio` goes on the truck

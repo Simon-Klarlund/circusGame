@@ -24,5 +24,8 @@ namespace CircusGame.Abilities
         public const float PoliceEscapeSeconds = 20f;
         public const float ShortEffectSeconds = 20f;
         public const float LongEffectSeconds = 45f;
+
+        /// <summary>Braila charm (#74, NA-3): Braila's town-unique ability, a smaller cousin of sweet talk (+10 % sale price).</summary>
+        public const float BrailaCharmSalesBonus = 0.10f;
     }
 }

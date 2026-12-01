@@ -36,7 +36,7 @@ namespace CircusGame.Tests
             Assert.IsTrue(PrankRules.IsPrank(AbilityEffectKind.PrankJellyLegs));
             Assert.IsFalse(PrankRules.IsPrank(AbilityEffectKind.ShowBonus));
             Assert.IsFalse(PrankRules.IsPrank(AbilityEffectKind.None));
-            Assert.AreEqual(9, AbilityCatalog.All.Count(a => !a.IsPrank));
+            Assert.AreEqual(9, AbilityCatalog.All.Count(a => !a.IsPrank && !a.IsTownUnique));
         }
 
         [TestCase(PrankMode.Off, false, PrankBlock.TurnedOff)]

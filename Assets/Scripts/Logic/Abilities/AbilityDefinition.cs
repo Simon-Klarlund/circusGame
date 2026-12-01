@@ -6,7 +6,8 @@ namespace CircusGame.Abilities
     public sealed class AbilityDefinition
     {
         public AbilityDefinition(string id, string name, string description, AbilityRarity rarity, float cooldownSeconds,
-            AbilityEffectKind effect = AbilityEffectKind.None, float magnitude = 0f, float durationSeconds = 0f, string useText = null)
+            AbilityEffectKind effect = AbilityEffectKind.None, float magnitude = 0f, float durationSeconds = 0f, string useText = null,
+            string townId = null)
         {
             if (string.IsNullOrEmpty(id))
             {
@@ -27,6 +28,7 @@ namespace CircusGame.Abilities
             Magnitude = magnitude;
             DurationSeconds = durationSeconds;
             UseText = useText ?? name + "!";
+            TownId = string.IsNullOrEmpty(townId) ? null : townId;
         }
 
         public string Id { get; }
@@ -54,6 +56,15 @@ namespace CircusGame.Abilities
 
         /// <summary>English text shown when it is used, starting with a verb. The player's name is put in front by the caller.</summary>
         public string UseText { get; }
+
+        /// <summary>
+        /// The tour city id (<c>TourRoute.BrailaId</c>, ...) of a town-unique ability (#74), or null for an ability of the
+        /// random pools. Only that town's NPC gives it, never a random draw (<see cref="AbilityCatalog.PoolOf"/>).
+        /// </summary>
+        public string TownId { get; }
+
+        /// <summary>True for an ability that only one town's NPC gives (#74, NA-3).</summary>
+        public bool IsTownUnique => TownId != null;
 
         /// <summary>English word for a rarity.</summary>
         public static string RarityName(AbilityRarity rarity)
