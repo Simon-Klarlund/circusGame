@@ -1101,25 +1101,35 @@ namespace CircusGame.Night
         public void RemovePlayer(ulong player)
         {
             m_RollStarts.Remove(player);
+            var changed = false;
             var follower = CrewFollowing(player);
             if (follower != null)
             {
                 follower.Following = CrewMemberState.NoPlayer;
+                changed = true;
+            }
+
+            if (m_Hands.TryGetValue(player, out var item))
+            {
+                // Same rules as Drop (QA #4): starter tobacco back on the shelf, a seed back in the tray, everything
+                // else on the workbench, even past its capacity, so nothing a leaving player carried is lost.
+                m_Hands.Remove(player);
+                if (GoesToShelf(item))
+                {
+                    TobaccoStock++;
+                }
+                else if (item.Kind != NightItemKind.Seed)
+                {
+                    m_Workbench.Add(item);
+                }
+
+                changed = true;
+            }
+
+            if (changed)
+            {
                 Changed?.Invoke();
             }
-
-            if (!m_Hands.TryGetValue(player, out var item))
-            {
-                return;
-            }
-
-            m_Hands.Remove(player);
-            if (m_Workbench.Count < WorkbenchCapacity)
-            {
-                m_Workbench.Add(item);
-            }
-
-            Changed?.Invoke();
         }
 
         /// <summary>Replaces everything with a state received from the server. Clients only.</summary>

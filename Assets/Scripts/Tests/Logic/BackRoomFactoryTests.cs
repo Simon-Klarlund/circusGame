@@ -89,16 +89,38 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void ALeavingPlayersItemStaysOnTheWorkbench()
+        public void ALeavingPlayersTobaccoGoesBackOnTheShelfLikeADrop()
         {
             var factory = new BackRoomFactory(1, 0);
             factory.Interact(k_Client, FactoryTarget.TobaccoShelf);
+            var changes = 0;
+            factory.Changed += () => changes++;
 
             factory.RemovePlayer(k_Client);
 
             Assert.IsTrue(factory.GetHeld(k_Client).IsEmpty);
-            Assert.AreEqual(1, factory.Workbench.Count);
-            Assert.AreEqual(NightItemKind.DriedTobacco, factory.Workbench[0].Kind);
+            Assert.AreEqual(1, factory.TobaccoStock);
+            Assert.AreEqual(0, factory.Workbench.Count);
+            Assert.AreEqual(1, changes);
+        }
+
+        [Test]
+        public void ALeavingPlayersPackIsKeptEvenWhenTheWorkbenchIsFull()
+        {
+            var factory = new BackRoomFactory(BackRoomFactory.WorkbenchCapacity, 0);
+            for (var i = 0; i < BackRoomFactory.WorkbenchCapacity; i++)
+            {
+                factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
+                factory.Interact(k_Host, FactoryTarget.Workbench);
+            }
+
+            var pack = new NightItem(NightItemKind.Pack, Additive.Cherry, 80, PackHolder.CigarettesPerPack);
+            Assert.IsTrue(factory.TryGiveToHands(k_Client, pack));
+
+            factory.RemovePlayer(k_Client);
+
+            Assert.AreEqual(BackRoomFactory.WorkbenchCapacity + 1, factory.Workbench.Count);
+            Assert.AreEqual(pack, factory.Workbench[factory.Workbench.Count - 1]);
         }
 
         [Test]
