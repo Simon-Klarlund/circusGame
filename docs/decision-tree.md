@@ -465,6 +465,7 @@ Detaljer og begrundelser: `docs/milestone-1.md`, `docs/milestone-2.md` (afsnit 1
 | M4-10 | Hvidvask skal have et gebyr eller en mistanke-måler på et tidspunkt, men ikke i M4. | Besluttet | Senere |
 | M4-11 | Lastbilens gemte kasse rummer 6 pakker og kan udvides til 10 i shoppen. Senere i spillet kan den rumme en del mere. | Besluttet | Demo |
 | NQ-1 | Pakkeholderen kan tømmes som en halv pakke, så en anden blanding aldrig blokerer rullingen; crewet lægger selv en halv pakke af en anden blanding på arbejdsbordet. En halv pakke (også efter løn) sælges for sin andel af en hel pakke (antal/10). QA-rapport punkt 1. | Besluttet (QA-fix) | Demo |
+| HD-1 | Første udgave af hænderne i first person (#69): to bløde grå-boks-hænder med korte ærmer nederst i billedet, hudfarve fra karakteren (sygdom som gule fingre vises også), ærmefarve fra kostumet, let gyng når man går. Kun lokalt; andre ser stadig hele figuren. Rigtig model kommer senere. | Besluttet (grå-boks) | Demo |
 | Milepæle | Rækkefølgen følger GitHub-milepælene: M1 Skelet over LAN, M2 Første succesfulde show med Stefan Lazar, M3 Første nat, M4 Koblingen, M5 Braila-demoen, M6 Efter demoen. Stage-editoren (Q41) kommer efter M2. | Besluttet | – |
 
 ## Afstemning med repoet
