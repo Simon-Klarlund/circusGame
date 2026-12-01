@@ -112,21 +112,27 @@ namespace CircusGame.Abilities
         /// </summary>
         public bool GrantAbility(ulong clientId, AbilitySource source)
         {
-            if (m_Server == null)
-            {
-                return false;
-            }
+            return m_Server != null && Announce(clientId, m_Server.GrantAbility(clientId, source));
+        }
 
-            var outcome = m_Server.GrantAbility(clientId, source);
+        /// <summary>
+        /// Host only: gives a player one named ability, for example a town NPC's town-unique one (#74), and tells them.
+        /// Returns false when this machine isn't the host, the id is unknown or there was no room (EV-2).
+        /// </summary>
+        public bool GrantSpecific(ulong clientId, string abilityId)
+        {
+            return m_Server != null && Announce(clientId, m_Server.GrantSpecific(clientId, abilityId));
+        }
+
+        /// <summary>Tells the player what they got. False, and nothing said, when nothing was granted.</summary>
+        bool Announce(ulong clientId, AbilityGrantOutcome outcome)
+        {
             if (!outcome.Granted)
             {
                 return false;
             }
 
-            var text = outcome.Result == AbilityAddResult.Added
-                ? $"New ability: {outcome.Ability.Name} ({AbilityDefinition.RarityName(outcome.Ability.Rarity).ToLowerInvariant()})"
-                : $"New ability: {outcome.Ability.Name}. Your slots are full, so hold X and pick one to swap with.";
-
+            var text = AbilityTexts.Granted(outcome.Ability, outcome.Result != AbilityAddResult.Added);
             if (clientId == NetworkManager.ServerClientId)
             {
                 Notice?.Invoke(text);

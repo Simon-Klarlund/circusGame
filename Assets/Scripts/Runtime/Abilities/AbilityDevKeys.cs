@@ -4,8 +4,8 @@ using UnityEngine.InputSystem;
 namespace CircusGame.Abilities
 {
     /// <summary>
-    /// Development keys on the host (debug builds and the Editor only) that stand in for the abilities' sources until
-    /// the NPCs, the easter-egg houses and the jail exist: F5 gives a common ability (NPC talk), F6 a legendary one
+    /// Development keys on the host (debug builds and the Editor only) that hand out abilities without walking to their
+    /// sources: F5 gives a common ability (NPC talk; the townsfolk give them for real since #74, F5 still works for testing), F6 a legendary one
     /// (easter egg), F7 a legendary one (jail) and F8 the three pranks (#73). The drop-off sale already grants rare abilities for real. Created in
     /// code like the other dev keys, so the shared .inputactions asset stays untouched.
     /// </summary>

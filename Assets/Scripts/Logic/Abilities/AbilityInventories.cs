@@ -48,6 +48,20 @@ namespace CircusGame.Abilities
             return new AbilityGrantOutcome(ability, inventory.Add(ability));
         }
 
+        /// <summary>
+        /// Gives a player one named ability, for example a town NPC's town-unique ability (#74). An unknown id gives
+        /// nothing (<see cref="AbilityGrantOutcome.Granted"/> is false).
+        /// </summary>
+        public AbilityGrantOutcome GrantSpecific(ulong clientId, string abilityId)
+        {
+            if (!AbilityCatalog.TryGet(abilityId, out var ability))
+            {
+                return new AbilityGrantOutcome(null, AbilityAddResult.OfferBusy);
+            }
+
+            return new AbilityGrantOutcome(ability, Get(clientId).Add(ability));
+        }
+
         /// <summary>True with the chance a drop-off sale grants a rare ability (EV-5).</summary>
         public bool RollDeliveryGrant() => m_Random.NextDouble() < AbilityTuning.DeliveryGrantChance;
     }

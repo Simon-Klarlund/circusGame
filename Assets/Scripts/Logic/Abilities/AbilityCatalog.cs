@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using CircusGame.World;
 
 namespace CircusGame.Abilities
 {
     /// <summary>
-    /// The demo pool (#72): 9 abilities (4 common, 3 rare, 2 legendary) plus 3 pranks (#73: 2 common, 1 rare).
-    /// Tobacco only, slapstick and circus.
+    /// The demo pool (#72): 9 abilities (4 common, 3 rare, 2 legendary) plus 3 pranks (#73: 2 common, 1 rare), plus
+    /// one town-unique ability per town that only that town's NPC gives (#74: Braila charm). Town-unique abilities are
+    /// never drawn at random (<see cref="PoolOf"/>). Tobacco only, slapstick and circus.
     /// The index of an ability in <see cref="All"/> is what the network sends, so only ever append to the list.
     /// </summary>
     public static class AbilityCatalog
@@ -22,6 +24,7 @@ namespace CircusGame.Abilities
         public const string SmokeInEyes = "prank-smoke-eyes";
         public const string JellyLegs = "prank-jelly-legs";
         public const string UpsideDown = "prank-upside-down";
+        public const string BrailaCharm = "braila-charm";
 
         static readonly AbilityDefinition[] s_All =
         {
@@ -61,6 +64,11 @@ namespace CircusGame.Abilities
             new AbilityDefinition(UpsideDown, "Upside down", "Turn another player's world upside down for a few seconds.",
                 AbilityRarity.Rare, AbilityTuning.RareCooldown, AbilityEffectKind.PrankUpsideDown,
                 1f, PrankTuning.UpsideDownSeconds, "turns the world upside down for"),
+
+            // Town-unique (#74, NA-3): only Braila's town NPC gives it, once per player and session.
+            new AbilityDefinition(BrailaCharm, AbilityTexts.BrailaCharmName, AbilityTexts.BrailaCharmDescription,
+                AbilityRarity.Rare, AbilityTuning.RareCooldown, AbilityEffectKind.SalesPrice,
+                AbilityTuning.BrailaCharmSalesBonus, AbilityTuning.LongEffectSeconds, AbilityTexts.BrailaCharmUseText, TourRoute.BrailaId),
         };
 
         public static IReadOnlyList<AbilityDefinition> All => s_All;
@@ -96,6 +104,7 @@ namespace CircusGame.Abilities
 
         public static AbilityDefinition ByIndex(int index) => index >= 0 && index < s_All.Length ? s_All[index] : null;
 
+        /// <summary>Every ability of a rarity, town-unique ones included. Random draws use <see cref="PoolOf"/>.</summary>
         public static IEnumerable<AbilityDefinition> OfRarity(AbilityRarity rarity)
         {
             foreach (var candidate in s_All)
@@ -107,8 +116,39 @@ namespace CircusGame.Abilities
             }
         }
 
+        /// <summary>The random pool of a rarity: every ability of it except the town-unique ones (#74, NA-3).</summary>
+        public static IEnumerable<AbilityDefinition> PoolOf(AbilityRarity rarity)
+        {
+            foreach (var candidate in OfRarity(rarity))
+            {
+                if (!candidate.IsTownUnique)
+                {
+                    yield return candidate;
+                }
+            }
+        }
+
+        /// <summary>The town-unique ability of a tour city (#74), or null when that town has none yet.</summary>
+        public static AbilityDefinition TownAbilityFor(string townId)
+        {
+            if (string.IsNullOrEmpty(townId))
+            {
+                return null;
+            }
+
+            foreach (var candidate in s_All)
+            {
+                if (candidate.TownId == townId)
+                {
+                    return candidate;
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>
-        /// Picks a random ability of a rarity. Abilities the player doesn't hold yet are preferred; when they hold all
+        /// Picks a random ability of a rarity from its pool (<see cref="PoolOf"/>, so never a town-unique one). Abilities the player doesn't hold yet are preferred; when they hold all
         /// of that rarity, any of them can be picked again (EV-4).
         /// </summary>
         public static AbilityDefinition Pick(AbilityRarity rarity, Random random, AbilityInventory owner = null)
@@ -120,7 +160,7 @@ namespace CircusGame.Abilities
 
             var fresh = new List<AbilityDefinition>();
             var all = new List<AbilityDefinition>();
-            foreach (var candidate in OfRarity(rarity))
+            foreach (var candidate in PoolOf(rarity))
             {
                 all.Add(candidate);
                 if (owner == null || !owner.Owns(candidate.Id))
