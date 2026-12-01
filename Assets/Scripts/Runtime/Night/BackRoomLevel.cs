@@ -36,6 +36,8 @@ namespace CircusGame.Night
         static readonly Color k_Soil = new Color(0.30f, 0.22f, 0.15f);
         static readonly Color k_Seeds = new Color(0.78f, 0.70f, 0.40f);
         static readonly Color k_Rack = new Color(0.50f, 0.38f, 0.24f);
+        static readonly Color k_Machine = new Color(0.45f, 0.50f, 0.55f);
+        static readonly Color k_Hatch = new Color(0.30f, 0.24f, 0.20f);
         static readonly Color k_Lamp = new Color(1f, 0.78f, 0.52f);
 
         static readonly int k_BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -102,6 +104,13 @@ namespace CircusGame.Night
 
             Station(root, FactoryTarget.DryingRack, "Drying rack", new Vector3(-1f, 1.0f, 28.8f),
                 new Vector3(3f, 1.6f, 0.4f), Get(k_Rack));
+
+            // Expansions from the phone shop (#38, UD-1 to UD-3). They are built here like everything else, but
+            // ExpansionView hides the machine and the secret hatch until the crew has bought them.
+            Station(root, FactoryTarget.RollingMachine, "Rolling machine", new Vector3(-1.2f, 0.55f, 20.9f),
+                new Vector3(1.0f, 1.1f, 0.9f), Get(k_Machine));
+            Station(root, FactoryTarget.SecretRoom, "Secret room hatch", new Vector3(7.0f, 0.8f, 28.7f),
+                new Vector3(1.2f, 1.6f, 0.8f), Get(k_Hatch));
 
             // One warm bulb: the factory should feel cosy and a bit shady (K12).
             var lamp = new GameObject("Lamp");

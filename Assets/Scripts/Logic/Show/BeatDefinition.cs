@@ -43,7 +43,10 @@ namespace CircusGame.Show
                 case BeatType.FreeAct:
                     return trick == TrickType.Pose || trick == TrickType.JumpFromLadder || trick == TrickType.Flip ||
                            trick == TrickType.Landing || trick == TrickType.SmokeRing || trick == TrickType.Bow ||
-                           CircusGame.Stage.StageTricks.IsStageTrick(trick);
+                           CircusGame.Stage.StageTricks.IsStageTrick(trick) || StageComboTuning.IsCombo(trick);
+                case BeatType.StageAct:
+                    return trick == TrickType.JumpFromLadder || trick == TrickType.Flip || trick == TrickType.Landing ||
+                           CircusGame.Stage.StageTricks.IsStageTrick(trick) || StageComboTuning.IsCombo(trick);
                 default: return false;
             }
         }

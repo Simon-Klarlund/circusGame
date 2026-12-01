@@ -349,7 +349,8 @@ namespace CircusGame.Police
             var factory = BackRoomNetwork.Current != null && BackRoomNetwork.Current.IsAuthority ? BackRoomNetwork.Current.Factory : null;
             var wallet = SharedWalletNetwork.Current != null ? SharedWalletNetwork.Current.Wallet : null;
             var held = factory != null ? factory.GetHeld(clientId) : NightItem.Empty;
-            var penalty = PoliceRules.PenaltyFor(held, wallet != null ? wallet.Dirty : 0);
+            var hasSecretRoom = factory != null && factory.Expansions.Has(Expansion.SecretRoom);
+            var penalty = PoliceRules.PenaltyFor(held, wallet != null ? wallet.Dirty : 0, hasSecretRoom);
 
             if (!held.IsEmpty)
             {

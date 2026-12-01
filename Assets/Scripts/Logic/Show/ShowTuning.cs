@@ -63,6 +63,11 @@ namespace CircusGame.Show
                 case TrickType.RingDive: return 14f;
                 case TrickType.SwingLeap: return 12f;
                 case TrickType.RopeClimb: return 7f;
+                case TrickType.Cannonball:
+                case TrickType.SwingThroughRing:
+                case TrickType.ClimbAndDive:
+                case TrickType.BounceStreak:
+                    return StageComboTuning.BasePoints(trick);
                 default: return CigaretteTrickTuning.BasePoints(trick);
             }
         }

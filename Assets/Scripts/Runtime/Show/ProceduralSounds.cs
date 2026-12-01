@@ -157,6 +157,80 @@ namespace CircusGame.Show
                     LowPass(data, 0.2f);
                     return Make("Cough", data);
                 }
+                case CrowdReaction.Chant:
+                {
+                    // One shouted count: a short, punchy group vowel.
+                    var data = new float[(int)(k_Rate * 0.5f)];
+                    Voices(data, random, 0f, 0.4f, 210f, 0.7f, 12, false);
+                    Claps(data, random, 40, 0.2f);
+                    return Make("Chant", data);
+                }
+                case CrowdReaction.Whistle:
+                {
+                    // Wolf whistle: a quick slide up, then a longer slide up and down.
+                    var data = new float[(int)(k_Rate * 1.0f)];
+                    var phase = 0f;
+                    for (var i = 0; i < data.Length; i++)
+                    {
+                        var t = (float)i / k_Rate;
+                        float f;
+                        float env;
+                        if (t < 0.25f)
+                        {
+                            f = Mathf.Lerp(900f, 2200f, t / 0.25f);
+                            env = Mathf.Sin(t / 0.25f * Mathf.PI);
+                        }
+                        else if (t > 0.35f)
+                        {
+                            var u = (t - 0.35f) / 0.6f;
+                            f = u < 0.4f ? Mathf.Lerp(1000f, 2400f, u / 0.4f) : Mathf.Lerp(2400f, 1100f, (u - 0.4f) / 0.6f);
+                            env = Mathf.Clamp01(Mathf.Sin(u * Mathf.PI));
+                        }
+                        else
+                        {
+                            f = 1000f;
+                            env = 0f;
+                        }
+
+                        phase += 2f * Mathf.PI * f / k_Rate;
+                        data[i] = Mathf.Sin(phase) * env * 0.25f;
+                    }
+
+                    return Make("Whistle", data);
+                }
+                case CrowdReaction.Wave:
+                {
+                    var data = new float[(int)(k_Rate * 3.2f)];
+                    Voices(data, random, 0f, 3.0f, 300f, 0.55f, 14, true);
+                    Claps(data, random, 300, 0.2f);
+                    return Make("Wave", data);
+                }
+                case CrowdReaction.Faint:
+                {
+                    // A thud on the bench and a gasp from the neighbours.
+                    var data = new float[(int)(k_Rate * 1.0f)];
+                    Burst(data, random, 0.05f, 0.25f, 0.9f);
+                    LowPass(data, 0.06f);
+                    Voices(data, random, 0.25f, 0.7f, 240f, 0.35f, 8, true);
+                    return Make("Faint", data);
+                }
+                case CrowdReaction.Encore:
+                {
+                    // Stamping on the benches, then "eks-tra-num-mer!".
+                    var data = new float[(int)(k_Rate * 3f)];
+                    for (var stomp = 0f; stomp < 2.9f; stomp += 0.42f)
+                    {
+                        Burst(data, random, stomp, 0.12f, 0.8f);
+                    }
+
+                    LowPass(data, 0.08f);
+                    for (var syllable = 0; syllable < 4; syllable++)
+                    {
+                        Voices(data, random, 1.4f + syllable * 0.32f, 0.26f, syllable == 3 ? 250f : 200f, 0.6f, 10, false);
+                    }
+
+                    return Make("Encore", data);
+                }
                 default:
                 {
                     var data = new float[(int)(k_Rate * 0.6f)];

@@ -178,6 +178,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   all numbers in `CigaretteTrickTuning` (dotnet-tested in `CigaretteTrickTests`). The server hook is `ShowDirector.CigaretteTricks.cs`
   (called from `HandleSmokeRing`); tricks are scored through `HypeModel.ApplyTrick`, so repeats get boring, and
   `HypeModel.FromCigaretteTricks` feeds the "røgtricks" note on the result board. `StefanView` hops on `ShowDirector.StefanHopped`.
+- Stage act, stage combos and crowd cues (SB-11–SB-14, `CircusGame.Show`): with a trick part in the ring, `ActDefinition.Build(..., hasStage)`
+  adds `BeatType.StageAct` after the free act. `StageComboTracker` (one per performer, server) chains paid stage tricks into the combo tricks
+  `Cannonball`, `SwingThroughRing`, `ClimbAndDive` and `BounceStreak` (numbers in `StageComboTuning`); `CrowdCues` decides the new
+  `CrowdReaction`s (`Chant`, `Whistle`, `Wave`, `Faint`, `Encore`). Both are dotnet-tested. The server hooks are in
+  `ShowDirector.StageActs.cs`; `AudienceCrowd`, `ProceduralSounds` and `ShowEffects` draw and play the reactions.
 - The police bear, the cell and bail (#52, #53, #54, PB-1–PB-7, `CircusGame.Police`): the rules are plain C# in
   `Assets/Scripts/Logic/Police/` (`PoliceRules`, `PoliceBear`, `JailRoster`, `BailRules`, all numbers in
   `PoliceTuning`, dotnet-tested). `PoliceNetwork` (added by `PoliceInstaller` after the scene loads) ticks the bear on
@@ -244,6 +249,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   (`CrewId.SnakeMan`, `FactoryTarget.CrewSnakeMan`) are `ShopItemKind.Crew` items in the phone shop, bought with clean money.
   `PhoneShopNetwork` hooks each hire to `BackRoomFactory.HireCrew` through `SetEffect`; the roster mask is sent in the back room state
   message, so late joiners get it. `Plan` ignores unhired crew and `CrewView` hides them. Tests: `CrewRosterTests`.
+- Back room expansions (#38, UD-1–UD-6, `CircusGame.Night`): three one-time phone shop items (`ShopItemKind.Expansion`, clean money, not in the
+  "buy everything" target). `FactoryExpansions` (flag enum `Expansion`) lives on `BackRoomFactory.Expansions`; the shop's `SetEffect` calls
+  `BackRoomFactory.UnlockExpansion`. The rolling machine is `FactoryTarget.RollingMachine` (`FactoryAction.MachineRoll`; steady quality 50–75 from
+  `RollQuality.MachineQuality`, 2 s cooldown, also a crew post at half job time), the bigger rack is `DryingRack.MakeBigger` (10 hooks, 25 % faster),
+  the secret room is `SecretStash` (4 packs, `FactoryTarget.SecretRoom`) plus a smaller fine (`PoliceRules.FinePercentFor`). All numbers in
+  `ExpansionTuning`; tests in `ExpansionTests`. The state is appended at the very end of the back room state message (mask, 4 extra hooks, stash count
+  and 4 item slots, fixed size). `ExpansionView` hides the machine and hatch until bought and widens the rack.
 - Crew wages in cigarettes (#36, WG-1–WG-7, `CircusGame.Night`): every morning each hired crew member expects a wage (`CrewWages`, `WagePayment`,
   `WageMood`, all numbers in `WageTuning`; Logic, dotnet-tested in `CrewWagesTests`). The wage is taken from finished packs on the back room
   workbench (lowest quality first, good cigarettes count double). Unpaid crew get grumpy (slower, sloppier, more tired) and strike after 3 unpaid

@@ -80,6 +80,6 @@ namespace CircusGame.Night
 
         /// <summary>True for the stations crew can work in the grey-box night.</summary>
         public static bool IsPost(FactoryTarget target) =>
-            target == FactoryTarget.BlendBowl || target == FactoryTarget.RollingTable;
+            target == FactoryTarget.BlendBowl || target == FactoryTarget.RollingTable || target == FactoryTarget.RollingMachine;
     }
 }

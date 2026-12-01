@@ -211,6 +211,7 @@ namespace CircusGame.UI
                 DrawKind(shop, ShopItemKind.Upgrade, "Opgraderinger");
                 DrawKind(shop, ShopItemKind.Consumable, "Engangsting");
                 DrawKind(shop, ShopItemKind.Crew, "Ansæt crew");
+                DrawKind(shop, ShopItemKind.Expansion, "Udvidelser til bagrummet");
                 DrawKind(shop, ShopItemKind.Cosmetic, "Lastbilens udseende");
                 GUILayout.EndScrollView();
             }
