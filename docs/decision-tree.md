@@ -1,7 +1,7 @@
 # Beslutningstræ: Circus & Cigarettes
 
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet (SB-11–SB-14 1. dec. 2026: scenenummer, kombinationer og publikumsreaktioner). SC-1–SC-5 er Claudes valg, da blandinger fra natten kom på scenen (#40, #42). LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. ØK-1–ØK-6 (priser og balance, #84) er Claudes valg 30. nov. 2026 under Simons natlige fuldmagt; tallene er gæt. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet (SB-11–SB-14 1. dec. 2026: scenenummer, kombinationer og publikumsreaktioner). LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. ØK-1–ØK-6 (priser og balance, #84) er Claudes valg 30. nov. 2026 under Simons natlige fuldmagt; tallene er gæt. HV-1–HV-6 (billetsalg, ry og hvidvask, #35) er Claudes valg 30. nov. 2026. LT-1–LT-4 (lommetyveri, #51) er Claudes valg 1. dec. 2026; tallene er gæt. FN-1–FN-6 (finalen, #9) er Claudes valg 1. dec. 2026. MB-1–MB-4 (morgentavlen, milepæl 4) er Claudes valg 1. dec. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
+Status pr. 1. dec. 2026 (CH-1–CH-14: kapitel 1, se `docs/chapter-1.md`). Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet (SB-11–SB-14 1. dec. 2026: scenenummer, kombinationer og publikumsreaktioner). SC-1–SC-5 er Claudes valg, da blandinger fra natten kom på scenen (#40, #42). LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. ØK-1–ØK-6 (priser og balance, #84) er Claudes valg 30. nov. 2026 under Simons natlige fuldmagt; tallene er gæt. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
+Status pr. 1. dec. 2026 (CH-1–CH-14: kapitel 1, se `docs/chapter-1.md`). Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet (SB-11–SB-14 1. dec. 2026: scenenummer, kombinationer og publikumsreaktioner). LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. ØK-1–ØK-6 (priser og balance, #84) er Claudes valg 30. nov. 2026 under Simons natlige fuldmagt; tallene er gæt. HV-1–HV-6 (billetsalg, ry og hvidvask, #35) er Claudes valg 30. nov. 2026. LT-1–LT-4 (lommetyveri, #51) er Claudes valg 1. dec. 2026; tallene er gæt. FN-1–FN-6 (finalen, #9) er Claudes valg 1. dec. 2026. MB-1–MB-4 (morgentavlen, milepæl 4) er Claudes valg 1. dec. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
@@ -26,6 +26,7 @@ flowchart TD
     ROOT --> B5["05 Crew og spillere"]
     ROOT --> B6["06 Look og teknik"]
     ROOT --> B7["07 Milepæle"]
+    ROOT --> B8["08 Kapitel 1: de første timer"]
 
     B1 --> K1["K1 Show + fabrik, hvidvask som lim"]:::d
     B1 --> P1["Sjovt at fejle"]:::d
@@ -108,6 +109,14 @@ flowchart TD
     B7 --> M3Q["M3-1 til M3-10 åbne"]:::o
     B7 --> M4S["M4 spec: koblingen (docs/milestone-4.md)"]:::demo
     B7 --> M4Q["M4-1 til M4-11 besluttet (M4-10 senere)"]:::demo
+
+    B8 --> CH1["CH-1 Engelsk tekst i spillet"]:::d
+    B8 --> CH2["CH-2 Hovedmenu + lobby + Play"]:::demo
+    B8 --> CH3["CH-3 Ankomst i lastbilen, første mission"]:::demo
+    B8 --> CH4["CH-4 Plads i forstaden, større by, spredte NPCer"]:::demo
+    B8 --> CH6["CH-5/CH-6 Mød Stefan, byg teltet selv, varevogn som baglokale"]:::demo
+    B8 --> CH7["CH-7 til CH-10 Fuld skærm, små prompts, hotbar, ansigter"]:::demo
+    B8 --> CH11["CH-11 til CH-14 Rækkefølge, teltplads, gemt spil, varevogn"]:::o
 
     classDef d fill:#dcefe2,stroke:#2f7a4a,color:#1f1c1a
     classDef o fill:#f6dedb,stroke:#a8322a,color:#1f1c1a
@@ -489,6 +498,27 @@ Detaljer og begrundelser: `docs/milestone-1.md`, `docs/milestone-2.md` (afsnit 1
 | NQ-1 | Pakkeholderen kan tømmes som en halv pakke, så en anden blanding aldrig blokerer rullingen; crewet lægger selv en halv pakke af en anden blanding på arbejdsbordet. En halv pakke (også efter løn) sælges for sin andel af en hel pakke (antal/10). QA-rapport punkt 1. | Besluttet (QA-fix) | Demo |
 | HD-1 | Første udgave af hænderne i first person (#69): to bløde grå-boks-hænder med korte ærmer nederst i billedet, hudfarve fra karakteren (sygdom som gule fingre vises også), ærmefarve fra kostumet, let gyng når man går. Kun lokalt; andre ser stadig hele figuren. Rigtig model kommer senere. | Besluttet (grå-boks) | Demo |
 | Milepæle | Rækkefølgen følger GitHub-milepælene: M1 Skelet over LAN, M2 Første succesfulde show med Stefan Lazar, M3 Første nat, M4 Koblingen, M5 Braila-demoen, M6 Efter demoen. Stage-editoren (Q41) kommer efter M2. | Besluttet | – |
+
+### 08 Kapitel 1: de første timer
+
+Fra Peters playtest-feedback 1. dec. 2026. Detaljer: `docs/chapter-1.md`.
+
+| Ref | Beslutning | Status | Hvornår |
+|---|---|---|---|
+| CH-1 | Al spillerrettet tekst er på **engelsk** (menuer, prompts, dialog, HUD). Erstatter den tidligere regel om dansk i CLAUDE.md. Kode og repo-docs er stadig engelsk, design-docs må være dansk. (Peter, 1. dec. 2026) | Besluttet | – |
+| CH-2 | Spillet starter i en rigtig hovedmenu (New Game, Load Game, Join, Settings, Quit) med en flot backdrop lavet af et billede fra spillet. New Game åbner en lobby, hvor man inviterer venner og trykker Play. (Peter) | Besluttet | Demo |
+| CH-3 | Man spawner i lastbilen på vej ind til Braila (4 spillere: 2 i førerhuset, 2 på ladet). Første mission er at køre hen til cirkuspladsen, GTA-agtigt, med en intro/cutscene af byen på vejen. Erstatter IN-1's start ved Stefans lastbil. (Peter) | Besluttet | Demo |
+| CH-4 | Pladsen ligger i en forstad til Braila, ikke midt i byen, og byen er større og semi-open world med NPC'erne spredt ud. Pladsen er bygget som et rigtigt omrejsende cirkus: forplads, telt, bagplads. (Peter; opbygningen er Claudes forslag) | Besluttet | Demo |
+| CH-5 | Man møder Stefan Lazar, når man kommer til pladsen, som en lille sjov scene hvor I giver hende jobbet. Spillet skal hænge mindre på Stefan; objektiverne kommer fra en missionsliste. (Peter) | Besluttet | Demo |
+| CH-6 | Pladsen er tom ved ankomst. Man vælger selv hvor teltet skal stå og bygger det, og pakker prep room-udstyret ud fra lastbilens lad. Baglokalet er der ikke fra start: en lille varevogn/RV er baglokalet i begyndelsen og opgraderes senere til det rigtige baglokale. Telt, prep room og baglokale kan opgraderes. (Peter) | Besluttet | Demo |
+| CH-7 | Spillet kører i fuld skærm i skærmens opløsning fra start, Alt+Enter skifter, vinduet kan ændre størrelse, og al HUD skalerer op og ned. (Peter: "kan ikke fullscreene") | Besluttet | Demo |
+| CH-8 | Interaktion vises som en kort prompt ved sigtekornet, fx "[E] Pick up", "[E] Interact", ikke som store tekstbokse. (Peter) | Besluttet | Demo |
+| CH-9 | Gamified UI med hotbar og inventory, objective-liste og få faste HUD-elementer, efter research i friend-slop-spil som Schedule I. (Peter) | Besluttet | Demo |
+| CH-10 | NPC'er og publikum skal have ansigter og ligne figurer, ikke blobs, og looket skal være mindre kantet polygon-agtigt. (Peter) | Besluttet | Demo |
+| CH-11 | Rækkefølge: 1) fuld skærm, skalering, små prompts, engelsk, 2) hovedmenu + lobby, 3) ankomst i lastbilen, 4) tom plads og byg teltet, 5) Stefan-scene og missionsliste, 6) hotbar og inventory, 7) større by og NPC-ansigter. Claudes forslag. | Åben | Demo |
+| CH-12 | Teltpladsen: frit valg inden for pladsens område, med et grønt/rødt spøgelsestelt der viser om det kan stå der. Claudes forslag (alternativ: 3 faste pladser). | Åben | Demo |
+| CH-13 | Load Game: værten gemmer automatisk hver morgen (én gemt run pr. værts-maskine), og Continue starter derfra. Claudes forslag (alternativ: Load Game vises grå, til spillet er længere). | Åben | Demo |
+| CH-14 | Varevognen/RV'en er en campingvogn hægtet på lastbilen, så der kun er én bil at køre, og den kan kobles af på bagpladsen. Claudes forslag (alternativ: en selvstændig varevogn som spiller nr. 2 kører). | Åben | Demo |
 
 ## Afstemning med repoet
 
