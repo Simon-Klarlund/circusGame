@@ -93,7 +93,7 @@ flowchart TD
     B7 --> M23["M2-3 Succes ved slutscore 67"]:::demo
     B7 --> M24["M2-4 Højst 2 optrædende"]:::demo
     B7 --> M25["M2-5 Show i Greybox, egen scene i M5"]:::demo
-    B7 --> M26["M2-6 Ansigtsmaling og omklædning venter"]:::later
+    B7 --> M26["M2-6 Ansigtsmaling og omklædning venter (kom senere som FP-1–FP-6)"]:::later
     B7 --> M27["M2-7 Hjælpetekst slået til"]:::demo
     B7 --> M28["M2-8 Dommere drikker øl, kaster tomater og flasker"]:::demo
     B7 --> M2T["M2-T1–T8 Valg i testshowet, fx ét fælles prep room"]:::demo
@@ -219,6 +219,12 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | CC-3 | Hver spiller vælger selv sit udseende; værten deler det med alle, også dem der joiner senere. Udseendet gemmes lokalt mellem sessioner. Trøjen har spillerens farve, så man kan kende hinanden. | Besluttet (grey-box) | Demo |
 | CC-4 | Sygdomsfølgerne (AD3) er et lag oven på udseendet med 16 trin pr. følge, og kun værten kan sætte dem. "Mega fed" kan gå ud over vægt-sliderens maks. Hvad der udløser dem, står i SY-1 til SY-6. | Besluttet (grey-box) | Demo |
 | CC-5 | Mens spillet er grey-box, har omklædningen test-sliders for alle sygdomsfølger. De slås fra før demoen (`CharacterAppearanceNetwork.AllowSicknessTesting`). Test-sliderne lægges oven på det, reglerne giver (det stærkeste vinder), så de ikke slås med SY-reglerne. | Besluttet (grey-box) | Demo |
+| FP-1 | Ansigtsmaling har seks valg i grå klodser: ingen, klovnehvid (hvidt ansigt, rød næse), trist pierrot (hvidt ansigt og en tåre), tigerstriber, tegnet overskæg og en stjerne om det ene øje. Hver har en farve at vælge mellem seks (rød, blå, sort, guld, grøn, lilla). Maling og farve sendes sammen med resten af udseendet (`AppearanceExtras`). Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
+| FP-2 | Kostume har fire valg: hverdag, direktørfrakke (guldknapper), stribet strongman og palietvest, med en hovedfarve af seks. Kostumet ligger ovenpå trøjen under skuldrene, så spillerfarven stadig ses ved halsen (CC-3). Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
+| FP-3 | Gamle gemte udseender indlæses uændret uden maling og i hverdagstøj (gemmeformat 2 er 1 plus et ekstra tal). Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
+| FP-4 | Omklædningsrummet er et hjørne i prep room (sydvest) med et spejl; E ved spejlet åbner omklædningen på fanen Ansigtsmaling. Omklædningen har tre faner: Udseende, Ansigtsmaling og Kostume. Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
+| FP-5 | O virker stadig hvor som helst (CC-2), så man kan teste uden at gå til prep room. Før demoen kan O begrænses til prep room og omklædningsrummet. Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
+| FP-6 | Åben idé: en lille første-entré-hype for optrædende med ansigtsmaling eller kostume (`AppearanceExtras.IsDressedUp`, tal i `ChangingRoomTuning.DressedUpEntranceHype`). Ikke koblet på showet endnu, fordi det kræver en ændring i `ShowDirector`. Claudes valg (kan rettes). | Åben | Demo |
 
 ### 06 Look og teknik
 

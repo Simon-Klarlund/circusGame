@@ -105,5 +105,28 @@ namespace CircusGame.Tests
                 }
             }
         }
+
+        [Test]
+        public void VersionOneSavesStillLoadWithoutExtras()
+        {
+            var old = CharacterAppearance.Default.With(AppearanceChoice.HairStyle, (int)HairStyle.Long);
+            var text = $"1:{old.PackedSliders:X16}:{old.PackedChoices:X8}";
+
+            Assert.IsTrue(CharacterAppearance.TryDeserialize(text, out var loaded));
+            Assert.AreEqual(old, loaded);
+            Assert.IsFalse(loaded.Extras.IsDressedUp);
+        }
+
+        [Test]
+        public void ExtrasSurviveSerializeAndPacking()
+        {
+            var extras = AppearanceExtras.None.WithPaint(FacePaint.PierrotTear).WithCostume(Costume.StrongmanSuit).WithCostumeColor(4);
+            var appearance = CharacterAppearance.Default.With(extras);
+
+            Assert.IsTrue(CharacterAppearance.TryDeserialize(appearance.Serialize(), out var copy));
+            Assert.AreEqual(appearance, copy);
+            Assert.AreEqual(appearance, CharacterAppearance.FromPacked(appearance.PackedSliders, appearance.PackedChoices, appearance.PackedExtras));
+            Assert.AreNotEqual(CharacterAppearance.Default, appearance);
+        }
     }
 }
