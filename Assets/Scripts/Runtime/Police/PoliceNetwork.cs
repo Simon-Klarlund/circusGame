@@ -229,15 +229,8 @@ namespace CircusGame.Police
         /// <summary>Danish name of a player for messages.</summary>
         public static string NameOf(ulong clientId)
         {
-            foreach (var player in FirstPersonPlayer.Players)
-            {
-                if (player != null && player.OwnerClientId == clientId)
-                {
-                    return player.DisplayName;
-                }
-            }
-
-            return "En spiller";
+            var player = FirstPersonPlayer.ForClient(clientId);
+            return player != null ? player.DisplayName : "En spiller";
         }
 
         // ---------------------------------------------------------------- Server

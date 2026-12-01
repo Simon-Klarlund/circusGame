@@ -132,7 +132,7 @@ namespace CircusGame.Vehicles
         void Handle(ulong clientId)
         {
             var truck = TruckController.Current;
-            var player = FindPlayer(clientId);
+            var player = FirstPersonPlayer.ForClient(clientId);
             if (truck == null || !truck.IsSpawned || player == null || player.IsSeated)
             {
                 return;
@@ -168,20 +168,6 @@ namespace CircusGame.Vehicles
                     Debug.Log($"Truck cargo: client {clientId} took rolling paper back ({m_Cargo.Count}/{m_Cargo.Capacity}).");
                 }
             }
-        }
-
-        static FirstPersonPlayer FindPlayer(ulong clientId)
-        {
-            var players = FirstPersonPlayer.Players;
-            for (var i = 0; i < players.Count; i++)
-            {
-                if (players[i] != null && players[i].OwnerClientId == clientId)
-                {
-                    return players[i];
-                }
-            }
-
-            return null;
         }
 
         void OnCargoChanged()

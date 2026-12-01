@@ -91,7 +91,7 @@ namespace CircusGame.Night
                     continue;
                 }
 
-                var leader = crew != null && crew.IsFollowing ? FindPlayer(crew.Following) : null;
+                var leader = crew != null && crew.IsFollowing ? FirstPersonPlayer.ForClient(crew.Following) : null;
                 IgnoreCollisionsWith(i, leader);
 
                 if (leader != null)
@@ -167,19 +167,6 @@ namespace CircusGame.Night
             }
 
             m_IgnoredFor[index] = controller;
-        }
-
-        static FirstPersonPlayer FindPlayer(ulong clientId)
-        {
-            foreach (var player in FirstPersonPlayer.Players)
-            {
-                if (player != null && player.OwnerClientId == clientId)
-                {
-                    return player;
-                }
-            }
-
-            return null;
         }
 
         /// <summary>The bunks: a row along the west wall of the back room.</summary>

@@ -269,7 +269,7 @@ namespace CircusGame.Vehicles
             }
 
             // Check against where the server sees the player, so nobody gets in from across town.
-            var player = FindPlayer(clientId);
+            var player = FirstPersonPlayer.ForClient(clientId);
             if (player == null || player.IsSeated)
             {
                 return;
@@ -336,7 +336,7 @@ namespace CircusGame.Vehicles
         void UseStashRpc(RpcParams rpcParams = default)
         {
             var clientId = rpcParams.Receive.SenderClientId;
-            var player = FindPlayer(clientId);
+            var player = FirstPersonPlayer.ForClient(clientId);
             if (m_Stash == null || player == null || player.IsSeated || m_Body?.Tailgate == null)
             {
                 return;
@@ -613,7 +613,7 @@ namespace CircusGame.Vehicles
 
                 if (m_SeatedPlayers[seat] == null && occupant != TruckSeats.Empty)
                 {
-                    var player = FindPlayer(occupant);
+                    var player = FirstPersonPlayer.ForClient(occupant);
                     if (player != null && player.IsSpawned)
                     {
                         player.Sit(m_Body.Seats[seat]);
@@ -667,21 +667,6 @@ namespace CircusGame.Vehicles
 
                 m_SeatedPlayers[seat] = null;
             }
-        }
-
-        static FirstPersonPlayer FindPlayer(ulong clientId)
-        {
-            var players = FirstPersonPlayer.Players;
-            for (var i = 0; i < players.Count; i++)
-            {
-                var player = players[i];
-                if (player != null && player.OwnerClientId == clientId)
-                {
-                    return player;
-                }
-            }
-
-            return null;
         }
 
         void OnGUI()
