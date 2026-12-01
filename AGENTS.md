@@ -87,7 +87,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
 - `NetworkPlayer.prefab` = `NetworkObject` + `OwnerNetworkTransform` (owner-authoritative,
   position + yaw) + `FirstPersonPlayer` (CharacterController movement, camera, body). Input
   comes from the project-wide actions in `InputSystem_Actions.inputactions`.
-- Command-line switches for testing: `-host`, `-join <ip[:port]>`, `-port <n>`, `-skipintro`.
+- Command-line switches for testing: `-host`, `-join <ip[:port]>`, `-port <n>`, `-skipintro`, `-finale` (start the host in the finale).
 - Testing with 3 to 4 players (#96): the manual checklist is [docs/multiplayer-testing.md](docs/multiplayer-testing.md); the engine-free rules with a full crew of four are in `FourPlayerTests`.
 - `DayNightCycle` (added by `GameBootstrap`, namespace `CircusGame.DayNight`) runs the shared
   20 min day / 20 min night (Q35). Time of day = Netcode server time + an offset that only the
@@ -277,6 +277,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   and at the arrival (`TruckController.DriveLocked`) and syncs phase, time and distance as a named message. `BrailaProgressNetwork.TryLeaveBraila`
   starts the trip first when `RoadTrip.Enabled` (default on, `-noroadtrip` switches it off) and shows `DemoEndScreen` when it is over.
   The host skips the cutscene with Enter.
+- The finale (#9, FN-1–FN-6, `CircusGame.Progress`): the engine-free `FinaleRun` (phases `WaitingForShow`, `ShowWon`, `PaidOff`;
+  the last instalment only after a successful show, all of it at once, clean money) and `FinaleTexts` (Danish epilogue and status
+  lines) are in `Assets/Scripts/Logic/Progress/` (dotnet-tested in `FinaleTests`). `BrailaProgressNetwork` owns it on the server when
+  the host starts with `-finale` (`LaunchOptions.Finale`): the debt starts with only the last instalment left, finished shows go to
+  `FinaleRun.RecordShow`, the pay request goes through `FinaleRun.TryPayFinal`, "Forlad Braila" is off, and the state message carries
+  the finale at its end. `PhoneProgressPage` shows the finale instead of the Braila requirements; `FinaleEndScreen` (added by
+  `BrailaProgressInstaller`) draws the status line and the ending. When Aarhus exists, start the finale on arrival there instead.
 
 ## Design decisions
 

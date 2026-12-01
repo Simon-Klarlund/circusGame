@@ -1,7 +1,7 @@
 # Beslutningstræ: Circus & Cigarettes
 
 Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet (SB-11–SB-14 1. dec. 2026: scenenummer, kombinationer og publikumsreaktioner). SC-1–SC-5 er Claudes valg, da blandinger fra natten kom på scenen (#40, #42). LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. ØK-1–ØK-6 (priser og balance, #84) er Claudes valg 30. nov. 2026 under Simons natlige fuldmagt; tallene er gæt. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
-Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet (SB-11–SB-14 1. dec. 2026: scenenummer, kombinationer og publikumsreaktioner). LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. ØK-1–ØK-6 (priser og balance, #84) er Claudes valg 30. nov. 2026 under Simons natlige fuldmagt; tallene er gæt. HV-1–HV-6 (billetsalg, ry og hvidvask, #35) er Claudes valg 30. nov. 2026. LT-1–LT-4 (lommetyveri, #51) er Claudes valg 1. dec. 2026; tallene er gæt. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
+Status pr. 30. nov. 2026. Beslutningerne er Peters svar på K1–K14, Q27–Q42 og M2-1–M2-8. Valgene M2-T1–M2-T9 blev truffet, da testshowet i milepæl 2 blev bygget. M4-1–M4-11 og SB-1–SB-6 besvaret af Peter 30. nov. 2026. SB-7 og frem er Claudes valg, da stage builderen blev koblet til showet (SB-11–SB-14 1. dec. 2026: scenenummer, kombinationer og publikumsreaktioner). LB-1–LB-4 (lastbil-niveauer, #76) besvaret af Simon 30. nov. 2026. ØK-1–ØK-6 (priser og balance, #84) er Claudes valg 30. nov. 2026 under Simons natlige fuldmagt; tallene er gæt. HV-1–HV-6 (billetsalg, ry og hvidvask, #35) er Claudes valg 30. nov. 2026. LT-1–LT-4 (lommetyveri, #51) er Claudes valg 1. dec. 2026; tallene er gæt. FN-1–FN-6 (finalen, #9) er Claudes valg 1. dec. 2026. M3-1–M3-10 er åbne; anbefalingerne bygges, og valgene undervejs står som M3-T1 og frem.
 **Simown har ikke bekræftet dem endnu**, så alt herunder er foreløbigt, indtil han har sagt ja.
 
 Kilden er scope-siden (https://claude.ai/artifact/4Xd5sUjBHve4KQ4DbPEar7). Der står begrundelserne.
@@ -32,7 +32,8 @@ flowchart TD
     B1 --> K11["K11 Gæld til tobaksbaron, slut i Aarhus"]:::d
     B1 --> K9["K9 Steam, ingen deadline"]:::d
     B1 --> Q35a["Q35 20–30 t i alt, Braila ca. 4 t"]:::demo
-    B1 --> O1["Finalen i Aarhus"]:::o
+    B1 --> FN1["FN-1 til FN-6 Lille finale: vellykket show, sidste rate, slutning"]:::later
+    B1 --> O1["Finalens twist (rivaler eller razzia, #108)"]:::o
     B1 --> W1["Simowns bekræftelse"]:::w
 
     B2 --> K10["K10 Milepæl: første show med Stefan Lazar"]:::demo
@@ -138,7 +139,13 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | IN-6 | Rundvisningen første nat går i fast rækkefølge: bagrum, tobakshylde, blandebord, rullebord, pakkeholder. Trinnet går videre, når en spiller står inden for 3,2 m af stationen (ikke med E, så det ikke støder ind i fabrikkens E). Sidste replik står i 7 s. | Claudes valg (kan rettes) | Demo |
 | IN-7 | Spring over: værten trykker F10, eller starter med `-skipintro`. Klienter kan ikke springe over. Dag 2 afslutter en uafsluttet intro. | Claudes valg (kan rettes) | Demo |
 | IN-8 | Introen starter altid i en ny session; der er ingen gemte spil endnu. Alle tal står i `IntroTuning`. | Claudes valg (kan rettes) | Demo |
-| – | Hvordan finalen i Aarhus slutter. | Åben | Senere |
+| FN-1 | Finalen i lille udgave (#9): sidste stop på touren, hvor tobaksbaronen selv sidder i publikum. Der er ingen ny modstander eller razzia; finalen er et almindeligt show med højere indsats. Kan bygges ud senere (se rækken herunder). Claudes valg (kan rettes). | Claudes valg (kan rettes) | Senere |
+| FN-2 | Ved finalen er kun den sidste rate tilbage (et afdrag, 800 lei). Resten af gælden regnes som betalt i byerne før. `FinaleRun.PrepareDebt`. | Claudes valg (kan rettes) | Senere |
+| FN-3 | Baronen tager kun imod den sidste rate efter et vellykket finaleshow (samme succesgrænse som andre shows), og kun i rene penge (ØK-2). Han vil have hele resten på én gang, ellers tages intet. Mislykkes showet, koster det kun en dag (én show om dagen), og crewet prøver igen næste dag; der er ingen game over ("Sjovt at fejle"). | Claudes valg (kan rettes) | Senere |
+| FN-4 | Når raten er betalt, er spillet slut: alle spillere ser en slutskærm med en kort epilog (baronen går, Stefan tænder en cigaret med kvitteringen), crewets tal og rulletekster. Man kan blive i manegen eller afslutte. Teksten står i `FinaleTexts` og kan rettes frit. | Claudes valg (kan rettes) | Senere |
+| FN-5 | Under finalen viser en linje øverst på skærmen og telefonens side "Gæld og afrejse" status: venter på show, show vundet (betal nu), eller betalt. "Forlad Braila" er slået fra under finalen. | Claudes valg (kan rettes) | Senere |
+| FN-6 | Aarhus findes ikke som by endnu, så finalen kan spilles nu ved at starte værten med `-finale`: den spilles i Braila-teltet. Når touren (K8) kommer med rigtige byer, startes finalen i stedet ved ankomsten til Aarhus. | Claudes valg (kan rettes) | Senere |
+| – | Finalens twist: opgør med det rivaliserende cirkus eller en razzia midt i showet (#108). FN-1 bygger finalen uden. Bemærk at natlige razziaer er skåret fra scope. | Åben | Senere |
 | – | Simowns bekræftelse af alle beslutninger. | Venter | – |
 
 ### 02 Dag: Showet

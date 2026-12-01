@@ -68,6 +68,12 @@ namespace CircusGame.UI
             GUILayout.Label($"Betalt: {debt.PaidLei} af {debt.TotalLei} lei · Tilbage: {debt.RemainingLei} lei", UiTheme.Body);
             var bar = GUILayoutUtility.GetRect(10f, 14f, GUILayout.ExpandWidth(true));
             UiTheme.Bar(bar, debt.PaidFraction, UiTheme.Tobacco);
+            if (progress.IsFinale)
+            {
+                DrawFinale(progress, debt);
+                return;
+            }
+
             GUILayout.Label("Resten af gælden betales i de næste byer. Sidste betaling er i Aarhus.", UiTheme.Small);
 
             GUILayout.BeginHorizontal();
@@ -106,6 +112,30 @@ namespace CircusGame.UI
             {
                 GUILayout.Label("Kun værten kan forlade Braila.", UiTheme.Small);
             }
+        }
+
+        /// <summary>The finale (#9, FN-3): the last instalment, which the baron takes after a successful finale show.</summary>
+        void DrawFinale(BrailaProgressNetwork progress, TobaccoDebt debt)
+        {
+            var finale = progress.Finale;
+            GUILayout.Space(10f);
+            GUILayout.Label(FinaleTexts.Title, UiTheme.Heading);
+            GUILayout.Label(FinaleTexts.Intro, UiTheme.Small);
+            GUILayout.Label(FinaleTexts.StandInTown, UiTheme.Small);
+            GUILayout.Label((finale.ShowWon ? "[x] " : "[ ] ") + "Et vellykket finaleshow", UiTheme.Body);
+            GUILayout.Label(FinaleTexts.Status(finale), UiTheme.Body);
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"Sidste betaling: {debt.RemainingLei} lei i rene penge", UiTheme.Body);
+            var previous = GUI.enabled;
+            GUI.enabled = finale.ShowWon && !finale.IsOver;
+            if (GUILayout.Button(finale.IsOver ? "Betalt" : "Betal", GUILayout.Width(80f), GUILayout.Height(32f)))
+            {
+                progress.RequestPay();
+            }
+
+            GUI.enabled = previous;
+            GUILayout.EndHorizontal();
         }
     }
 }
