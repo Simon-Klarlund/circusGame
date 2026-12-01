@@ -97,7 +97,7 @@ flowchart TD
     B7 --> M23["M2-3 Succes ved slutscore 67"]:::demo
     B7 --> M24["M2-4 Højst 2 optrædende"]:::demo
     B7 --> M25["M2-5 Show i Greybox, egen scene i M5"]:::demo
-    B7 --> M26["M2-6 Ansigtsmaling og omklædning venter"]:::later
+    B7 --> M26["M2-6 Ansigtsmaling og omklædning venter (kom senere som FP-1–FP-6)"]:::later
     B7 --> M27["M2-7 Hjælpetekst slået til"]:::demo
     B7 --> M28["M2-8 Dommere drikker øl, kaster tomater og flasker"]:::demo
     B7 --> M2T["M2-T1–T8 Valg i testshowet, fx ét fælles prep room"]:::demo
@@ -228,6 +228,11 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | PB-6 | En fanget spiller kan ikke vælge rolle i showet og får ingen rolle, når værten starter det (M4-9). Er alle spillere i fængsel, startes showet ikke; solo betyder det intet show. `PoliceJail.IsJailed(clientId)` er den statiske læsning. (Claudes valg, kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
 | PB-7 | Udviklertaster i udviklerbuilds: F11 på værten lader bjørnen patruljere også om dagen, F12 fængsler eller løslader værten. Alle tal ligger i `PoliceTuning`. (Claudes valg, kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
 | Q31 | Afgrænset by med ekstra huse og easter eggs. | Besluttet | Demo |
+| EE-1 | Tre grå easter egg-huse (#50) står inde i tegnebogens gård, langs vest- og østkanten, så de ligger "i udkanten": Uglehuset, Knirkehuset og Spåkonens hus. Byen er ikke bygget ud endnu (#48), så de flyttes med. Hvert hus er en solid kasse uden indgang; belønningen er evnen. Man banker på med E ved døren (inden for 3 m, værten tjekker, hvor man står). Ingen tivoliboder (K14). (Claudes valg, kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
+| EE-2 | Uglehuset: døren åbner kun om natten. Om dagen er den låst med et skilt ("Åbent for ugler"). Om natten er den et oplyst hul. (Claudes valg, kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
+| EE-3 | Knirkehuset: en skjult trykplade i jorden rundt om siden. Står en spiller på den i 2,5 sek, klikker kældelugen foran døren op, og den forbliver åben for hele crewet resten af sessionen. Pladsen tømmes dobbelt så hurtigt, når ingen står på den. Hver spiller henter derefter sin egen belønning ved lugen. (Claudes valg, kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
+| EE-4 | Spåkonens hus: hun vil se en pakke cigaretter af topkvalitet (kvalitet 70 eller mere, samme grænse som showets "topkvalitet"). Pakken skal være i hænderne. Hun beholder den, og man får en legendarisk evne. Forkert ting eller for dårlig pakke koster intet. (Claudes valg, kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
+| EE-5 | Hvert hus giver hver spiller sin legendariske evne én gang pr. session (`AbilitySource.EasterEgg`, Q40). Kun værten bestemmer; svaret på dansk sendes til spilleren. Forlader en spiller sessionen, glemmes vedkommendes hentninger. Puljen har kun 2 legendariske evner, så det tredje hus kan give en evne, man har. Er inventoryet fuldt, gælder byttereglen EV-2. Alle tal ligger i `EasterEggTuning`. (Claudes valg, kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
 | Q32 | Fængslets NPC'er, face tattoos og prank-evner. | Besluttet | Senere |
 | K3 | Vejen: kør selv 2–5 min, cutscene, 2 min ind i ny by. | Besluttet | Senere |
 | K14 | Skåret: tivoliboder, toldkontrol og natlige raids. | Besluttet (skåret) | – |
@@ -240,6 +245,9 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | Q34 | Stefan Lazar, den skæggede dame, er første artist. | Besluttet | Demo |
 | Q34 | Bjørn, tiger, mus, dværg, en meget overvægtig mand og en blind mand. | Besluttet | Senere |
 | – | 14 nye artister godkendt, fx den blinde knivkaster og slangemennesket. | Besluttet | Senere |
+| CR-1 | Demoens crew bygges op (#58, #59): det starter med Stefan alene (hun kommer med i introen, Q34). Musen, Den blinde mand og et nyt demo-medlem kan ansættes én gang hver; de dukker først op ved køjerne, når de er ansat, og kan ikke kaldes før. Højst 4 i crewet. Reglerne står i `CrewRoster`, og listen sendes til alle (også sene tilkomne) sammen med natstaten. Crew-niveauet (BR-1) er uændret og tæller ikke ansatte. Claudes valg (kan rettes) | Besluttet (bygget, gæt) | Demo |
+| CR-2 | Ansættelse sker i telefonshoppen (sektionen "Ansæt crew") og kræver rene penge, som alt andet i shoppen (M4-2): Musen 120 lei (billig og ikke særlig god, Q34), Den blinde mand 350, Slangemennesket 450. Ansættelser tælles ikke med i "køb alt"-målet for Braila (`EconomyProjection`), for de er valgfrie. Tal står i `CrewRoster`. Claudes valg (kan rettes) | Besluttet (bygget, tal er gæt) | Demo |
+| CR-3 | Demoens fjerde artist er slangemennesket (fra de 14 godkendte): 7 s pr. job og rul-kvalitet 50–75, altså hurtigere end den blinde mand men mere sjusket. Idé til hans rolle i showet: han folder sig gennem den brændende ring og ned i kufferten til finalen (bygges senere). Claudes valg (kan rettes) | Besluttet (gæt) | Demo |
 | Q42 | Svage artister har et skjult talent, der låses op senere. | Besluttet | – |
 | Q30 | Alle starter ens og kan customizes med simple sliders. | Besluttet | Demo |
 | Q31 | Evner i et inventory med 12 pladser: common, rare, legendary. | Besluttet | Demo |
@@ -256,6 +264,12 @@ stiplet = besluttet men senere, rød = åben, gul = venter på nogen.
 | CC-3 | Hver spiller vælger selv sit udseende; værten deler det med alle, også dem der joiner senere. Udseendet gemmes lokalt mellem sessioner. Trøjen har spillerens farve, så man kan kende hinanden. | Besluttet (grey-box) | Demo |
 | CC-4 | Sygdomsfølgerne (AD3) er et lag oven på udseendet med 16 trin pr. følge, og kun værten kan sætte dem. "Mega fed" kan gå ud over vægt-sliderens maks. Hvad der udløser dem, står i SY-1 til SY-6. | Besluttet (grey-box) | Demo |
 | CC-5 | Mens spillet er grey-box, har omklædningen test-sliders for alle sygdomsfølger. De slås fra før demoen (`CharacterAppearanceNetwork.AllowSicknessTesting`). Test-sliderne lægges oven på det, reglerne giver (det stærkeste vinder), så de ikke slås med SY-reglerne. | Besluttet (grey-box) | Demo |
+| FP-1 | Ansigtsmaling har seks valg i grå klodser: ingen, klovnehvid (hvidt ansigt, rød næse), trist pierrot (hvidt ansigt og en tåre), tigerstriber, tegnet overskæg og en stjerne om det ene øje. Hver har en farve at vælge mellem seks (rød, blå, sort, guld, grøn, lilla). Maling og farve sendes sammen med resten af udseendet (`AppearanceExtras`). Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
+| FP-2 | Kostume har fire valg: hverdag, direktørfrakke (guldknapper), stribet strongman og palietvest, med en hovedfarve af seks. Kostumet ligger ovenpå trøjen under skuldrene, så spillerfarven stadig ses ved halsen (CC-3). Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
+| FP-3 | Gamle gemte udseender indlæses uændret uden maling og i hverdagstøj (gemmeformat 2 er 1 plus et ekstra tal). Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
+| FP-4 | Omklædningsrummet er et hjørne i prep room (sydvest) med et spejl; E ved spejlet åbner omklædningen på fanen Ansigtsmaling. Omklædningen har tre faner: Udseende, Ansigtsmaling og Kostume. Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
+| FP-5 | O virker stadig hvor som helst (CC-2), så man kan teste uden at gå til prep room. Før demoen kan O begrænses til prep room og omklædningsrummet. Claudes valg (kan rettes). | Besluttet (grey-box) | Demo |
+| FP-6 | Åben idé: en lille første-entré-hype for optrædende med ansigtsmaling eller kostume (`AppearanceExtras.IsDressedUp`, tal i `ChangingRoomTuning.DressedUpEntranceHype`). Ikke koblet på showet endnu, fordi det kræver en ændring i `ShowDirector`. Claudes valg (kan rettes). | Åben | Demo |
 
 ### 06 Look og teknik
 

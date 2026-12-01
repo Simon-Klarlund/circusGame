@@ -41,6 +41,17 @@ namespace CircusGame.Character
         public HairStyle Hair { get; private set; }
         public FacialHair Beard { get; private set; }
 
+        /// <summary>Face paint design (Q29).</summary>
+        public FacePaint Paint { get; private set; }
+
+        /// <summary>Accent colour of the face paint.</summary>
+        public Color PaintColor { get; private set; }
+
+        public Costume Costume { get; private set; }
+
+        /// <summary>Main colour of the costume.</summary>
+        public Color CostumeColor { get; private set; }
+
         /// <summary>How far the face is twisted sideways, in degrees (crooked face).</summary>
         public float FaceTilt { get; private set; }
 
@@ -105,6 +116,18 @@ namespace CircusGame.Character
             look.HairColor = CharacterPalette.HairColor(appearance.GetChoice(AppearanceChoice.HairColor));
             look.Hair = appearance.Hair;
             look.Beard = appearance.Beard;
+
+            // Face paint and costume (Q29). A clown nose is painted in the accent colour unless the sick red nose is stronger.
+            var extras = appearance.Extras;
+            look.Paint = extras.Paint;
+            look.PaintColor = CharacterPalette.Accent(extras.PaintColor);
+            look.Costume = extras.Costume;
+            look.CostumeColor = CharacterPalette.Accent(extras.CostumeColor);
+            if (look.Paint == FacePaint.ClownWhite)
+            {
+                look.Nose = Color.Lerp(look.PaintColor, CharacterPalette.NoseRed, redNose);
+                look.NoseScale *= 1.25f;
+            }
 
             look.FaceTilt = sickness.Get(SicknessEffect.CrookedFace) * 15f;
             look.HandShake = sickness.Get(SicknessEffect.ShakyHands) * 0.03f;

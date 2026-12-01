@@ -1,5 +1,6 @@
 using CircusGame.Character;
 using CircusGame.Player;
+using CircusGame.Show;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,7 +9,8 @@ namespace CircusGame.UI
     /// <summary>
     /// Placeholder IMGUI wardrobe ("Omklædning"): press O in a game to change weight, face and hair with simple
     /// sliders (decision Q30). The camera turns around so you see yourself. While the grey-box sickness test is on,
-    /// the panel also has sliders for the comic AD3 effects. Face paint and a real dressing room come later (M2-6).
+    /// the panel also has sliders for the comic AD3 effects. Tabs hold the looks sliders, face paint and costume (Q29).
+    /// E at the mirror in the prep room (<see cref="ShowArena.ChangingMirror"/>) opens the same panel on the face paint tab (FP-4).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class WardrobeMenu : MonoBehaviour
@@ -32,7 +34,11 @@ namespace CircusGame.UI
             "Hæs stemme (ingen lyd endnu)", "Mistet tand", "Sved", "Blod fra øjnene", "Mega fed", "Skider over det hele",
         };
 
+        static readonly string[] k_TabNames = { "Udseende", "Ansigtsmaling", "Kostume" };
+
         InputAction m_Toggle;
+        InputAction m_Mirror;
+        int m_Tab;
         bool m_Open;
         Vector2 m_Scroll;
         CharacterAppearance m_Editing;
@@ -48,6 +54,10 @@ namespace CircusGame.UI
             m_Toggle = new InputAction("Wardrobe", InputActionType.Button);
             m_Toggle.AddBinding("<Keyboard>/o");
             m_Toggle.Enable();
+
+            m_Mirror = new InputAction("ChangingRoomMirror", InputActionType.Button);
+            m_Mirror.AddBinding("<Keyboard>/e");
+            m_Mirror.Enable();
         }
 
         void OnDisable()
@@ -59,6 +69,8 @@ namespace CircusGame.UI
 
             m_Toggle?.Dispose();
             m_Toggle = null;
+            m_Mirror?.Dispose();
+            m_Mirror = null;
         }
 
         void Update()
@@ -84,8 +96,12 @@ namespace CircusGame.UI
                 }
                 else if (UiMenus.CanOpenPanel)
                 {
-                    Open(network, player);
+                    Open(network, player, 0);
                 }
+            }
+            else if (!m_Open && m_Mirror != null && m_Mirror.WasPressedThisFrame() && NearMirror(player) && UiMenus.CanOpenPanel)
+            {
+                Open(network, player, 1);
             }
             else if (m_Open && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
@@ -112,8 +128,16 @@ namespace CircusGame.UI
             Cursor.visible = true;
         }
 
-        void Open(CharacterAppearanceNetwork network, FirstPersonPlayer player)
+        static bool NearMirror(FirstPersonPlayer player)
         {
+            var offset = player.transform.position - ShowArena.ChangingMirror;
+            offset.y = 0f;
+            return offset.magnitude <= ChangingRoomTuning.MirrorReach;
+        }
+
+        void Open(CharacterAppearanceNetwork network, FirstPersonPlayer player, int tab)
+        {
+            m_Tab = tab;
             m_Open = true;
             AnyOpen = true;
             UiMenus.WardrobeOpen = true;
@@ -177,6 +201,12 @@ namespace CircusGame.UI
             if (!m_Open)
             {
                 UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 28f, 260f, 22f), "O: Omklædning", m_HintStyle, 1f);
+                if (NearMirror(FirstPersonPlayer.Local) && UiMenus.CanOpenPanel)
+                {
+                    UiTheme.Shadowed(new Rect(UiTheme.Width * 0.5f - 130f, UiTheme.Height - 110f, 260f, 22f),
+                        "E: Omklædningsrum (ansigtsmaling og kostume)", m_HintStyle, 1f);
+                }
+
                 return;
             }
 
@@ -184,20 +214,32 @@ namespace CircusGame.UI
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 10f, area.y + 8f, area.width - 20f, area.height - 16f));
             GUILayout.Label("Omklædning", m_HeaderStyle);
+            m_Tab = GUILayout.Toolbar(m_Tab, k_TabNames);
             m_Scroll = GUILayout.BeginScrollView(m_Scroll);
 
             var edited = m_Editing;
-            for (var i = 0; i < CharacterAppearance.SliderCount; i++)
+            if (m_Tab == 0)
             {
-                var slider = (AppearanceSlider)i;
-                GUILayout.Label(k_SliderNames[i]);
-                edited = edited.With(slider, GUILayout.HorizontalSlider(edited.Get(slider), 0f, 1f));
+                edited = DrawLooks(edited);
             }
-
-            edited = Choice(edited, AppearanceChoice.SkinTone, "Hudfarve", CharacterPalette.SkinToneNames, 3);
-            edited = Choice(edited, AppearanceChoice.HairStyle, "Hår", CharacterPalette.HairStyleNames, 4);
-            edited = Choice(edited, AppearanceChoice.HairColor, "Hårfarve", CharacterPalette.HairColorNames, 5);
-            edited = Choice(edited, AppearanceChoice.FacialHair, "Skæg", CharacterPalette.FacialHairNames, 3);
+            else if (m_Tab == 1)
+            {
+                var extras = edited.Extras;
+                GUILayout.Label("Ansigtsmaling");
+                extras = extras.WithPaint((FacePaint)GUILayout.SelectionGrid((int)extras.Paint, AppearanceExtras.FacePaintNames, 2));
+                GUILayout.Label("Farve");
+                extras = extras.WithPaintColor(GUILayout.SelectionGrid(extras.PaintColor, AppearanceExtras.ColorNames, 3));
+                edited = edited.With(extras);
+            }
+            else
+            {
+                var extras = edited.Extras;
+                GUILayout.Label("Kostume");
+                extras = extras.WithCostume((Costume)GUILayout.SelectionGrid((int)extras.Costume, AppearanceExtras.CostumeNames, 2));
+                GUILayout.Label("Farve");
+                extras = extras.WithCostumeColor(GUILayout.SelectionGrid(extras.CostumeColor, AppearanceExtras.ColorNames, 3));
+                edited = edited.With(extras);
+            }
 
             GUILayout.Space(6f);
             GUILayout.BeginHorizontal();
@@ -219,7 +261,7 @@ namespace CircusGame.UI
                 network.SetLocalAppearance(edited, false);
             }
 
-            if (CharacterAppearanceNetwork.AllowSicknessTesting)
+            if (m_Tab == 0 && CharacterAppearanceNetwork.AllowSicknessTesting)
             {
                 DrawSicknessTest(network);
             }
@@ -231,6 +273,21 @@ namespace CircusGame.UI
             }
 
             GUILayout.EndArea();
+        }
+
+        static CharacterAppearance DrawLooks(CharacterAppearance edited)
+        {
+            for (var i = 0; i < CharacterAppearance.SliderCount; i++)
+            {
+                var slider = (AppearanceSlider)i;
+                GUILayout.Label(k_SliderNames[i]);
+                edited = edited.With(slider, GUILayout.HorizontalSlider(edited.Get(slider), 0f, 1f));
+            }
+
+            edited = Choice(edited, AppearanceChoice.SkinTone, "Hudfarve", CharacterPalette.SkinToneNames, 3);
+            edited = Choice(edited, AppearanceChoice.HairStyle, "Hår", CharacterPalette.HairStyleNames, 4);
+            edited = Choice(edited, AppearanceChoice.HairColor, "Hårfarve", CharacterPalette.HairColorNames, 5);
+            return Choice(edited, AppearanceChoice.FacialHair, "Skæg", CharacterPalette.FacialHairNames, 3);
         }
 
         void DrawSicknessTest(CharacterAppearanceNetwork network)

@@ -107,6 +107,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `Assets/Scripts/Logic/Character/` (with `SicknessState`, dotnet-tested). The host-side `SicknessDirector`
   (added by the same installer) runs them and feeds `SetSickness`; other systems report through its static
   `ReportSmoked(clientId, quality)` (quality ≤ 15 = bad batch) and `ReportShowMishap(clientId, FailType)`.
+  Face paint and costume (#19, FP-1–FP-6): `AppearanceExtras` (engine-free, `Logic/Character/`, dotnet-tested) packs paint, costume
+  and their colours into one `uint` carried as `CharacterAppearance.Extras` (save format 2; format 1 still loads). `CharacterRig`
+  draws them as quads and primitives on the head and over the torso. The changing room is a mirror corner in the prep room
+  (`ShowArena.ChangingMirror`): E there opens `WardrobeMenu` on the face paint tab (O still works anywhere). Numbers are in
+  `ChangingRoomTuning`. Show hook idea: `AppearanceExtras.IsDressedUp` for a first-entrance hype bonus (not wired, FP-6).
 - `SharedWalletNetwork` (added by `GameBootstrap`, namespace `CircusGame.Economy`) holds the
   crew's shared wallet (#82): dirty and clean lei. Only the server has a `SharedWallet`; it sends
   the balance to clients as a named message, and clients have no way to change it. Game systems on
@@ -182,6 +187,15 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `AbilityNetwork.Current.GrantAbility(clientId, AbilitySource)` (the source picks the rarity, Q40); the drop-off sale in
   `BackRoomNetwork.OnServerSold` already calls it for rare abilities. Other systems read running effects through the static
   `AbilityEffectQuery` (show bonus, laugh, sale price, jump, police blind). F5/F6/F7 grant abilities on the host in debug builds.
+- Easter-egg houses (#50, EE-1–EE-5, `CircusGame.EasterEggs`): three grey-box houses inside the yard's west and east edges, each
+  with a small secret and a legendary ability (`AbilitySource.EasterEgg`) once per player and session. The engine-free rules
+  are in `Assets/Scripts/Logic/EasterEggs/` (`EasterEggRules` with the claims and the three puzzles, `PressurePlate`,
+  `EasterEggLines` in Danish, numbers in `EasterEggTuning`; dotnet-tested): the owl house's door opens only at night, the
+  creaky house's hatch opens when someone stands on a hidden plate for 2.5 s, the fortune teller wants a top-quality pack.
+  `EasterEggNetwork` (added with `EasterEggLevel`, `EasterEggView` and `EasterEggHud` by `EasterEggInstaller` after the scene
+  loads) keeps the rules on the host only: players press E at a door and ask with a named message, the host checks where they
+  stand, the time of day and what they carry, grants through `AbilityNetwork.Current.GrantAbility` and answers; the plate's
+  state is synced to everyone. Positions are in `EasterEggLocations`.
 - Truck, smoking and night factory sounds (#101, LY-1–LY-8, `Assets/Scripts/Runtime/Audio/`, namespace
   `CircusGame.Audio`): all made in code (`SoundSynth` helpers, clips in `TruckSounds`, `SmokingSounds`,
   `FactorySounds`; no audio files). `SoundEffectsInstaller` adds them after the scene loads. `TruckAudio` goes on the truck
@@ -190,6 +204,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   sound: a named message through `TruckAudioDirector`, checked on the host. `SmokingAudio` watches
   `ShowParticipant.InhaleProgress` and `ShowDirector.SmokeRingBlown`; `FactoryAudio` diffs the factory state on
   `BackRoomNetwork.FactoryChanged`. The settings volume (UI-5) is `AudioListener.volume`, so new sources need no code for it.
+- Crew hiring (#58, #59, CR-1–CR-3, `CircusGame.Night`/`CircusGame.Economy`): the crew starts with Stefan only. `CrewRoster` (Logic, owned by
+  `BackRoomFactory.Roster`, with every price and `MaxCrew`) says who is hired; the mouse, the blind man and the new snake man
+  (`CrewId.SnakeMan`, `FactoryTarget.CrewSnakeMan`) are `ShopItemKind.Crew` items in the phone shop, bought with clean money.
+  `PhoneShopNetwork` hooks each hire to `BackRoomFactory.HireCrew` through `SetEffect`; the roster mask is sent in the back room state
+  message, so late joiners get it. `Plan` ignores unhired crew and `CrewView` hides them. Tests: `CrewRosterTests`.
 - The first-day intro (issue #4, IN-1–IN-8): the engine-free `IntroScript` state machine, `IntroDialogue` (Danish text) and
   `IntroTuning` are in `Assets/Scripts/Logic/Intro/` (dotnet-tested). `IntroNetwork` (`CircusGame.Intro`, added with
   `IntroHud` by `IntroInstaller` after the scene loads) runs it on the host, confirms events (player near Stefan, E near her,

@@ -9,5 +9,7 @@ namespace CircusGame.Economy
         Upgrade,
         /// <summary>Used up once (single use).</summary>
         Consumable,
+        /// <summary>A crew member to hire (CR-1). Not counted in the "buy everything" balance target.</summary>
+        Crew,
     }
 }
