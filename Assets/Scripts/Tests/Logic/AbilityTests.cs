@@ -252,5 +252,36 @@ namespace CircusGame.Tests
             Assert.AreEqual((int)CrewFatigue.AfterWakeUp, stefan.Fatigue);
             Assert.AreEqual(0, factory.WakeAllCrew());
         }
+
+        [Test]
+        public void EffectsSnapshotLoadsIntoAnotherCopyWithTimeLeft()
+        {
+            var host = new AbilityEffects();
+            var ability = AbilityCatalog.All.First(a => a.Effect != AbilityEffectKind.None && a.DurationSeconds > 0f);
+            host.Activate(7, ability, 100.0);
+
+            var snapshot = host.Snapshot(100.0 + ability.DurationSeconds - 2.0);
+            Assert.AreEqual(1, snapshot.Count);
+            Assert.AreEqual(2f, snapshot[0].SecondsLeft, 0.01f);
+
+            var late = new AbilityEffects();
+            Assert.IsTrue(late.Load(snapshot[0].ClientId, snapshot[0].Kind, snapshot[0].SecondsLeft, snapshot[0].Magnitude, 5.0));
+            Assert.AreEqual(ability.Magnitude, late.Magnitude(7, ability.Effect, 6.0));
+            Assert.AreEqual(0f, late.Magnitude(7, ability.Effect, 7.5));
+            Assert.AreEqual(0, host.Snapshot(100.0 + ability.DurationSeconds + 1.0).Count);
+        }
+
+        [Test]
+        public void EffectsLoadRejectsBadValues()
+        {
+            var effects = new AbilityEffects();
+            Assert.IsFalse(effects.Load(1, AbilityEffectKind.None, 5f, 0.1f, 0.0));
+            Assert.IsFalse(effects.Load(1, (AbilityEffectKind)99, 5f, 0.1f, 0.0));
+            Assert.IsFalse(effects.Load(1, AbilityEffectKind.ShowBonus, -1f, 0.1f, 0.0));
+            Assert.IsFalse(effects.Load(1, AbilityEffectKind.ShowBonus, float.NaN, 0.1f, 0.0));
+            Assert.IsFalse(effects.Load(1, AbilityEffectKind.ShowBonus, float.PositiveInfinity, 0.1f, 0.0));
+            Assert.IsFalse(effects.Load(1, AbilityEffectKind.ShowBonus, 5f, float.NaN, 0.0));
+            Assert.IsFalse(effects.IsActive(1, AbilityEffectKind.ShowBonus, 1.0));
+        }
     }
 }
