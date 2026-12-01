@@ -42,6 +42,32 @@ namespace CircusGame.Night
                     return ArtistTuning.DwarfWage;
                 case CrewId.FatMan:
                     return ArtistTuning.FatManWage;
+                case CrewId.KnifeThrower:
+                    return FreakshowTuning.KnifeThrowerWage;
+                case CrewId.TwoHeadedMan:
+                    return FreakshowTuning.TwoHeadedManWage;
+                case CrewId.CannonballMan:
+                    return FreakshowTuning.CannonballManWage;
+                case CrewId.FireEater:
+                    return FreakshowTuning.FireEaterWage;
+                case CrewId.Fakir:
+                    return FreakshowTuning.FakirWage;
+                case CrewId.CigaretteWoman:
+                    return FreakshowTuning.CigaretteWomanWage;
+                case CrewId.GlassStrongman:
+                    return FreakshowTuning.GlassStrongmanWage;
+                case CrewId.FortuneTeller:
+                    return FreakshowTuning.FortuneTellerWage;
+                case CrewId.Hypnotist:
+                    return FreakshowTuning.HypnotistWage;
+                case CrewId.SmallestHorse:
+                    return FreakshowTuning.SmallestHorseWage;
+                case CrewId.TattooedGrandmother:
+                    return FreakshowTuning.TattooedGrandmotherWage;
+                case CrewId.Mime:
+                    return FreakshowTuning.MimeWage;
+                case CrewId.Clown:
+                    return FreakshowTuning.ClownWage;
                 default:
                     return WageTuning.StefanWage;
             }
@@ -163,6 +189,45 @@ namespace CircusGame.Night
                 case CrewId.FatMan:
                     return strike ? "The Very Fat Man has sat down on his bunk and will not get up."
                         : "The Very Fat Man sighs: \"A man my size needs a lot of smoke.\"";
+                case CrewId.KnifeThrower:
+                    return strike ? "The Blind Knife Thrower has put his knives away: \"I don't cut for free.\""
+                        : "The Blind Knife Thrower sharpens a knife, slowly, in your direction.";
+                case CrewId.TwoHeadedMan:
+                    return strike ? "Both heads of the Two-Headed Man refuse to work, and for once they agree."
+                        : "The Two-Headed Man argues with himself about who forgot his pay.";
+                case CrewId.CannonballMan:
+                    return strike ? "The Cannonball Man has climbed into his cannon and pulled the lid shut."
+                        : "The Cannonball Man fumes: \"I'll blow my top if I'm not paid!\"";
+                case CrewId.FireEater:
+                    return strike ? "The Fire Eater has gone to bed with a hot water bottle. Achoo. No work."
+                        : "The Fire Eater sniffles: \"A man with a cold needs his smokes.\"";
+                case CrewId.Fakir:
+                    return strike ? "The Fakir lies on his nails and will not get up until he is paid."
+                        : "The Fakir stares at you, very calmly, very unpaid.";
+                case CrewId.CigaretteWoman:
+                    return strike ? "The Woman with 40 Cigarettes is down to her last one, and so is her patience. She won't work."
+                        : "The Woman with 40 Cigarettes counts: \"Thirty-nine... where's my pay?\"";
+                case CrewId.GlassStrongman:
+                    return strike ? "The Glass-Boned Strongman says lifting a finger unpaid might break it."
+                        : "The Glass-Boned Strongman flexes, carefully: \"Pay me before I crack.\"";
+                case CrewId.FortuneTeller:
+                    return strike ? "The Fortune Teller sees no work in her future. Not until she is paid."
+                        : "The Fortune Teller looks into her ball: \"I see... unpaid wages.\"";
+                case CrewId.Hypnotist:
+                    return strike ? "The Hypnotist swings his watch at the workbench: \"You are getting... nothing from me.\""
+                        : "The Hypnotist murmurs: \"You will pay me. You will pay me.\"";
+                case CrewId.SmallestHorse:
+                    return strike ? "The Smallest Horse in the World lies down in the straw and won't come out."
+                        : "The Smallest Horse in the World stamps a tiny hoof.";
+                case CrewId.TattooedGrandmother:
+                    return strike ? "The Tattooed Grandmother has put her knitting down and her feet up."
+                        : "The Tattooed Grandmother tuts: \"In my day we paid our people.\"";
+                case CrewId.Mime:
+                    return strike ? "The Mime is trapped in an invisible box marked \"on strike\"."
+                        : "The Mime pulls out invisible empty pockets.";
+                case CrewId.Clown:
+                    return strike ? "The Clown Who Hates Children honks his horn once and refuses to work."
+                        : "The Clown Who Hates Children grumbles: \"Worse than kids, you lot.\"";
                 default:
                     return strike ? "Stefan Lazar sits down on his bunk: \"No cigarettes, no sweat.\""
                         : "Stefan Lazar mumbles into his beard: \"A man needs something to smoke, too.\"";

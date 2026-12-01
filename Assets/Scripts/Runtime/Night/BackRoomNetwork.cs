@@ -390,6 +390,8 @@ namespace CircusGame.Night
                 + sizeof(byte) * 4
                 // Hidden talents (#61), one byte after the cigar bench.
                 + sizeof(byte)
+                // Freakshow artists (#67, FA-7): the high bits of the roster and paid masks, after the talents.
+                + sizeof(ushort) * 2
                 + factory.Workbench.Count * k_ItemSize
                 // Bags (BAG-1): per player the client id, the selected slot and every slot.
                 + factory.Bags.Count * (sizeof(ulong) + sizeof(byte) + PlayerBag.SlotCount * k_ItemSize);
@@ -498,6 +500,9 @@ namespace CircusGame.Night
                 writer.WriteValueSafe((byte)cigars.PressPercent);
                 // Hidden talents of the weak artists (#61, CA-8): one bit per crew member, appended after the cigar bench.
                 writer.WriteValueSafe((byte)factory.Talents.Mask);
+                // The freakshow artists (#67, FA-7) have crew ids 8 and up: the masks' bits 8 to 23, appended last.
+                writer.WriteValueSafe((ushort)(factory.Roster.Mask >> 8));
+                writer.WriteValueSafe((ushort)(factory.Wages.PaidMask >> 8));
 
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer,
                     NetworkDelivery.ReliableFragmentedSequenced);
@@ -627,6 +632,10 @@ namespace CircusGame.Night
             reader.ReadValueSafe(out byte cigarTurns);
             reader.ReadValueSafe(out byte cigarPercent);
             reader.ReadValueSafe(out byte talentMask);
+            reader.ReadValueSafe(out ushort rosterMaskHigh);
+            reader.ReadValueSafe(out ushort paidMaskHigh);
+            var fullRosterMask = rosterMask | (rosterMaskHigh << 8);
+            var fullPaidMask = paidMask | (paidMaskHigh << 8);
 
             m_Factory ??= new BackRoomFactory(0, 0);
             m_Factory.LoadExpansions(expansionMask, secretPacks);
@@ -649,8 +658,8 @@ namespace CircusGame.Night
             }
 
             m_Factory.LoadMarket(demand, packsSold, earned);
-            m_Factory.LoadCrew(posts, following, (Additive)recipeAdditive, recipeScoops, fatigue, asleep, rosterMask);
-            m_Factory.LoadWages(missedDays, paidMask);
+            m_Factory.LoadCrew(posts, following, (Additive)recipeAdditive, recipeScoops, fatigue, asleep, fullRosterMask);
+            m_Factory.LoadWages(missedDays, fullPaidMask);
             m_Factory.LoadTalents(talentMask);
             m_Factory.LoadRolling(rollingBlend, packCount, (Additive)packAdditive, packQualitySum, rolled, fellApart);
             m_Factory.LoadState(forcedOpen, tobacco, papers, workbench, Array.Empty<KeyValuePair<ulong, NightItem>>(), bowlTobacco,
