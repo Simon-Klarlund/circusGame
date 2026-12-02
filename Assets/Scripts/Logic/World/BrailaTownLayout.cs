@@ -1,0 +1,165 @@
+using System;
+
+namespace CircusGame.World
+{
+    /// <summary>What a street surface is made of, which sets how it looks.</summary>
+    public enum StreetKind
+    {
+        Asphalt,
+        Cobble,
+        Dirt,
+    }
+
+    /// <summary>One straight street or alley: a centre line from (X0, Z0) to (X1, Z1) and a width, all in world metres.</summary>
+    public readonly struct StreetSegment
+    {
+        public StreetSegment(string name, float x0, float z0, float x1, float z1, float width, StreetKind kind)
+        {
+            Name = name;
+            X0 = x0;
+            Z0 = z0;
+            X1 = x1;
+            Z1 = z1;
+            Width = width;
+            Kind = kind;
+        }
+
+        public string Name { get; }
+        public float X0 { get; }
+        public float Z0 { get; }
+        public float X1 { get; }
+        public float Z1 { get; }
+        public float Width { get; }
+        public StreetKind Kind { get; }
+
+        /// <summary>Distance from a point to the centre line (a straight segment).</summary>
+        public float DistanceTo(float x, float z)
+        {
+            var dx = X1 - X0;
+            var dz = Z1 - Z0;
+            var lengthSquared = dx * dx + dz * dz;
+            var t = lengthSquared <= 0f ? 0f : Math.Max(0f, Math.Min(1f, ((x - X0) * dx + (z - Z0) * dz) / lengthSquared));
+            var px = X0 + t * dx - x;
+            var pz = Z0 + t * dz - z;
+            return (float)Math.Sqrt(px * px + pz * pz);
+        }
+    }
+
+    /// <summary>A named place from <c>docs/braila-town.md</c>. <c>OnStreet</c> spots must stand on a street or square.</summary>
+    public readonly struct TownSpot
+    {
+        public TownSpot(string name, float x, float z, bool onStreet)
+        {
+            Name = name;
+            X = x;
+            Z = z;
+            OnStreet = onStreet;
+        }
+
+        public string Name { get; }
+        public float X { get; }
+        public float Z { get; }
+        public bool OnStreet { get; }
+    }
+
+    /// <summary>
+    /// The walkable town of Braila as data (CH-4a to CH-4h, #405): bounds, the Danube quay, streets, squares and the
+    /// plan's spots. The ground is flat at y = 0 everywhere a player may walk, so every spot is walkable. Houses, the
+    /// police beat and the phone map read the streets from here.
+    /// </summary>
+    public static class BrailaTownLayout
+    {
+        public const float MinX = -30f;
+        public const float MaxX = 170f;
+        public const float MinZ = -30f;
+        public const float MaxZ = 170f;
+
+        /// <summary>Where the ground ends at the Danube. Water lies beyond; an invisible wall keeps players on the quay.</summary>
+        public const float QuayEdgeX = 168f;
+
+        /// <summary>The lot's east gate, the town's only entrance on foot (CH-4h).</summary>
+        public const float EastGateX = 30f;
+        public const float EastGateZ = 14f;
+        public const float EastGateHalfWidth = 4f;
+
+        /// <summary>The back yard where the truck sleeps at night (CH-4h).</summary>
+        public const float TruckNightX = 14f;
+        public const float TruckNightZ = 24f;
+
+        /// <summary>How far a street spot may stand from a street's centre line, beyond half its width.</summary>
+        public const float StreetMargin = 3f;
+
+        public static readonly StreetSegment[] Streets =
+        {
+            new StreetSegment("Strada Mare", 30f, 14f, 150f, 14f, 8f, StreetKind.Asphalt),
+            new StreetSegment("Quay road", 150f, 14f, 150f, 130f, 8f, StreetKind.Cobble),
+            new StreetSegment("Lane A", -30f, 44f, 45f, 44f, 5f, StreetKind.Dirt),
+            new StreetSegment("Lane B", 45f, 14f, 45f, 112f, 5f, StreetKind.Dirt),
+            new StreetSegment("Alley A1 (east)", 45f, 44f, 60f, 44f, 3f, StreetKind.Dirt),
+            new StreetSegment("Alley A1 (north)", 60f, 44f, 60f, 86f, 3f, StreetKind.Dirt),
+            new StreetSegment("Alley A2", 130f, 14f, 130f, 80f, 3f, StreetKind.Dirt),
+            new StreetSegment("Bakery street", 45f, 104f, 80f, 104f, 5f, StreetKind.Cobble),
+            new StreetSegment("South-east lane", 45f, -4f, 120f, -4f, 5f, StreetKind.Dirt),
+            new StreetSegment("South-east lane link", 96f, -4f, 96f, 14f, 5f, StreetKind.Dirt),
+        };
+
+        /// <summary>Open squares as (minX, minZ, maxX, maxZ): the market square and the church square.</summary>
+        public static readonly float[][] Squares =
+        {
+            new[] { 80f, 90f, 120f, 130f },
+            new[] { 30f, 112f, 62f, 148f },
+        };
+
+        /// <summary>The plan's coordinate table: lot spots (unchanged by #405) and the town's final spots.</summary>
+        public static readonly TownSpot[] Spots =
+        {
+            new TownSpot("Ring centre", 0f, 12f, false),
+            new TownSpot("Ticket booth", -0.6f, -5f, false),
+            new TownSpot("Prep room centre", -11.5f, 12f, false),
+            new TownSpot("Back room centre", 0f, 24.75f, false),
+            new TownSpot("Caravan parked", -14f, 25f, false),
+            new TownSpot("Truck on arrival", -12f, -4f, false),
+            new TownSpot("Parking field", -21f, 5f, false),
+            new TownSpot("Stefan entrance", -26f, -22f, false),
+            new TownSpot("Truck night parking", TruckNightX, TruckNightZ, false),
+            new TownSpot("East gate", EastGateX, EastGateZ, true),
+            new TownSpot("Kiosk", 50f, 8f, false),
+            new TownSpot("Tavern", 110f, -10f, false),
+            new TownSpot("Police station door", 90f, 18f, true),
+            new TownSpot("Drop-off 1", 96f, 6f, true),
+            new TownSpot("Drop-off 2", 46f, 120f, true),
+            new TownSpot("Drop-off 3", 150f, 90f, true),
+            new TownSpot("Vasile", 166f, 52f, false),
+            new TownSpot("Rodica", 66f, 108f, true),
+            new TownSpot("Petru", 108f, 98f, true),
+            new TownSpot("Fortune teller", 58f, 88f, true),
+            new TownSpot("Clock tower", 100f, 128f, false),
+            new TownSpot("Church", 46f, 138f, false),
+        };
+
+        /// <summary>True inside the walkable ground: the plan's bounds, cut at the quay edge.</summary>
+        public static bool IsWalkable(float x, float z) => x >= MinX && x <= QuayEdgeX && z >= MinZ && z <= MaxZ;
+
+        /// <summary>True when the point is on a street (within its half width plus <see cref="StreetMargin"/>) or in a square.</summary>
+        public static bool IsOnStreet(float x, float z)
+        {
+            foreach (var street in Streets)
+            {
+                if (street.DistanceTo(x, z) <= street.Width * 0.5f + StreetMargin)
+                {
+                    return true;
+                }
+            }
+
+            foreach (var square in Squares)
+            {
+                if (x >= square[0] && x <= square[2] && z >= square[1] && z <= square[3])
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+}
