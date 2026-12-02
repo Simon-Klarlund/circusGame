@@ -20,9 +20,9 @@ nedenfor, og forenklingerne M2-T1 til M2-T8 i `docs/decision-tree.md`.
 3. Værten trykker **E** ved den røde **START SHOW**-knap.
 4. **Prep room** (45 sek): tag stigen (E ved stativet) og/eller cigaretterne (E ved bordet), og gå ud ad døren.
 5. **Nummeret:** følg teksten nederst og Stefans replikker:
-   stil stigen op i spotlightet (E) → hold stigen (hold E og mod-styr svajet med musen) → grib skægget (E)
+   stil stigen op i spotlightet (E) → Stefan holder stigen, og du klatrer op (PT-10)
    → frit nummer oppe på toppen (Q: posér, mellemrum: hop, drej musen hurtigt i luften: flip)
-   → røgring (hold venstre klik, slip for at puste mod Stefan) → spring ned på bækkenslaget
+   → røgring fra toppen (hold venstre klik, slip for at puste), og hop igennem den → flip ned på bækkenslaget
    (land ikke med blikket i gulvet) → buk med Q mod publikum.
    Man klatrer op ad stigen ved at gå ind i den forfra med W.
 6. **Dommere:** scroll vælger tal, venstre klik løfter kortet, hold R drikker øl, højreklik kaster tomat eller
@@ -109,19 +109,18 @@ aldrig går i stå.
 | # | Beat | Hvad spilleren gør | Godt | Fail (sjovt) |
 |---|---|---|---|---|
 | 1 | **Stil stigen op** | Bærer stigen ind og stiller den op i manegen. | Står i spotlightet, når trommen slår. | Stigen vælter, før Stefan når den. Hun kigger surt på publikum, de griner. |
-| 2 | **Hold stigen** | Stefan klatrer op. Spilleren holder stigen og modvirker, at den svajer (mus eller stik). | Stigen holdes rolig hele vejen. Publikum gisper, når den svajer meget. | Stigen vælter. Stefan hænger i luften et halvt sekund og lander med armene oppe. Stort grin. |
-| 3 | **Skægrebet** | Stefan sænker sit flettede skæg. Spilleren griber det (E) og bliver hejst op. | Griber i vinduet. | Misser og bliver slæbt hen ad gulvet, mens Stefan hejser videre. |
-| 4 | **Frit nummer** | 20 sek, hvor spilleren selv vælger tricks oppe på stigen: posér, hop, buk, røgring. | Mange *forskellige* tricks. | Falder ned. Må klatre op igen, mens tiden går. |
-| 5 | **Røgringen** (kun med cigaretter) | Spilleren tænder en cigaret, inhalerer og puster en røgring. Stefan stikker skægget igennem den. | Ringen er stor og rammer Stefan. | Hoster midt i det. Publikum griner, ingen ring. |
-| 6 | **Springet** | Spilleren hopper fra toppen ned i manegen. | Lander stående. Højere start giver mere. | Lander på hovedet med en ragdoll-agtig rullen. Første gang er det et stort grin. |
-| 7 | **Buk** | Alle bukker (Q) ved Stefan, når trommen slår. | Bukker i takt. | Bukker forkert vej, med numsen mod publikum. Også grin. |
+| 2 | **Klatr op** (PT-10) | Stefan holder stigen ved foden, og spilleren klatrer op (W ind i stigen). | Er oppe, før tiden løber ud. | Stefan sukker og skubber spilleren op. Stigen kan vælte ud af hænderne på hende, og så kaster hun armene op, som om det var planlagt. |
+| 3 | **Frit nummer** | 20 sek, hvor spilleren selv vælger tricks oppe på stigen: posér, hop, flip, buk, røgring. | Mange *forskellige* tricks. | Falder ned. Må klatre op igen, mens tiden går. |
+| 4 | **Røgringen** (kun med cigaretter) | Spilleren puster en røgring fra toppen og hopper igennem den (*røgdyk*). | Røgdyk i ringen, mens den stadig flyver (3 sek). | Hoster midt i det. Publikum griner, ingen ring. |
+| 5 | **Springet** | Stefan skubber alle op på toppen igen; spilleren flipper ned i manegen på bækkenslaget, gerne gennem sin egen røgring. | Flip og lander stående. | Lander på hovedet med en ragdoll-agtig rullen. Første gang er det et stort grin. |
+| 6 | **Buk** | Alle bukker (Q) ved Stefan, når trommen slår. | Bukker i takt. | Bukker forkert vej, med numsen mod publikum. Også grin. |
 
 **Uden stige:** Glemmer man stigen i prep room, kan nummeret stadig gennemføres. Stefan sukker
-og laver en kortere udgave på gulvet: beat 1 til 3 og 6 erstattes af ét beat, hvor hun
+og laver en kortere udgave på gulvet: beat 1, 2 og 5 erstattes af ét beat, hvor hun
 løfter spilleren med skægget. Det giver færre tricks og dermed et lavere loft for scoren.
 Sådan betyder valget i prep room noget, uden at man kan "tabe" showet før det starter.
 
-**Uden cigaretter:** Beat 5 springes over. Det koster kun det ekstra trick.
+**Uden cigaretter:** Beat 4 springes over. Det koster kun det ekstra trick.
 
 ### Signaler (cues) uden HUD
 
@@ -135,8 +134,8 @@ Spilleren skal vide, hvornår et beat starter, uden en tekst på skærmen:
 
 ### Co-op: to på scenen
 
-Med to optrædende deler de beats: den ene holder stigen (beat 2), den anden bliver hejst op
-(beat 3 til 6). Bagefter kan de bytte. Med 3 eller 4 spillere er der stadig højst 2
+Med to optrædende klatrer begge op, mens Stefan holder stigen (PT-10). To på toppen gør stigen mere
+urolig, og en makker kan stadig holde den med (hold E nede ved foden). Med 3 eller 4 spillere er der stadig højst 2
 optrædende (M2-4), og resten er dommere. Det holder nummeret overskueligt og giver altid
 nogen at optræde for.
 
@@ -151,9 +150,9 @@ serveren som en hændelse.
 | Hop fra stigen | Mellemrum oppe på stigen | Når man forlader stigen | 8 |
 | Flip | Hop og drej kameraet hurtigt rundt | Mindst 300° rotation i luften | 15 |
 | Landing | Automatisk | Lander stående efter hop eller flip | 10 |
-| Hold stigen | Mus/højre stik mod svajet | Pr. sekund stigen er rolig med Stefan på | 2/sek |
-| Grib skægget | E i vinduet | Beat 3 | 10 |
+| Grib skægget | E ved Stefan | Kun den korte udgave uden stige | 10 |
 | Røgring | Venstre klik: tænd, hold: inhalér, slip: pust | Ringen er pustet ud | 12, dobbelt hvis den rammer Stefan |
+| Røgdyk (PT-10) | Hop gennem sin egen røgring, mens den flyver | Ringen er 0,35 til 3 sek gammel, fødderne over gulvet | 14 |
 | Buk | Q på jorden | I finalen eller efter et godt trick | 3 |
 
 **Fail-hændelser** sendes også: *stigen vælter*, *faldt ned*, *landede forkert*, *hostede*,

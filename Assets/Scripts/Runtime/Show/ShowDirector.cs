@@ -27,8 +27,8 @@ namespace CircusGame.Show
         const float k_PrepRoomSeconds = 45f;
         const float k_EntreSeconds = 7f;
         const float k_FinaleSeconds = 5f;
-        const float k_StefanClimbSeconds = 7f;
-        const float k_StefanQuickClimbSeconds = 1.5f;
+        /// <summary>How hard Stefan steadies the ladder (0..1 of a player's full counter-push), PT-10.</summary>
+        const float k_StefanGrip = 0.2f;
         const float k_HoldReach = 2.2f;
         const float k_InteractReach = 2.6f;
         const int k_MaxPerformers = ShowRules.MaxPerformers;
@@ -66,15 +66,10 @@ namespace CircusGame.Show
         bool m_CymbalPlayed;
         bool m_BeatGoalReached;
         double m_BeatEndsEarlyAt;
-        float m_StefanClimb;
-        bool m_StefanRidesLadder;
-        bool m_StefanQuickClimb;
-        StefanPose m_StefanPoseAfterClimb = StefanPose.OnTop;
         double m_ReerectAt = -1;
         float m_SwayVelocity;
         float m_SwayNoise;
         float m_SwayNoiseTimer;
-        float m_HoldTickTimer;
         double m_LastGaspAt = -100;
         double m_PrepStartedAt;
         Vector3 m_LastCarrierPosition;
@@ -260,7 +255,7 @@ namespace CircusGame.Show
 
             var deltaTime = Time.deltaTime;
             UpdateLadder(deltaTime);
-            UpdateStefanOnLadder(deltaTime);
+            UpdateSmokeDives();
             UpdateStageBlends();
             UpdateCrowdCues();
 
@@ -322,8 +317,6 @@ namespace CircusGame.Show
             m_ReerectAt = -1;
             m_StefanPose.Value = StefanPose.Hidden;
             m_StefanPosition.Value = ShowArena.StefanBackstage;
-            m_StefanRidesLadder = false;
-            m_StefanQuickClimb = false;
             m_RateLimits.Clear();
             ResetStageActs();
             m_Audience.CancelShow();

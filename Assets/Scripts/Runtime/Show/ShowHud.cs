@@ -175,7 +175,9 @@ namespace CircusGame.Show
                 }
 
                 lines.AppendLine($"Performers picked: {performers}/{ShowRules.MaxPerformers}");
-                lines.AppendLine("Walk up to the signs by the ring to pick a role.");
+                // Playtest: the hint stayed after a role was picked.
+                lines.AppendLine(local.Role == PerformerRole.None ? "Walk up to the signs by the ring to pick a role."
+                    : "Start the show at the red button by the ring.");
             }
 
             // The first line (phase and timer) is the panel's heading; the rest is body text.
@@ -321,7 +323,7 @@ namespace CircusGame.Show
                 return "E: Use · Q: Pose (on ladder) / bow (on floor) · W: Climb (at the ladder) · Space: jump · Left click: smoke ring" + host;
             }
 
-            return director.InShow ? "H: Hype meter" + host : "E: Pick a role (at the signs) · H: Hype meter";
+            return director.InShow || local.Role != PerformerRole.None ? "H: Hype meter" + host : "E: Pick a role (at the signs) · H: Hype meter";
         }
 
         void DrawResults(ShowResults results, float screenWidth, float screenHeight)

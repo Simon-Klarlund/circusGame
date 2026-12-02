@@ -28,6 +28,7 @@ namespace CircusGame.Show
                 case TrickType.DoubleRing: return "Double smoke ring";
                 case TrickType.SmokeFromTop: return "Smoke from the top";
                 case TrickType.StefanHop: return "Stefan hops through the ring";
+                case TrickType.SmokeDive: return "Smoke ring dive";
                 case TrickType.Cannonball: return "The Cannonball";
                 case TrickType.SwingThroughRing: return "The Swing Flight";
                 case TrickType.ClimbAndDive: return "The High Dive";

@@ -70,6 +70,34 @@ namespace CircusGame.Show
             }
         }
 
+        /// <summary>Server, every frame in the act: pays a smoke dive when a performer flies through their own ring (PT-10).</summary>
+        void UpdateSmokeDives()
+        {
+            if (m_Phase.Value != ShowPhase.Act || m_CigaretteTrackers.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var participant in ShowParticipant.All)
+            {
+                if (participant.Role != PerformerRole.Performer || IsOnTop(participant) ||
+                    !m_CigaretteTrackers.TryGetValue(participant.OwnerClientId, out var tracker))
+                {
+                    continue;
+                }
+
+                var feet = participant.transform.position;
+                if (!tracker.TryDive(Now, feet.x, feet.y, feet.z))
+                {
+                    continue;
+                }
+
+                ApplyTrick(TrickType.SmokeDive, TimingFor(TrickType.SmokeDive), actor: participant);
+                AnnounceRpc($"{participant.DisplayName} dives through the smoke ring!");
+                ReactionRpc(CrowdReaction.Cheer);
+            }
+        }
+
         [Rpc(SendTo.ClientsAndHost)]
         void StefanHopRpc()
         {

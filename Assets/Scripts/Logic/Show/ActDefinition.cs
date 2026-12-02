@@ -4,7 +4,7 @@ namespace CircusGame.Show
 {
     /// <summary>
     /// Stefan Lazar's act "Beard and Ladder" as data (docs/milestone-2.md, section 4). Without the ladder the act is the
-    /// short version (one beard lift instead of beats 1–3 and 6); without cigarettes the smoke ring beat is skipped.
+    /// short version (one beard lift instead of placing, climbing and the final jump); without cigarettes the smoke ring beat is skipped.
     /// With a built stage that has a trick part, a stage act follows the free act (SB-11).
     /// </summary>
     public static class ActDefinition
@@ -17,12 +17,11 @@ namespace CircusGame.Show
             {
                 beats.Add(new BeatDefinition(BeatType.PlaceLadder, 15f, 0f,
                     "Set the ladder up in the spotlight! (E with the ladder)", "Scara! Aici, repede! (Ladder! Here, quick!)"));
-                beats.Add(new BeatDefinition(BeatType.HoldLadder, 12f, 0f,
-                    "Hold the ladder! Stand by it, hold E and counter the sway with the mouse", "Ţine scara, bre! (Hold the ladder, man!)"));
-                beats.Add(new BeatDefinition(BeatType.GrabBeard, 8f, 0f,
-                    "Grab the beard! (E at the ladder)", "Prinde barba mea! (Grab my beard!)"));
+                // PT-10: Stefan holds the ladder and the performers do the tricks up top.
+                beats.Add(new BeatDefinition(BeatType.ClimbLadder, 12f, 0f,
+                    "Stefan holds the ladder. Climb to the top! (walk into it with W)", "Sus! Te ţin eu! (Up! I've got you!)"));
                 beats.Add(new BeatDefinition(BeatType.FreeAct, 20f, 0f,
-                    "Free act! Pose (Q), jump, flip, smoke rings", "Arată-le, puiule! (Show them, kid!)"));
+                    "Free act on top! Pose (Q), jump, flip, smoke rings", "Arată-le, puiule! (Show them, kid!)"));
             }
             else
             {
@@ -42,13 +41,14 @@ namespace CircusGame.Show
             if (hasCigarettes)
             {
                 beats.Add(new BeatDefinition(BeatType.SmokeRing, 12f, 0f,
-                    "Smoke ring! Hold left click to inhale, release to blow it at Stefan", "Fum! Un cerc pentru barbă!"));
+                    hasLadder ? "Smoke ring from the top! Hold left click, release to blow, then jump through it"
+                        : "Smoke ring! Hold left click to inhale, release to blow it at Stefan", "Fum! Un cerc pentru barbă!"));
             }
 
             if (hasLadder)
             {
                 beats.Add(new BeatDefinition(BeatType.Jump, 9f, 3f,
-                    "Jump down from the top on the cymbal crash! Land on your feet", "Sari! Acum!"));
+                    "Flip down from the top on the cymbal crash! Spin the mouse in the air, land on your feet", "Sari! Acum!"));
             }
 
             beats.Add(new BeatDefinition(BeatType.Bow, 7f, 3f,

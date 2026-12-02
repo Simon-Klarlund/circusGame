@@ -221,7 +221,8 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   paranoia (sirens from `WizardSounds`, screen-edge flashes, whispers). `WizardEffectQuery.IsBear(clientId)` makes the police bear
   ignore a bear. There is no night smoking action yet, so it works on stage and in the prep room only (TS-6).
 - Cigarette tricks (#43, CT-1–CT-6, `CircusGame.Show`): bonus tricks on top of a plain smoke ring (`TrickType.RingThroughRing`, `DoubleRing`,
-  `SmokeFromTop`, `StefanHop`). The engine-free rules are in `Assets/Scripts/Logic/Show/`: `CigaretteTrickTracker` (one per performer,
+  `SmokeFromTop`, `StefanHop`, and `SmokeDive` = jumping through your own ring, PT-10, `CigaretteTrickTracker.TryDive`, ticked by
+  `ShowDirector.UpdateSmokeDives`). The engine-free rules are in `Assets/Scripts/Logic/Show/`: `CigaretteTrickTracker` (one per performer,
   remembers the last ring), `CigaretteTrickRules` (ray through a `SmokeHoop`), `SmokeRingFlight` (mirrors `SmokeRingEffect`'s path) and
   all numbers in `CigaretteTrickTuning` (dotnet-tested in `CigaretteTrickTests`). The server hook is `ShowDirector.CigaretteTricks.cs`
   (called from `HandleSmokeRing`); tricks are scored through `HypeModel.ApplyTrick`, so repeats get boring, and

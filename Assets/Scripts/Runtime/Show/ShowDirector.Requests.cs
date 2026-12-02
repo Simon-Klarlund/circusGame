@@ -87,7 +87,7 @@ namespace CircusGame.Show
                     break;
 
                 case ShowInteraction.PickUpLadder:
-                    if (ShowRules.CanPickUpLadder(m_LadderMode.Value, CountPlayersOnTop(), IsStefanOnLadder()) &&
+                    if (ShowRules.CanPickUpLadder(m_LadderMode.Value, CountPlayersOnTop(), m_StefanPose.Value == StefanPose.HoldLadder) &&
                         LadderGeometry.HorizontalDistance(position, m_LadderPosition.Value) <= k_InteractReach + 0.5f)
                     {
                         m_ReerectAt = -1;
@@ -112,12 +112,6 @@ namespace CircusGame.Show
             }
         }
 
-        bool IsStefanOnLadder()
-        {
-            var pose = m_StefanPose.Value;
-            return pose == StefanPose.Climb || pose == StefanPose.OnTop || pose == StefanPose.BeardDown;
-        }
-
         internal void HandlePlaceLadder(ShowParticipant sender, Vector3 position, float yaw)
         {
             if (m_LadderMode.Value != LadderMode.Carried || m_LadderCarrier.Value != sender.OwnerClientId)
@@ -137,7 +131,7 @@ namespace CircusGame.Show
         {
             var beat = ServerBeat;
             if (beat == null || sender.Role != PerformerRole.Performer || m_BeatGoalReached ||
-                (beat.Type != BeatType.GrabBeard && beat.Type != BeatType.BeardLift))
+                beat.Type != BeatType.BeardLift)
             {
                 return;
             }
@@ -147,32 +141,15 @@ namespace CircusGame.Show
                 return;
             }
 
-            // The beard only hangs down while Stefan is up on a standing ladder (the client prompt checks the same).
-            if (beat.Type == BeatType.GrabBeard &&
-                (m_StefanPose.Value != StefanPose.BeardDown || m_LadderMode.Value != LadderMode.Standing ||
-                 sender.transform.position.y >= TrickDetector.LadderHeight))
-            {
-                return;
-            }
-
             m_BeatGoalReached = true;
             ApplyTrick(TrickType.GrabBeard, TimingFor(TrickType.GrabBeard), actor: sender);
             ReactionRpc(CrowdReaction.Ooh);
 
-            if (beat.Type == BeatType.GrabBeard)
-            {
-                sender.TeleportRpc(LadderTop + Vector3.up * 0.1f, m_LadderYaw.Value + 180f);
-                AnnounceRpc($"Stefan hoists {sender.DisplayName} up by the beard!");
-                m_BeatEndsEarlyAt = Now + 1.0;
-            }
-            else
-            {
-                var toCenter = ShowArena.RingCenter - sender.transform.position;
-                toCenter.y = 0f;
-                sender.LaunchRpc(Vector3.ClampMagnitude(toCenter, 1f) * 2f + Vector3.up * 11f);
-                AnnounceRpc($"Stefan flings {sender.DisplayName} into the air with the beard!");
-                m_BeatEndsEarlyAt = Now + 3.5;
-            }
+            var toCenter = ShowArena.RingCenter - sender.transform.position;
+            toCenter.y = 0f;
+            sender.LaunchRpc(Vector3.ClampMagnitude(toCenter, 1f) * 2f + Vector3.up * 11f);
+            AnnounceRpc($"Stefan flings {sender.DisplayName} into the air with the beard!");
+            m_BeatEndsEarlyAt = Now + 3.5;
         }
 
         /// <summary>
@@ -328,13 +305,14 @@ namespace CircusGame.Show
             m_Model.ApplySmokeInHall(blend.RingBonusHype);
             ApplyCigaretteTricks(sender, origin, direction);
             ReactionRpc(hit ? CrowdReaction.Cheer : CrowdReaction.Ooh);
-            AnnounceRpc(hit ? $"{sender.DisplayName} blows a smoke ring, and Stefan sticks his beard through it!" : $"{sender.DisplayName} blows a smoke ring.");
+            AnnounceRpc(hit ? $"{sender.DisplayName} blows a smoke ring, and Stefan sticks her beard through it!" : $"{sender.DisplayName} blows a smoke ring.");
 
             var beat = ServerBeat;
             if (beat != null && beat.Type == BeatType.SmokeRing && !m_BeatGoalReached)
             {
                 m_BeatGoalReached = true;
-                m_BeatEndsEarlyAt = Now + 2.0;
+                // PT-10: long enough to jump through the ring (it lives 3 s).
+                m_BeatEndsEarlyAt = Now + SmokeRingFlight.Lifetime + 1.0;
             }
         }
 
