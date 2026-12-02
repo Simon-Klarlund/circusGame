@@ -28,9 +28,9 @@ namespace CircusGame.Tests.Logic
             var pegs = new PegHammering();
             var active = new List<ulong>();
             Assert.IsTrue(pegs.Hit(7UL, 0f, 10.0));
-            pegs.ActiveClients(10.5, null, active);
+            pegs.ActiveClients(10.5, active);
             Assert.AreEqual(new[] { 7UL }, active);
-            pegs.ActiveClients(10.0 + PegHammering.ActiveSeconds + 0.1, null, active);
+            pegs.ActiveClients(10.0 + PegHammering.ActiveSeconds + 0.1, active);
             Assert.IsEmpty(active);
         }
 
