@@ -156,6 +156,19 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void Riders_NobodyIsPulledBackWhileTheTruckIsDriving()
+        {
+            var riders = new RoadTripRiders();
+            Assert.IsTrue(RoadTripRiders.MayHopOff(RoadTripPhase.Leaving));
+            Assert.IsTrue(RoadTripRiders.MayHopOff(RoadTripPhase.Arriving));
+            Assert.IsFalse(RoadTripRiders.MayHopOff(RoadTripPhase.Cutscene));
+            Assert.IsFalse(RoadTripRiders.MayHopOff(RoadTripPhase.Arrived));
+            Assert.IsFalse(riders.Report(7, false, 10f, true));
+            Assert.IsFalse(riders.Report(7, false, 10f, true));
+            Assert.IsFalse(riders.Report(7, false, 1f), "the clock starts fresh once the driving is over");
+        }
+
+        [Test]
         public void Riders_SittingDownResetsTheClock()
         {
             var riders = new RoadTripRiders();

@@ -32,6 +32,17 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void ACanHitsACarOnlyInsideItsBox()
+        {
+            Assert.IsTrue(TruckRideRules.HitsCar(0f, 1f, 0f));
+            Assert.IsTrue(TruckRideRules.HitsCar(1f, 0.5f, -2f));
+            Assert.IsFalse(TruckRideRules.HitsCar(2f, 1f, 0f), "beside it");
+            Assert.IsFalse(TruckRideRules.HitsCar(0f, 3f, 0f), "above it");
+            Assert.IsFalse(TruckRideRules.HitsCar(0f, 1f, 3f), "ahead of it");
+            Assert.IsFalse(TruckRideRules.HitsCar(0f, -0.5f, 0f), "under the road");
+        }
+
+        [Test]
         public void RidersAreSeparateAndForgetDropsTheCan()
         {
             var rules = new TruckRideRules();

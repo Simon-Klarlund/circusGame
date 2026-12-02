@@ -21,6 +21,16 @@ namespace CircusGame.Vehicles
         /// <summary>How far from the thrower's seat a can may start, in metres.</summary>
         public const float MaxThrowReach = 3f;
 
+        /// <summary>Half width, half height and half length of the box a thrown can must be inside to hit a traffic car, in metres.</summary>
+        public static readonly float[] CarHalfExtents = { 1.1f, 1.1f, 2.4f };
+
+        /// <summary>
+        /// True when a can at this point, given in the car's own space (x sideways, y up from the road, z along the car),
+        /// hits the car. A car hit is only for fun: it costs nothing and gives no hype or police (AR-4d).
+        /// </summary>
+        public static bool HitsCar(float x, float y, float z) =>
+            System.Math.Abs(x) <= CarHalfExtents[0] && y >= 0f && y <= 2f * CarHalfExtents[1] && System.Math.Abs(z) <= CarHalfExtents[2];
+
         readonly Dictionary<ulong, Rider> m_Riders = new Dictionary<ulong, Rider>();
 
         struct Rider
