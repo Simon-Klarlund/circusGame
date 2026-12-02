@@ -72,6 +72,19 @@ namespace CircusGame.Character
         /// <summary>The red of a swollen smoker's nose (AD3).</summary>
         public static readonly Color NoseRed = new Color(0.86f, 0.18f, 0.16f);
 
+        static readonly Color[] k_IrisColors =
+        {
+            new Color(0.30f, 0.18f, 0.08f), // brown
+            new Color(0.25f, 0.45f, 0.70f), // blue
+            new Color(0.30f, 0.55f, 0.30f), // green
+            new Color(0.50f, 0.38f, 0.15f), // hazel
+            new Color(0.50f, 0.55f, 0.58f), // grey
+            new Color(0.18f, 0.11f, 0.07f), // dark brown
+        };
+
+        /// <summary>Iris colour for a look, picked from its skin and hair choices so friends differ without a new wardrobe option.</summary>
+        public static Color Iris(int skinTone, int hairColor) => k_IrisColors[(skinTone * 3 + hairColor) % k_IrisColors.Length];
+
         public static Color SkinTone(int index) => k_SkinTones[Mathf.Clamp(index, 0, SkinToneCount - 1)];
 
         /// <summary>Face paint and costume colour for an <see cref="AppearanceExtras"/> colour index.</summary>

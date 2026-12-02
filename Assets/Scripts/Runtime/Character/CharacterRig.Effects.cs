@@ -20,6 +20,7 @@ namespace CircusGame.Character
                 }
                 else if (time >= m_NextCough)
                 {
+                    m_CoughUntil = time + k_CoughFaceSeconds;
                     if (m_Vfx.CanCough)
                     {
                         m_Vfx.Cough(m_Look.CoughStrength);

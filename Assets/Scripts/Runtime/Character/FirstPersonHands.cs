@@ -7,11 +7,11 @@ using UnityEngine.InputSystem;
 namespace CircusGame.Character
 {
     /// <summary>
-    /// Grey-box first-person hands for the local player (#69): two soft, rounded hands with short sleeves at the bottom
+    /// First-person hands for the local player (#69): two big low-poly hands (the avatar's hand mesh) with short sleeves at the bottom
     /// of the view. They take the skin colour from the local look, sickness included (so yellow fingers show where
     /// players look most), and the sleeve colour from the costume. They sway gently while walking and dip a little
     /// when jumping. Purely local and visual: nothing is synced, and other players keep seeing the full avatar.
-    /// Placeholder shapes until the real hands are modelled; the numbers here are the art direction's starting point.
+    /// The numbers here are the art direction's starting point.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class FirstPersonHands : MonoBehaviour
@@ -19,8 +19,6 @@ namespace CircusGame.Character
         // Positions are in camera space: x right, y up, z forward. Kept close so they fit inside the near plane's view.
         static readonly Vector3 k_LeftHome = new Vector3(-0.26f, -0.27f, 0.48f);
         static readonly Vector3 k_RightHome = new Vector3(0.26f, -0.27f, 0.48f);
-        static readonly Vector3 k_PalmScale = new Vector3(0.085f, 0.05f, 0.11f);
-        static readonly Vector3 k_ThumbScale = new Vector3(0.035f, 0.035f, 0.06f);
         static readonly Vector3 k_SleeveScale = new Vector3(0.075f, 0.09f, 0.075f);
         // The hands grip the truck's own steering wheel (TruckBody), a little above the rim so they never sink into it.
         static readonly Vector3 k_GripLift = new Vector3(0f, 0.03f, 0f);
@@ -262,18 +260,25 @@ namespace CircusGame.Character
             // Slightly turned in and tipped forward, as if resting ready to grab something.
             hand.localRotation = Quaternion.Euler(18f, -12f * side, 8f * side);
 
-            Part(hand, "Palm", PrimitiveType.Sphere, Vector3.zero, Quaternion.identity, k_PalmScale, m_Skin);
-            Part(hand, "Thumb", PrimitiveType.Sphere, new Vector3(-0.04f * side, 0.01f, 0.01f),
-                Quaternion.Euler(0f, -30f * side, 0f), k_ThumbScale, m_Skin);
+            // The same big low-poly hand as the avatar's (BodyMeshes.Hand: fingers down -Y, thumb forward), turned so the fingers
+            // point away from the camera with the thumb up.
+            var mesh = Part(hand, "Hand", PrimitiveType.Cube, Vector3.zero, Quaternion.Euler(-90f, 0f, 0f), Vector3.one, m_Skin);
+            mesh.GetComponent<MeshFilter>().sharedMesh = CharacterMeshCache.Hand(side);
             Part(hand, "Sleeve", PrimitiveType.Cylinder, new Vector3(0f, -0.005f, -0.1f), Quaternion.Euler(90f, 0f, 0f),
                 k_SleeveScale, m_Sleeve);
             return hand;
         }
 
-        static void Part(Transform parent, string name, PrimitiveType type, Vector3 position, Quaternion rotation, Vector3 scale,
+        static GameObject Part(Transform parent, string name, PrimitiveType type, Vector3 position, Quaternion rotation, Vector3 scale,
             Material material)
         {
             var part = GameObject.CreatePrimitive(type);
+            var soft = CharacterMeshCache.Primitive(type);
+            if (soft != null)
+            {
+                part.GetComponent<MeshFilter>().sharedMesh = soft;
+            }
+
             part.name = name;
             var collider = part.GetComponent<Collider>();
             if (collider != null)
@@ -291,6 +296,7 @@ namespace CircusGame.Character
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
+            return part;
         }
 
         static Material CreateMaterial(string name)

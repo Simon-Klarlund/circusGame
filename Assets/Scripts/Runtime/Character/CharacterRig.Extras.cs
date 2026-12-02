@@ -104,15 +104,14 @@ namespace CircusGame.Character
         }
 
         /// <summary>
-        /// Lays the costume over the torso and belly. It stops below the shoulders, so the player's slot-coloured shirt still
-        /// shows at the neckline and friends can tell each other apart (CC-3).
+        /// Lays the costume over the torso as a thin shell (the torso mesh, a little bigger). The sleeves and the neck keep the player's
+        /// slot-coloured shirt and skin, so friends can still tell each other apart (CC-3). <paramref name="width"/> is the body scale.
         /// </summary>
-        void ApplyCostume(CharacterLook look, float width, float belly)
+        void ApplyCostume(CharacterLook look, float width)
         {
             var costume = look.Costume;
             var on = costume != Costume.Everyday;
             m_CostumeBody.gameObject.SetActive(on);
-            m_CostumeBelly.gameObject.SetActive(on);
             for (var i = 0; i < k_MaxTrimParts; i++)
             {
                 m_CostumeTrim[i].gameObject.SetActive(false);
@@ -125,12 +124,9 @@ namespace CircusGame.Character
             }
 
             SetColor(m_Costume, look.CostumeColor);
-            m_CostumeBody.localPosition = new Vector3(0f, 0.65f, 0f);
-            m_CostumeBody.localScale = new Vector3(0.62f * width, 0.55f, 0.52f * width);
-            m_CostumeBelly.localPosition = m_Belly.localPosition + new Vector3(0f, 0f, 0.005f);
-            m_CostumeBelly.localScale = new Vector3(belly, belly * 0.9f, belly) * 1.04f;
+            m_CostumeBody.localPosition = Vector3.zero;
 
-            var frontZ = 0.26f * width;
+            var frontZ = TorsoFront(1.0f, width);
             switch (costume)
             {
                 case Costume.RingmasterCoat:
@@ -147,7 +143,10 @@ namespace CircusGame.Character
                     SetColor(m_Trim, CharacterPalette.PaintWhite);
                     for (var i = 0; i < 3; i++)
                     {
-                        TrimPart(3 + i, new Vector3(0f, 0.4f + 0.25f * i, 0f), new Vector3(0.58f * width, 0.07f, 0.5f * width), 0f);
+                        // Each hoop wraps the torso at its own height.
+                        var y = 0.72f + 0.17f * i;
+                        BodyMeshes.TorsoAt(m_Build, y, out var rx, out var rz, out var cz);
+                        TrimPart(3 + i, new Vector3(0f, y, cz * width), new Vector3(2f * (rx * width + 0.02f), 0.07f, 2f * (rz * width + 0.02f)), 0f);
                     }
 
                     break;
@@ -189,20 +188,35 @@ namespace CircusGame.Character
                 case Costume.AcrobatLeotard:
                     // A gold sash across the chest and a gold belt.
                     SetColor(m_Trim, CharacterPalette.CostumeGold);
-                    TrimPart(3, new Vector3(0f, 0.58f, 0f), new Vector3(0.6f * width, 0.06f, 0.51f * width), 0f);
+                    BodyMeshes.TorsoAt(m_Build, 0.84f, out var beltRx, out var beltRz, out var beltCz);
+                    TrimPart(3, new Vector3(0f, 0.84f, beltCz * width), new Vector3(2f * (beltRx * width + 0.03f), 0.06f, 2f * (beltRz * width + 0.03f)), 0f);
                     Place(Piece("Sash", PrimitiveType.Cube, m_Root.transform, m_Trim),
                         new Vector3(0f, 1.0f, frontZ - 0.01f), new Vector3(0.07f, 0.62f * width, 0.03f), new Vector3(0f, 0f, 38f));
                     break;
                 case Costume.MagicianCape:
                     // A long cape behind the body with a tall collar, held by a gold clasp.
                     Place(Piece("Cape", PrimitiveType.Cube, m_Root.transform, m_Costume),
-                        new Vector3(0f, 0.8f, -0.28f * width), new Vector3(0.72f * width, 1.15f, 0.025f), new Vector3(-6f, 0f, 0f));
+                        new Vector3(0f, 0.8f, TorsoBack(0.95f, width) - 0.03f), new Vector3(0.72f * width, 1.15f, 0.025f), new Vector3(-6f, 0f, 0f));
                     Place(Piece("Cape collar", PrimitiveType.Cube, m_Root.transform, m_Costume),
-                        new Vector3(0f, 1.5f, -0.13f * width), new Vector3(0.34f * width, 0.16f, 0.02f), new Vector3(-20f, 0f, 0f));
+                        new Vector3(0f, 1.5f, TorsoBack(1.4f, width) - 0.02f), new Vector3(0.34f * width, 0.16f, 0.02f), new Vector3(-20f, 0f, 0f));
                     Place(Piece("Cape clasp", PrimitiveType.Sphere, m_Root.transform, m_Gold),
-                        new Vector3(0f, 1.36f, 0.17f * width + 0.02f), Vector3.one * 0.045f);
+                        new Vector3(0f, 1.36f, TorsoFront(1.36f, width)), Vector3.one * 0.045f);
                     break;
             }
+        }
+
+        /// <summary>Z of the torso's front at height <paramref name="y"/>, a little outside, for trim to sit on.</summary>
+        float TorsoFront(float y, float scale)
+        {
+            BodyMeshes.TorsoAt(m_Build, y, out _, out var rz, out var cz);
+            return (cz + rz) * scale + 0.02f;
+        }
+
+        /// <summary>Z of the torso's back at height <paramref name="y"/>.</summary>
+        float TorsoBack(float y, float scale)
+        {
+            BodyMeshes.TorsoAt(m_Build, y, out _, out var rz, out var cz);
+            return (cz - rz) * scale;
         }
 
         /// <summary>The newer hair styles (CU-1), built from spheres and capsules around the skull.</summary>
@@ -368,7 +382,7 @@ namespace CircusGame.Character
                         new Vector3(0.315f * head, 0.004f, 0.315f), new Vector3(0f, 0f, 20f));
                     break;
                 case Accessory.BowTie:
-                    var bowZ = 0.17f * width + 0.025f;
+                    var bowZ = TorsoFront(1.36f, width) + 0.005f;
                     Place(Piece("Bow tie L", PrimitiveType.Cube, m_Root.transform, m_AccessoryMaterial), new Vector3(-0.04f, 1.36f, bowZ),
                         new Vector3(0.06f, 0.05f, 0.02f), new Vector3(0f, 0f, 12f));
                     Place(Piece("Bow tie R", PrimitiveType.Cube, m_Root.transform, m_AccessoryMaterial), new Vector3(0.04f, 1.36f, bowZ),
@@ -378,8 +392,8 @@ namespace CircusGame.Character
                     break;
                 case Accessory.Scarf:
                     Place(Piece("Scarf", PrimitiveType.Cylinder, m_Root.transform, m_AccessoryMaterial), new Vector3(0f, 1.42f, 0f),
-                        new Vector3(0.27f * width, 0.045f, 0.24f * width));
-                    Place(Piece("Scarf end", PrimitiveType.Cube, m_Root.transform, m_AccessoryMaterial), new Vector3(0.06f, 1.27f, 0.17f * width + 0.02f),
+                        new Vector3(0.22f * width, 0.045f, 0.2f * width));
+                    Place(Piece("Scarf end", PrimitiveType.Cube, m_Root.transform, m_AccessoryMaterial), new Vector3(0.06f, 1.27f, TorsoFront(1.27f, width)),
                         new Vector3(0.07f, 0.22f, 0.025f), new Vector3(0f, 0f, 8f));
                     break;
                 case Accessory.GoldEarring:

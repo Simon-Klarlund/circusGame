@@ -116,8 +116,31 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   four bytes are the old format). New enum values always go at the end. `CharacterPresets` holds the six ready-made looks.
   `CharacterRig` builds hats, accessories and the newer hair, beard, paint and costume shapes lazily through `Piece`, and
   hides what the current look doesn't use.
-  Soft faces and idle life (GFX-30): `CharacterRig.Life.cs` adds neck, jaw, cheeks, shoulder caps, blinking lids, breathing/head bob and a sprint lean (`m_Run` from `TickLimbs`).
-  First-person hands (#69, HD-1): `FirstPersonHands` (added by the same installer) builds two grey-box hands with sleeves under the
+  Soft faces and idle life (GFX-30): `CharacterRig.Life.cs` adds the neck, shoulder caps, breathing/head bob and a sprint lean (`m_Run` from `TickLimbs`).
+  Detailed low-poly bodies (GFX-31, #435): characters are no longer primitives. The engine-free generators are in `Assets/Scripts/Logic/Character/Mesh/`
+  (`MeshData` = positions, smooth normals, a grey vertex shade and triangles; `RingLoft` lofts elliptical `LoftRing`s along Y into a closed
+  mesh; `PrimitiveMeshes` = soft stand-ins for Unity's sphere/capsule/cylinder/cube with the same sizes; `BodyMeshes` = torso, pelvis, belt and
+  buckle, neck, upper arm, forearm, cuff, thigh, flared shin, boot, sole, toe cap, hand with thumb, head with jaw, chin and brow ridge, nose,
+  pointy ears, eyebrow, beard and moustache). `BodyBuild` (Lanky, Average, Broad, Heavy) is picked from `CharacterLook.Fatness`
+  (`BodyBuilds.Pick`) and gives each build its own torso, limb thickness, shoulder and hip spots and arm length (`BodyDims`), so silhouettes
+  differ and not only the scale; `CharacterLook.BodyWidth / BodyBuilds.NominalWidth` fine-tunes. `CharacterMeshCache` (Runtime) turns each
+  `MeshData` into a Unity `Mesh` once per key (reset in `SubsystemRegistration`) and also swaps Unity's primitives in `CharacterRig.Part`
+  and `FirstPersonHands` for the soft ones. `CharacterMeshBudget` and `CharacterMeshTests` keep the always-visible parts between 1.5k and 4k
+  triangles (about 3.7k with hair excluded) and check every part is closed, outward wound and symmetric where it should be. The arms use a
+  two-bone solve in `CharacterRig.Limbs.cs` (`UpdateArms`: elbow from shoulder, hand and the bone lengths), the legs bend at the knee
+  (`KneeBend`), and boots have their own sole and toe cap parts. Vertex shade (creases, highlights) shows through URP's `Particles/Lit` shader
+  when it is in the build (`CharacterRig.VertexShadeShader`; `-flatcharacters` turns it off); otherwise the same meshes are lit flat.
+  Costumes are a thin shell (`TorsoShell`) over the torso; `TorsoFront`/`TorsoBack` place trim on any build.
+  Faces and expressions (GFX-31, `CharacterRig.Face.cs`): eyes with whites, irises (`CharacterLook.Iris`, from the skin and hair choices),
+  pupils and upper lids (blinking), heavy brows and a mouth that is one fixed mesh whose 18 vertices move every time the pose changes
+  (`MouthShape`, every point on `BodyMeshes.HeadSurfaceZ`). `FaceExpression` (Neutral, Smile, Laugh, Frown, Shock, Sick, Cough, Smoking) and
+  its numbers `FacePoses.For` are engine-free; `ExpressionRules.Pick` chooses by priority cough, smoking (inhaling), a timed reaction, sickness
+  (`CharacterLook.FaceSickness`), then a quiet idle with a short smile; `ExpressionMood` holds the timed reaction. The rig reads only state
+  that is already synced: sickness from the look, `ShowParticipant.InhaleProgress`, its own cough timer and `ShowDirector.ReactionPlayed`
+  (`ExpressionRules.TryFromReaction`: cheers smile, laughs laugh, boos frown, gasps shock), so there is no new network message. The pose
+  blends with `FacePose.Approach` (no allocations). Tests: `FaceExpressionTests`, `CharacterMeshTests`.
+  Not on the new rig yet: the audience, the crew in `CrewView`, the drop-off customers and Stefan in the show (`NpcFace` on primitive bodies).
+  First-person hands (#69, HD-1, GFX-31): `FirstPersonHands` (added by the same installer) builds two big low-poly hands (`BodyMeshes.Hand`, the avatar's mesh) with sleeves under the
   local player's camera, coloured from `CharacterLook.Resolve(LocalAppearance, sickness)` (skin, sickness tint, costume colour), with a
   walk sway. Local only, no colliders or shadows; hidden when the camera leaves the player's head or when `Hidden` is set.
   Yellow fingers (#44, GF-1–GF-6): `SicknessModel` also keeps a slow, almost permanent nicotine stain per smoker (`NicotineStainTuning`,
