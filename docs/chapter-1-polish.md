@@ -82,7 +82,7 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
 - [x] **POL-29** Teltet rejser sig synligt mens man holder E (stænger op, dug der folder sig ud, flag der kommer op),
   ikke bare en procentbar. *polish*
 - [ ] **POL-30** Pløkke-minispillet (LOT-5) har slag-lyd, støvpuf og kameraryst i takt. *flow + polish* (Slag, støv og ryk er med i `TentRaiseFx`; selve rytme-minispillet mangler.)
-- [ ] **POL-31** "Ta-da"-øjeblik når teltet står: lyskæderne tændes, lille fanfare, konfetti/støv, kort kamerapause. *polish* (Fanfare, konfetti og støv er med i `TentRaiseFx`; lyskæder og kamerapause mangler.)
+- [ ] **POL-31** "Ta-da"-øjeblik når teltet står: lyskæderne tændes, lille fanfare, konfetti/støv, kort kamerapause. *polish* (Fanfare, konfetti, støv og lyskæder er med i `TentRaiseFx`; kamerapausen mangler.)
 - [x] **POL-32** Bære-feedback: kassen sidder pænt i hænderne, ghost-preview viser hvor den lander, "klonk" når den
   sættes. *polish*
 - [x] **POL-33** Spøgelses-/markeringsfeltet for teltpladsen (CH-17) ser ud som cirkus-maling på jorden, ikke debug-grafik. *polish*
