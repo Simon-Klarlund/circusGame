@@ -213,8 +213,8 @@ namespace CircusGame.Manual
             var flip = Mathf.Clamp01((Time.unscaledTime - m_FlipTime) / 0.25f);
             var tilt = (m_Page % 2 == 0 ? -1.6f : 1.3f) * Mathf.SmoothStep(0f, 1f, flip);
             var page = new Rect((UiTheme.Width - k_PageWidth) * 0.5f + (1f - flip) * 30f, (UiTheme.Height - k_PageHeight) * 0.5f, k_PageWidth, k_PageHeight);
-            var matrix = GUI.matrix;
-            GUIUtility.RotateAroundPivot(tilt, page.center);
+            // Not GUIUtility.RotateAroundPivot: it puts the pivot in the wrong place under UiTheme.BeginScaled's matrix (#399).
+            var matrix = LoadingPosterArt.PushTransform(page.center, tilt);
             DrawPage(page, ViorelManual.Pages[m_Page]);
             GUI.matrix = matrix;
 
@@ -449,10 +449,9 @@ namespace CircusGame.Manual
                 return;
             }
 
-            var matrix = GUI.matrix;
             var previous = GUI.color;
             GUI.color = color;
-            GUIUtility.RotateAroundPivot(Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg, a);
+            var matrix = LoadingPosterArt.PushTransform(a, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
             GUI.DrawTexture(new Rect(a.x, a.y - width * 0.5f, length, width), Texture2D.whiteTexture);
             GUI.matrix = matrix;
             GUI.color = previous;
