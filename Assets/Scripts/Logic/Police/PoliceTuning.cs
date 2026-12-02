@@ -53,13 +53,24 @@ namespace CircusGame.Police
         public const float YardMaxZ = 30f;
 
         /// <summary>
+        /// The police station on Strada Mare (#409, CH-4d): a footprint on the ground plane, its front door spot on the
+        /// street (also where the bear starts and where a released player stands) and the middle of the cell inside it.
+        /// </summary>
+        public const float StationMinX = 84f;
+        public const float StationMaxX = 96f;
+        public const float StationMinZ = 20f;
+        public const float StationMaxZ = 29f;
+        public static readonly PlanePoint StationDoor = new PlanePoint(90f, 18f);
+        public static readonly PlanePoint CellCentre = new PlanePoint(92f, 25f);
+
+        /// <summary>
         /// The bear's beat through town (docs/braila-town.md, #384, CH-4g), a closed loop from the station's door: the
         /// east gate, Lane B up to (45, 90) and back, the main road to the crossroads, the bakery drop-off (96, 6), home.
         /// The bakery is on it, the church end of Lane B is only sometimes in sight and the bridge (150, 90) is never.
         /// </summary>
         public static readonly PlanePoint[] PatrolRoute =
         {
-            new PlanePoint(90f, 18f),
+            StationDoor,
             new PlanePoint(36f, 14f),
             new PlanePoint(45f, 14f),
             new PlanePoint(45f, 90f),

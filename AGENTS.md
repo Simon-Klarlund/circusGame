@@ -220,8 +220,10 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   the server at night, takes the carried item through the back room factory and 20 % of the dirty money through
   `SharedWalletNetwork.Current.Wallet`, jails the player until noon of the next day and handles bail (100 dirty lei,
   key K or the button in `PoliceHud`). Clients get the bear's pose, the roster and event messages as named messages;
-  a jailed local player is teleported into the grey-box cell (`PoliceCellLevel`) and pinned with
-  `FirstPersonPlayer.MovementLocked`. Other systems read `PoliceJail.IsJailed(clientId)`; `ShowDirector` uses it to
+  a jailed local player is teleported into the grey-box cell and pinned with
+  `FirstPersonPlayer.MovementLocked`. Police station (#409, CH-4d, CH-4g): `PoliceCellLevel.Build` builds the station shell on Strada Mare
+  (footprint, door (90, 18) and cell centre (92, 25) in `PoliceTuning`) with the cell and cellmates inside it; release puts the player at the
+  door facing the street. The bear's beat `PoliceTuning.PatrolRoute` starts at the door and stays on `BrailaTownLayout` streets (tested). Other systems read `PoliceJail.IsJailed(clientId)`; `ShowDirector` uses it to
   keep jailed players out of the show. Debug keys (dev builds): F11 bear by day, F12 jail the host.
   Cellmates and face tattoos (#55, Q32, FG-1–FG-6): two grey-box NPCs stand in the cell (`CellmateFigures`, built from
   `CharacterAvatar` with fixed looks). The engine-free rules are `CellmateRules` (one gift per cellmate per jail stay, facing and

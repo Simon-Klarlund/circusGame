@@ -94,7 +94,7 @@ f fortune teller, k kiosk, t tavern, W warehouses.
 | Fortune teller, door +3.5 x | (-24, -12) | (58, 88), lane west of the market | #408 |
 | Kiosk, tavern | none | (50, 8), (110, -10) | #406 |
 | Police station, door | none | (90, 22), door (90, 18) | #409 |
-| Police cell and release spot | (-400, 0, 400), (0, -12) | inside the station at (95, 28); release at the door (90, 18) | #409 |
+| Police cell and release spot | (-400, 0, 400), (0, -12) | inside the station at (92, 25) (station footprint x 84..96, z 20..29); release at the door (90, 18) | #409 |
 | Bear's beat (`PoliceTuning.PatrolRoute`) | yard ring +-24 | see below | #409 |
 | Clock tower (`BrailaLandmarks.ClockTowerPosition`) | (-8, 60) | (100, 128) | #406 |
 | Church building | none | (46, 138) | #406 |
@@ -145,7 +145,7 @@ foot. Everything hangs on the east gate, 19 m from the night parking.
    tower moves to (100, 128) (`BrailaLandmarks`). Replaces the decorative ring.
 4. **#408 Place people and spots:** `TownsfolkCatalog`, `EasterEggLocations`, `DropOffLevel`, `LotSpots.PosterSpots`;
    update `TownsfolkTests`, `EasterEggTests`, `LotSetupTests`. Needs #405 and #406.
-5. **#409 Police:** `PoliceTuning.PatrolRoute`, station building, cell moves from (-400, 400) into it (`PoliceCellLevel`);
+5. **#409 Police (done):** `PoliceTuning.PatrolRoute`, station building, cell moves from (-400, 400) into it (`PoliceCellLevel`);
    update `PoliceTests`. Needs the streets from #406.
 6. **#411 Phone map:** `MapProjector` bounds from the 60 m yard to the 200 m town, new landmarks, `MapTests`. Needs the
    final positions from #408 and #409.

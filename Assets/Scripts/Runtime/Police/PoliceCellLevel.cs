@@ -4,20 +4,20 @@ using UnityEngine;
 namespace CircusGame.Police
 {
     /// <summary>
-    /// Builds the grey-box police cell (#53): a small barred room far outside the yard, where caught players are
-    /// teleported and held. Every machine builds it locally; the server decides who is inside. The window in the
+    /// Builds the grey-box police station (#409) on Strada Mare with the police cell (#53) inside it, where caught
+    /// players are teleported and held. Every machine builds it locally; the server decides who is inside. The window in the
     /// north wall has bars and looks back towards the yard.
     /// </summary>
     public static class PoliceCellLevel
     {
-        /// <summary>Centre of the cell. Far outside the fence and the street of houses, so nobody walks in by accident.</summary>
-        public static readonly Vector3 Center = new Vector3(-400f, 0f, 400f); // out of sight of the town and the road in (CH-4c) until the police station exists (#409)
+        /// <summary>Centre of the cell, inside the police station (#409).</summary>
+        public static readonly Vector3 Center = new Vector3(PoliceTuning.CellCentre.X, 0f, PoliceTuning.CellCentre.Z);
 
         /// <summary>Where a caught player stands inside the cell.</summary>
         public static readonly Vector3 CellSpawn = Center + new Vector3(0f, 0.1f, 0f);
 
-        /// <summary>Where a released player is put: outside the yard's south gate, next to the spawn area.</summary>
-        public static readonly Vector3 ReleaseSpot = new Vector3(0f, 0.1f, -12f);
+        /// <summary>Where a released player is put: on the street in front of the station door.</summary>
+        public static readonly Vector3 ReleaseSpot = new Vector3(PoliceTuning.StationDoor.X, 0.1f, PoliceTuning.StationDoor.Z);
 
         /// <summary>Where a cellmate (#55) stands, on the cell floor. The spots are in <see cref="CellmateTuning"/>.</summary>
         public static Vector3 CellmateSpot(Cellmate cellmate)
@@ -42,7 +42,9 @@ namespace CircusGame.Police
 
         public static GameObject Build(Material baseMaterial)
         {
+            var station = BuildStation(baseMaterial);
             var root = new GameObject("Police cell");
+            root.transform.SetParent(station.transform, false);
             root.transform.position = Center;
 
             var wall = GreyboxShapes.Tinted(baseMaterial, k_Wall, "Cell wall");
@@ -76,7 +78,44 @@ namespace CircusGame.Police
             light.range = 8f;
             light.intensity = 1.6f;
 
-            return root;
+            return station;
+        }
+
+        static readonly Color k_StationWall = new Color(0.55f, 0.58f, 0.62f);
+        static readonly Color k_Blue = new Color(0.15f, 0.3f, 0.75f);
+
+        /// <summary>The outer shell: four solid walls and a roof around the cell, a painted door, a sign and the blue lamp, all on the street side (south).</summary>
+        static GameObject BuildStation(Material baseMaterial)
+        {
+            var width = PoliceTuning.StationMaxX - PoliceTuning.StationMinX;
+            var depth = PoliceTuning.StationMaxZ - PoliceTuning.StationMinZ;
+            var centre = new Vector3((PoliceTuning.StationMinX + PoliceTuning.StationMaxX) * 0.5f, 0f, (PoliceTuning.StationMinZ + PoliceTuning.StationMaxZ) * 0.5f);
+            const float height = 4.2f;
+            var station = new GameObject("Police station");
+            station.transform.position = centre;
+            var wall = GreyboxShapes.Tinted(baseMaterial, k_StationWall, "Station wall");
+            var blue = GreyboxShapes.Tinted(baseMaterial, k_Blue, "Station blue");
+            var lampMaterial = GreyboxShapes.Tinted(baseMaterial, new Color(0.4f, 0.6f, 1f), "Station lamp");
+
+            Solid(station, "Wall South", new Vector3(0f, height * 0.5f, -depth * 0.5f), new Vector3(width, height, k_Thickness), wall);
+            Solid(station, "Wall North", new Vector3(0f, height * 0.5f, depth * 0.5f), new Vector3(width, height, k_Thickness), wall);
+            Solid(station, "Wall West", new Vector3(-width * 0.5f, height * 0.5f, 0f), new Vector3(k_Thickness, height, depth), wall);
+            Solid(station, "Wall East", new Vector3(width * 0.5f, height * 0.5f, 0f), new Vector3(k_Thickness, height, depth), wall);
+            Solid(station, "Roof", new Vector3(0f, height + 0.2f, 0f), new Vector3(width + 0.6f, 0.4f, depth + 0.6f), blue);
+
+            // The door is painted on, with no collider: nobody walks in, the cell is entered by being caught.
+            var doorX = PoliceTuning.StationDoor.X - centre.x;
+            var front = -depth * 0.5f - k_Thickness * 0.5f - 0.02f;
+            GreyboxShapes.Part(PrimitiveType.Cube, "Door", station.transform, new Vector3(doorX, 1.1f, front), new Vector3(1.6f, 2.2f, 0.05f), blue, keepCollider: false);
+            GreyboxShapes.Part(PrimitiveType.Cube, "Sign", station.transform, new Vector3(doorX, 3.3f, front), new Vector3(5f, 0.8f, 0.1f), blue, keepCollider: false);
+
+            var lamp = GreyboxShapes.Part(PrimitiveType.Sphere, "Blue lamp", station.transform, new Vector3(doorX + 1.6f, 2.8f, front - 0.2f), new Vector3(0.4f, 0.4f, 0.4f), lampMaterial, keepCollider: false);
+            var light = lamp.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(0.3f, 0.5f, 1f);
+            light.range = 10f;
+            light.intensity = 1.5f;
+            return station;
         }
 
         static void Solid(GameObject root, string name, Vector3 position, Vector3 size, Material material) =>
