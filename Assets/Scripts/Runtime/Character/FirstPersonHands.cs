@@ -22,11 +22,9 @@ namespace CircusGame.Character
         static readonly Vector3 k_PalmScale = new Vector3(0.085f, 0.05f, 0.11f);
         static readonly Vector3 k_ThumbScale = new Vector3(0.035f, 0.035f, 0.06f);
         static readonly Vector3 k_SleeveScale = new Vector3(0.075f, 0.09f, 0.075f);
-        // The driver's grey-box cab: a dashboard across the bottom and a tilted wheel, drawn in camera space (#352).
-        static readonly Vector3 k_WheelCentre = new Vector3(0f, -0.2f, 0.58f);
-        static readonly Quaternion k_WheelTilt = Quaternion.Euler(-60f, 0f, 0f);
-        static readonly Vector3 k_GripLift = new Vector3(0f, 0.03f, -0.04f); // above the disc so the hands never sink into it
-        const float k_WheelGrip = 0.17f;
+        // The hands grip the truck's own steering wheel (TruckBody), a little above the rim so they never sink into it.
+        static readonly Vector3 k_GripLift = new Vector3(0f, 0.03f, 0f);
+        const float k_WheelGrip = 0.16f;
         static readonly Color k_EverydaySleeve = new Color(0.36f, 0.27f, 0.2f);
 
         const float k_BobSpeed = 9f;
@@ -39,9 +37,6 @@ namespace CircusGame.Character
         Transform m_Root;
         Transform m_Left;
         Transform m_Right;
-        Transform m_Cab;
-        Transform m_WheelDisc;
-        Material m_CabMaterial;
         Material m_Skin;
         Material m_Sleeve;
         FirstPersonPlayer m_Player;
@@ -96,11 +91,6 @@ namespace CircusGame.Character
             if (m_Sleeve != null)
             {
                 Destroy(m_Sleeve);
-            }
-
-            if (m_CabMaterial != null)
-            {
-                Destroy(m_CabMaterial);
             }
         }
 
@@ -203,17 +193,20 @@ namespace CircusGame.Character
             // Cigarette to the lips: up, in towards the centre and tipped back.
             m_Right.localPosition += new Vector3(-0.12f, 0.2f, -0.05f) * m_Smoke;
 
-            // Hands on the rim of the wheel, turning with the steering (the same angle the disc turns).
-            var turn = Quaternion.Euler(0f, 0f, -m_Steer * 35f);
-            m_Left.localPosition = Vector3.Lerp(m_Left.localPosition, k_WheelCentre + turn * new Vector3(-k_WheelGrip, 0f, 0f) + k_GripLift, m_Wheel);
-            m_Right.localPosition = Vector3.Lerp(m_Right.localPosition, k_WheelCentre + turn * new Vector3(k_WheelGrip, 0f, 0f) + k_GripLift, m_Wheel);
-            var visible = m_Wheel > 0.02f;
-            if (m_Cab.gameObject.activeSelf != visible)
+            // Hands on the rim of the truck's wheel, which turns with the steering on the driver's own screen only.
+            var wheel = truck != null ? truck.SteeringWheel : null;
+            if (wheel == null)
             {
-                m_Cab.gameObject.SetActive(visible);
+                return;
             }
 
-            m_WheelDisc.localRotation = k_WheelTilt * Quaternion.Euler(0f, m_Steer * 35f, 0f);
+            if (driving)
+            {
+                wheel.localRotation = CircusGame.Vehicles.TruckBody.SteeringWheelTilt * Quaternion.Euler(0f, m_Steer * 35f, 0f);
+            }
+
+            m_Left.localPosition = Vector3.Lerp(m_Left.localPosition, m_Root.InverseTransformPoint(wheel.TransformPoint(new Vector3(-k_WheelGrip, 0f, 0f) + k_GripLift)), m_Wheel);
+            m_Right.localPosition = Vector3.Lerp(m_Right.localPosition, m_Root.InverseTransformPoint(wheel.TransformPoint(new Vector3(k_WheelGrip, 0f, 0f) + k_GripLift)), m_Wheel);
         }
 
         void UpdateColors()
@@ -258,26 +251,6 @@ namespace CircusGame.Character
             m_Right = BuildHand("Right Hand", 1f);
             m_LeftSleeve = m_Left.Find("Sleeve");
             m_RightSleeve = m_Right.Find("Sleeve");
-            BuildCab();
-        }
-
-        void BuildCab()
-        {
-            m_CabMaterial = CreateMaterial("Cab");
-            SetColor(m_CabMaterial, new Color(0.2f, 0.16f, 0.14f));
-            m_Cab = new GameObject("Cab Dash").transform;
-            m_Cab.SetParent(m_Root, false);
-            m_Cab.gameObject.SetActive(false);
-            Part(m_Cab, "Dashboard", PrimitiveType.Cube, new Vector3(0f, -0.5f, 0.85f), Quaternion.Euler(-12f, 0f, 0f), new Vector3(1.8f, 0.3f, 0.5f), m_CabMaterial);
-            Part(m_Cab, "Column", PrimitiveType.Cylinder, k_WheelCentre + new Vector3(0f, -0.12f, 0.1f), Quaternion.Euler(-60f, 0f, 0f), new Vector3(0.04f, 0.1f, 0.04f), m_CabMaterial);
-            var wheel = new GameObject("Wheel").transform;
-            wheel.SetParent(m_Cab, false);
-            wheel.localPosition = k_WheelCentre;
-            m_WheelDisc = wheel;
-            // A flat dark ring read from a disc plus a lighter hub and spokes, so it looks like a wheel and not a plate.
-            Part(wheel, "Rim", PrimitiveType.Cylinder, Vector3.zero, Quaternion.identity, new Vector3(0.4f, 0.012f, 0.4f), m_CabMaterial);
-            Part(wheel, "Hub", PrimitiveType.Cylinder, new Vector3(0f, 0.01f, 0f), Quaternion.identity, new Vector3(0.1f, 0.012f, 0.1f), m_Sleeve);
-            Part(wheel, "Spoke", PrimitiveType.Cube, new Vector3(0f, 0.008f, 0f), Quaternion.identity, new Vector3(0.38f, 0.01f, 0.04f), m_Sleeve);
         }
 
         Transform BuildHand(string name, float side)
