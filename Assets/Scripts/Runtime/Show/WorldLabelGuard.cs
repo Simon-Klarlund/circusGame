@@ -15,16 +15,18 @@ namespace CircusGame.Show
         const int k_CheckEvery = 5;
 
         Renderer m_Renderer;
+        int m_Stagger;
 
         void Awake()
         {
             m_Renderer = GetComponent<Renderer>();
+            m_Stagger = Random.Range(0, k_CheckEvery);
         }
 
         void LateUpdate()
         {
             // Spread the raycasts over a few frames; the label keeps its last state in between.
-            if ((Time.frameCount + GetInstanceID()) % k_CheckEvery != 0)
+            if ((Time.frameCount + m_Stagger) % k_CheckEvery != 0)
             {
                 return;
             }
