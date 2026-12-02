@@ -24,7 +24,7 @@ namespace CircusGame.World
             }
 
             var half = thickness * 0.5f;
-            foreach (var f in new[] { WallFrame.Front(thickness * 0.9f), WallFrame.Back(thickness * 0.9f) })
+            foreach (var f in new[] { WallFrame.FrontWall(thickness * 0.9f), WallFrame.BackWall(thickness * 0.9f) })
             {
                 SolidShapes.Stripes(m, f, -length * 0.5f + 0.1f, length * 0.5f - 0.1f, 0.08f, height * 0.94f, 0f, 0.6f, 0.92f, 0.68f);
             }

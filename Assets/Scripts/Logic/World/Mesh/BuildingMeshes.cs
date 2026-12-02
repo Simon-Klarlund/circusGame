@@ -161,7 +161,7 @@ namespace CircusGame.World
 
         static void AddDoor(BuildingParts p, TownBuilding q)
         {
-            var f = WallFrame.Front(q.Depth);
+            var f = WallFrame.FrontWall(q.Depth);
             var x = BuildingFacade.DoorX(q);
             SolidShapes.RingFrame(p.Trim, f, x, 1.1f, 1.5f, 2.3f, 1f, 2.1f, 0.1f, 0.9f);
             SolidShapes.Pane(p.Trim, f, x, 1.1f, 1f, 2.1f, 0.02f, 0.38f);
@@ -170,7 +170,7 @@ namespace CircusGame.World
 
         static void AddWindows(BuildingParts p, TownBuilding q)
         {
-            var f = WallFrame.Front(q.Depth);
+            var f = WallFrame.FrontWall(q.Depth);
             var shutters = BuildingFacade.HasShutters(q);
             foreach (var (x, y) in BuildingFacade.Windows(q))
             {
@@ -188,7 +188,7 @@ namespace CircusGame.World
         // A hanging sign on a bracket, a porch roof on two posts and a barrel by the door.
         static void AddTavern(BuildingParts p, TownBuilding q)
         {
-            var f = WallFrame.Front(q.Depth);
+            var f = WallFrame.FrontWall(q.Depth);
             var door = BuildingFacade.DoorX(q);
             var sign = -q.Width * 0.5f + 0.5f;
             SolidShapes.Box(p.Trim, f, sign - 0.04f, sign + 0.04f, 3.95f, 4.03f, 0f, 1.1f, 0.6f, false, true);
@@ -210,7 +210,7 @@ namespace CircusGame.World
         // A serving hatch with a counter and a sign board.
         static void AddKiosk(BuildingParts p, TownBuilding q)
         {
-            var f = WallFrame.Front(q.Depth);
+            var f = WallFrame.FrontWall(q.Depth);
             SolidShapes.RingFrame(p.Trim, f, 0f, 1.55f, 1.2f, 1.4f, 0.8f, 1f, 0.1f, 0.9f);
             SolidShapes.Pane(p.Trim, f, 0f, 1.55f, 1.4f, 0.8f, 0.02f, k_Glass);
             SolidShapes.Box(p.Trim, f, -0.95f, 0.95f, 0.96f, 1.04f, 0f, 0.45f, 0.9f, false, true);
@@ -221,12 +221,12 @@ namespace CircusGame.World
         static void AddWarehouse(BuildingParts p, TownBuilding q)
         {
             float w = q.Width, d = q.Depth, h = q.Height;
-            var front = WallFrame.Front(d);
+            var front = WallFrame.FrontWall(d);
             SolidShapes.RingFrame(p.Trim, front, 0f, 1.8f, 4.5f, 3.95f, 4f, 3.6f, 0.12f, 0.88f);
             SolidShapes.Pane(p.Trim, front, -1f, 1.8f, 1.95f, 3.6f, 0.03f, 0.5f);
             SolidShapes.Pane(p.Trim, front, 1f, 1.8f, 1.95f, 3.6f, 0.03f, 0.5f);
             SolidShapes.Box(p.Trim, front, -2f, 2f, 1.75f, 1.85f, 0f, 0.07f, 0.8f, false, false);
-            var back = WallFrame.Back(d);
+            var back = WallFrame.BackWall(d);
             for (var u = -w * 0.5f + 0.8f; u < w * 0.5f - 0.7f; u += 2.2f)
             {
                 if (Math.Abs(u) > 2.9f)
@@ -249,7 +249,7 @@ namespace CircusGame.World
         static void AddChurch(BuildingParts p, TownBuilding q)
         {
             float w = q.Width, d = q.Depth, h = q.Height;
-            var front = WallFrame.Front(d);
+            var front = WallFrame.FrontWall(d);
             SolidShapes.RingFrame(p.Trim, front, 0f, 1.6f, 2.5f, 3.3f, 1.9f, 3f, 0.15f, 0.9f);
             SolidShapes.Pane(p.Trim, front, 0f, 1.55f, 1.9f, 3f, 0.03f, 0.35f);
             SolidShapes.ArchPane(p.Trim, front, 0f, 3.3f, 2.5f, 1.3f, 0.05f, 0.3f);
@@ -264,7 +264,7 @@ namespace CircusGame.World
             var count = Math.Max(2, (int)((d - 2f) / 4.2f));
             var first = -d * 0.5f + 3f;
             var step = (d - 6f) / (count - 1);
-            foreach (var side in new[] { WallFrame.Left(w), WallFrame.Right(w) })
+            foreach (var side in new[] { WallFrame.LeftWall(w), WallFrame.RightWall(w) })
             {
                 for (var k = 0; k < count; k++)
                 {
@@ -287,13 +287,13 @@ namespace CircusGame.World
         {
             float w = q.Width, d = q.Depth, h = q.Height;
             SolidShapes.Block(p.Trim, 0f, h - 0.55f, 0f, w + 0.5f, 0.45f, d + 0.5f, 0.9f);
-            foreach (var f in new[] { WallFrame.Front(d), WallFrame.Back(d), WallFrame.Left(w), WallFrame.Right(w) })
+            foreach (var f in new[] { WallFrame.FrontWall(d), WallFrame.BackWall(d), WallFrame.LeftWall(w), WallFrame.RightWall(w) })
             {
                 SolidShapes.ArchPane(p.Trim, f, 0f, h - 4.2f, 1.5f, 3f, 0.03f, 0.95f);
                 SolidShapes.ArchPane(p.Trim, f, 0f, h - 4.05f, 1.1f, 2.7f, 0.05f, k_Glass);
             }
 
-            foreach (var f in new[] { WallFrame.Front(d), WallFrame.Back(d) })
+            foreach (var f in new[] { WallFrame.FrontWall(d), WallFrame.BackWall(d) })
             {
                 SolidShapes.ArchPane(p.Trim, f, 0f, 3f, 0.5f, 1.8f, 0.03f, k_Glass);
             }

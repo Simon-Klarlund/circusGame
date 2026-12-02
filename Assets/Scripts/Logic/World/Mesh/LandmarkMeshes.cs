@@ -23,7 +23,7 @@ namespace CircusGame.World
         public static ClockTowerParts ClockTower()
         {
             var t = new ClockTowerParts();
-            var sides = new[] { WallFrame.Front(5f), WallFrame.Back(5f), WallFrame.Left(5f), WallFrame.Right(5f) };
+            var sides = new[] { WallFrame.FrontWall(5f), WallFrame.BackWall(5f), WallFrame.LeftWall(5f), WallFrame.RightWall(5f) };
 
             // Base with a plinth step and a gallery with corner pinnacles.
             SolidShapes.ChamferBox(t.Stone, 0f, 0f, 0f, 6.6f, 0.6f, 6.6f, 0.15f, 0.7f);
@@ -42,7 +42,7 @@ namespace CircusGame.World
             SolidShapes.ChamferBox(t.Cream, 0f, 4f, 0f, 4.4f, 16f, 4.4f, 0.2f, 0.9f);
             SolidShapes.Block(t.Cream, 0f, 11.8f, 0f, 4.9f, 0.35f, 4.9f, 1f);
             SolidShapes.Block(t.Cream, 0f, 16.8f, 0f, 4.9f, 0.35f, 4.9f, 1f);
-            foreach (var f in new[] { WallFrame.Front(4.4f), WallFrame.Back(4.4f), WallFrame.Left(4.4f), WallFrame.Right(4.4f) })
+            foreach (var f in new[] { WallFrame.FrontWall(4.4f), WallFrame.BackWall(4.4f), WallFrame.LeftWall(4.4f), WallFrame.RightWall(4.4f) })
             {
                 SolidShapes.ArchPane(t.Cream, f, 0f, 7f, 0.7f, 2.6f, 0.03f, k_Glass);
                 SolidShapes.ArchPane(t.Cream, f, 0f, 13.2f, 0.7f, 2.6f, 0.03f, k_Glass);
@@ -52,7 +52,7 @@ namespace CircusGame.World
             SolidShapes.Block(t.Yellow, 0f, 19.6f, 0f, 5.5f, 0.4f, 5.5f, 0.85f);
             SolidShapes.ChamferBox(t.Yellow, 0f, 20f, 0f, 5f, 5f, 5f, 0.2f, 0.9f);
             SolidShapes.ChamferBox(t.Cream, 0f, 25.6f, 0f, 3.2f, 2.8f, 3.2f, 0.15f, 0.9f);
-            foreach (var f in new[] { WallFrame.Front(3.2f), WallFrame.Back(3.2f), WallFrame.Left(3.2f), WallFrame.Right(3.2f) })
+            foreach (var f in new[] { WallFrame.FrontWall(3.2f), WallFrame.BackWall(3.2f), WallFrame.LeftWall(3.2f), WallFrame.RightWall(3.2f) })
             {
                 SolidShapes.ArchPane(t.Cream, f, 0f, 26.1f, 1.2f, 1.9f, 0.03f, k_Glass);
             }

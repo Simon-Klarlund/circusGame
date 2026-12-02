@@ -42,16 +42,16 @@ namespace CircusGame.World
         public static readonly WallFrame World = new WallFrame(new Pt(0f, 0f, 0f), new Pt(1f, 0f, 0f), new Pt(0f, 1f, 0f), new Pt(0f, 0f, 1f));
 
         /// <summary>The front (+Z) wall of a building centred on the origin.</summary>
-        public static WallFrame Front(float depth) => new WallFrame(new Pt(0f, 0f, depth * 0.5f), new Pt(1f, 0f, 0f), new Pt(0f, 1f, 0f), new Pt(0f, 0f, 1f));
+        public static WallFrame FrontWall(float depth) => new WallFrame(new Pt(0f, 0f, depth * 0.5f), new Pt(1f, 0f, 0f), new Pt(0f, 1f, 0f), new Pt(0f, 0f, 1f));
 
         /// <summary>The back (-Z) wall.</summary>
-        public static WallFrame Back(float depth) => new WallFrame(new Pt(0f, 0f, -depth * 0.5f), new Pt(-1f, 0f, 0f), new Pt(0f, 1f, 0f), new Pt(0f, 0f, -1f));
+        public static WallFrame BackWall(float depth) => new WallFrame(new Pt(0f, 0f, -depth * 0.5f), new Pt(-1f, 0f, 0f), new Pt(0f, 1f, 0f), new Pt(0f, 0f, -1f));
 
         /// <summary>The left (-X) wall; u runs along +Z.</summary>
-        public static WallFrame Left(float width) => new WallFrame(new Pt(-width * 0.5f, 0f, 0f), new Pt(0f, 0f, 1f), new Pt(0f, 1f, 0f), new Pt(-1f, 0f, 0f));
+        public static WallFrame LeftWall(float width) => new WallFrame(new Pt(-width * 0.5f, 0f, 0f), new Pt(0f, 0f, 1f), new Pt(0f, 1f, 0f), new Pt(-1f, 0f, 0f));
 
         /// <summary>The right (+X) wall; u runs along -Z.</summary>
-        public static WallFrame Right(float width) => new WallFrame(new Pt(width * 0.5f, 0f, 0f), new Pt(0f, 0f, -1f), new Pt(0f, 1f, 0f), new Pt(1f, 0f, 0f));
+        public static WallFrame RightWall(float width) => new WallFrame(new Pt(width * 0.5f, 0f, 0f), new Pt(0f, 0f, -1f), new Pt(0f, 1f, 0f), new Pt(1f, 0f, 0f));
     }
 
     /// <summary>

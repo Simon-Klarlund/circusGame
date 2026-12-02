@@ -226,7 +226,7 @@ namespace CircusGame.Tests
             var blocks = BrailaTownBlocks.Generate();
             var cache = new Dictionary<string, int>();
             var total = 0;
-            foreach (var b in blocks.Buildings.Where(b => b.Kind != BuildingKind.ClockTower))
+            foreach (var b in blocks.Buildings.Where(x => x.Kind != BuildingKind.ClockTower))
             {
                 var key = BuildingMeshes.Key(b);
                 if (!cache.TryGetValue(key, out var tris))
