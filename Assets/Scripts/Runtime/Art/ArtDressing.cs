@@ -53,6 +53,7 @@ namespace CircusGame.Art
             YardDressing.Apply(art, palette);
             BigTopCanvas.Build(art);
             BigTopEntrance.Build(art);
+            BigTopInterior.Build(art);
             var backdrop = BrailaBackdrop.Build(art, palette);
             BrailaLandmarks.Build(palette);
             PropDressing.Apply(art, palette);
@@ -90,6 +91,11 @@ namespace CircusGame.Art
             if (truck != null && !truck.TryGetComponent<TruckSkin>(out _))
             {
                 truck.gameObject.AddComponent<TruckSkin>();
+            }
+
+            if (truck != null && !truck.TryGetComponent<TruckLivery>(out _))
+            {
+                truck.gameObject.AddComponent<TruckLivery>();
             }
 
             if (truck != null && !truck.TryGetComponent<TruckLights>(out _))
