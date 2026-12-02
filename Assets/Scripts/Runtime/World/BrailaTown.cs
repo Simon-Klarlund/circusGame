@@ -5,7 +5,7 @@ namespace CircusGame.World
     /// <summary>
     /// Builds the walkable town around the lot (#405, CH-4): one flat ground slab out to the Danube quay, street
     /// surfaces and kerb strips from <see cref="BrailaTownLayout"/>, the water beyond the quay, the east gate posts, the
-    /// truck's night parking and invisible walls at the town's edge. Everything is flat at y = 0 so the truck and the
+    /// truck's night parking and the quay rail. Everything is flat at y = 0 so the truck and the
     /// players never slide or launch. Streets and kerbs have no colliders, so nothing trips a walker; only the ground
     /// and the boundary do. <c>YardDressing</c> textures parts by their name prefix ("Ground", "Street ...").
     /// </summary>
@@ -41,7 +41,7 @@ namespace CircusGame.World
 
             // Streets, a lighter kerb strip down each long side, and the squares.
             var index = 0;
-            foreach (var street in BrailaTownLayout.Streets)
+            foreach (var street in BrailaTownLayout.AllStreets)
             {
                 var length = Mathf.Abs(street.X1 - street.X0) + Mathf.Abs(street.Z1 - street.Z0); // streets are axis-aligned
                 var along = Mathf.Abs(street.X1 - street.X0) > 0f;
@@ -73,7 +73,7 @@ namespace CircusGame.World
                 new Vector3(6f, 0.02f, 9f), palette.Get(k_Marking));
 
             BuildEastGate(root, palette);
-            BuildBoundary(root);
+            BuildBoundary(root, palette);
         }
 
         /// <summary>Two posts and a banner beam over the gap that <c>GreyboxLevel</c> leaves in the lot's east fence.</summary>
@@ -88,23 +88,24 @@ namespace CircusGame.World
             Visual(root, "Gate beam east", new Vector3(x, 4.3f, z), new Vector3(0.6f, 0.6f, half * 2f + 1.2f), post);
         }
 
-        /// <summary>Invisible walls just outside the walkable ground, so nobody walks off the world or into the river.</summary>
-        static void BuildBoundary(GameObject root)
+        /// <summary>
+        /// The quay's edge: a low rail you can see (posts and a top rail) with a collider that keeps people dry. The other three
+        /// edges of the old town are open now; the play area's edges are the ridges and the bank (<c>CountrysideLevel</c>).
+        /// </summary>
+        static void BuildBoundary(GameObject root, GreyboxLevel.Palette palette)
         {
-            var minX = BrailaTownLayout.MinX;
             var maxX = BrailaTownLayout.QuayEdgeX;
             var minZ = BrailaTownLayout.MinZ;
             var maxZ = BrailaTownLayout.MaxZ;
-            var width = maxX - minX;
-            var depth = maxZ - minZ;
-            Blocker(root, "Edge north", new Vector3((minX + maxX) * 0.5f, k_WallHeight * 0.5f, maxZ + 0.5f), new Vector3(width + 2f, k_WallHeight, 1f));
-            Blocker(root, "Edge east (quay)", new Vector3(maxX + 0.5f, k_WallHeight * 0.5f, (minZ + maxZ) * 0.5f), new Vector3(1f, k_WallHeight, depth + 2f));
-            Blocker(root, "Edge west", new Vector3(minX - 0.5f, k_WallHeight * 0.5f, (minZ + maxZ) * 0.5f), new Vector3(1f, k_WallHeight, depth + 2f));
+            Blocker(root, "Edge east (quay)", new Vector3(maxX + 0.5f, k_WallHeight * 0.5f, (minZ + maxZ) * 0.5f), new Vector3(1f, k_WallHeight, maxZ - minZ + 2f));
 
-            // South edge east of the lot; the lot's own fence and the gate lane cover x -30..30.
-            var southStart = GreyboxLevel.YardHalf;
-            Blocker(root, "Edge south", new Vector3((southStart + maxX) * 0.5f, k_WallHeight * 0.5f, minZ - 0.5f),
-                new Vector3(maxX - southStart, k_WallHeight, 1f));
+            var rail = palette.Get(new Color(0.40f, 0.40f, 0.42f));
+            for (var z = minZ + 3f; z < maxZ; z += 6f)
+            {
+                Visual(root, "Quay post", new Vector3(maxX - 0.2f, 0.5f, z), new Vector3(0.15f, 1f, 0.15f), rail);
+            }
+
+            Visual(root, "Quay rail", new Vector3(maxX - 0.2f, 1f, (minZ + maxZ) * 0.5f), new Vector3(0.1f, 0.1f, maxZ - minZ), rail);
         }
 
         static void Blocker(GameObject root, string name, Vector3 position, Vector3 size)

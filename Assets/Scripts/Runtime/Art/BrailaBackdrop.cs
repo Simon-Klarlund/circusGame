@@ -6,9 +6,10 @@ using UnityEngine.Rendering;
 namespace CircusGame.Art
 {
     /// <summary>
-    /// The far backdrop beyond Braila's 200 m town (#407, CH-4): flat fields out to the horizon, the Danube running on
-    /// north and south of the town (its water is built with the town in <c>BrailaTown</c>) to a far bank, low hills in two
-    /// rings, poplar lines and a few distant rooftops. The city's haze fog (<c>SkyAtmosphere</c>) melts it into the sky, so
+    /// The far backdrop beyond Braila's 1 x 1 km play area (#407, CH-4; the area itself is <c>CountrysideLevel</c>): flat land
+    /// out to the horizon under it, the Danube running on north and south (its water is built with the town in
+    /// <c>BrailaTown</c>) to a far bank, tall hills in two loops behind the edge ridges, poplar lines along the road in and a few
+    /// distant rooftops. The city's haze fog (<c>SkyAtmosphere</c>) melts it into the sky, so
     /// no edge of the world shows from the arrival road or from inside the town. No colliders, shared materials and one
     /// static batch; the solid houses inside the town are <c>BrailaHouses</c>. Same on every client (fixed seed).
     /// </summary>

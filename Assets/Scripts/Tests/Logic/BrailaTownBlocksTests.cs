@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using CircusGame.Police;
 using CircusGame.World;
 using NUnit.Framework;
 
@@ -36,7 +37,7 @@ namespace CircusGame.Tests
         {
             foreach (var building in BrailaTownBlocks.Generate().Buildings)
             {
-                foreach (var street in BrailaTownLayout.Streets)
+                foreach (var street in BrailaTownLayout.AllStreets)
                 {
                     Assert.IsFalse(building.Rect.Overlaps(BrailaTownBlocks.StreetRect(street)), $"{building.Kind} at {building.X},{building.Z} on {street.Name}");
                 }
@@ -90,7 +91,7 @@ namespace CircusGame.Tests
         public void StreetsAndAlleysStayOpenAlongTheirCentreLines()
         {
             var blocks = BrailaTownBlocks.Generate();
-            foreach (var street in BrailaTownLayout.Streets)
+            foreach (var street in BrailaTownLayout.AllStreets)
             {
                 var length = Math.Abs(street.X1 - street.X0) + Math.Abs(street.Z1 - street.Z0);
                 for (var d = 0f; d <= length; d += 1f)
@@ -112,17 +113,55 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void EverythingStaysInsideTheTownAndOutsideTheLot()
+        public void EverythingStaysInsideTheAreaAndOutsideTheLot()
         {
             var blocks = BrailaTownBlocks.Generate();
             var rects = blocks.Buildings.Select(b => b.Rect).Concat(blocks.Walls.Select(w => w.Rect));
             foreach (var rect in rects)
             {
-                Assert.GreaterOrEqual(rect.MinX, BrailaTownLayout.MinX);
+                Assert.GreaterOrEqual(rect.MinX, BrailaTownLayout.AreaMinX);
                 Assert.LessOrEqual(rect.MaxX, BrailaTownLayout.QuayEdgeX);
-                Assert.GreaterOrEqual(rect.MinZ, BrailaTownLayout.MinZ);
-                Assert.LessOrEqual(rect.MaxZ, BrailaTownLayout.MaxZ);
+                Assert.GreaterOrEqual(rect.MinZ, BrailaTownLayout.AreaMinZ);
+                Assert.LessOrEqual(rect.MaxZ, BrailaTownLayout.AreaMaxZ);
                 Assert.IsFalse(rect.Overlaps(new TownRect(-30f, -30f, 30f, 30f)), "inside the lot");
+            }
+        }
+
+        [Test]
+        public void TheSuburbRingGrowsPlotsOnlyInsideItsBox()
+        {
+            var ring = BrailaTownBlocks.SuburbRing;
+            var inRing = BrailaTownBlocks.Generate().Buildings.Where(b => b.Rect.MaxX <= BrailaTownLayout.MinX && b.Rect.MinX > -150f).ToList();
+            Assert.GreaterOrEqual(inRing.Count(b => b.Kind == BuildingKind.House), 8);
+            foreach (var building in inRing)
+            {
+                Assert.IsTrue(building.Rect.MinX >= ring.MinX && building.Rect.MaxX <= ring.MaxX, $"{building.Kind} at {building.X},{building.Z}");
+            }
+        }
+
+        [Test]
+        public void PiecesThatRuntimeCodePlacesAreClearOfGeneratedBuildingsAndWalls()
+        {
+            // Runtime-only positions (EasterEggLocations, LotSpots.PosterSpots, the police station) copied from docs/braila-town.md.
+            var blocks = BrailaTownBlocks.Generate();
+            var rects = new System.Collections.Generic.List<TownRect>
+            {
+                new TownRect(PoliceTuning.StationMinX, PoliceTuning.StationMinZ, PoliceTuning.StationMaxX, PoliceTuning.StationMaxZ),
+            };
+            foreach (var house in new[] { new[] { -16f, 56f }, new[] { 72f, -12f }, new[] { 58f, 88f } })
+            {
+                rects.Add(new TownRect(house[0] - 3.5f, house[1] - 3.5f, house[0] + 3.5f, house[1] + 3.5f));
+            }
+
+            foreach (var poster in new[] { new[] { 36f, 20f }, new[] { 50f, 38f }, new[] { 84f, 98f } })
+            {
+                rects.Add(new TownRect(poster[0] - 1f, poster[1] - 1f, poster[0] + 1f, poster[1] + 1f));
+            }
+
+            foreach (var rect in rects)
+            {
+                Assert.IsFalse(blocks.Buildings.Any(b => b.Rect.Overlaps(rect)), $"a building overlaps ({rect.MinX},{rect.MinZ})");
+                Assert.IsFalse(blocks.Walls.Any(w => w.Rect.Overlaps(rect)), $"a wall overlaps ({rect.MinX},{rect.MinZ})");
             }
         }
 

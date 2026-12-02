@@ -12,7 +12,7 @@ using UnityEngine;
 namespace CircusGame.UI
 {
     /// <summary>
-    /// The "Kort" page of the phone (#85, TM-1, TM-2): a top-down map of the whole town in IMGUI (#411): streets, squares, the Danube, district names, the lot, the drop-offs
+    /// The "Kort" page of the phone (#85, TM-1, TM-2): a top-down map of the whole 1 x 1 km play area in IMGUI (#411): streets and roads, squares, fields, groves, farms, the edge ridges and road block, the Danube, district names, the lot, the drop-offs
     /// (and whether they still want packs tonight), townsfolk by day, the landmarks and every player as a coloured dot. Tapping a place sets a
     /// local <see cref="MissionHud.Waypoint"/> to it; tapping it again, or getting there, clears it.
     /// The police bear is only drawn while a player is close enough to see it. Reads the world locally on every machine; it
@@ -46,6 +46,16 @@ namespace CircusGame.UI
         static readonly MapProjector s_Map = MapProjector.Braila();
         static readonly List<PlanePoint> s_PlayerPoints = new List<PlanePoint>();
 
+        static readonly Color k_Field = new Color(0.42f, 0.38f, 0.22f, 1f);
+        static readonly Color k_Grove = new Color(0.22f, 0.34f, 0.20f, 0.9f);
+        static readonly Color k_Ridge = new Color(0.18f, 0.26f, 0.16f, 1f);
+        static readonly Color k_Yard = new Color(0.44f, 0.36f, 0.27f, 1f);
+        static readonly Color k_RoadBlock = new Color(0.85f, 0.25f, 0.20f, 1f);
+
+        // The countryside as the rules lay it out, made once (it is deterministic), so drawing never allocates.
+        static CountrysideContent s_Country;
+        static List<TownRect> s_Yards;
+
         static readonly Color k_Street = new Color(0.50f, 0.47f, 0.42f, 1f);
         static readonly Color k_Water = new Color(0.20f, 0.36f, 0.48f, 1f);
         static readonly Color k_Square = new Color(0.40f, 0.37f, 0.31f, 1f);
@@ -66,6 +76,12 @@ namespace CircusGame.UI
         static GUIStyle s_Side;
         static GUIStyle s_SideLeft;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            s_Nav.Clear();
+        }
+
         static GUIStyle Centered => s_Centered ??= new GUIStyle(UiTheme.Small) { wordWrap = false, alignment = TextAnchor.MiddleCenter };
 
         static GUIStyle Side => s_Side ??= new GUIStyle(UiTheme.Small) { wordWrap = false, alignment = TextAnchor.MiddleLeft };
@@ -79,7 +95,8 @@ namespace CircusGame.UI
 
             Fill(area, k_Ground);
             DrawRiver(area);
-            foreach (var street in BrailaTownLayout.Streets)
+            DrawCountryside(area);
+            foreach (var street in BrailaTownLayout.AllStreets)
             {
                 var r = BrailaTownBlocks.StreetRect(street);
                 DrawRect(area, (r.MinX + r.MaxX) * 0.5f, (r.MinZ + r.MaxZ) * 0.5f, r.MaxX - r.MinX, r.MaxZ - r.MinZ, k_Street);
@@ -222,13 +239,53 @@ namespace CircusGame.UI
             Fill(new Rect(area.x + middle.X * area.width - w * 0.5f, area.y + middle.Y * area.height - h * 0.5f, w, h), color);
         }
 
-        // The Danube lies east of the quay edge; only a thin strip of it is inside the map.
+        // The Danube between the quay edge and the far bank.
         static void DrawRiver(Rect area)
         {
-            var west = s_Map.Project(BrailaTownLayout.QuayEdgeX, BrailaTownLayout.MaxZ);
-            Fill(new Rect(area.x + west.X * area.width, area.y, area.xMax - (area.x + west.X * area.width), area.height), k_Water);
+            var west = s_Map.Project(BrailaTownLayout.QuayEdgeX, BrailaTownLayout.AreaMaxZ);
+            var east = s_Map.Project(BrailaFarBackdrop.FarBankX, BrailaTownLayout.AreaMaxZ);
+            var left = area.x + west.X * area.width;
+            var width = (east.X - west.X) * area.width;
+            Fill(new Rect(left, area.y, width, area.height), k_Water);
             GUI.color = Color.white;
-            GUI.Label(new Rect(area.xMax - 74f, area.y + area.height * 0.5f - 9f, 72f, 18f), "Danube", SideLeft);
+            GUI.Label(new Rect(left + width * 0.5f - 36f, area.y + area.height * 0.5f - 9f, 72f, 18f), "Danube", Centered);
+        }
+
+        // Fields, groves, farm yards, the road in, the wooded edge bands (open at the road block) and the road block itself.
+        static void DrawCountryside(Rect area)
+        {
+            s_Country ??= BrailaCountryside.Generate();
+            s_Yards ??= BrailaCountryside.FarmYards();
+            foreach (var field in s_Country.Fields)
+            {
+                var r = field.Rect;
+                DrawRect(area, (r.MinX + r.MaxX) * 0.5f, (r.MinZ + r.MaxZ) * 0.5f, r.MaxX - r.MinX, r.MaxZ - r.MinZ, k_Field);
+            }
+
+            foreach (var forest in s_Country.Forests)
+            {
+                DrawDot(area, new Vector3(forest.X, 0f, forest.Z), s_Map.ScaleX(forest.Radius * 2f) * area.width, k_Grove, null);
+            }
+
+            foreach (var yard in s_Yards)
+            {
+                DrawRect(area, (yard.MinX + yard.MaxX) * 0.5f, (yard.MinZ + yard.MaxZ) * 0.5f, yard.MaxX - yard.MinX, yard.MaxZ - yard.MinZ, k_Yard);
+            }
+
+            var roadLength = BrailaTownLayout.MinZ - BrailaTownLayout.AreaMinZ;
+            DrawRect(area, BrailaTownLayout.RoadInX, BrailaTownLayout.AreaMinZ + roadLength * 0.5f, BrailaTownLayout.RoadInHalfWidth * 2f, roadLength, k_Street);
+
+            const float band = 55f;
+            var width = BrailaTownLayout.AreaMaxX - BrailaTownLayout.AreaMinX;
+            var depth = BrailaTownLayout.AreaMaxZ - BrailaTownLayout.AreaMinZ;
+            DrawRect(area, BrailaTownLayout.AreaMinX + band * 0.5f, BrailaTownLayout.AreaMinZ + depth * 0.5f, band, depth, k_Ridge);
+            DrawRect(area, BrailaTownLayout.AreaMinX + width * 0.5f, BrailaTownLayout.AreaMaxZ - band * 0.5f, width, band, k_Ridge);
+            DrawRect(area, BrailaTownLayout.AreaMaxX - band * 0.5f, BrailaTownLayout.AreaMinZ + depth * 0.5f, band, depth, k_Ridge);
+            var west = BrailaCountryside.RoadGapMinX - BrailaTownLayout.AreaMinX;
+            var east = BrailaTownLayout.QuayEdgeX - BrailaCountryside.RoadGapMaxX;
+            DrawRect(area, BrailaTownLayout.AreaMinX + west * 0.5f, BrailaTownLayout.AreaMinZ + band * 0.5f, west, band, k_Ridge);
+            DrawRect(area, BrailaCountryside.RoadGapMaxX + east * 0.5f, BrailaTownLayout.AreaMinZ + band * 0.5f, east, band, k_Ridge);
+            DrawRect(area, BrailaTownLayout.RoadInX, BrailaCountryside.RoadBlockZ, BrailaCountryside.RoadGapMaxX - BrailaCountryside.RoadGapMinX, 6f, k_RoadBlock);
         }
 
         // A tap on the map sends the waypoint to the nearest marker, or clears it when that marker is already picked.
@@ -253,6 +310,12 @@ namespace CircusGame.UI
         public static void DrawWaypoint()
         {
             if (s_Nav.Selected < 0)
+            {
+                return;
+            }
+
+            var cycle = DayNightCycle.Current;
+            if (s_Nav.ClearIfGoneHome(cycle != null && cycle.IsRunning && cycle.State.IsNight))
             {
                 return;
             }
