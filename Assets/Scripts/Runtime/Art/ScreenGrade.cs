@@ -73,7 +73,23 @@ namespace CircusGame.Art
         public static TimeOfDayLook CurrentLook()
         {
             var cycle = DayNightCycle.Current;
-            return cycle != null && cycle.HasLook ? TimeOfDayLook.For(cycle.LookState) : TimeOfDayLook.Noon;
+            var look = cycle != null && cycle.HasLook ? TimeOfDayLook.For(cycle.LookState) : TimeOfDayLook.Noon;
+            if (DuskBlend <= 0f)
+            {
+                return look;
+            }
+
+            // The opening (AR-1) is at dusk: golden light, whatever the clock says.
+            return new TimeOfDayLook(Mathf.Max(look.Golden, DuskBlend), look.Night * (1f - DuskBlend));
+        }
+
+        /// <summary>0 to 1: how much of the opening's dusk look is laid over the clock's (set by the opening mood).</summary>
+        public static float DuskBlend { get; set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            DuskBlend = 0f;
         }
 
         void Update()
