@@ -103,6 +103,7 @@ namespace CircusGame.PreShow
             DrawShout();
             DrawMessage(network);
             DrawShoutBar(network);
+            DrawChangeCard(network);
             if (m_Interactor != null && !string.IsNullOrEmpty(m_Interactor.Prompt))
             {
                 InteractPrompt.Draw(m_Interactor.Prompt, null, m_Interactor.LeaveProgress);
@@ -182,8 +183,25 @@ namespace CircusGame.PreShow
             GUI.color = Color.white;
             var x = rect.x + BarkerShout.Phase(network.BeatClock) * rect.width;
             GUI.DrawTexture(new Rect(x - 2f, rect.y - 4f, 4f, rect.height + 8f), Texture2D.whiteTexture);
-            GUI.Label(new Rect(rect.x - 80f, rect.yMax + 4f, rect.width + 160f, 24f), $"< {PreShowTexts.Shouts(m_Interactor.ShoutIndex)} >",
+            var helper = network.Roles.RoleOf(network.LocalClientId) == PreShowRole.Helper;
+            var label = helper ? $"< {PreShowTexts.CareTool(m_Interactor.ShoutIndex)} >  ({network.Crowd.Prep}/{BeardCare.StepCount} done)" : $"< {PreShowTexts.Shouts(m_Interactor.ShoutIndex)} >";
+            GUI.Label(new Rect(rect.x - 80f, rect.yMax + 4f, rect.width + 160f, 24f), label,
                 UiTheme.HudStyle(16, UiTheme.Paper, TextAnchor.MiddleCenter, true));
+        }
+
+        void DrawChangeCard(PreShowNetwork network)
+        {
+            if (m_Interactor == null || !m_Interactor.ShowChange)
+            {
+                return;
+            }
+
+            var crowd = network.Crowd;
+            var style = UiTheme.HudStyle(18, UiTheme.Paper, TextAnchor.MiddleCenter, true);
+            var y = UiTheme.Height * 0.62f;
+            GUI.Label(new Rect(UiTheme.Width * 0.5f - 240f, y, 480f, 28f), PreShowTexts.Customer(crowd.FrontNote, crowd.Tuning.TicketPriceLei), style);
+            GUI.Label(new Rect(UiTheme.Width * 0.5f - 240f, y + 28f, 480f, 28f), "< " + PreShowTexts.ChangeCount(m_Interactor.ChangeGiven) + " >",
+                UiTheme.HudStyle(22, UiTheme.PrintYellow, TextAnchor.MiddleCenter, true));
         }
 
         void DrawShout()

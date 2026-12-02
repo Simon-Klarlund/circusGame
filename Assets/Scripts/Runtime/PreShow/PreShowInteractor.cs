@@ -24,8 +24,14 @@ namespace CircusGame.PreShow
         /// <summary>The shout the barker has picked (0 to 2).</summary>
         public int ShoutIndex { get; private set; }
 
-        /// <summary>True while the local player works the barker's place, so the HUD draws the timing bar.</summary>
+        /// <summary>True while the local player works the barker's or the helper's place, so the HUD draws the timing bar.</summary>
         public bool ShowShoutBar { get; private set; }
+
+        /// <summary>Lei of change the ticket seller has counted out for the front customer (SH-2d).</summary>
+        public int ChangeGiven { get; private set; }
+
+        /// <summary>True while the local seller has a customer waiting, so the HUD draws the change card.</summary>
+        public bool ShowChange { get; private set; }
 
         /// <summary>The prompt to draw, or null.</summary>
         public string Prompt { get; private set; }
@@ -61,6 +67,7 @@ namespace CircusGame.PreShow
             Prompt = null;
             LeaveProgress = -1f;
             ShowShoutBar = false;
+            ShowChange = false;
             var network = PreShowNetwork.Current;
             var local = FirstPersonPlayer.Local;
             if (network == null || !network.IsOnline || !network.IsActive || local == null || local.IsSeated || local.MovementLocked
@@ -136,22 +143,26 @@ namespace CircusGame.PreShow
 
         void HandleOwnStation(PreShowNetwork network)
         {
-            var barker = network.Roles.RoleOf(network.LocalClientId) == PreShowRole.Barker;
-            if (barker)
+            var role = network.Roles.RoleOf(network.LocalClientId);
+            var timed = role == PreShowRole.Barker || role == PreShowRole.Helper;
+            var keys = Keyboard.current;
+            var step = keys == null ? 0 : (keys.rightArrowKey.wasPressedThisFrame ? 1 : 0) - (keys.leftArrowKey.wasPressedThisFrame ? 1 : 0);
+            if (timed)
             {
                 ShowShoutBar = true;
-                var keys = Keyboard.current;
-                if (keys != null)
-                {
-                    var step = (keys.rightArrowKey.wasPressedThisFrame ? 1 : 0) - (keys.leftArrowKey.wasPressedThisFrame ? 1 : 0);
-                    ShoutIndex = (ShoutIndex + step + BarkerShout.ShoutCount) % BarkerShout.ShoutCount;
-                }
+                ShoutIndex = (ShoutIndex + step + BarkerShout.ShoutCount) % BarkerShout.ShoutCount;
 
                 // The phase counts at the moment E goes down, not when it comes back up.
                 if (m_Interact.WasPressedThisFrame())
                 {
                     m_PressPhase = BarkerShout.Phase(network.BeatClock);
                 }
+            }
+            else if (role == PreShowRole.TicketSeller)
+            {
+                var note = network.Crowd.FrontNote;
+                ShowChange = note > 0;
+                ChangeGiven = Mathf.Clamp(ChangeGiven + step, 0, ChangeMaking.Due(note, network.Crowd.Tuning));
             }
 
             if (m_Interact.IsPressed())
@@ -174,13 +185,21 @@ namespace CircusGame.PreShow
             // A short press does the task when E comes back up, so a hold never also counts as a tap.
             if (m_Interact.WasReleasedThisFrame() && m_HeldFor > 0f && m_HeldFor < 0.3f && !m_LeaveSent)
             {
-                if (barker)
+                switch (role)
                 {
-                    network.RequestShout(ShoutIndex, m_PressPhase);
-                }
-                else
-                {
-                    network.RequestWork();
+                    case PreShowRole.Barker:
+                        network.RequestShout(ShoutIndex, m_PressPhase);
+                        break;
+                    case PreShowRole.Helper:
+                        network.RequestCare(ShoutIndex, m_PressPhase);
+                        break;
+                    case PreShowRole.TicketSeller:
+                        network.RequestChange(ChangeGiven);
+                        ChangeGiven = 0;
+                        break;
+                    default:
+                        network.RequestWork();
+                        break;
                 }
             }
 
