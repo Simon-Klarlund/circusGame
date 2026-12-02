@@ -15,7 +15,7 @@ namespace CircusGame.Tests
         [Test]
         public void QualityFiftyPaysTheBasePrice()
         {
-            Assert.AreEqual(Baker.BasePrice, SalePricing.Price(Baker, Pack(Additive.Chili, 50)));
+            Assert.AreEqual((int)System.Math.Round(Baker.BasePrice * Baker.RiskFactor), SalePricing.Price(Baker, Pack(Additive.Chili, 50)));
         }
 
         [Test]
@@ -23,7 +23,7 @@ namespace CircusGame.Tests
         {
             var half = new NightItem(NightItemKind.Pack, Additive.Chili, 50, PackHolder.CigarettesPerPack / 2);
 
-            Assert.AreEqual((int)System.Math.Round(Baker.BasePrice / 2f), SalePricing.Price(Baker, half));
+            Assert.AreEqual((int)System.Math.Round(Baker.BasePrice * Baker.RiskFactor / 2f), SalePricing.Price(Baker, half));
         }
 
         [Test]
@@ -38,11 +38,26 @@ namespace CircusGame.Tests
             var cherry = SalePricing.Price(Church, Pack(Additive.Cherry, 50));
             var chili = SalePricing.Price(Church, Pack(Additive.Chili, 50));
 
-            Assert.AreEqual(60, cherry);
-            Assert.AreEqual(20, chili);
+            Assert.AreEqual(56, cherry, "30 x 1.25 risk x 1.5 wanted");
+            Assert.AreEqual(19, chili, "30 x 1.25 risk x 0.5 wrong blend");
             Assert.IsTrue(SalePricing.IsRightBlend(Church, Pack(Additive.Cherry, 50)));
             Assert.IsFalse(SalePricing.IsRightBlend(Church, Pack(Additive.None, 50)));
             Assert.IsTrue(SalePricing.IsRightBlend(Baker, Pack(Additive.WizardDust, 50)), "the baker takes anything");
+        }
+
+        [Test]
+        public void PayFollowsRiskBakeryMostBridgeLeast()
+        {
+            var bridge = CustomerDefinition.All[CustomerDefinition.IndexOf(FactoryTarget.DropOffDocks)];
+            Assert.AreEqual(1.5f, Baker.RiskFactor);
+            Assert.AreEqual(1.25f, Church.RiskFactor);
+            Assert.AreEqual(1f, bridge.RiskFactor);
+
+            var same = Pack(Additive.None, 50);
+            var wanted = Pack(Additive.Chili, 50);
+            Assert.Greater(SalePricing.Price(Baker, same), SalePricing.Price(Church, same));
+            Assert.Greater(SalePricing.Price(Church, same), SalePricing.Price(bridge, same));
+            Assert.Greater(SalePricing.Price(Church, same), SalePricing.Price(bridge, wanted) / bridge.WantedBonus);
         }
 
         [Test]

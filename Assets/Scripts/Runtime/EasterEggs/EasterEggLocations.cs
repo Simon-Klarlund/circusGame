@@ -3,22 +3,22 @@ using UnityEngine;
 namespace CircusGame.EasterEggs
 {
     /// <summary>
-    /// Where the three easter-egg houses stand: inside the yard fence (±30 m), out along the west and east edges, clear
-    /// of the tent, the truck, the back room and the drop-off points. <see cref="DoorOf"/> is the spot a player knocks at.
+    /// Where the three easter-egg houses stand in town (docs/braila-town.md, #408): the owl house on Lane A, the
+    /// creaky house in the south-east lane and the fortune teller in the lane west of the market. <see cref="DoorOf"/> is the spot a player knocks at.
     /// </summary>
     public static class EasterEggLocations
     {
-        /// <summary>Uglehuset, west edge, door facing east.</summary>
-        public static readonly Vector3 NightHouse = new Vector3(-24f, 0f, 18f);
+        /// <summary>Uglehuset, edge of Lane A, door facing east.</summary>
+        public static readonly Vector3 NightHouse = new Vector3(-16f, 0f, 56f);
 
-        /// <summary>Knirkehuset, east edge, door facing west.</summary>
-        public static readonly Vector3 PlateHouse = new Vector3(24f, 0f, 20f);
+        /// <summary>Knirkehuset, south-east lane, door facing west.</summary>
+        public static readonly Vector3 PlateHouse = new Vector3(72f, 0f, -12f);
 
         /// <summary>The hidden floor plate, round the side of Knirkehuset.</summary>
-        public static readonly Vector3 PlateSpot = new Vector3(24f, 0f, 15.5f);
+        public static readonly Vector3 PlateSpot = new Vector3(72f, 0f, -16.5f);
 
-        /// <summary>Spåkonens hus, west edge, door facing east.</summary>
-        public static readonly Vector3 TellerHouse = new Vector3(-24f, 0f, -12f);
+        /// <summary>Spåkonens hus, lane west of the market, door facing east.</summary>
+        public static readonly Vector3 TellerHouse = new Vector3(58f, 0f, 88f);
 
         /// <summary>The knock spot of a house: just outside its door.</summary>
         public static Vector3 DoorOf(EasterEggHouse house)

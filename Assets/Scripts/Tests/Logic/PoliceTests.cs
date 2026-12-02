@@ -151,6 +151,32 @@ namespace CircusGame.Tests
             Assert.Greater(bear.Position.DistanceTo(start), 20f);
         }
 
+        static float NearestOnBeat(PlanePoint spot)
+        {
+            var route = PoliceTuning.PatrolRoute;
+            var best = float.MaxValue;
+            for (var i = 0; i < route.Length; i++)
+            {
+                var from = route[i];
+                var to = route[(i + 1) % route.Length];
+                for (var step = 0; step <= 100; step++)
+                {
+                    var t = step / 100f;
+                    var p = new PlanePoint(from.X + (to.X - from.X) * t, from.Z + (to.Z - from.Z) * t);
+                    best = System.Math.Min(best, p.DistanceTo(spot));
+                }
+            }
+
+            return best;
+        }
+
+        [Test]
+        public void TheBeatCoversTheBakeryAndNeverTheBridge()
+        {
+            Assert.Less(NearestOnBeat(new PlanePoint(96f, 6f)), PoliceTuning.SightRange, "bakery: close, on the beat");
+            Assert.Greater(NearestOnBeat(new PlanePoint(150f, 90f)), PoliceTuning.SightRange * 2f, "bridge: safe");
+        }
+
         [Test]
         public void BearChasesAndCatchesAPlayerWhoStandsStill()
         {

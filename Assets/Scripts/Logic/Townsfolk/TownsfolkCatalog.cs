@@ -6,10 +6,10 @@ using CircusGame.World;
 namespace CircusGame.Townsfolk
 {
     /// <summary>
-    /// Who the townsfolk are, where they stand in the yard and which one is "the town's NPC" (#74, NA-1, NA-2).
-    /// Positions are plain x/z metres on the yard's ground (the runtime turns them into a <c>Vector3</c>), so a dotnet
-    /// test can check they stay clear of the other E spots. They stand in the south half of the yard, between the
-    /// spawn and the south wall, clear of the crates, the platform's ramp, the camp and the south-east dump.
+    /// Who the townsfolk are, where they stand in town and which one is "the town's NPC" (#74, NA-1, NA-2).
+    /// Positions are plain x/z metres on the ground (the runtime turns them into a <c>Vector3</c>), so a dotnet
+    /// test can check they stay clear of the other E spots. They stand where their story is (docs/braila-town.md,
+    /// #408): Vasile on the Danube quay, Rodica on the bakery street, Petru on the market square.
     /// </summary>
     public static class TownsfolkCatalog
     {
@@ -56,9 +56,9 @@ namespace CircusGame.Townsfolk
         {
             switch (npc)
             {
-                case Townsperson.Fisherman: return 10f;
-                case Townsperson.Baker: return -3f;
-                case Townsperson.Accordionist: return 18f;
+                case Townsperson.Fisherman: return 166f;
+                case Townsperson.Baker: return 66f;
+                case Townsperson.Accordionist: return 108f;
                 default: throw new ArgumentOutOfRangeException(nameof(npc));
             }
         }
@@ -68,9 +68,9 @@ namespace CircusGame.Townsfolk
         {
             switch (npc)
             {
-                case Townsperson.Fisherman: return -22f;
-                case Townsperson.Baker: return -20f;
-                case Townsperson.Accordionist: return -14f;
+                case Townsperson.Fisherman: return 52f;
+                case Townsperson.Baker: return 108f;
+                case Townsperson.Accordionist: return 98f;
                 default: throw new ArgumentOutOfRangeException(nameof(npc));
             }
         }
@@ -80,9 +80,9 @@ namespace CircusGame.Townsfolk
         {
             switch (npc)
             {
-                case Townsperson.Fisherman: return -20f;
-                case Townsperson.Baker: return 10f;
-                case Townsperson.Accordionist: return -60f;
+                case Townsperson.Fisherman: return 90f;
+                case Townsperson.Baker: return 180f;
+                case Townsperson.Accordionist: return 200f;
                 default: throw new ArgumentOutOfRangeException(nameof(npc));
             }
         }
