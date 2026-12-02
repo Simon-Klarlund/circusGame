@@ -389,14 +389,14 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
 - The road between towns (#80, K3, VJ-1–VJ-6, `CircusGame.Travel`): the engine-free `RoadTrip` state machine (Leaving, Cutscene,
   Arriving, Arrived, Finished), `RoadTripTuning`, `RoadTripCaptions` (English cards) and `RoadTripRiders` (pull-back of anyone who
   leaves the truck) are in `Assets/Scripts/Logic/Travel/` (dotnet-tested). `RoadTripNetwork` (added with `RoadTripHud` and the
-  grey-box roads `RoadTripLevel`, built 4000 m from the yard, by `RoadTripInstaller`) runs it on the server, teleports the truck
+  grey-box roads `RoadTripLevel`: the road out 4000 m from the yard, the road in over the fields south of the lot up to the gate in its south fence (CH-4c, `docs/braila-town.md`), by `RoadTripInstaller`) runs it on the server, teleports the truck
   (`TruckController.TeleportTo`), puts stragglers back (`TruckController.TryForceSeat`), holds the truck still in the cutscene
   and at the arrival (`TruckController.DriveLocked`) and syncs phase, time and distance as a named message. `BrailaProgressNetwork.TryLeaveBraila`
   starts the trip first when `RoadTrip.Enabled` (default on, `-noroadtrip` switches it off) and shows `DemoEndScreen` when it is over.
   The host skips the cutscene with Enter.
   The arrival in Braila (CH-3, CH-16): `RoadTrip.BeginArrival` starts straight in the cutscene with `IsArrival` set (sent at the end of the
   state message); `RoadTripNetwork.TryBeginArrival` force-seats everyone (host at the wheel), plays the city flyover and English `ArrivalCaptions`
-  in `RoadTripHud`, and ends with the truck back at the lot. `ArrivalDirector` starts it on the host when `LobbyNetwork.Started` fires.
+  in `RoadTripHud`, and ends with the truck where it stopped, just outside the field fence; the crew drives through the lane and `GreyboxLevel`'s south gate (`GateX`) to the parking field. No teleport or fade at the end. `ArrivalDirector` starts it on the host when `LobbyNetwork.Started` fires.
   Opening mood (AR-1): the engine-free `OpeningMood` (Logic/Travel) says when it is on (arrival trip running or the hire scene still locking the phones) and fades it; `OpeningMoodDirector` (added by `SoundEffectsInstaller`, local only) sets `ScreenGrade.DuskBlend` (golden light in the sky fog and colour grade) and plays the code-made `RadioSounds` Romanian pop loop quietly under it.
   Uncle Viorel's call (AR-5, AR-8): the engine-free `ArrivalCall` runs on every machine from the synced trip progress; `RoadTripHud` draws it
   with the reusable `CallCard` (poster portrait from `Resources/Portraits`, pop-in, shake while ringing, typed subtitle) and plays it through

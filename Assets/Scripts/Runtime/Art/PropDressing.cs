@@ -190,6 +190,11 @@ namespace CircusGame.Art
 
                     var local = new Vector3(along + (float)(random.NextDouble() - 0.5) * 4f, 0f, -33.5f);
                     var car = art.StreetCars[index++ % art.StreetCars.Length];
+                    if (World.GreyboxLevel.InGateLane(rotation * local, 2.5f))
+                    {
+                        continue; // the road in comes through the gate here (CH-4c)
+                    }
+
                     var placed = ModelPlacer.Place(car, root, "Parked car", rotation * local, side * 90f + 90f, 1.5f);
                     ModelPlacer.Tint(placed, dust * 0.9f);
                 }

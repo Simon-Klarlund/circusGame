@@ -21,8 +21,24 @@ namespace CircusGame.World
         public static readonly Vector3 TruckPosition = new Vector3(-12f, 0f, -4f);
         public static readonly Quaternion TruckRotation = Quaternion.Euler(0f, 20f, 0f);
 
+        /// <summary>X of the gate in the lot's south fence, where the road in from the fields arrives (CH-4c).</summary>
+        public const float GateX = -20f;
+
+        /// <summary>Half the gate's width: wide enough for the road and its kerbs.</summary>
+        public const float GateHalfWidth = 8f;
+
+        /// <summary>Z of the lot's south fence.</summary>
+        public const float SouthFenceZ = -k_YardSize * 0.5f;
+
+        /// <summary>Z where the fenced lane from the gate meets the field fence and the open road.</summary>
+        public const float LaneEndZ = -50f;
+
         const float k_YardSize = 60f;
         const float k_WallHeight = 3f;
+
+        /// <summary>True when <paramref name="position"/> is within <paramref name="margin"/> of the lane from the gate to the fields, so decoration can stay out of it.</summary>
+        public static bool InGateLane(Vector3 position, float margin) =>
+            Mathf.Abs(position.x - GateX) < GateHalfWidth + margin && position.z < SouthFenceZ + margin && position.z > LaneEndZ - margin;
 
         static readonly Color k_Ground = new Color(0.52f, 0.52f, 0.50f);
         static readonly Color k_Wall = new Color(0.40f, 0.40f, 0.42f);
@@ -42,7 +58,15 @@ namespace CircusGame.World
             var half = k_YardSize * 0.5f;
             var wall = palette.Get(k_Wall);
             Box(root, "Wall North", new Vector3(0f, k_WallHeight * 0.5f, half), new Vector3(k_YardSize, k_WallHeight, 1f), wall);
-            Box(root, "Wall South", new Vector3(0f, k_WallHeight * 0.5f, -half), new Vector3(k_YardSize, k_WallHeight, 1f), wall);
+            // The south fence has the gate the road comes in through (CH-4c), with a fenced lane out to the fields.
+            var westEnd = GateX - GateHalfWidth;
+            var eastEnd = GateX + GateHalfWidth;
+            Box(root, "Wall South (west)", new Vector3((-half + westEnd) * 0.5f, k_WallHeight * 0.5f, -half), new Vector3(westEnd + half, k_WallHeight, 1f), wall);
+            Box(root, "Wall South (east)", new Vector3((eastEnd + half) * 0.5f, k_WallHeight * 0.5f, -half), new Vector3(half - eastEnd, k_WallHeight, 1f), wall);
+            var laneLength = SouthFenceZ - LaneEndZ;
+            var laneZ = (SouthFenceZ + LaneEndZ) * 0.5f;
+            Box(root, "Wall lane (west)", new Vector3(westEnd, k_WallHeight * 0.5f, laneZ), new Vector3(1f, k_WallHeight, laneLength), wall);
+            Box(root, "Wall lane (east)", new Vector3(eastEnd, k_WallHeight * 0.5f, laneZ), new Vector3(1f, k_WallHeight, laneLength), wall);
             Box(root, "Wall East", new Vector3(half, k_WallHeight * 0.5f, 0f), new Vector3(1f, k_WallHeight, k_YardSize), wall);
             Box(root, "Wall West", new Vector3(-half, k_WallHeight * 0.5f, 0f), new Vector3(1f, k_WallHeight, k_YardSize), wall);
 

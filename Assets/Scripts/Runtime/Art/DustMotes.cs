@@ -69,7 +69,7 @@ namespace CircusGame.Art
             var camera = Camera.main;
             if (camera != null)
             {
-                transform.position = camera.transform.position;
+                m_System.transform.position = camera.transform.position; // only the specks: the whole Art Dressing (street ring, smoke, spotlight) hangs off this object
             }
 
             if (Time.unscaledTime >= m_NextUpdate)
