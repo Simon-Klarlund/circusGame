@@ -56,6 +56,7 @@ namespace CircusGame.Art
             BigTopInterior.Build(art);
             var backdrop = BrailaBackdrop.Build(art, palette);
             BrailaLandmarks.Build(palette);
+            LotDressing.Build();
             PropDressing.Apply(art, palette);
             gameObject.AddComponent<SkyAtmosphere>().Initialize(art, palette);
             gameObject.AddComponent<ScreenGrade>().Initialize(palette);
