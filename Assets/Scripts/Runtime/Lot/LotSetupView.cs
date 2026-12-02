@@ -3,6 +3,7 @@ using CircusGame.Audio;
 using CircusGame.Player;
 using CircusGame.Show;
 using CircusGame.Vehicles;
+using CircusGame.World;
 using UnityEngine;
 
 namespace CircusGame.Lot
@@ -261,9 +262,15 @@ namespace CircusGame.Lot
                     BoardMaterialOn(board);
                     board.transform.SetParent(transform, false);
                     board.transform.position = spot + Vector3.up * 1.4f;
-                    // Face the ring, so the poster reads from the yard.
+                    // Face the street the board stands on, so people walking by read it; boards on the lot face the ring.
                     var toRing = LotSpots.TentSpot - spot;
-                    board.transform.rotation = Quaternion.LookRotation(new Vector3(toRing.x, 0f, toRing.z));
+                    var facing = new Vector3(toRing.x, 0f, toRing.z);
+                    if (BrailaTownLayout.TryFaceNearestStreet(spot.x, spot.z, LotSpots.PosterStreetReach, out var fx, out var fz))
+                    {
+                        facing = new Vector3(fx, 0f, fz);
+                    }
+
+                    board.transform.rotation = Quaternion.LookRotation(facing);
                     m_PosterBoards[i] = board;
 
                     var poster = Piece($"Poster {i}", new Vector3(1.0f, 1.4f, 0.02f), k_Canvas);

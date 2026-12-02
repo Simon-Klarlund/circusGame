@@ -77,5 +77,58 @@ namespace CircusGame.Tests
 
             Assert.Fail("missing spot " + name);
         }
+
+        [Test]
+        public void PosterBoardsInTownFaceTheStreetTheyStandOn()
+        {
+            // The town boards of LotSpots.PosterSpots (east gate, kiosk corner, market square) face the nearest centre line.
+            foreach (var board in new[] { new[] { 36f, 20f }, new[] { 50f, 38f }, new[] { 84f, 98f } })
+            {
+                Assert.IsTrue(BrailaTownLayout.TryFaceNearestStreet(board[0], board[1], 15f, out var dx, out var dz), $"({board[0]}, {board[1]})");
+                Assert.AreEqual(1f, dx * dx + dz * dz, 0.001f);
+                // Stepping the way the board faces gets closer to the street.
+                float Nearest(float x, float z) => System.Linq.Enumerable.Min(BrailaTownLayout.AllStreets, s => s.DistanceTo(x, z));
+                Assert.Less(Nearest(board[0] + dx, board[1] + dz), Nearest(board[0], board[1]));
+            }
+
+            // East gate board: Strada Mare lies south (z = 14), so it faces -z.
+            BrailaTownLayout.TryFaceNearestStreet(36f, 20f, 15f, out var gx, out var gz);
+            Assert.AreEqual(0f, gx, 0.001f);
+            Assert.AreEqual(-1f, gz, 0.001f);
+
+            // The lot's boards have no street within reach and keep facing the ring.
+            Assert.IsFalse(BrailaTownLayout.TryFaceNearestStreet(12f, -22f, 15f, out _, out _));
+            Assert.IsFalse(BrailaTownLayout.TryFaceNearestStreet(-20.5f, -16f, 15f, out _, out _));
+        }
+
+        [Test]
+        public void TheBakeryDropOffAndTheChurchMarkerStandOnWalkableOpenGround()
+        {
+            var blocks = BrailaTownBlocks.Generate();
+            var bakery = System.Linq.Enumerable.First(blocks.Buildings, b => b.Kind == BuildingKind.Bakery);
+            foreach (var name in new[] { "Drop-off 1", "Church square" })
+            {
+                var spot = System.Linq.Enumerable.First(BrailaTownLayout.Spots, s => s.Name == name);
+                Assert.IsTrue(BrailaTownLayout.IsWalkable(spot.X, spot.Z), name);
+                Assert.IsTrue(BrailaTownLayout.IsOnStreet(spot.X, spot.Z), name);
+                foreach (var building in blocks.Buildings)
+                {
+                    Assert.IsFalse(building.Rect.Inflated(1f).Contains(spot.X, spot.Z), $"{name} is next to a {building.Kind}");
+                }
+            }
+
+            // The drop-off is the bakery's street side: within 8 m of the building, and beside Rodica, not on her.
+            var drop = System.Linq.Enumerable.First(BrailaTownLayout.Spots, s => s.Name == "Drop-off 1");
+            var rodica = System.Linq.Enumerable.First(BrailaTownLayout.Spots, s => s.Name == "Rodica");
+            Assert.Less(System.Math.Max(System.Math.Max(bakery.Rect.MinX - drop.X, drop.X - bakery.Rect.MaxX), System.Math.Max(bakery.Rect.MinZ - drop.Z, drop.Z - bakery.Rect.MaxZ)), 8f);
+            Assert.Greater(System.Math.Sqrt((rodica.X - drop.X) * (rodica.X - drop.X) + (rodica.Z - drop.Z) * (rodica.Z - drop.Z)), 6f);
+
+            // The church marker is on the open square, outside the church building.
+            var square = BrailaTownLayout.Squares[1];
+            var marker = System.Linq.Enumerable.First(BrailaTownLayout.Spots, s => s.Name == "Church square");
+            Assert.IsTrue(marker.X >= square[0] && marker.X <= square[2] && marker.Z >= square[1] && marker.Z <= square[3]);
+            var church = System.Linq.Enumerable.First(blocks.Buildings, b => b.Kind == BuildingKind.Church);
+            Assert.IsFalse(church.Rect.Contains(marker.X, marker.Z));
+        }
     }
 }
