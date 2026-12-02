@@ -10,7 +10,7 @@ namespace CircusGame.Art
     /// stalls with striped awnings, shop signs, barrels and a bench. Pure decoration with no colliders, built from tinted
     /// grey-box primitives in the style lock's palette; a fixed seed makes it identical on every machine.
     /// </summary>
-    public sealed class BrailaStreetLife : MonoBehaviour
+    public sealed partial class BrailaStreetLife : MonoBehaviour
     {
         const float k_StreetCentre = 33.5f;
         const float k_StreetHalfWidth = 2.6f;
@@ -129,6 +129,7 @@ namespace CircusGame.Art
             }
 
             Bench(side, new Vector3(-20f + index * 7f, 0f, -k_StreetCentre + 1.3f));
+            StreetDetails(side, random, index, length);
         }
 
         void Lamp(Transform parent, Vector3 position, bool withLight)
@@ -200,6 +201,7 @@ namespace CircusGame.Art
             }
 
             Shape(PrimitiveType.Cylinder, stall, "Barrel", new Vector3(2.2f, 0.45f, 0.2f), new Vector3(0.7f, 0.45f, 0.7f), k_Wood * 0.7f);
+            CashModels.BuildCashTin(Group(stall, "Cash tin", new Vector3(1.1f, 1.1f, 0.3f)), m_Base);
         }
 
         void ShopSign(Transform parent, Vector3 position, string text, System.Random random)
