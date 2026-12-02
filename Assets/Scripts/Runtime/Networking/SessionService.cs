@@ -109,7 +109,7 @@ namespace CircusGame.Networking
                 return false;
             }
 
-            SetState(SessionState.Connecting, $"Connecting to {method.Description} ...");
+            SetState(SessionState.Connecting, $"Connecting to {method.Description}…");
             return true;
         }
 
