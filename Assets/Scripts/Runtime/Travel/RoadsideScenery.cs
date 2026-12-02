@@ -68,6 +68,10 @@ namespace CircusGame.Travel
                     {
                         Field(parts, random, side * (k_NearEdge + 12f + (float)random.NextDouble() * 10f), z);
                     }
+                    else if (pick < 0.84f)
+                    {
+                        Livestock(parts, random, side * (k_NearEdge + 14f + (float)random.NextDouble() * 6f), z);
+                    }
                     else if (pick < 0.85f)
                     {
                         Haystack(parts, side * (k_NearEdge + 6f + (float)random.NextDouble() * 12f), z);
@@ -305,6 +309,28 @@ namespace CircusGame.Travel
             }
 
             parts.Box(house, "Door", new Vector3(face, 1.05f, depth * 0.34f), new Vector3(0.08f, 2.1f, 1.1f), k_Door);
+            // Step and porch roof over the door, shutters beside the windows, and a thread of chimney smoke.
+            parts.Box(house, "Step", new Vector3(face - side * 0.25f, 0.1f, depth * 0.34f), new Vector3(0.6f, 0.2f, 1.6f), k_Walls[0] * 0.7f);
+            parts.Box(house, "Porch roof", new Vector3(face - side * 0.5f, 2.5f, depth * 0.34f), new Vector3(1.2f, 0.12f, 1.8f), roof);
+            for (var w = 0; w < 2; w++)
+            {
+                parts.Box(house, "Shutter", new Vector3(face, 1.9f, (w - 0.5f) * depth * 0.5f + 0.85f), new Vector3(0.06f, 1.1f, 0.35f), k_Door);
+                parts.Box(house, "Shutter", new Vector3(face, 1.9f, (w - 0.5f) * depth * 0.5f - 0.85f), new Vector3(0.06f, 1.1f, 0.35f), k_Door);
+            }
+
+            for (var puff = 0; puff < 3; puff++)
+            {
+                parts.Shape(PrimitiveType.Sphere, house, "Smoke", new Vector3(width * 0.25f + puff * 0.3f, height + rise + 2.1f + puff * 0.9f, depth * 0.2f), Vector3.one * (0.7f + puff * 0.35f), new Color(0.78f, 0.76f, 0.74f));
+            }
+
+            if (random.NextDouble() < 0.5)
+            {
+                // A garden: a vegetable patch and a laundry line with a couple of sheets.
+                parts.Box(house, "Patch", new Vector3(0f, 0.04f, -depth * 0.5f - 2f), new Vector3(width * 0.7f, 0.08f, 2.4f), k_Field * 0.85f);
+                parts.Box(house, "Line", new Vector3(0f, 2.1f, -depth * 0.5f - 4f), new Vector3(4f, 0.04f, 0.04f), k_Metal);
+                parts.Box(house, "Sheet", new Vector3(-1f, 1.7f, -depth * 0.5f - 4f), new Vector3(0.9f, 0.8f, 0.04f), k_Cream);
+                parts.Box(house, "Sheet", new Vector3(0.6f, 1.75f, -depth * 0.5f - 4f), new Vector3(0.8f, 0.7f, 0.04f), k_Red);
+            }
             if (random.NextDouble() < 0.5)
             {
                 // A low fence between the house and the road.
@@ -333,6 +359,37 @@ namespace CircusGame.Travel
             {
                 parts.Box(parts.Root, "Furrow", new Vector3(x - w * 0.4f + r * w * 0.2f, 0.07f, z), new Vector3(0.25f, 0.04f, d * 0.92f), k_Field * 0.78f);
             }
+        }
+
+        static void Livestock(Parts parts, Random random, float x, float z)
+        {
+            // A few cows and sheep grazing in a paddock.
+            var herd = parts.Group("Livestock");
+            herd.localPosition = new Vector3(x, 0f, z);
+            for (var i = 0; i < 4; i++)
+            {
+                var cow = i < 2;
+                var color = cow ? (random.NextDouble() < 0.5 ? k_Cream : new Color(0.35f, 0.25f, 0.18f)) : new Color(0.92f, 0.90f, 0.84f);
+                var at = new Vector3(((float)random.NextDouble() - 0.5f) * 12f, 0f, ((float)random.NextDouble() - 0.5f) * 12f);
+                var animal = parts.Group(cow ? "Cow" : "Sheep");
+                animal.SetParent(herd, false);
+                animal.localPosition = at;
+                animal.localRotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f);
+                var scale = cow ? 1f : 0.6f;
+                parts.Box(animal, "Body", new Vector3(0f, 1.0f * scale, 0f), new Vector3(0.9f, 0.9f, 1.8f) * scale, color);
+                parts.Box(animal, "Head", new Vector3(0f, 1.15f * scale, 1.15f * scale), new Vector3(0.5f, 0.5f, 0.6f) * scale, color * 0.9f);
+                foreach (var lx in new[] { -0.3f, 0.3f })
+                {
+                    parts.Box(animal, "Leg", new Vector3(lx * scale, 0.3f * scale, 0.6f * scale), new Vector3(0.15f, 0.6f, 0.15f) * scale, color * 0.7f);
+                    parts.Box(animal, "Leg", new Vector3(lx * scale, 0.3f * scale, -0.6f * scale), new Vector3(0.15f, 0.6f, 0.15f) * scale, color * 0.7f);
+                }
+            }
+
+            // Wooden fence around the paddock.
+            parts.Box(herd, "Rail", new Vector3(0f, 0.7f, -7f), new Vector3(14f, 0.1f, 0.1f), k_Fence);
+            parts.Box(herd, "Rail", new Vector3(0f, 0.7f, 7f), new Vector3(14f, 0.1f, 0.1f), k_Fence);
+            parts.Box(herd, "Rail", new Vector3(-7f, 0.7f, 0f), new Vector3(0.1f, 0.1f, 14f), k_Fence);
+            parts.Box(herd, "Rail", new Vector3(7f, 0.7f, 0f), new Vector3(0.1f, 0.1f, 14f), k_Fence);
         }
 
         static void Haystack(Parts parts, float x, float z)
