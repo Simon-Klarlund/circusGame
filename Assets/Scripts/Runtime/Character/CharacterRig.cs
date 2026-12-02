@@ -158,6 +158,7 @@ namespace CircusGame.Character
             }
             m_HandLeft = Part(PrimitiveType.Sphere, "Hand L", root, m_HandSkin);
             m_HandRight = Part(PrimitiveType.Sphere, "Hand R", root, m_HandSkin);
+            BuildLimbs(root);
 
             m_Head = new GameObject("Head").transform;
             m_Head.SetParent(root, false);
@@ -231,8 +232,10 @@ namespace CircusGame.Character
 
             // Body. Unity's capsule is 2 m tall with a 0.5 m radius; the sphere has a 0.5 m radius.
             var width = look.BodyWidth;
-            m_Torso.localPosition = new Vector3(0f, k_TorsoHeight * 0.5f, 0f);
-            m_Torso.localScale = new Vector3(0.6f * width, k_TorsoHeight * 0.5f, 0.5f * width);
+            // The torso ends at the hips (GFX-23); the legs carry on below it.
+            const float torsoBottom = 0.62f;
+            m_Torso.localPosition = new Vector3(0f, (torsoBottom + k_TorsoHeight) * 0.5f, 0f);
+            m_Torso.localScale = new Vector3(0.6f * width, (k_TorsoHeight - torsoBottom) * 0.5f, 0.5f * width);
             var belly = look.BellySize;
             m_Belly.localPosition = new Vector3(0f, 0.85f, 0.08f + 0.06f * look.Fatness);
             m_Belly.localScale = new Vector3(belly, belly * 0.9f, belly);
@@ -243,6 +246,7 @@ namespace CircusGame.Character
             m_HandRight.localPosition = m_HandRightHome;
             m_HandLeft.localScale = Vector3.one * 0.1f;
             m_HandRight.localScale = Vector3.one * 0.1f;
+            ApplyLimbs(look);
 
             // Head: about 30 cm wide, centred at eye height. The face points along +Z like the player.
             var head = look.HeadWidth;
@@ -454,11 +458,14 @@ namespace CircusGame.Character
         /// <summary>Animates the sickness effects. Call once per frame.</summary>
         public void Tick(float time)
         {
+            TickLimbs(Time.deltaTime);
             if (m_Look.HandShake > 0f)
             {
-                m_HandLeft.localPosition = m_HandLeftHome + Shake(time, 0f) * m_Look.HandShake;
-                m_HandRight.localPosition = m_HandRightHome + Shake(time, 10f) * m_Look.HandShake;
+                m_HandLeft.localPosition += Shake(time, 0f) * m_Look.HandShake;
+                m_HandRight.localPosition += Shake(time, 10f) * m_Look.HandShake;
             }
+
+            UpdateArms();
 
             for (var i = 0; i < m_Look.SweatDrops && i < k_MaxSweatDrops; i++)
             {
