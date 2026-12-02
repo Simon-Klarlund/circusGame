@@ -176,7 +176,10 @@ namespace CircusGame.Player
         /// </summary>
         public float PrankRoll { get; set; }
 
-        /// <summary>Owner only: a short camera jolt in degrees (hammering tent pegs, POL-30), added on top of the other rolls.</summary>
+        /// <summary>
+        /// Owner only: a short camera jolt in degrees (hammering tent pegs POL-30, truck bumps POL-21), added on top of the
+        /// other rolls. Set it to kick; it fades back to 0 by itself, so several systems can share it.
+        /// </summary>
         public float ShakeRoll { get; set; }
 
         /// <summary>Owner only: multiplies speed on top of <see cref="MoveSpeedMultiplier"/> while pranked (#73). 1 is normal.</summary>
@@ -326,6 +329,7 @@ namespace CircusGame.Player
         {
             if (IsSpawned && IsOwner && m_CameraPivot != null)
             {
+                ShakeRoll = Mathf.MoveTowards(ShakeRoll, 0f, Time.deltaTime * 12f);
                 m_CameraPivot.localRotation = Quaternion.Euler(m_Pitch, 0f, CameraRoll + PrankRoll + ShakeRoll);
             }
 

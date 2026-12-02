@@ -60,7 +60,7 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
   ind og glider op i objective-listen, med en lyd. Samme banner ved "Mission complete". *polish*
 - [x] **POL-20** Waypoint/markør mod pladsen med afstand i meter, der ikke flimrer og står pænt i kanten af skærmen,
   når målet er bag én. *polish*
-- [ ] **POL-21** Lastbilen føles god at køre: blød acceleration, kameraryst ved hul i vejen, motorlyd der følger
+- [x] **POL-21** Lastbilen føles god at køre: blød acceleration, kameraryst ved hul i vejen, motorlyd der følger
   farten, horn. *polish*
 - [x] **POL-22** Køre-guides (AR-4) som små tast-chips, der forsvinder, når man har prøvet dem. *polish*
 - [ ] **POL-23** Uncle Viorels opkald (AR-5): portræt glider ind øverst til højre med ringelyd og en lille rystelse,

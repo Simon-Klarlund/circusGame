@@ -28,7 +28,6 @@ namespace CircusGame.Lot
         LotSetupInteractor m_Interactor;
         ArtLibrary m_Art;
         float m_NextHit;
-        float m_Jolt;
         Transform m_Festoon;
         float m_LightsStart = -10f;
 
@@ -62,13 +61,6 @@ namespace CircusGame.Lot
             }
 
             UpdateFestoon();
-
-            var local = FirstPersonPlayer.Local;
-            if (local != null)
-            {
-                m_Jolt = Mathf.MoveTowards(m_Jolt, 0f, Time.deltaTime * 12f);
-                local.ShakeRoll = m_Jolt;
-            }
         }
 
         void UpdateFestoon()
@@ -104,9 +96,10 @@ namespace CircusGame.Lot
             var stake = LotSpots.TentSpot + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * k_StakeRadius;
             SpatialSound.PlayAt(LotSounds.PegHit, stake, 0.8f, 3f, 40f, Random.Range(0.9f, 1.1f));
             Dust(stake, 6, 0.6f);
-            if (m_Interactor != null && m_Interactor.IsWorking)
+            var local = FirstPersonPlayer.Local;
+            if (local != null && m_Interactor != null && m_Interactor.IsWorking)
             {
-                m_Jolt = Random.value < 0.5f ? k_JoltDegrees : -k_JoltDegrees;
+                local.ShakeRoll = Random.value < 0.5f ? k_JoltDegrees : -k_JoltDegrees;
             }
         }
 
