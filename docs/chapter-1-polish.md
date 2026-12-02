@@ -27,14 +27,14 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
 
 ## 2. Hovedmenu
 
-- [ ] **POL-4** Baggrunden er en aften-scene (ST-2): menu-kameraet viser teltet i skumringen med lyskæder, røg og
+- [x] **POL-4** Baggrunden er en aften-scene (ST-2): menu-kameraet viser teltet i skumringen med lyskæder, røg og
   lastbilen, uanset hvad klokken er i spillet. Kameraet glider langsomt og blødt (ingen ryk ved loop). *polish*
 - [ ] **POL-5** Menumusik (ST-3): støvet grammofon-vals med knas, fader ind efter splash og ud når man trykker
   Play/Join. *polish*
-- [ ] **POL-6** Knapper med "juice": hover flytter knappen lidt og giver en lille lyd, klik lyder som et askebæger
+- [x] **POL-6** Knapper med "juice": hover flytter knappen lidt og giver en lille lyd, klik lyder som et askebæger
   (ST-5), valgt knap har en tydelig gul markering. *polish*
 - [ ] **POL-7** Cigaret-markør i menuerne (ST-5) med en lille røgpuf ved hover. Almindelig markør tilbage i spillet. *polish*
-- [ ] **POL-8** Credits-knap og en simpel credits-side (holdet, CC0-kilder fra `CREDITS`). Quit også i editoren
+- [x] **POL-8** Credits-knap og en simpel credits-side (holdet, CC0-kilder fra `CREDITS`). Quit også i editoren
   skjult. *polish*
 - [ ] **POL-9** Logoet får en plakat-behandling (tykke bogstaver, rød forskudt skygge, lille stjerne/røg-ornament)
   og en lille "ind-animation" når menuen kommer frem. *polish*
@@ -65,7 +65,7 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
 - [ ] **POL-22** Køre-guides (AR-4) som små tast-chips, der forsvinder, når man har prøvet dem. *polish*
 - [ ] **POL-23** Uncle Viorels opkald (AR-5): portræt glider ind øverst til højre med ringelyd og en lille rystelse,
   undertekster i plakat-boks. *flow + polish*
-- [ ] **POL-24** Vejen ind har noget at se på: vejkant, lygtepæle, træer, skilte, et par huse og biler, så det
+- [x] **POL-24** Vejen ind har noget at se på: vejkant, lygtepæle, træer, skilte, et par huse og biler, så det
   ikke er en grå boks-vej i ingenting. *polish (grafik)*
 
 ## 5. Ankomst og pladsen
