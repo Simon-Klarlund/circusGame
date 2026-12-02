@@ -56,9 +56,9 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
   fader/skubber ind med en lille lyd, ingen tekst der klipper i små vinduer. *polish*
 - [ ] **POL-18** Cutscene-kameraet bevæger sig blødt (easing, ingen ryk ved start/slut), og overgangen tilbage til
   førstepersonskameraet er en kort fade, ikke et hop. *polish*
-- [ ] **POL-19** Missionsbanner i GTA-stil når en mission starter ("Drive to the circus lot"): stor titel der slår
+- [x] **POL-19** Missionsbanner i GTA-stil når en mission starter ("Drive to the circus lot"): stor titel der slår
   ind og glider op i objective-listen, med en lyd. Samme banner ved "Mission complete". *polish*
-- [ ] **POL-20** Waypoint/markør mod pladsen med afstand i meter, der ikke flimrer og står pænt i kanten af skærmen,
+- [x] **POL-20** Waypoint/markør mod pladsen med afstand i meter, der ikke flimrer og står pænt i kanten af skærmen,
   når målet er bag én. *polish*
 - [ ] **POL-21** Lastbilen føles god at køre: blød acceleration, kameraryst ved hul i vejen, motorlyd der følger
   farten, horn. *polish*

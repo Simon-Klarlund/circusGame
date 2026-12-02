@@ -11,16 +11,11 @@ namespace CircusGame.Lot
     [DisallowMultipleComponent]
     public sealed class LotSetupHud : MonoBehaviour
     {
-        const float k_BannerSeconds = 4f;
-        const float k_EdgeMargin = 40f;
         const float k_MarkerHeight = 3f;
 
         LotSetupInteractor m_Interactor;
         LotSetupNetwork m_Network;
-        GUIStyle m_ObjectiveStyle;
-        GUIStyle m_MarkerStyle;
-        string m_Banner;
-        float m_BannerUntil;
+        LotStep m_AnnouncedStep = (LotStep)(-1);
 
         void Awake()
         {
@@ -74,11 +69,7 @@ namespace CircusGame.Lot
             }
         }
 
-        void ShowBanner(string text)
-        {
-            m_Banner = text;
-            m_BannerUntil = Time.unscaledTime + k_BannerSeconds;
-        }
+        static void ShowBanner(string text) => MissionHud.Complete(text);
 
         void OnGUI()
         {
@@ -89,8 +80,7 @@ namespace CircusGame.Lot
             }
 
             var setup = network.Setup;
-            var showBanner = !string.IsNullOrEmpty(m_Banner) && Time.unscaledTime < m_BannerUntil;
-            if (!setup.IsActive && !showBanner)
+            if (!setup.IsActive)
             {
                 return;
             }
@@ -104,29 +94,24 @@ namespace CircusGame.Lot
 
             UiTheme.Apply();
             UiTheme.BeginScaled();
-            m_ObjectiveStyle ??= new GUIStyle(UiTheme.Heading) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
-            m_MarkerStyle ??= new GUIStyle(UiTheme.Heading) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
 
-            if (showBanner)
-            {
-                UiTheme.Shadowed(new Rect(0f, UiTheme.Height * 0.28f, UiTheme.Width, 40f), m_Banner, UiTheme.Title);
-            }
-
-            if (!setup.IsActive || !CircusGame.Hire.HireNetwork.LotOpen)
+            if (!CircusGame.Hire.HireNetwork.LotOpen)
             {
                 return;
             }
 
+            // The step text counts gear ("3 of 4"), so only a change of step announces itself on the banner.
             var objective = LotSetupTexts.Objective(setup.Step, setup.GearPlaced, LotSetup.Gear.Length);
-            if (!string.IsNullOrEmpty(objective))
+            MissionHud.Objective("lot", objective, false);
+            if (setup.Step != m_AnnouncedStep)
             {
-                // Under the intro's line (y 14), so both fit while the old intro still runs.
-                UiTheme.Shadowed(new Rect(0f, 46f, UiTheme.Width, 30f), objective, m_ObjectiveStyle);
+                m_AnnouncedStep = setup.Step;
+                MissionHud.Announce(objective);
             }
 
             if (TryGetMarker(network, out var target))
             {
-                DrawMarker(target);
+                MissionHud.Waypoint("lot", target + Vector3.up * k_MarkerHeight);
             }
 
             if (m_Interactor != null && !string.IsNullOrEmpty(m_Interactor.Prompt))
@@ -168,37 +153,6 @@ namespace CircusGame.Lot
 
             target = default;
             return false;
-        }
-
-        void DrawMarker(Vector3 position)
-        {
-            var camera = Camera.main;
-            if (camera == null)
-            {
-                return;
-            }
-
-            var world = position + Vector3.up * k_MarkerHeight;
-            var screen = camera.WorldToScreenPoint(world);
-            var scale = UiTheme.ScaleFactor;
-            var x = screen.x / scale;
-            var y = (Screen.height - screen.y) / scale;
-            if (screen.z < 0f)
-            {
-                // Behind the camera the screen position is mirrored, so pin the marker to the bottom edge.
-                x = UiTheme.Width - x;
-                y = UiTheme.Height - k_EdgeMargin;
-            }
-
-            x = Mathf.Clamp(x, k_EdgeMargin, UiTheme.Width - k_EdgeMargin);
-            y = Mathf.Clamp(y, k_EdgeMargin + 70f, UiTheme.Height - k_EdgeMargin);
-
-            var distance = Mathf.RoundToInt(Vector3.Distance(camera.transform.position, world));
-            var previous = GUI.color;
-            GUI.color = UiTheme.PrintYellow;
-            UiTheme.Shadowed(new Rect(x - 60f, y - 22f, 120f, 24f), "◆", m_MarkerStyle, 1f);
-            UiTheme.Shadowed(new Rect(x - 60f, y - 2f, 120f, 20f), $"{distance} m", m_MarkerStyle, 1f);
-            GUI.color = previous;
         }
     }
 }

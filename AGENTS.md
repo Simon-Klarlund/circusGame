@@ -360,6 +360,9 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `HotbarHud.ReservedHeight`. All IMGUI scales through `UiTheme.BeginScaled()` (`ScaleFactor` = height / 720 × `GameSettings.UiScale`,
   also below 1). `DisplaySettings` owns window mode, resolution and Alt+Enter (Unity's own switch is off in the player settings).
   Esc opens the centred pause menu in `ConnectionMenu.DrawHud`.
+  Missions (UI-16, POL-19, POL-20): `MissionHud` (self-installing, `CircusGame.UI`) is the one place that draws the objective line
+  (`MissionHud.Objective(source, text)`), the GTA-style banner (`Announce` for a new objective, `Complete` for a finished one) and the
+  smoothed waypoint (`Waypoint(source, world)`). `IntroHud`, `HireHud`, `LotSetupHud` and `RoadTripHud` call it instead of drawing their own.
   The Esc pause menu (UI-15) is `PauseMenu` (poster look via `MenuBackdrop`, pages Controls, Settings, Invite, confirm for the host), drawn by
   `ConnectionMenu.DrawHud` while the cursor is free and no other panel is open; it never touches `Time.timeScale`.
   Context (UI-13): `HudContext` says what fits the moment (`Cinematic`, `Seated`, `Busy`, `SettingUpLot`, `NearRing`, `NearBackRoom`,
