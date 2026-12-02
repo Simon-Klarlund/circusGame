@@ -3,7 +3,9 @@ using UnityEngine;
 namespace CircusGame.Art
 {
     /// <summary>
-    /// A ring of low-poly houses and trees outside the yard fence, so the lot sits in a town instead of a void.
+    /// A ring of low-poly houses and trees outside the yard fence, so the lot sits in a town instead of a void. Inside the
+    /// walkable town (#405) the solid houses of <c>BrailaHouses</c> (#406) stand instead, so this ring only draws where the
+    /// plan has fields (south and west).
     /// The houses are tinted with the city's facade colours (AD2). It is pure decoration with no colliders: the fence
     /// keeps players in. A fixed seed gives every client the same street.
     /// </summary>
