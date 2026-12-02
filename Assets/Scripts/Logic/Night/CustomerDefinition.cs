@@ -12,17 +12,17 @@ namespace CircusGame.Night
         /// <summary>The three grey-box customers of milestone 3, in the order of their targets.</summary>
         public static readonly IReadOnlyList<CustomerDefinition> All = new[]
         {
-            new CustomerDefinition(FactoryTarget.DropOffBaker, "The nervous baker", null, 2, 30, 1f,
+            new CustomerDefinition(FactoryTarget.DropOffBaker, "The nervous baker", null, 2, 30, 1f, SalePricing.BakerRiskFactor,
                 "1–2 packs, anything goes", "Quick, before anyone sees us!", string.Empty),
-            new CustomerDefinition(FactoryTarget.DropOffChurch, "The old lady by the church", Additive.Cherry, 2, 40, 1.5f,
+            new CustomerDefinition(FactoryTarget.DropOffChurch, "The old lady by the church", Additive.Cherry, 2, 30, 1.5f, SalePricing.ChurchRiskFactor,
                 "cherry, top quality preferred", "Oh, cherry! God bless you.",
                 "Cherry, I said! Oh well, I'll take it for half."),
-            new CustomerDefinition(FactoryTarget.DropOffDocks, "The dock worker under the bridge", Additive.Chili, 3, 35, 1.25f,
+            new CustomerDefinition(FactoryTarget.DropOffDocks, "The dock worker under the bridge", Additive.Chili, 3, 30, 1.25f, SalePricing.BridgeRiskFactor,
                 "chili, lots of packs preferred", "It burns. Good.", "Where's the chili? Half price."),
         };
 
         CustomerDefinition(FactoryTarget target, string name, Additive? wants, int demandPerNight, int basePrice,
-            float wantedBonus, string wish, string happyLine, string sourLine)
+            float wantedBonus, float riskFactor, string wish, string happyLine, string sourLine)
         {
             Target = target;
             Name = name;
@@ -30,6 +30,7 @@ namespace CircusGame.Night
             DemandPerNight = demandPerNight;
             BasePrice = basePrice;
             WantedBonus = wantedBonus;
+            RiskFactor = riskFactor;
             Wish = wish;
             HappyLine = happyLine;
             SourLine = sourLine;
@@ -51,6 +52,9 @@ namespace CircusGame.Night
 
         /// <summary>Multiplier when the pack is the blend they asked for.</summary>
         public float WantedBonus { get; }
+
+        /// <summary>Pay multiplier for how risky the drop-off is: close to the bear's beat pays more (#384, CH-4g).</summary>
+        public float RiskFactor { get; }
 
         /// <summary>English: what they ask for.</summary>
         public string Wish { get; }

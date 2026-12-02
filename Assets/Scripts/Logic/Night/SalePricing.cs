@@ -3,13 +3,20 @@ using System;
 namespace CircusGame.Night
 {
     /// <summary>
-    /// What a customer pays for a pack (#32, spec section 7): base price × quality × "right blend" bonus. Quality 50
+    /// What a customer pays for a pack (#32, spec section 7): base price × risk factor × quality × "right blend" bonus. Quality 50
     /// pays the base price, 100 pays half again as much and 0 pays half. The wrong blend sells for half price. A partial
     /// pack (fewer than <see cref="PackHolder.CigarettesPerPack"/>) pays its share of a full pack. Numbers are guesses to tune.
     /// </summary>
     public static class SalePricing
     {
         public const float WrongBlendFactor = 0.5f;
+
+        /// <summary>Pay follows risk (#384, CH-4g): the bakery is on the bear's beat, the church only sometimes, the bridge never.</summary>
+        public const float BakerRiskFactor = 1.5f;
+
+        public const float ChurchRiskFactor = 1.25f;
+
+        public const float BridgeRiskFactor = 1f;
 
         public static bool IsRightBlend(CustomerDefinition customer, NightItem pack) =>
             customer.Wants == null || customer.Wants.Value == pack.Additive;
@@ -27,7 +34,7 @@ namespace CircusGame.Night
                 ? (customer.Wants == null ? 1f : customer.WantedBonus)
                 : WrongBlendFactor;
             var fillFactor = Math.Min(pack.Count, PackHolder.CigarettesPerPack) / (float)PackHolder.CigarettesPerPack;
-            return Math.Max(1, (int)Math.Round(customer.BasePrice * qualityFactor * blendFactor * fillFactor));
+            return Math.Max(1, (int)Math.Round(customer.BasePrice * customer.RiskFactor * qualityFactor * blendFactor * fillFactor));
         }
 
         /// <summary>
@@ -43,7 +50,7 @@ namespace CircusGame.Night
             }
 
             var qualityFactor = 0.5f + cigar.Quality / (float)NightItem.MaxQuality;
-            return Math.Max(1, (int)Math.Round(customer.BasePrice * CigarTuning.PriceFactor * qualityFactor));
+            return Math.Max(1, (int)Math.Round(customer.BasePrice * customer.RiskFactor * CigarTuning.PriceFactor * qualityFactor));
         }
 
         /// <summary>Lei for whatever sellable item is carried: a pack or a cigar. 0 for anything else.</summary>
