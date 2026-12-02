@@ -228,7 +228,7 @@ namespace CircusGame.Travel
                 return;
             }
 
-            PullBackStragglers(truck, Time.deltaTime);
+            PullBackStragglers(truck, Time.deltaTime, RoadTripRiders.MayHopOff(m_Trip.Phase));
 
             if (m_Skip.WasPressedThisFrame() && m_Trip.SkipCutscene())
             {
@@ -256,14 +256,18 @@ namespace CircusGame.Travel
             }
         }
 
-        /// <summary>VJ-3: anyone who stays out of the truck longer than the grace time is put back on it.</summary>
-        void PullBackStragglers(TruckController truck, float deltaSeconds)
+        /// <summary>
+        /// VJ-3: anyone who stays out of the truck longer than the grace time is put back on it, except while driving
+        /// (AR-4d: hop off and stay off). Before the truck is teleported, <paramref name="seatAll"/> puts everyone left
+        /// behind back on it, so they come along.
+        /// </summary>
+        void PullBackStragglers(TruckController truck, float deltaSeconds, bool mayHopOff, bool seatAll = false)
         {
             foreach (var clientId in m_NetworkManager.ConnectedClientsIds)
             {
                 // A jailed player sits in the cell and can't be on the truck; the start check refuses a trip with one.
                 var seated = truck.SeatOf(clientId) >= 0 || PoliceJail.IsJailed(clientId);
-                if (m_Riders.Report(clientId, seated, deltaSeconds) && truck.TryForceSeat(clientId))
+                if ((m_Riders.Report(clientId, seated, deltaSeconds, mayHopOff) || (seatAll && !seated)) && truck.TryForceSeat(clientId))
                 {
                     Debug.Log($"[RoadTrip] Client {clientId} left the truck during the trip and was put back on it.");
                 }
@@ -295,6 +299,7 @@ namespace CircusGame.Travel
                     // The arrival (CH-3) ends the same way: home is the circus lot.
                     if (truck != null && truck.IsSpawned)
                     {
+                        PullBackStragglers(truck, 0f, false, true);
                         truck.TeleportTo(m_HomePosition, m_HomeYaw);
                     }
 
@@ -314,6 +319,7 @@ namespace CircusGame.Travel
             m_SettleSeconds = RoadTripTuning.SettleSeconds;
             if (truck != null && truck.IsSpawned)
             {
+                PullBackStragglers(truck, 0f, false, true);
                 truck.TeleportTo(RoadTripLevel.StartPosition(arriving), RoadTripLevel.RoadYaw);
             }
         }

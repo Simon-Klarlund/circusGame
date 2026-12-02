@@ -2,7 +2,9 @@ using System;
 using CircusGame.Art;
 using CircusGame.Audio;
 using CircusGame.Player;
+using System.Collections.Generic;
 using CircusGame.Show;
+using CircusGame.Travel;
 using CircusGame.UI;
 using Unity.Collections;
 using Unity.Netcode;
@@ -41,6 +43,7 @@ namespace CircusGame.Vehicles
         bool m_LocalHasCan;
         float m_HitNoticeUntil;
         GUIStyle m_HintStyle;
+        readonly List<GameObject> m_Cans = new List<GameObject>();
 
         public void Initialize(NetworkManager networkManager)
         {
@@ -90,6 +93,7 @@ namespace CircusGame.Vehicles
 
         void Update()
         {
+            CheckCarHits();
             if (m_NetworkManager == null || !m_NetworkManager.IsListening || Cursor.lockState != CursorLockMode.Locked
                 || UiMenus.AnyOpen || !LocalSeated(out var local))
             {
@@ -110,6 +114,34 @@ namespace CircusGame.Vehicles
                 var truck = TruckController.Current;
                 var carried = truck != null ? truck.transform.forward * truck.Speed : Vector3.zero;
                 Request(k_Throw, view.position + view.forward * 0.6f, view.forward * k_ThrowSpeed + Vector3.up * 2f + carried);
+            }
+        }
+
+        /// <summary>
+        /// AR-4d: a can that reaches a traffic car honks and wobbles it, on this machine only. The traffic runs on each
+        /// machine's own clock, so the host could not say where a car is for anyone else. It costs and scores nothing.
+        /// </summary>
+        void CheckCarHits()
+        {
+            for (var i = m_Cans.Count - 1; i >= 0; i--)
+            {
+                var can = m_Cans[i];
+                if (can == null)
+                {
+                    m_Cans.RemoveAt(i);
+                    continue;
+                }
+
+                var car = TrafficVehicle.HitBy(can.transform.position);
+                if (car == null)
+                {
+                    continue;
+                }
+
+                car.Wobble();
+                SpatialSound.PlayAt(TruckSounds.Horn, car.transform.position, 0.7f, 2f, 40f, 1.15f);
+                Destroy(can);
+                m_Cans.RemoveAt(i);
             }
         }
 
@@ -236,6 +268,7 @@ namespace CircusGame.Vehicles
 
                     var can = ThrownProp.Spawn(null, origin, velocity, ThrowableKind.Bottle, clientId, OnCanHit);
                     can.name = "Thrown beer can";
+                    m_Cans.Add(can.gameObject);
                     var block = new MaterialPropertyBlock();
                     block.SetColor("_BaseColor", k_CanColor);
                     can.GetComponent<Renderer>().SetPropertyBlock(block);
