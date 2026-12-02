@@ -32,6 +32,12 @@ namespace CircusGame.UI
         string m_InputError;
         string m_NameText;
         Page m_Page;
+        float m_PageChangedAt = -10f;
+        float m_FadeStart = -10f;
+        float m_LastDrawAt = -10f;
+
+        const float k_FadeInSeconds = 0.7f;
+        const float k_CardSlideSeconds = 0.22f;
         GUIStyle m_BigButton;
         GUIStyle m_MessageStyle;
         GUIStyle m_Footer;
@@ -63,6 +69,13 @@ namespace CircusGame.UI
         public void Draw(float width, float height)
         {
             EnsureStyles();
+            // POL-10: the menu comes up out of black whenever it appears (first start, or back from the game).
+            if (Time.unscaledTime - m_LastDrawAt > 0.5f)
+            {
+                m_FadeStart = Time.unscaledTime;
+            }
+
+            m_LastDrawAt = Time.unscaledTime;
             MenuBackdrop.Draw(width, height, 0f);
 
             if (Event.current.type == EventType.Repaint)
@@ -128,7 +141,24 @@ namespace CircusGame.UI
                     cardX = Mathf.Max(16f, width - k_CardWidth - 16f);
                 }
 
+                // POL-10: the card slides in from the left and fades up instead of popping.
+                var slide = Mathf.Clamp01((Time.unscaledTime - m_PageChangedAt) / k_CardSlideSeconds);
+                var eased = 1f - (1f - slide) * (1f - slide);
+                var oldMatrix = GUI.matrix;
+                var oldColor = GUI.color;
+                GUI.matrix = oldMatrix * Matrix4x4.Translate(new Vector3((1f - eased) * -28f, 0f, 0f));
+                GUI.color = new Color(oldColor.r, oldColor.g, oldColor.b, oldColor.a * eased);
                 DrawCard(new Rect(cardX, cardTop, k_CardWidth, Mathf.Min(CardHeight, height - cardTop - 48f)));
+                GUI.color = oldColor;
+                GUI.matrix = oldMatrix;
+            }
+
+            var fade = 1f - Mathf.Clamp01((Time.unscaledTime - m_FadeStart) / k_FadeInSeconds);
+            if (fade > 0.001f)
+            {
+                GUI.color = new Color(0f, 0f, 0f, fade);
+                GUI.DrawTexture(new Rect(0f, 0f, width, height), Texture2D.whiteTexture);
+                GUI.color = Color.white;
             }
         }
 
@@ -142,6 +172,7 @@ namespace CircusGame.UI
         void Toggle(Page page)
         {
             m_Page = m_Page == page ? Page.None : page;
+            m_PageChangedAt = Time.unscaledTime;
             m_InputError = null;
         }
 
