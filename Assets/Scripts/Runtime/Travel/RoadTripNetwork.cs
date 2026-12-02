@@ -300,7 +300,9 @@ namespace CircusGame.Travel
                     if (truck != null && truck.IsSpawned)
                     {
                         PullBackStragglers(truck, 0f, false, true);
-                        truck.TeleportTo(m_HomePosition, m_HomeYaw);
+                        var arrival = m_Trip.IsArrival;
+                        truck.TeleportTo(arrival ? CircusGame.Hire.HireSpots.ArrivalEnd : m_HomePosition,
+                            arrival ? CircusGame.Hire.HireSpots.ParkZoneYaw : m_HomeYaw);
                     }
 
                     m_SettleSeconds = RoadTripTuning.SettleSeconds;

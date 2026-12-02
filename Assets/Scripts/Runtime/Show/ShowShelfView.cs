@@ -35,7 +35,7 @@ namespace CircusGame.Show
             GreyboxShapes.Part(PrimitiveType.Cube, "Shelf board high", m_Root, new Vector3(0f, 1.25f, 0f), new Vector3(1.1f, 0.05f, 0.35f), wood);
             GreyboxShapes.Part(PrimitiveType.Cube, "Shelf leg west", m_Root, new Vector3(-0.53f, 0.65f, -0.12f), new Vector3(0.05f, 1.3f, 0.05f), wood);
             GreyboxShapes.Part(PrimitiveType.Cube, "Shelf leg east", m_Root, new Vector3(0.53f, 0.65f, -0.12f), new Vector3(0.05f, 1.3f, 0.05f), wood);
-            ShowArena.Label(m_Root.gameObject, "SHOW SHELF (E)", new Vector3(0f, 1.75f, 0f), 0.07f, Quaternion.Euler(0f, 180f, 0f));
+            ShowArena.Label(m_Root.gameObject, "SHOW SHELF", new Vector3(0f, 1.75f, 0f), 0.07f, Quaternion.Euler(0f, 180f, 0f));
         }
 
         void OnDestroy()

@@ -127,7 +127,7 @@ namespace CircusGame.Lot
             {
                 var progress = m_Interactor.PromptIsRaise ? setup.TentProgress : -1f;
                 var title = m_Interactor.PromptIsRaise && network.Workers > 0 ? $"{network.Workers} raising" : null;
-                InteractPrompt.Draw(m_Interactor.Prompt, title, progress);
+                InteractPrompt.Draw(m_Interactor.Prompt, title, progress, 5);
             }
 
             if (network.IsHost && Debug.isDebugBuild)
@@ -156,7 +156,7 @@ namespace CircusGame.Lot
 
             if (m_Interactor != null && !string.IsNullOrEmpty(m_Interactor.Prompt))
             {
-                InteractPrompt.Draw(m_Interactor.Prompt, null, -1f);
+                InteractPrompt.Draw(m_Interactor.Prompt, null, -1f, 5);
             }
         }
 

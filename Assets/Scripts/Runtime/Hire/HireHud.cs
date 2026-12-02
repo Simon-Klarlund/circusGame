@@ -142,11 +142,11 @@ namespace CircusGame.Hire
 
             if (m_CanHire)
             {
-                InteractPrompt.Draw(HireTexts.HirePrompt, HireTexts.HireTitle);
+                InteractPrompt.Draw(HireTexts.HirePrompt, HireTexts.HireTitle, -1f, 10);
             }
             else if (m_CanPay)
             {
-                InteractPrompt.Draw(HireTexts.PayPrompt, HireTexts.LandlordTitle);
+                InteractPrompt.Draw(HireTexts.PayPrompt, HireTexts.LandlordTitle, -1f, 10);
             }
         }
 
