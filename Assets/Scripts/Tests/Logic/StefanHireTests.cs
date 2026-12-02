@@ -80,7 +80,7 @@ namespace CircusGame.Tests
         [Test]
         public void EveryActivePhaseHasAnObjective()
         {
-            Assert.AreEqual("Park the truck", HireTexts.Objective(HirePhase.Pending));
+            Assert.AreEqual("Park the truck in the marked field", HireTexts.Objective(HirePhase.Pending));
             Assert.IsNotNull(HireTexts.Objective(HirePhase.Walking));
             Assert.IsNotNull(HireTexts.Objective(HirePhase.Waiting));
             Assert.IsNotNull(HireTexts.Objective(HirePhase.Handout));

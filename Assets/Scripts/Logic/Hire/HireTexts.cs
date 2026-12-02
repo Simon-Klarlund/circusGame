@@ -12,7 +12,7 @@ namespace CircusGame.Hire
         {
             switch (phase)
             {
-                case HirePhase.Pending: return "Park the truck";
+                case HirePhase.Pending: return "Park the truck in the marked field";
                 case HirePhase.Walking: return "Someone is walking up to the truck…";
                 case HirePhase.Waiting: return "Talk to the bearded woman by the truck";
                 case HirePhase.Handout: return "Take the phone Stefan hands you";
