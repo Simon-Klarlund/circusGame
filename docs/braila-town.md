@@ -5,8 +5,8 @@ This file is the layout every town issue (#405 to #412) builds against. Change a
 
 World metres, +Z north, +X east. The lot's centre is the origin, exactly where today's 60 x 60 m yard is, so the
 existing lot code (`ShowArena`, `BackRoomLevel`, `HireSpots`, `LotSpots`) keeps its numbers. The playable town is the
-200 x 200 m square x -30..170, z -30..170, with the lot in its south-west corner. Fields lie south and west of it, the
-Danube east of x = 170, hills north of z = 170.
+200 x 200 m square x -30..170, z -30..170, with the lot in its south-west corner. Round it lies the open world (see "Open
+world" below): about 1 x 1 km of countryside, x -600..400, z -400..600, with the Danube east of x = 168.
 
 ## Districts (CH-4e)
 
@@ -159,4 +159,27 @@ foot. Everything hangs on the east gate, 19 m from the night parking.
 (the backdrop houses, the street ring and the clock tower) stands ahead the whole way. The arrival's drive phase ends
 about 15 m before the field fence; when the trip finishes the truck stays where it stopped and the crew drives through
 the gate to the parking field (`HireSpots.ParkZone`). A fenced lane (corrugated iron, like the lot's fence) joins the
-road to the gate, and invisible walls round the fields keep players from walking off the edge of the world.
+road to the gate. The fields beside the road are open ground now (the open world below): the drive passes the road block
+at z = -392, whose gate swings up for the arrival, and the kerbs inside the play area are low.
+
+## Open world (1 x 1 km)
+
+Decided by Peter: Braila is an open world, not a walled town. Everything in the tables above stays exactly where it is.
+
+- **Play area:** x -600..400, z -400..600 (`BrailaTownLayout.Area*`). The town (x -30..170, z -30..170) keeps its place; the Danube
+  runs east of x = 168 to the far bank at x = 300, the far bank's ridge stands at x 342..442 and cannot be reached.
+- **Town grows:** an extra edge of suburb lanes west of the lot: West lane (x = -70, z -20..120), Lane A west (z = 44, x -70..-30),
+  Lane E (z = 100, x -70..-30), houses and fenced gardens in the box x -106..-31.5, z -24..124.
+- **Countryside:** dirt roads (5 m): Field road (x = -70, z 120..420), Ridge road (z = 420, x -70..150), Danube track north
+  (x = 150, z 130..420), West track (z = 44, x -380..-70), Mill road (x = -380, z -250..44), Bridle road west and east (z = -250,
+  crossing the road in), Danube track south (x = 150, z -250..-34). Eight farms (house, barn, two sheds, dirt yard) beside them,
+  fields (wheat, ploughed, sunflowers, meadow) and groves in a grid of 80 m cells that skip roads, farms and the town, and willows
+  along the bank.
+- **Edges (no walls):** a ring of steep wooded ridges 8 m inside the area's edge (west, north, south, and east of the far bank).
+  Their foot is steeper than the 50 degree slope limit, so nobody walks up them. East: the river, with a reed bank (hidden collider
+  under the willows) along the bank and the quay's low rail in town. South: the same ridges, with one 24 m gap (x -32..-8) where the
+  road in leaves; a boom gate, a police car and cones stand across it at z = -392. The gate opens only during the arrival drive. Far
+  behind everything a safety net (floor at y = -30, far walls west, east and north) catches anything that falls out.
+- **The map:** the phone map shows the whole area; the bear's beat stays in town.
+- **Performance:** trees are one combined mesh per grove or per 14 ridges, shared materials, no shadows on trees; groves are culled
+  past 700 m by a LODGroup; fog ends at 650 m. Houses and farms share `BrailaHouses`' static batch.
