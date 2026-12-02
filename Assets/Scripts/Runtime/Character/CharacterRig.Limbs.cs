@@ -43,6 +43,9 @@ namespace CircusGame.Character
         float m_Speed;
         float m_Swing;
         bool m_HasLastPosition;
+        bool m_ArmsPosed;
+        float m_ArmLeftDegrees;
+        float m_ArmRightDegrees;
 
         void BuildLimbs(Transform root)
         {
@@ -163,8 +166,35 @@ namespace CircusGame.Character
             var left = m_HandLeftHome + new Vector3(0f, 0f, hand);
             var right = m_HandRightHome + new Vector3(0f, 0f, -hand);
             PoseHands(deltaTime, ref left, ref right);
+            if (m_ArmsPosed)
+            {
+                PoseArmsAt(ref left, ref right);
+            }
+
             m_HandLeft.localPosition = left;
             m_HandRight.localPosition = right;
+        }
+
+        /// <summary>
+        /// Holds both arms at an angle from hanging (positive raises them forwards and up, as Stefan's show poses did), for NPCs that are
+        /// not driven by a player (#443). The two-bone solve still bends the elbows. <see cref="ReleaseArms"/> goes back to the normal pose.
+        /// </summary>
+        public void SetArmAngles(float leftDegrees, float rightDegrees)
+        {
+            m_ArmsPosed = true;
+            m_ArmLeftDegrees = leftDegrees;
+            m_ArmRightDegrees = rightDegrees;
+        }
+
+        public void ReleaseArms() => m_ArmsPosed = false;
+
+        void PoseArmsAt(ref Vector3 left, ref Vector3 right)
+        {
+            var d = BodyBuilds.Dims(m_Build);
+            var reach = (BodyMeshes.UpperArmLength + BodyMeshes.ForearmLength) * d.ArmFactor * 0.92f;
+            var x = d.ShoulderX * m_BodyScale;
+            left = new Vector3(-x, BodyMeshes.ShoulderHeight, 0f) + Quaternion.Euler(-m_ArmLeftDegrees, 0f, -8f) * Vector3.down * reach;
+            right = new Vector3(x, BodyMeshes.ShoulderHeight, 0f) + Quaternion.Euler(-m_ArmRightDegrees, 0f, 8f) * Vector3.down * reach;
         }
 
         /// <summary>

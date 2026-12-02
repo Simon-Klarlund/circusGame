@@ -5,14 +5,12 @@ using UnityEngine;
 namespace CircusGame.Night
 {
     /// <summary>
-    /// Builds the three drop-off points (#32, #49) as grey-box customers: a coat, a head with a face and a hat beside a small sign
+    /// Builds the three drop-off points (#32, #49) as grey-box customers: a character rig with a fixed look beside a small sign
     /// post. They stand where the town plan puts them (#408): the bakery on the bakery street on the bear's beat, the church in between, the bridge
     /// far off the beat. Every machine builds them locally; sales go through the host.
     /// </summary>
     public static class DropOffLevel
     {
-        static readonly Color k_Coat = new Color(0.30f, 0.30f, 0.36f);
-        static readonly Color k_Hat = new Color(0.16f, 0.14f, 0.12f);
         static readonly Color k_Post = new Color(0.55f, 0.42f, 0.28f);
         static readonly Color k_Lamp = new Color(1f, 0.72f, 0.45f);
         static readonly Color k_Crate = new Color(0.58f, 0.42f, 0.24f);
@@ -48,25 +46,18 @@ namespace CircusGame.Night
                 toYard.y = 0f;
                 spot.transform.localRotation = Quaternion.LookRotation(toYard);
 
-                var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                body.name = "Customer";
+                // The customer is a character rig with a fixed look (#443), so every client sees the same person; the invisible
+                // capsule keeps the old size and carries the marker that players interact with.
+                var look = CustomerLooks.For(i);
+                NpcFigure.Spawn(spot.transform, "Customer figure", look);
+                var body = new GameObject("Customer");
                 body.transform.SetParent(spot.transform, false);
                 body.transform.localPosition = new Vector3(0f, 0.8f, 0f);
-                body.transform.localScale = new Vector3(0.8f, 0.8f, 0.7f);
-                var coat = Get(k_Coat);
-                if (coat != null)
-                {
-                    body.GetComponent<Renderer>().sharedMaterial = coat;
-                }
-
+                var capsule = body.AddComponent<CapsuleCollider>();
+                capsule.radius = 0.4f;
+                capsule.height = 1.6f;
                 body.AddComponent<FactoryTargetMarker>().Initialize(customer.Target);
 
-                // A shady face under a hat (GFX-17); the seed is fixed so every client sees the same customer.
-                var style = NpcFace.RandomStyle(new System.Random(31 + i));
-                style.Hat = i == 1 ? NpcHat.FlatCap : NpcHat.Bowler;
-                style.HatColor = k_Hat;
-                style.BrowTilt = 12f;
-                NpcFace.Build(spot.transform, new Vector3(0f, 1.82f, 0f), 0.24f, baseMaterial, style, true);
                 BackRoomLevel.Box(spot, "Sign post", new Vector3(1.2f, 1f, 0f), new Vector3(0.15f, 2f, 0.15f), Get(k_Post));
 
                 // A small warm light so the customer can be found at night.

@@ -27,19 +27,6 @@ namespace CircusGame.Show
                 ? preShow.Crowd.Inside : int.MaxValue;
         }
 
-        // Faded poster colours for coats and dresses (GFX-17), so the benches read as a crowd of different people.
-        static readonly Color[] k_Colors =
-        {
-            new Color(0.62f, 0.26f, 0.20f), // brick
-            new Color(0.78f, 0.60f, 0.26f), // mustard
-            new Color(0.24f, 0.42f, 0.44f), // teal
-            new Color(0.38f, 0.42f, 0.26f), // olive
-            new Color(0.22f, 0.27f, 0.42f), // navy
-            new Color(0.70f, 0.64f, 0.52f), // cream
-            new Color(0.45f, 0.30f, 0.42f), // plum
-            new Color(0.36f, 0.33f, 0.31f), // charcoal
-        };
-
         sealed class Member
         {
             public Transform Body;
@@ -49,7 +36,17 @@ namespace CircusGame.Show
             public bool LeavesWhenHostile;
             public bool Whistler;
             public float Angle;
+            public Transform Mouth;
         }
+
+        const int k_LookSeed = 7;
+
+        // Seated: the torso's lower edge (0.6 m on the rig's scale) rests on the bench.
+        const float k_SitDrop = 0.6f;
+        static readonly Vector3 k_MouthClosed = new Vector3(0.05f, 0.008f, 0.012f);
+        static readonly Vector3 k_MouthOpen = new Vector3(0.05f, 0.04f, 0.012f);
+        static readonly Color k_Dark = new Color(0.10f, 0.08f, 0.08f);
+        static readonly Color k_Trousers = new Color(0.22f, 0.21f, 0.27f);
 
         const float k_WaveSeconds = 3.5f;
         const float k_FaintSeconds = 3.5f;
@@ -71,13 +68,7 @@ namespace CircusGame.Show
             m_TomatoMaterial = GreyboxShapes.Tinted(baseMaterial, new Color(0.85f, 0.18f, 0.12f), "Audience tomato");
             m_FlowerMaterial = GreyboxShapes.Tinted(baseMaterial, new Color(0.95f, 0.85f, 0.25f), "Audience flower");
 
-            var materials = new Material[k_Colors.Length];
-            for (var i = 0; i < k_Colors.Length; i++)
-            {
-                materials[i] = GreyboxShapes.Tinted(baseMaterial, k_Colors[i], $"Audience {i}");
-            }
-
-            var random = new System.Random(7);
+            var random = new System.Random(k_LookSeed);
             for (var i = 0; i < ShowArena.AudienceSeats.Count; i++)
             {
                 var seat = ShowArena.AudienceSeats[i];
@@ -88,11 +79,7 @@ namespace CircusGame.Show
                 toRing.y = 0f;
                 root.rotation = Quaternion.LookRotation(toRing);
 
-                var height = 0.75f + (float)random.NextDouble() * 0.2f;
-                var width = 0.44f + (float)random.NextDouble() * 0.16f;
-                GreyboxShapes.Part(PrimitiveType.Capsule, "Body", root, new Vector3(0f, height * 0.5f, 0f),
-                    new Vector3(width, height * 0.5f, width * 0.85f), materials[random.Next(materials.Length)]);
-                NpcFace.Build(root, new Vector3(0f, height + 0.15f, 0f), 0.17f, baseMaterial, NpcFace.RandomStyle(random), true);
+                var mouth = BuildFigure(root, AudienceLooks.For(k_LookSeed, i));
 
                 m_Members.Add(new Member
                 {
@@ -103,8 +90,109 @@ namespace CircusGame.Show
                     LeavesWhenHostile = random.NextDouble() < 0.3,
                     Whistler = random.NextDouble() < 0.35,
                     Angle = Mathf.Atan2(seat.z - ShowArena.RingCenter.z, seat.x - ShowArena.RingCenter.x),
+                    Mouth = mouth,
                 });
             }
+        }
+
+        /// <summary>
+        /// A seated figure from the rig's shared meshes (#443): torso, hips, arms in the lap, head with nose, eyes, mouth, hair and hat.
+        /// Meshes and materials are shared by every seat; only the seat's own transforms ever change. Returns the mouth, which opens on reactions.
+        /// </summary>
+        static Transform BuildFigure(Transform root, AudienceLook look)
+        {
+            var build = look.Build;
+            var d = BodyBuilds.Dims(build);
+            var figure = new GameObject("Figure").transform;
+            figure.SetParent(root, false);
+            figure.localPosition = new Vector3(0f, -k_SitDrop * look.Height, 0f);
+            figure.localScale = new Vector3(look.Width, look.Height, look.Width);
+
+            var skin = NpcParts.Shaded(CharacterPalette.SkinTone(look.Skin));
+            var shirt = NpcParts.Shaded(NpcParts.Rgb(look.ShirtRgb));
+            var hair = NpcParts.Shaded(CharacterPalette.HairColor(look.HairColor));
+            var dark = NpcParts.Shaded(k_Dark);
+            NpcParts.Add(figure, "Torso", CharacterMeshCache.Get("Torso", build, BodyMeshes.Torso), shirt, Vector3.zero, Vector3.one);
+            NpcParts.Add(figure, "Hips", CharacterMeshCache.Get("Pelvis", build, BodyMeshes.Pelvis), NpcParts.Shaded(k_Trousers), Vector3.zero, Vector3.one);
+
+            // Arms hang from the shoulders with the forearms forward, hands in the lap.
+            var upper = CharacterMeshCache.Get("UpperArm", build, BodyMeshes.UpperArm);
+            var fore = CharacterMeshCache.Get("Forearm", build, BodyMeshes.Forearm);
+            var upperLength = BodyMeshes.UpperArmLength * d.ArmFactor;
+            var foreLength = BodyMeshes.ForearmLength * d.ArmFactor;
+            for (var side = -1; side <= 1; side += 2)
+            {
+                var shoulder = new Vector3(side * d.ShoulderX, BodyMeshes.ShoulderHeight, 0f);
+                var upperDirection = new Vector3(side * 0.12f, -1f, 0f);
+                var arm = NpcParts.Add(figure, "Upper arm", upper, shirt, shoulder, new Vector3(1f, upperLength, 1f));
+                arm.localRotation = Quaternion.FromToRotation(Vector3.down, upperDirection);
+                var elbow = shoulder + upperDirection.normalized * upperLength;
+                var forearm = NpcParts.Add(figure, "Forearm", fore, skin, elbow, new Vector3(1f, foreLength, 1f));
+                forearm.localRotation = Quaternion.FromToRotation(Vector3.down, new Vector3(-side * 0.1f, -0.35f, 0.9f));
+            }
+
+            var head = new GameObject("Head").transform;
+            head.SetParent(figure, false);
+            head.localPosition = new Vector3(0f, BodyMeshes.HeadHeight, 0f);
+            var width = look.HeadWidth;
+            NpcParts.Add(head, "Skull", CharacterMeshCache.Get("Head", BodyMeshes.Head), skin, Vector3.zero, new Vector3(width, 1f, 1f));
+            NpcParts.Add(head, "Nose", CharacterMeshCache.Get("Nose", BodyMeshes.Nose), skin, new Vector3(0f, 0.002f, 0.135f), Vector3.one);
+            const float eyeY = 0.03f;
+            var eyeX = 0.045f * width;
+            var eyeZ = BodyMeshes.HeadSurfaceZ(eyeX, eyeY, width) - 0.006f;
+            NpcParts.Add(head, "Eye L", CharacterMeshCache.DotSphere, dark, new Vector3(-eyeX, eyeY, eyeZ), Vector3.one * 0.04f);
+            NpcParts.Add(head, "Eye R", CharacterMeshCache.DotSphere, dark, new Vector3(eyeX, eyeY, eyeZ), Vector3.one * 0.04f);
+            const float mouthY = -0.055f;
+            var mouth = NpcParts.Add(head, "Mouth", CharacterMeshCache.Primitive(PrimitiveType.Cube), dark,
+                new Vector3(0f, mouthY, BodyMeshes.HeadSurfaceZ(0f, mouthY, width) - 0.002f), k_MouthClosed);
+
+            if (look.Beard == FacialHair.Moustache)
+            {
+                NpcParts.Add(head, "Moustache", CharacterMeshCache.Get("Moustache", BodyMeshes.Moustache), hair, new Vector3(0f, -0.042f, 0.14f), Vector3.one);
+            }
+            else if (look.Beard == FacialHair.Beard)
+            {
+                NpcParts.Add(head, "Beard", CharacterMeshCache.Get("Beard", BodyMeshes.Beard), hair, Vector3.zero, new Vector3(width, 1f, 1f));
+            }
+
+            var soft = CharacterMeshCache.Primitive(PrimitiveType.Sphere);
+            var box = CharacterMeshCache.Primitive(PrimitiveType.Cube);
+            switch (look.Hair)
+            {
+                case HairStyle.Mohawk:
+                    NpcParts.Add(head, "Mohawk", box, hair, new Vector3(0f, 0.17f, -0.02f), new Vector3(0.04f, 0.1f, 0.26f));
+                    break;
+                case HairStyle.Short:
+                case HairStyle.Long:
+                case HairStyle.Slicked:
+                    var slicked = look.Hair == HairStyle.Slicked;
+                    NpcParts.Add(head, "Hair", soft, hair, new Vector3(0f, slicked ? 0.075f : 0.09f, -0.025f), new Vector3(0.31f * width, slicked ? 0.2f : 0.18f, 0.3f));
+                    if (look.Hair == HairStyle.Long)
+                    {
+                        NpcParts.Add(head, "Long hair", box, hair, new Vector3(0f, -0.06f, -0.12f), new Vector3(0.3f * width, 0.32f, 0.07f));
+                    }
+
+                    break;
+            }
+
+            if (look.Hat != Hat.None)
+            {
+                var hat = NpcParts.Shaded(NpcParts.Rgb(look.HatRgb));
+                if (look.Hat == Hat.Bowler)
+                {
+                    NpcParts.Add(head, "Bowler dome", soft, hat, new Vector3(0f, 0.15f, 0f), new Vector3(0.27f * width, 0.22f, 0.27f));
+                    NpcParts.Add(head, "Bowler brim", CharacterMeshCache.Primitive(PrimitiveType.Cylinder), hat, new Vector3(0f, 0.135f, 0f),
+                        new Vector3(0.34f * width, 0.007f, 0.34f));
+                }
+                else
+                {
+                    NpcParts.Add(head, "Cap", soft, hat, new Vector3(0f, 0.12f, -0.005f), new Vector3(0.33f * width, 0.12f, 0.32f));
+                    NpcParts.Add(head, "Cap peak", box, hat, new Vector3(0f, 0.115f, 0.15f), new Vector3(0.2f * width, 0.012f, 0.09f))
+                        .localRotation = Quaternion.Euler(8f, 0f, 0f);
+                }
+            }
+
+            return mouth;
         }
 
         public void React(CrowdReaction reaction)
@@ -229,6 +317,8 @@ namespace CircusGame.Show
                     stand = 1f;
                 }
 
+                member.Mouth.localScale = Vector3.Lerp(k_MouthClosed, k_MouthOpen, MouthOpen(mood, reaction, t));
+
                 var toRing = ShowArena.RingCenter - member.Seat;
                 toRing.y = 0f;
                 member.Body.SetPositionAndRotation(member.Seat + Vector3.up * lift,
@@ -240,6 +330,25 @@ namespace CircusGame.Show
             {
                 ThrowThings(mood);
             }
+        }
+
+        /// <summary>How wide a mouth is open (0 to 1) for the shared mood and reaction; <paramref name="t"/> is the member's own phase.</summary>
+        static float MouthOpen(CrowdMood mood, CrowdReaction? reaction, float t)
+        {
+            switch (reaction)
+            {
+                case CrowdReaction.Gasp:
+                case CrowdReaction.Ooh:
+                    return 1f;
+                case CrowdReaction.Laugh:
+                case CrowdReaction.Cheer:
+                case CrowdReaction.Boo:
+                case CrowdReaction.Chant:
+                case CrowdReaction.Encore:
+                    return Mathf.Abs(Mathf.Sin(t * 7f));
+            }
+
+            return mood == CrowdMood.Cheer || mood == CrowdMood.Ovation ? Mathf.Abs(Mathf.Sin(t * 5f)) * 0.8f : 0f;
         }
 
         /// <summary>Tomatoes fly at a bad show; flowers at a great one.</summary>
