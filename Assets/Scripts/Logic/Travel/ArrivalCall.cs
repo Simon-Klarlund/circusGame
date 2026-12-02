@@ -1,7 +1,9 @@
+using CircusGame.Economy;
+
 namespace CircusGame.Travel
 {
     /// <summary>
-    /// The old truck phone that rings on the drive into Braila (AR-5): Uncle Viorel, who is owed 50,000 lei, calls once
+    /// The old truck phone that rings on the drive into Braila (AR-5): Uncle Viorel, who is owed the whole debt, calls once
     /// the truck is part of the way in. Plain state machine so every machine can run its own copy from the synced trip
     /// (phase and metres), with no extra message. The call starts once per drive and runs to its last line.
     /// </summary>
@@ -24,7 +26,7 @@ namespace CircusGame.Travel
 
         static readonly string[] k_Lines =
         {
-            "Hello, idiots. It is Viorel. You still owe me 50,000 lei.",
+            $"Hello, idiots. It is Viorel. You still owe me {BrailaEconomy.TotalDebtLei:N0} lei.",
             "I hear you are going to build a circus. Good. A circus makes money. Money makes me happy.",
             "Park on the lot, put up the tent and read the book in the glovebox. Don't make me come out there.",
         };

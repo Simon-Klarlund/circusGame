@@ -81,7 +81,9 @@ namespace CircusGame.UI
             GUILayout.Label("Debt to the tobacco baron", UiTheme.Heading);
             GUILayout.Label($"Paid: {debt.PaidLei} of {debt.TotalLei} lei · Remaining: {debt.RemainingLei} lei", UiTheme.Body);
             var bar = GUILayoutUtility.GetRect(10f, 14f, GUILayout.ExpandWidth(true));
-            UiTheme.Bar(bar, debt.PaidFraction, UiTheme.Tobacco);
+            bar.width = Mathf.Max(10f, bar.width - 20f); // keep clear of the scrollbar
+            // A sliver of fill (1.5 %) so an unpaid debt still reads as a bar, not a black strip.
+            UiTheme.Bar(bar, Mathf.Max(debt.PaidFraction, 0.015f), UiTheme.Tobacco);
             if (progress.IsFinale)
             {
                 DrawFinale(progress, debt);
@@ -93,7 +95,9 @@ namespace CircusGame.UI
             GUILayout.BeginHorizontal();
             GUILayout.Label($"First instalment: {debt.InstallmentLei} lei in clean money", UiTheme.Body);
             var previous = GUI.enabled;
-            GUI.enabled = !debt.FirstPaymentMade && !progress.HasLeft;
+            var wallet = SharedWalletNetwork.Current;
+            var shortfall = wallet != null && wallet.HasBalance ? debt.ShortfallLei(wallet.Balance.Clean) : 0L;
+            GUI.enabled = !debt.FirstPaymentMade && !progress.HasLeft && shortfall == 0;
             if (GUILayout.Button(debt.FirstPaymentMade ? "Paid" : "Pay", GUILayout.Width(80f), GUILayout.Height(32f)))
             {
                 progress.RequestPay();
@@ -101,6 +105,10 @@ namespace CircusGame.UI
 
             GUI.enabled = previous;
             GUILayout.EndHorizontal();
+            if (!debt.FirstPaymentMade && shortfall > 0)
+            {
+                GUILayout.Label($"Need {shortfall} more clean lei.", UiTheme.Small);
+            }
 
             GUILayout.Space(10f);
             GUILayout.Label("Leave Braila", UiTheme.Heading);

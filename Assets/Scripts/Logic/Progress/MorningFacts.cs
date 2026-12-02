@@ -41,6 +41,12 @@ namespace CircusGame.Progress
         /// <summary>Wage points the crew still expects this morning (#36).</summary>
         public int WagesDue { get; set; }
 
+        /// <summary>True when yesterday ended without a show (#389). Only meaningful with <see cref="HasNight"/>.</summary>
+        public bool ShowMissed { get; set; }
+
+        /// <summary>Players the police bear caught since last dawn, with the fine each cost (#389).</summary>
+        public IList<CaughtPlayer> Caught { get; set; } = new List<CaughtPlayer>();
+
         /// <summary>Players sitting in the cell this morning.</summary>
         public int JailedPlayers { get; set; }
     }

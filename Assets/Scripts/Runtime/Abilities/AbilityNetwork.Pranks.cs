@@ -47,7 +47,7 @@ namespace CircusGame.Abilities
             }
         }
 
-        /// <summary>Host only, for the debug key F8: puts the three pranks in a player's inventory (EV-2 swap rules apply).</summary>
+        /// <summary>Host only, for the debug key PageUp: puts the three pranks in a player's inventory (EV-2 swap rules apply).</summary>
         public void DevGrantPranks(ulong clientId)
         {
             if (m_Server == null)

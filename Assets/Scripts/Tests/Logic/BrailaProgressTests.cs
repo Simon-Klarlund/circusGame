@@ -36,6 +36,16 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void ShortfallSaysHowManyCleanLeiAreMissing()
+        {
+            var debt = new TobaccoDebt();
+
+            Assert.AreEqual(debt.NextPaymentLei - 150, debt.ShortfallLei(150));
+            Assert.AreEqual(0, debt.ShortfallLei(debt.NextPaymentLei));
+            Assert.AreEqual(0, debt.ShortfallLei(debt.NextPaymentLei + 1000));
+        }
+
+        [Test]
         public void LastInstallmentIsWhatIsLeft()
         {
             var debt = new TobaccoDebt(1000, 800);

@@ -181,7 +181,10 @@ namespace CircusGame.UI
 
             if (m_Tab != PhoneTab.Shop)
             {
-                m_Scroll = GUILayout.BeginScrollView(m_Scroll);
+                // The map page keeps the wheel scroll but hides the bar (#392); the other pages keep their bar.
+                m_Scroll = m_Tab == PhoneTab.Map
+                    ? GUILayout.BeginScrollView(m_Scroll, false, false, GUIStyle.none, GUIStyle.none)
+                    : GUILayout.BeginScrollView(m_Scroll);
                 switch (m_Tab)
                 {
                     case PhoneTab.Progress:

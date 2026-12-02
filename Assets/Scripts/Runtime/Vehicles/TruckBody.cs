@@ -40,17 +40,16 @@ namespace CircusGame.Vehicles
             // The cab collides as one solid block, but is drawn as a hollow shell: the driver's eyes are inside it, and
             // the old solid box plus an opaque windscreen filled the whole view while driving (first playtest).
             ColliderOnly(body, "Cab", new Vector3(0f, 1.6f, 3.1f), new Vector3(2.4f, 1.8f, 2.1f));
-            Box(body, "Cab Roof", new Vector3(0f, 2.45f, 3.1f), new Vector3(2.4f, 0.1f, 2.1f), paint, false);
+            Box(body, "Cab Roof", new Vector3(0f, 2.37f, 3.15f), new Vector3(2.4f, 0.06f, 1.9f), paint, false); // a liner just inside the art model's roof (2.45)
             Box(body, "Cab Back", new Vector3(0f, 1.6f, 2.1f), new Vector3(2.4f, 1.8f, 0.1f), paint, false);
             Box(body, "Cab Door Left", new Vector3(-1.15f, 1.1f, 3.1f), new Vector3(0.1f, 0.8f, 2.1f), paint, false);
             Box(body, "Cab Door Right", new Vector3(1.15f, 1.1f, 3.1f), new Vector3(0.1f, 0.8f, 2.1f), paint, false);
             Box(body, "Cab Front", new Vector3(0f, 1.1f, 4.1f), new Vector3(2.4f, 0.8f, 0.1f), paint, false);
-            Box(body, "Pillar Front Left", new Vector3(-1.15f, 1.95f, 4.1f), new Vector3(0.1f, 0.9f, 0.1f), paint, false);
-            Box(body, "Pillar Front Right", new Vector3(1.15f, 1.95f, 4.1f), new Vector3(0.1f, 0.9f, 0.1f), paint, false);
-            Box(body, "Windscreen Frame", new Vector3(0f, 2.37f, 4.1f), new Vector3(2.4f, 0.06f, 0.1f), window, false);
+            Box(body, "Pillar Front Left", new Vector3(-1.1f, 1.94f, 4.05f), new Vector3(0.1f, 0.88f, 0.1f), paint, false);
+            Box(body, "Pillar Front Right", new Vector3(1.1f, 1.94f, 4.05f), new Vector3(0.1f, 0.88f, 0.1f), paint, false);
+            Box(body, "Windscreen Frame", new Vector3(0f, 2.31f, 4.05f), new Vector3(2.3f, 0.06f, 0.1f), window, false);
             Box(body, "Dashboard", new Vector3(0f, 1.45f, 3.85f), new Vector3(2.2f, 0.15f, 0.45f), chassis, false);
-            Box(body, "Driver Seat", new Vector3(-0.5f, 0.95f, 2.5f), new Vector3(0.7f, 0.5f, 0.6f), chassis, false);
-            SteeringWheel(body, new Vector3(-0.5f, 1.65f, 3.55f), tyre);
+            BuildCabInterior(body, chassis, tyre, window);
             Box(body, "Bed", new Vector3(0f, 0.8f, -1.2f), new Vector3(2.4f, 0.2f, 5.6f), paint, true);
             Box(body, "Side Left", new Vector3(-1.15f, 1.2f, -1.2f), new Vector3(0.1f, 0.6f, 5.6f), paint, true);
             Box(body, "Side Right", new Vector3(1.15f, 1.2f, -1.2f), new Vector3(0.1f, 0.6f, 5.6f), paint, true);
@@ -86,6 +85,12 @@ namespace CircusGame.Vehicles
 
         /// <summary>The tailgate. Looking at it and pressing E loads or unloads the hidden crate (#77).</summary>
         public Collider Tailgate { get; }
+
+        /// <summary>The cab's steering wheel (its own pivot, unit scale): the driver's hands grip it and turn it locally.</summary>
+        public Transform SteeringWheel { get; private set; }
+
+        /// <summary>The wheel's rest tilt towards the driver; steering spins it about its own axis on top of this.</summary>
+        public static readonly Quaternion SteeringWheelTilt = Quaternion.Euler(-55f, 0f, 0f);
 
         /// <summary>Seat anchors, indexed like <see cref="TruckSeats"/>. A rider's feet go at the anchor, facing its forward.</summary>
         public Transform[] Seats { get; }
@@ -189,12 +194,56 @@ namespace CircusGame.Vehicles
             Place(box, parent, name, localPosition, Quaternion.identity, size, null);
         }
 
-        static void SteeringWheel(Transform parent, Vector3 localPosition, Material material)
+        /// <summary>
+        /// What the driver sees from the seat: seats, a wheel low enough to look over, gauges, pedals in the footwell, a gear
+        /// stick and a mirror. Looks only; the cab's one collider is the "Cab" block.
+        /// </summary>
+        void BuildCabInterior(Transform body, Material dark, Material black, Material light)
         {
-            // Tilted towards the driver. Looks only.
-            var wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Object.DestroyImmediate(wheel.GetComponent<Collider>());
-            Place(wheel, parent, "Steering Wheel", localPosition, Quaternion.Euler(-60f, 0f, 0f), new Vector3(0.4f, 0.02f, 0.4f), material);
+            Box(body, "Driver Seat", new Vector3(-0.5f, 0.95f, 2.5f), new Vector3(0.7f, 0.5f, 0.6f), dark, false);
+            Box(body, "Driver Seat Back", new Vector3(-0.5f, 1.5f, 2.22f), new Vector3(0.7f, 0.7f, 0.12f), dark, false);
+            Box(body, "Passenger Seat", new Vector3(0.5f, 0.95f, 2.5f), new Vector3(0.7f, 0.5f, 0.6f), dark, false);
+            Box(body, "Passenger Seat Back", new Vector3(0.5f, 1.5f, 2.22f), new Vector3(0.7f, 0.7f, 0.12f), dark, false);
+
+            // The wheel sits below the line of sight: look down to see it, look ahead to see the road.
+            SteeringWheel = new GameObject("Steering Wheel").transform;
+            SteeringWheel.SetParent(body, false);
+            SteeringWheel.localPosition = new Vector3(-0.5f, 1.62f, 3.38f);
+            SteeringWheel.localRotation = SteeringWheelTilt;
+            for (var i = 0; i < 16; i++) // an open ring, so the pedals show through it
+            {
+                var angle = i * 22.5f;
+                var rotation = Quaternion.Euler(0f, angle, 0f);
+                Part(PrimitiveType.Cube, SteeringWheel, "Rim", rotation * new Vector3(0f, 0f, 0.17f), rotation, new Vector3(0.07f, 0.03f, 0.03f), black);
+            }
+
+            Part(PrimitiveType.Cylinder, SteeringWheel, "Hub", new Vector3(0f, 0.01f, 0f), Quaternion.identity, new Vector3(0.09f, 0.012f, 0.09f), light);
+            Part(PrimitiveType.Cube, SteeringWheel, "Spoke", new Vector3(0f, 0.008f, 0f), Quaternion.identity, new Vector3(0.34f, 0.01f, 0.035f), light);
+            Part(PrimitiveType.Cylinder, body, "Steering Column", new Vector3(-0.5f, 1.55f, 3.5f), SteeringWheelTilt, new Vector3(0.05f, 0.12f, 0.05f), dark);
+
+            // Gauges on a small hood behind the wheel, facing the driver.
+            Part(PrimitiveType.Cube, body, "Gauge Hood", new Vector3(-0.5f, 1.58f, 3.68f), Quaternion.Euler(-25f, 0f, 0f), new Vector3(0.46f, 0.16f, 0.06f), black);
+            foreach (var x in new[] { -0.6f, -0.4f })
+            {
+                Part(PrimitiveType.Cylinder, body, "Gauge", new Vector3(x, 1.59f, 3.645f), Quaternion.Euler(65f, 0f, 0f), new Vector3(0.11f, 0.005f, 0.11f), light);
+            }
+
+            // Clutch, brake and throttle on the art model's cab floor (y 1.09), and a gear stick between the seats.
+            for (var i = 0; i < 3; i++)
+            {
+                Part(PrimitiveType.Cube, body, "Pedal", new Vector3(-0.68f + i * 0.17f, 1.17f, 3.72f), Quaternion.Euler(-35f, 0f, 0f), new Vector3(0.09f, 0.14f, 0.025f), black);
+            }
+
+            Part(PrimitiveType.Cylinder, body, "Gear Stick", new Vector3(0f, 1.3f, 3.2f), Quaternion.Euler(-15f, 0f, 0f), new Vector3(0.03f, 0.28f, 0.03f), black);
+            Part(PrimitiveType.Sphere, body, "Gear Knob", new Vector3(0f, 1.57f, 3.27f), Quaternion.identity, Vector3.one * 0.07f, dark);
+            Part(PrimitiveType.Cube, body, "Mirror", new Vector3(0f, 2.28f, 3.98f), Quaternion.Euler(10f, 0f, 0f), new Vector3(0.28f, 0.08f, 0.03f), black);
+        }
+
+        static void Part(PrimitiveType type, Transform parent, string name, Vector3 localPosition, Quaternion localRotation, Vector3 scale, Material material)
+        {
+            var part = GameObject.CreatePrimitive(type);
+            Object.DestroyImmediate(part.GetComponent<Collider>());
+            Place(part, parent, name, localPosition, localRotation, scale, material);
         }
 
         static void Wheel(Transform parent, string name, Vector3 localPosition, Material material)

@@ -13,8 +13,13 @@ namespace CircusGame.Lot
     [DisallowMultipleComponent]
     public sealed class CaravanView : MonoBehaviour
     {
-        /// <summary>Where the caravan stands once it is unhitched (west of the back room, inside the yard).</summary>
-        public static readonly Vector3 ParkedSpot = new Vector3(-14f, 0f, 25f);
+        /// <summary>
+        /// Where the caravan stands once it is unhitched (#378): just outside the back room's east door (x 8, z 22.5 to 25),
+        /// turned so its door and lamp face the gap, because the caravan stations are the strip inside that room.
+        /// </summary>
+        public static readonly Vector3 ParkedSpot = new Vector3(10f, 0f, 22.15f);
+
+        const float k_ParkedYaw = 180f;
 
         const float k_HitchedBehind = 8f;
         const float k_Follow = 8f;
@@ -62,7 +67,7 @@ namespace CircusGame.Lot
             }
             else
             {
-                m_Root.SetPositionAndRotation(ParkedSpot, Quaternion.identity);
+                m_Root.SetPositionAndRotation(ParkedSpot, Quaternion.Euler(0f, k_ParkedYaw, 0f));
             }
         }
 
@@ -118,7 +123,7 @@ namespace CircusGame.Lot
             m_Glow = unlit != null ? new Material(unlit) : null;
             Piece("Window", PrimitiveType.Cube, new Vector3(1.22f, 1.8f, 0.4f), new Vector3(0.05f, 0.7f, 1.2f), k_Window, null, m_Glow);
             Piece("Window", PrimitiveType.Cube, new Vector3(-1.22f, 1.8f, 0.4f), new Vector3(0.05f, 0.7f, 1.2f), k_Window, null, m_Glow);
-            // The door faces the back room (east), with a lamp over it.
+            // The door faces east (local), which is the back room once parked, with a lamp over it.
             Piece("Door", PrimitiveType.Cube, new Vector3(1.22f, 1.4f, -1.6f), new Vector3(0.06f, 1.8f, 0.85f), k_Door);
             Piece("Door lamp", PrimitiveType.Sphere, new Vector3(1.32f, 2.45f, -1.6f), Vector3.one * 0.2f, k_Lamplight, null, m_Glow);
             m_DoorLight = new GameObject("Door light").AddComponent<Light>();
