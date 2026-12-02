@@ -163,16 +163,16 @@ namespace CircusGame.PreShow
             return leaving;
         }
 
-        /// <summary>The barker shouts and pulls people into the line. False while the voice is tired or the line is full.</summary>
-        public bool TryShout()
+        /// <summary>The barker shouts and pulls people into the line, more for a better hit. False while the voice is tired or the line is full.</summary>
+        public bool TryShout(ShoutHit hit)
         {
             if (m_ShoutLeft > 0f || Queue >= m_Tuning.MaxQueue || Inside + Queue >= m_Tuning.Capacity)
             {
                 return false;
             }
 
-            Queue = Math.Min(Math.Min(m_Tuning.MaxQueue, m_Tuning.Capacity - Inside), Queue + m_Tuning.ShoutPullsIn);
-            m_ShoutLeft = m_Tuning.ShoutCooldownSeconds;
+            Queue = Math.Min(Math.Min(m_Tuning.MaxQueue, m_Tuning.Capacity - Inside), Queue + (hit == ShoutHit.Perfect ? m_Tuning.ShoutPerfectPullsIn : hit == ShoutHit.Ok ? m_Tuning.ShoutPullsIn : m_Tuning.ShoutMissPullsIn));
+            m_ShoutLeft = hit == ShoutHit.Miss ? m_Tuning.ShoutMissCooldownSeconds : m_Tuning.ShoutCooldownSeconds;
             return true;
         }
 

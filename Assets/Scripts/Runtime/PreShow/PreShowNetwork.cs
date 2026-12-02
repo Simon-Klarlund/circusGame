@@ -48,7 +48,6 @@ namespace CircusGame.PreShow
         bool m_Dirty;
         float m_NextSend;
         bool m_BonusSpent;
-        int m_Shouts;
 
         /// <summary>The pre-show state in the running scene.</summary>
         public static PreShowNetwork Current { get; private set; }
@@ -145,16 +144,23 @@ namespace CircusGame.PreShow
         }
 
         /// <summary>Asks the host to give this player the job. Works on the host too.</summary>
-        public void RequestTake(PreShowRole role) => SendRequest(RequestKind.Take, (byte)role);
+        public void RequestTake(PreShowRole role) => SendRequest(RequestKind.Take, (byte)role, 0);
 
         /// <summary>Asks the host to let this player put their job down.</summary>
-        public void RequestLeave() => SendRequest(RequestKind.Leave, 0);
+        public void RequestLeave() => SendRequest(RequestKind.Leave, 0, 0);
 
         /// <summary>Does the job's task once (let a person in, shout, sell, prepare).</summary>
-        public void RequestWork() => SendRequest(RequestKind.Work, 0);
+        public void RequestWork() => SendRequest(RequestKind.Work, 0, 0);
+
+        /// <summary>The barker's shout: which shout (0 to 2) and the bar phase (0 to 1) the player pressed at. The host judges it.</summary>
+        public void RequestShout(int shout, float phase) =>
+            SendRequest(RequestKind.Work, (byte)Mathf.Clamp(Mathf.RoundToInt(phase * 255f), 0, 255), (byte)Mathf.Clamp(shout, 0, BarkerShout.ShoutCount - 1));
+
+        /// <summary>The shared time the shout bar runs on, the same on every machine within network lag.</summary>
+        public double BeatClock => IsOnline ? m_NetworkManager.ServerTime.Time : Time.timeAsDouble;
 
         /// <summary>Asks the host to lift the wallet of the person at <paramref name="slot"/> in the line.</summary>
-        public void RequestSteal(int slot) => SendRequest(RequestKind.Steal, (byte)Mathf.Clamp(slot, 0, 255));
+        public void RequestSteal(int slot) => SendRequest(RequestKind.Steal, (byte)Mathf.Clamp(slot, 0, 255), 0);
 
         void TickServer(float deltaTime)
         {
@@ -237,7 +243,7 @@ namespace CircusGame.PreShow
             }
         }
 
-        void SendRequest(RequestKind kind, byte value)
+        void SendRequest(RequestKind kind, byte value, byte extra)
         {
             if (!IsOnline)
             {
@@ -246,15 +252,16 @@ namespace CircusGame.PreShow
 
             if (IsHost)
             {
-                HandleRequest(m_NetworkManager.LocalClientId, kind, value);
+                HandleRequest(m_NetworkManager.LocalClientId, kind, value, extra);
                 return;
             }
 
-            var writer = new FastBufferWriter(2, Allocator.Temp);
+            var writer = new FastBufferWriter(3, Allocator.Temp);
             using (writer)
             {
                 writer.WriteValueSafe((byte)kind);
                 writer.WriteValueSafe(value);
+                writer.WriteValueSafe(extra);
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_RequestMessage, NetworkManager.ServerClientId, writer, NetworkDelivery.ReliableSequenced);
             }
         }
@@ -268,10 +275,11 @@ namespace CircusGame.PreShow
 
             reader.ReadValueSafe(out byte kind);
             reader.ReadValueSafe(out byte value);
-            HandleRequest(senderClientId, (RequestKind)kind, value);
+            reader.ReadValueSafe(out byte extra);
+            HandleRequest(senderClientId, (RequestKind)kind, value, extra);
         }
 
-        void HandleRequest(ulong clientId, RequestKind kind, byte value)
+        void HandleRequest(ulong clientId, RequestKind kind, byte value, byte extra)
         {
             var player = FirstPersonPlayer.ForClient(clientId);
             if (!IsActive || player == null || player.IsSeated || PoliceJail.IsJailed(clientId))
@@ -310,7 +318,7 @@ namespace CircusGame.PreShow
 
                 case RequestKind.Work:
                     var own = m_Roles.RoleOf(clientId);
-                    if (own != PreShowRole.None && PreShowSpots.IsAt(own, position, reach) && DoWork(clientId, own))
+                    if (own != PreShowRole.None && PreShowSpots.IsAt(own, position, reach) && DoWork(clientId, own, value, extra))
                     {
                         Commit();
                     }
@@ -416,7 +424,7 @@ namespace CircusGame.PreShow
             LastMessageUntil = Time.unscaledTime + k_MessageSeconds;
         }
 
-        bool DoWork(ulong clientId, PreShowRole role)
+        bool DoWork(ulong clientId, PreShowRole role, byte phase, byte shout)
         {
             switch (role)
             {
@@ -424,9 +432,11 @@ namespace CircusGame.PreShow
                     return m_Crowd.TryAdmit();
 
                 case PreShowRole.Barker:
-                    if (m_Crowd.TryShout())
+                    var hit = BarkerShout.Judge(phase / 255f, BeatClock);
+                    if (m_Crowd.TryShout(hit))
                     {
-                        Shouted?.Invoke(clientId, PreShowTexts.Shouts(m_Shouts++));
+                        Shouted?.Invoke(clientId, PreShowTexts.Shouts(shout));
+                        SendResult(clientId, PreShowTexts.ShoutResult(hit));
                         return true;
                     }
 

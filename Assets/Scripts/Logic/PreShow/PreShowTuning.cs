@@ -24,8 +24,17 @@ namespace CircusGame.PreShow
         /// <summary>Seconds between two people being let in by the ticket seller (the seller's tap).</summary>
         public float SellerAdmitSeconds = 1f;
 
-        /// <summary>People the barker pulls into the line with one shout.</summary>
+        /// <summary>People the barker pulls into the line with an ok hit (SH-2b).</summary>
         public int ShoutPullsIn = 2;
+
+        /// <summary>People a perfect hit pulls in.</summary>
+        public int ShoutPerfectPullsIn = 3;
+
+        /// <summary>People a badly timed shout still pulls in.</summary>
+        public int ShoutMissPullsIn = 1;
+
+        /// <summary>Seconds before the barker can try again after a badly timed shout.</summary>
+        public float ShoutMissCooldownSeconds = 3f;
 
         /// <summary>Seconds before the barker can shout again.</summary>
         public float ShoutCooldownSeconds = 6f;
