@@ -47,6 +47,11 @@ namespace CircusGame.Art
                     var depth = InnerDistance + (float)random.NextDouble() * 6f;
                     var local = new Vector3(along + (float)(random.NextDouble() - 0.5) * 3f, 0f, -depth);
                     var position = rotation * local;
+                    if (World.GreyboxLevel.InGateLane(position, 6f))
+                    {
+                        continue; // the road in comes through here (CH-4c)
+                    }
+
                     var model = art.Buildings[random.Next(art.Buildings.Length)];
                     var height = 7f + (float)random.NextDouble() * 6f;
 
