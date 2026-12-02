@@ -76,6 +76,12 @@ namespace CircusGame.UI
         static GUIStyle s_Side;
         static GUIStyle s_SideLeft;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            s_Nav.Clear();
+        }
+
         static GUIStyle Centered => s_Centered ??= new GUIStyle(UiTheme.Small) { wordWrap = false, alignment = TextAnchor.MiddleCenter };
 
         static GUIStyle Side => s_Side ??= new GUIStyle(UiTheme.Small) { wordWrap = false, alignment = TextAnchor.MiddleLeft };
@@ -304,6 +310,12 @@ namespace CircusGame.UI
         public static void DrawWaypoint()
         {
             if (s_Nav.Selected < 0)
+            {
+                return;
+            }
+
+            var cycle = DayNightCycle.Current;
+            if (s_Nav.ClearIfGoneHome(cycle != null && cycle.IsRunning && cycle.State.IsNight))
             {
                 return;
             }
