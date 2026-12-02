@@ -100,6 +100,9 @@ namespace CircusGame.Travel
             // Houses, fields, trees, lamp posts, billboards and the AR-6 landmarks along the whole way (AR-9).
             RoadsideScenery.Build(root, length - k_Overrun, baseMaterial, withTown, withTown ? 7 : 3);
 
+            // Oncoming cars, a tractor, a horse cart and people by the road, so the drive has life (POL-24).
+            RoadTraffic.Build(root, length - k_Overrun, baseMaterial, withTown ? 7 : 3);
+
             if (withTown)
             {
                 BuildTownEdge(root, length - k_Overrun, baseMaterial);
