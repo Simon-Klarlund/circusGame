@@ -129,6 +129,11 @@ namespace CircusGame.Hire
             var objective = hire.Phase == HirePhase.Done && rentDue ? HireTexts.RentObjective : HireTexts.Objective(hire.Phase);
             MissionHud.Objective("hire", objective);
 
+            if (hire.Phase == HirePhase.Pending)
+            {
+                MissionHud.Waypoint("hire", HireSpots.ParkZone);
+            }
+
             DrawStefan(network);
             if (rentDue)
             {

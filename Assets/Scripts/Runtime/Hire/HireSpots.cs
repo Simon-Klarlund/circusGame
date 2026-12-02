@@ -15,6 +15,12 @@ namespace CircusGame.Hire
         /// <summary>Where the landlord waits for his rent (LOT-4): by the lot's entrance, clear of Stefan and the truck.</summary>
         public static readonly Vector3 Landlord = Entrance + new Vector3(3.5f, 0f, 2.5f);
 
+        /// <summary>The marked field where the crew parks the truck (AR-7): open ground west of where the drive ends.</summary>
+        public static readonly Vector3 ParkZone = new Vector3(-21f, 0f, 5f);
+
+        /// <summary>The field's turn about Y in degrees, the same as the truck's rest rotation.</summary>
+        public const float ParkZoneYaw = 20f;
+
         /// <summary>Far off the lot, where she waits before she turns up (the crew view still needs a spot for her).</summary>
         public static readonly Vector3 Hidden = new Vector3(-60f, -5f, -60f);
 

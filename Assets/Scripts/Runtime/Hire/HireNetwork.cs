@@ -292,7 +292,7 @@ namespace CircusGame.Hire
             RentPaid?.Invoke();
         }
 
-        /// <summary>True after the truck has stood still near its parking spot for a moment, or when there is no truck.</summary>
+        /// <summary>True after the truck has stood still in the marked parking field for a moment, or when there is no truck.</summary>
         bool TruckParked(float dt)
         {
             var truck = CircusGame.Vehicles.TruckController.Current;
@@ -303,7 +303,7 @@ namespace CircusGame.Hire
 
             var position = truck.transform.position;
             var still = (position - m_LastTruckPosition).sqrMagnitude < 0.0004f;
-            var near = IntroLocations.FlatDistance(position, CircusGame.World.GreyboxLevel.TruckPosition) <= HireTuning.ParkRadius;
+            var near = ParkingZone.Contains(position.x, position.z, HireSpots.ParkZone.x, HireSpots.ParkZone.z, HireSpots.ParkZoneYaw);
             m_LastTruckPosition = position;
             m_ParkedSeconds = still && near ? m_ParkedSeconds + dt : 0f;
             return m_ParkedSeconds >= HireTuning.ParkSeconds;

@@ -16,12 +16,14 @@ namespace CircusGame.Hire
         Transform m_Root;
         Transform m_Landlord;
         Transform m_RentSign;
+        Transform m_ParkField;
         Material m_Material;
 
         void Update()
         {
             UpdateLandlord();
             UpdateRentSign();
+            UpdateParkField();
             var network = HireNetwork.Current;
             if (network == null || !network.TryGetStefanSpot(out var position, out var yaw) || !network.Hire.StefanVisible)
             {
@@ -94,6 +96,38 @@ namespace CircusGame.Hire
         }
 
         /// <summary>The "LOT FOR RENT" board at the lot's edge (AR-7): up for a new game until the phones unlock.</summary>
+        /// <summary>The painted parking field on the ground, shown while the crew still has to park (AR-7).</summary>
+        void UpdateParkField()
+        {
+            var network = HireNetwork.Current;
+            var show = network != null && network.IsOnline && network.Hire.Phase == HirePhase.Pending;
+            if (m_ParkField == null)
+            {
+                if (!show)
+                {
+                    return;
+                }
+
+                EnsureMaterial();
+                m_ParkField = new GameObject("Parking field").transform;
+                m_ParkField.SetPositionAndRotation(HireSpots.ParkZone, Quaternion.Euler(0f, HireSpots.ParkZoneYaw, 0f));
+                var paint = new Color(0.95f, 0.85f, 0.25f);
+                var length = ParkingZone.HalfLength * 2f;
+                var width = ParkingZone.HalfWidth * 2f;
+                const float line = 0.18f;
+                const float lift = 0.03f;
+                Piece(m_ParkField, PrimitiveType.Cube, "Fill", new Vector3(0f, lift * 0.5f, 0f), new Vector3(width, 0.01f, length), new Color(0.3f, 0.3f, 0.3f));
+                Piece(m_ParkField, PrimitiveType.Cube, "Left", new Vector3(-width * 0.5f, lift, 0f), new Vector3(line, 0.02f, length), paint);
+                Piece(m_ParkField, PrimitiveType.Cube, "Right", new Vector3(width * 0.5f, lift, 0f), new Vector3(line, 0.02f, length), paint);
+                Piece(m_ParkField, PrimitiveType.Cube, "Back", new Vector3(0f, lift, -length * 0.5f), new Vector3(width, 0.02f, line), paint);
+                Piece(m_ParkField, PrimitiveType.Cube, "Front", new Vector3(0f, lift, length * 0.5f), new Vector3(width, 0.02f, line), paint);
+                var label = CircusGame.Show.ShowArena.Label(m_ParkField.gameObject, "PARK HERE", new Vector3(0f, 0.08f, 0f), 0.12f, Quaternion.Euler(90f, 0f, 0f));
+                label.color = paint;
+            }
+
+            m_ParkField.gameObject.SetActive(show);
+        }
+
         void UpdateRentSign()
         {
             var network = HireNetwork.Current;
