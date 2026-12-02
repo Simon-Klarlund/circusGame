@@ -42,6 +42,23 @@ namespace CircusGame.Lot
 
         public static bool IsInPrepRoom(Vector3 position) => ShowArena.IsInPrepRoom(position);
 
+        /// <summary>Inside the big top, where the ring and benches go (LOT-6).</summary>
+        public static bool IsInBigTop(Vector3 position, LotSetupTuning tuning) => FlatDistance(position, TentSpot) <= tuning.BigTopReach;
+
+        /// <summary>True when a player standing at <paramref name="position"/> is at <paramref name="place"/>.</summary>
+        public static bool IsAt(LotPlace place, Vector3 position, LotSetupTuning tuning)
+        {
+            switch (place)
+            {
+                case LotPlace.TruckBed: return IsNearTruckBed(position, tuning);
+                case LotPlace.TentSpot: return IsNearTentSpot(position, tuning);
+                case LotPlace.PrepRoom: return IsInPrepRoom(position);
+                case LotPlace.BigTop: return IsInBigTop(position, tuning);
+                case LotPlace.Entrance: return FlatDistance(position, ShowArena.TicketBoothSpot) <= tuning.BoothReach;
+                default: return false;
+            }
+        }
+
         static float FlatDistance(Vector3 a, Vector3 b)
         {
             a.y = 0f;
