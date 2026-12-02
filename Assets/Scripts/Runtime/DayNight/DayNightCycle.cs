@@ -38,6 +38,7 @@ namespace CircusGame.DayNight
         NetworkManager m_NetworkManager;
         DayNightClock m_Clock;
         double m_Offset;
+        double m_HoldAtSecondsLeft;
         bool m_HasOffset;
         bool m_ServerHandlerRegistered;
         bool m_ClientHandlerRegistered;
@@ -163,6 +164,16 @@ namespace CircusGame.DayNight
 
             m_PreviewLit = false;
 
+            if (m_HoldAtSecondsLeft > 0 && m_NetworkManager.IsServer)
+            {
+                var back = m_Clock.SecondsToHoldDay(m_NetworkManager.ServerTime.Time + m_Offset, m_HoldAtSecondsLeft);
+                if (back > 0)
+                {
+                    m_Offset -= back;
+                    BroadcastState();
+                }
+            }
+
             var previous = State;
             State = m_Clock.Evaluate(m_NetworkManager.ServerTime.Time + m_Offset);
             if (State.Phase != previous.Phase || State.DayNumber != previous.DayNumber)
@@ -173,6 +184,12 @@ namespace CircusGame.DayNight
 
             ApplyLighting(State);
         }
+
+        /// <summary>
+        /// Server only (#379): keeps the day from ending while less than <paramref name="secondsLeft"/> is left in it; 0 lets
+        /// time run again. Used while the first show of day 1 is pending.
+        /// </summary>
+        public void SetDayHold(double secondsLeft) => m_HoldAtSecondsLeft = secondsLeft;
 
         /// <summary>
         /// Puts the local player to sleep or wakes them up. Going to sleep only works at night.
@@ -355,6 +372,7 @@ namespace CircusGame.DayNight
         void ResetSessionState()
         {
             State = default;
+            m_HoldAtSecondsLeft = 0;
             IsAsleep = false;
             PlayersAsleep = 0;
             PlayerCount = 0;

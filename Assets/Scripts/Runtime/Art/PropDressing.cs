@@ -190,9 +190,10 @@ namespace CircusGame.Art
 
                     var local = new Vector3(along + (float)(random.NextDouble() - 0.5) * 4f, 0f, -33.5f);
                     var car = art.StreetCars[index++ % art.StreetCars.Length];
-                    if (World.GreyboxLevel.InGateLane(rotation * local, 2.5f))
+                    var spot = rotation * local;
+                    if (World.GreyboxLevel.InGateLane(spot, 2.5f) || World.BrailaTownLayout.IsWalkable(spot.x, spot.z))
                     {
-                        continue; // the road in comes through the gate here (CH-4c)
+                        continue; // the road in comes through the gate here (CH-4c), or the ring street is now the town (#405)
                     }
 
                     var placed = ModelPlacer.Place(car, root, "Parked car", rotation * local, side * 90f + 90f, 1.5f);

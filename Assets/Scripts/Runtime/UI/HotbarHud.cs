@@ -141,11 +141,11 @@ namespace CircusGame.UI
                     DrawIcon(rect, ItemIcons.For(item.Kind), 1f);
                     if (item.Count > 1)
                     {
-                        GUI.Label(new Rect(rect.x, rect.yMax - 16f, rect.width - 5f, 14f), item.Count.ToString(), m_Count);
+                        GUI.Label(new Rect(rect.x, rect.yMax - 24f, rect.width - 9f, 20f), item.Count.ToString(), m_Count);
                     }
                 }
 
-                GUI.Label(new Rect(rect.x + 4f, rect.y + 2f, 14f, 14f), (i + 1).ToString(), m_Number);
+                GUI.Label(new Rect(rect.x + 8f, rect.y + 4f, 18f, 18f), (i + 1).ToString(), m_Number);
                 x += k_Slot + k_Gap;
             }
 
@@ -271,9 +271,9 @@ namespace CircusGame.UI
 
         void EnsureStyles()
         {
-            m_Number ??= UiTheme.HudStyle(10, UiTheme.PrintYellow, TextAnchor.UpperLeft, true);
+            m_Number ??= UiTheme.HudStyle(13, UiTheme.PrintYellow, TextAnchor.UpperLeft, true);
             m_Label ??= UiTheme.HudStyle(10, UiTheme.Paper, TextAnchor.MiddleCenter);
-            m_Count ??= UiTheme.HudStyle(11, UiTheme.Paper, TextAnchor.LowerRight, true);
+            m_Count ??= UiTheme.HudStyle(14, UiTheme.Paper, TextAnchor.LowerRight, true);
             if (m_SlotTexture == null)
             {
                 m_SlotTexture = UiTheme.SlotTexture(false);

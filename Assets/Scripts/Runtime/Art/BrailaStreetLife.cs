@@ -58,18 +58,48 @@ namespace CircusGame.Art
                 ring.localRotation = Quaternion.Euler(0f, side * 90f, 0f);
                 BuildSide(ring, random, side);
                 ClearGateLane(ring);
+                ClearBigTopBunting(ring);
             }
 
             SetNight(false);
         }
 
-        // The road in crosses the south street through the lot's gate (CH-4c); the street itself runs on under it.
+        // The road in crosses the south street through the lot's gate (CH-4c), and north and east of the lot the town's own
+        // streets (#405) replace the ring, whose houses BrailaBackdrop no longer builds there.
         static void ClearGateLane(Transform ring)
         {
             var doomed = new System.Collections.Generic.List<GameObject>();
             foreach (Transform child in ring)
             {
-                if (World.GreyboxLevel.InGateLane(ring.localRotation * child.localPosition, 1f))
+                var position = ring.localRotation * child.localPosition;
+                if (World.GreyboxLevel.InGateLane(position, 1f) || World.BrailaTownLayout.IsWalkable(position.x, position.z))
+                {
+                    doomed.Add(child.gameObject);
+                }
+            }
+
+            doomed.ForEach(Destroy);
+        }
+
+        // #370: bunting is strung lamp to lamp, so a span must never pass through the big top's volume (canvas radius 14.4 plus a margin).
+        static void ClearBigTopBunting(Transform ring)
+        {
+            var centre = new Vector2(ShowArena.RingCenter.x, ShowArena.RingCenter.z);
+            var doomed = new System.Collections.Generic.List<GameObject>();
+            foreach (Transform child in ring)
+            {
+                if (child.name != "Pennant" && child.name != "String")
+                {
+                    continue;
+                }
+
+                var world = ring.localRotation * child.localPosition;
+                var half = child.name == "String" ? child.localScale.x * 0.5f : 0f;
+                // A string's centre can be outside while its end is inside: test the nearest point along the span (it runs along local X).
+                var along = ring.localRotation * Vector3.right;
+                var nearest = Mathf.Clamp(Vector2.Dot(centre - new Vector2(world.x, world.z), new Vector2(along.x, along.z)), -half, half);
+                var point = new Vector2(world.x + along.x * nearest, world.z + along.z * nearest);
+                if ((point - centre).magnitude < 15.5f)
                 {
                     doomed.Add(child.gameObject);
                 }
