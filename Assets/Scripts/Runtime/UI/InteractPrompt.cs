@@ -48,6 +48,12 @@ namespace CircusGame.UI
                 return;
             }
 
+            // World prompts must not show through the phone or the wardrobe (#391); the rolling table has its own hints.
+            if (UiMenus.AnyOpen && !UiMenus.RollingActive)
+            {
+                return;
+            }
+
             s_Title ??= UiTheme.HudStyle(11, new Color(UiTheme.Tobacco.r, UiTheme.Tobacco.g, UiTheme.Tobacco.b, 0.95f), TextAnchor.MiddleCenter, true);
             s_Detail ??= UiTheme.HudStyle(11, new Color(UiTheme.Paper.r, UiTheme.Paper.g, UiTheme.Paper.b, 0.75f), TextAnchor.UpperCenter, false);
 
@@ -127,7 +133,7 @@ namespace CircusGame.UI
             }
 
             var colon = prompt.IndexOf(": ", System.StringComparison.Ordinal);
-            return colon > 0 && colon <= 22;
+            return colon > 0 && colon <= 14;
         }
 
         /// <summary>
@@ -177,7 +183,7 @@ namespace CircusGame.UI
 
                 // "E: knock" reads as a game prompt only with a capital verb: "E: Knock".
                 var colon = parts[i].IndexOf(": ", System.StringComparison.Ordinal);
-                if (colon > 0 && colon <= 22 && colon + 2 < parts[i].Length && char.IsLower(parts[i][colon + 2]))
+                if (colon > 0 && colon <= 14 && colon + 2 < parts[i].Length && char.IsLower(parts[i][colon + 2]))
                 {
                     parts[i] = parts[i].Substring(0, colon + 2) + char.ToUpperInvariant(parts[i][colon + 2]) + parts[i].Substring(colon + 3);
                 }
