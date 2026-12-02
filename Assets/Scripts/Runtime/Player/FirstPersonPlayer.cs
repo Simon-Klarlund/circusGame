@@ -182,6 +182,19 @@ namespace CircusGame.Player
         /// </summary>
         public float ShakeRoll { get; set; }
 
+        float m_GlanceUntil;
+        Vector3 m_GlancePoint;
+
+        /// <summary>
+        /// Owner only: turns the view smoothly towards <paramref name="point"/> for <paramref name="seconds"/>, ignoring
+        /// the mouse meanwhile, then hands the look back (the big top standing, POL-31). Does nothing while seated.
+        /// </summary>
+        public void GlanceAt(Vector3 point, float seconds)
+        {
+            m_GlancePoint = point;
+            m_GlanceUntil = Time.time + seconds;
+        }
+
         /// <summary>Owner only: multiplies speed on top of <see cref="MoveSpeedMultiplier"/> while pranked (#73). 1 is normal.</summary>
         public float PrankSpeedMultiplier { get; set; } = 1f;
 
@@ -399,6 +412,17 @@ namespace CircusGame.Player
 
         void Look(Vector2 degrees)
         {
+            if (Time.time < m_GlanceUntil && !IsSeated && !YawLocked && m_CameraPivot != null)
+            {
+                var to = m_GlancePoint - m_CameraPivot.position;
+                var blend = 1f - Mathf.Exp(-6f * Time.deltaTime);
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 0f), blend);
+                var pitch = -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg;
+                m_Pitch = Mathf.Lerp(m_Pitch, Mathf.Clamp(pitch, -m_PitchLimit, m_PitchLimit), blend);
+                LastLookDegrees = Vector2.zero;
+                return;
+            }
+
             LastLookDegrees = degrees;
             if (IsSeated)
             {
