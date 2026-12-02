@@ -134,6 +134,18 @@ namespace CircusGame.World
 
         public void Clear() => Selected = -1;
 
+        /// <summary>Townsfolk go home at night, so a waypoint to one is dropped then. True when it just cleared.</summary>
+        public bool ClearIfGoneHome(bool isNight)
+        {
+            if (!isNight || Selected < 0 || !TownMap.Places[Selected].DayOnly)
+            {
+                return false;
+            }
+
+            Selected = -1;
+            return true;
+        }
+
         /// <summary>Clears the selection once the player stands within <see cref="TownMap.ReachMetres"/> of it. True when it just cleared.</summary>
         public bool UpdateReached(float x, float z)
         {
