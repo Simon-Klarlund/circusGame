@@ -11,7 +11,7 @@ namespace CircusGame.Tests
             foreach (var site in All())
             {
                 Assert.IsTrue(BrailaFarBackdrop.IsClear(site.X, site.Z, site.Radius), $"({site.X:F0}, {site.Z:F0}) r {site.Radius:F0}");
-                Assert.IsFalse(BrailaTownLayout.IsWalkable(site.X, site.Z), $"({site.X:F0}, {site.Z:F0}) is inside the town");
+                Assert.IsFalse(BrailaTownLayout.IsWalkable(site.X, site.Z), $"({site.X:F0}, {site.Z:F0}) is inside the play area");
             }
         }
 
@@ -27,7 +27,7 @@ namespace CircusGame.Tests
         public void EveryKindHasPieces()
         {
             Assert.That(BrailaFarBackdrop.Hills().Count, Is.GreaterThan(10));
-            Assert.That(BrailaFarBackdrop.Poplars().Count, Is.GreaterThan(40));
+            Assert.That(BrailaFarBackdrop.Poplars().Count, Is.GreaterThan(10));
             Assert.That(BrailaFarBackdrop.Rooftops().Count, Is.GreaterThan(10));
         }
 

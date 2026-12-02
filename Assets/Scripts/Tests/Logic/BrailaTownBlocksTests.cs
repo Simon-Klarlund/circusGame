@@ -36,7 +36,7 @@ namespace CircusGame.Tests
         {
             foreach (var building in BrailaTownBlocks.Generate().Buildings)
             {
-                foreach (var street in BrailaTownLayout.Streets)
+                foreach (var street in BrailaTownLayout.AllStreets)
                 {
                     Assert.IsFalse(building.Rect.Overlaps(BrailaTownBlocks.StreetRect(street)), $"{building.Kind} at {building.X},{building.Z} on {street.Name}");
                 }
@@ -90,7 +90,7 @@ namespace CircusGame.Tests
         public void StreetsAndAlleysStayOpenAlongTheirCentreLines()
         {
             var blocks = BrailaTownBlocks.Generate();
-            foreach (var street in BrailaTownLayout.Streets)
+            foreach (var street in BrailaTownLayout.AllStreets)
             {
                 var length = Math.Abs(street.X1 - street.X0) + Math.Abs(street.Z1 - street.Z0);
                 for (var d = 0f; d <= length; d += 1f)
@@ -112,17 +112,29 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void EverythingStaysInsideTheTownAndOutsideTheLot()
+        public void EverythingStaysInsideTheAreaAndOutsideTheLot()
         {
             var blocks = BrailaTownBlocks.Generate();
             var rects = blocks.Buildings.Select(b => b.Rect).Concat(blocks.Walls.Select(w => w.Rect));
             foreach (var rect in rects)
             {
-                Assert.GreaterOrEqual(rect.MinX, BrailaTownLayout.MinX);
+                Assert.GreaterOrEqual(rect.MinX, BrailaTownLayout.AreaMinX);
                 Assert.LessOrEqual(rect.MaxX, BrailaTownLayout.QuayEdgeX);
-                Assert.GreaterOrEqual(rect.MinZ, BrailaTownLayout.MinZ);
-                Assert.LessOrEqual(rect.MaxZ, BrailaTownLayout.MaxZ);
+                Assert.GreaterOrEqual(rect.MinZ, BrailaTownLayout.AreaMinZ);
+                Assert.LessOrEqual(rect.MaxZ, BrailaTownLayout.AreaMaxZ);
                 Assert.IsFalse(rect.Overlaps(new TownRect(-30f, -30f, 30f, 30f)), "inside the lot");
+            }
+        }
+
+        [Test]
+        public void TheSuburbRingGrowsPlotsOnlyInsideItsBox()
+        {
+            var ring = BrailaTownBlocks.SuburbRing;
+            var inRing = BrailaTownBlocks.Generate().Buildings.Where(b => b.Rect.MaxX <= BrailaTownLayout.MinX && b.Rect.MinX > -150f).ToList();
+            Assert.GreaterOrEqual(inRing.Count(b => b.Kind == BuildingKind.House), 8);
+            foreach (var building in inRing)
+            {
+                Assert.IsTrue(building.Rect.MinX >= ring.MinX && building.Rect.MaxX <= ring.MaxX, $"{building.Kind} at {building.X},{building.Z}");
             }
         }
 

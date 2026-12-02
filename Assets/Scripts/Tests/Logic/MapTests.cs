@@ -10,29 +10,29 @@ namespace CircusGame.Tests
         public void CenterIsInTheMiddleAndNorthIsUp()
         {
             var map = MapProjector.Braila();
-            var center = map.Project(70f, 70f);
+            var center = map.Project(-100f, 100f);
             Assert.AreEqual(0.5f, center.X, 1e-6f);
             Assert.AreEqual(0.5f, center.Y, 1e-6f);
 
-            Assert.AreEqual(0f, map.Project(70f, 170f).Y, 1e-6f);
-            Assert.AreEqual(1f, map.Project(170f, 70f).X, 1e-6f);
+            Assert.AreEqual(0f, map.Project(-100f, 600f).Y, 1e-6f);
+            Assert.AreEqual(1f, map.Project(400f, 100f).X, 1e-6f);
         }
 
         [Test]
         public void PositionsOutsideArePinnedToTheEdge()
         {
-            var p = MapProjector.Braila().Project(-100f, -100f);
+            var p = MapProjector.Braila().Project(-1000f, -1000f);
             Assert.AreEqual(0f, p.X);
             Assert.AreEqual(1f, p.Y);
         }
 
         [Test]
-        public void MapCoversTheWholeTown()
+        public void MapCoversTheWholePlayArea()
         {
-            Assert.AreEqual(BrailaTownLayout.MinX, MapTuning.MinX);
-            Assert.AreEqual(BrailaTownLayout.MaxX, MapTuning.MaxX);
-            Assert.AreEqual(BrailaTownLayout.MinZ, MapTuning.MinZ);
-            Assert.AreEqual(BrailaTownLayout.MaxZ, MapTuning.MaxZ);
+            Assert.AreEqual(BrailaTownLayout.AreaMinX, MapTuning.MinX);
+            Assert.AreEqual(BrailaTownLayout.AreaMaxX, MapTuning.MaxX);
+            Assert.AreEqual(BrailaTownLayout.AreaMinZ, MapTuning.MinZ);
+            Assert.AreEqual(BrailaTownLayout.AreaMaxZ, MapTuning.MaxZ);
         }
 
         [Test]
@@ -57,7 +57,7 @@ namespace CircusGame.Tests
         public void StreetEndsProjectInsideTheMap()
         {
             var map = MapProjector.Braila();
-            foreach (var street in BrailaTownLayout.Streets)
+            foreach (var street in BrailaTownLayout.AllStreets)
             {
                 foreach (var p in new[] { map.Project(street.X0, street.Z0), map.Project(street.X1, street.Z1) })
                 {
@@ -114,7 +114,7 @@ namespace CircusGame.Tests
         [Test]
         public void ScaleIsAShareOfTheMap()
         {
-            Assert.AreEqual(0.03f, MapProjector.Braila().ScaleX(6f), 1e-6f);
+            Assert.AreEqual(0.006f, MapProjector.Braila().ScaleX(6f), 1e-6f);
         }
 
         [Test]
