@@ -34,7 +34,7 @@ namespace CircusGame.Art
         void Update()
         {
             var cycle = DayNightCycle.Current;
-            var night = cycle != null && cycle.IsRunning && cycle.State.IsNight;
+            var night = cycle != null && cycle.HasLook && cycle.LookState.IsNight;
             if (m_ShowingNight != night)
             {
                 Apply(night);

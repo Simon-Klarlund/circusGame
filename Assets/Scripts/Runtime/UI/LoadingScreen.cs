@@ -238,8 +238,10 @@ namespace CircusGame.UI
             var accent = LoadingPosterArt.MostSaturated(palette.Facades, UiTheme.PosterRed);
             var light = LoadingPosterArt.Lightest(palette.Facades, UiTheme.Paper);
 
-            // Background: the city's strongest colour, almost black, so every city's loading screen has its own tint.
-            var background = Color.Lerp(accent, new Color(0.05f, 0.04f, 0.035f), 0.8f);
+            // Background: velvet from the style lock, warmed by the city's strongest colour, so each city has its own tint
+            // without the screen going near-black (HUD-2).
+            var velvet = new Color(0.33f, 0.06f, 0.07f);
+            var background = Color.Lerp(velvet, accent, 0.18f);
             GUI.color = WithAlpha(background, alpha);
             GUI.DrawTexture(new Rect(0f, 0f, width, height), Texture2D.whiteTexture);
 
@@ -256,8 +258,10 @@ namespace CircusGame.UI
             DrawBeam(new Vector2(width * 0.9f, height + 10f), -24f + Mathf.Sin(time * 0.43f + 2f) * 10f, height, alpha);
             DrawDust(width, height, time, light, alpha);
 
-            // Halftone print vignette on the backdrop; the poster and text stay clean on top of it.
-            GUI.color = new Color(0f, 0f, 0f, 0.55f * alpha);
+            // A soft dark vignette towards the edges plus a faint halftone; the poster and text stay clean on top of it.
+            GUI.color = new Color(0f, 0f, 0f, 0.5f * alpha);
+            GUI.DrawTexture(new Rect(0f, 0f, width, height), MenuBackdrop.EdgeVignette);
+            GUI.color = new Color(0f, 0f, 0f, 0.14f * alpha);
             GUI.DrawTexture(new Rect(0f, 0f, width, height), LoadingPosterArt.Halftone);
 
             // The poster pops in like a stamp and lifts away while the screen fades out.
@@ -271,6 +275,7 @@ namespace CircusGame.UI
             GUI.matrix = previous;
 
             DrawBunting(width, time, palette.Facades, alpha);
+            DrawSkylineAndTruck(width, height, time, palette.Facades, alpha);
 
             // Status line, cigarette and cancel button under the poster.
             var statusY = posterCenter.y + 178f;
@@ -372,6 +377,85 @@ namespace CircusGame.UI
                 var grow = i == count / 2 ? 1.35f : 1f;
                 var s = size * grow;
                 GUI.DrawTexture(new Rect(x + i * (size + gap) + (size - s) * 0.5f, y + (size - s) * 0.5f, s, s), texture, ScaleMode.ScaleToFit);
+            }
+        }
+
+        /// <summary>
+        /// A silhouette of the next town along the bottom (tent, roofs, a tower) with the travelling truck driving past on
+        /// a road line, so the wait feels like a journey instead of a stalled poster (HUD-2).
+        /// </summary>
+        static void DrawSkylineAndTruck(float width, float height, float time, Color[] facades, float alpha)
+        {
+            var ground = height - 34f;
+            var silhouette = new Color(0.16f, 0.03f, 0.04f);
+            GUI.color = WithAlpha(silhouette, 0.92f * alpha);
+
+            // Buildings: a repeating, deterministic row of roofs; every few a tall tower; one big-top tent near the middle.
+            var x = -10f;
+            var index = 0;
+            while (x < width + 10f)
+            {
+                var hash = ((uint)index * 2654435761u) >> 7;
+                var w = 36f + hash % 40u;
+                var h = 22f + (hash >> 3) % 40u;
+                GUI.DrawTexture(new Rect(x, ground - h, w, h), Texture2D.whiteTexture);
+                // A lit window now and then, in the town's own colour.
+                if (hash % 3u == 0u && facades != null && facades.Length > 0)
+                {
+                    var lit = facades[(int)(hash % (uint)facades.Length)];
+                    GUI.color = WithAlpha(Color.Lerp(lit, UiTheme.PrintYellow, 0.5f), 0.8f * alpha);
+                    GUI.DrawTexture(new Rect(x + w * 0.35f, ground - h * 0.6f, 6f, 8f), Texture2D.whiteTexture);
+                    GUI.color = WithAlpha(silhouette, 0.92f * alpha);
+                }
+
+                if (index % 6 == 4)
+                {
+                    GUI.DrawTexture(new Rect(x + w * 0.4f, ground - h - 34f, 10f, 34f), Texture2D.whiteTexture);
+                }
+
+                x += w + 3f;
+                index++;
+            }
+
+            // The big top: a wide striped triangle drawn as stacked bars, with a pennant.
+            var tentX = width * 0.5f;
+            GUI.color = WithAlpha(new Color(0.28f, 0.05f, 0.06f), alpha);
+            for (var row = 0; row < 14; row++)
+            {
+                var rowWidth = 40f + row * 9f;
+                GUI.DrawTexture(new Rect(tentX - rowWidth * 0.5f, ground - 70f + row * 5f, rowWidth, 5f), Texture2D.whiteTexture);
+            }
+
+            GUI.DrawTexture(new Rect(tentX - 1.5f, ground - 92f, 3f, 24f), Texture2D.whiteTexture);
+            GUI.color = WithAlpha(UiTheme.PosterRed, alpha);
+            GUI.DrawTexture(new Rect(tentX + 1.5f, ground - 92f, 14f, 8f), Texture2D.whiteTexture);
+
+            // Road line.
+            GUI.color = WithAlpha(new Color(0.07f, 0.02f, 0.02f), alpha);
+            GUI.DrawTexture(new Rect(0f, ground, width, 34f), Texture2D.whiteTexture);
+            GUI.color = WithAlpha(UiTheme.PrintYellow, 0.55f * alpha);
+            var dash = (time * 60f) % 48f;
+            for (var dx = -48f + dash; dx < width; dx += 48f)
+            {
+                GUI.DrawTexture(new Rect(dx, ground + 15f, 22f, 3f), Texture2D.whiteTexture);
+            }
+
+            // The truck rolls across every ~9 s, bobbing on the road.
+            var travel = (time / 9f) % 1f;
+            var truckX = Mathf.Lerp(-110f, width + 30f, travel);
+            var bob = Mathf.Sin(time * 14f) * 1.2f;
+            var baseY = ground - 2f + bob;
+            GUI.color = WithAlpha(UiTheme.PosterRed, alpha);
+            GUI.DrawTexture(new Rect(truckX, baseY - 26f, 62f, 20f), Texture2D.whiteTexture);
+            GUI.color = WithAlpha(UiTheme.Paper, alpha);
+            GUI.DrawTexture(new Rect(truckX + 62f, baseY - 20f, 24f, 14f), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(truckX + 64f, baseY - 18f, 10f, 7f), Texture2D.whiteTexture);
+            GUI.color = WithAlpha(UiTheme.PrintYellow, alpha);
+            GUI.DrawTexture(new Rect(truckX + 6f, baseY - 22f, 50f, 3f), Texture2D.whiteTexture);
+            GUI.color = WithAlpha(new Color(0.05f, 0.05f, 0.05f), alpha);
+            foreach (var wheel in new[] { 10f, 44f, 70f })
+            {
+                GUI.DrawTexture(new Rect(truckX + wheel - 6f, baseY - 12f, 12f, 12f), UiTheme.SoftDot);
             }
         }
 

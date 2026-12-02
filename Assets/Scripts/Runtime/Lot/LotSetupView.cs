@@ -8,7 +8,7 @@ namespace CircusGame.Lot
 {
     /// <summary>
     /// Draws the lot setup (CH-6) on every machine from the synced <see cref="LotSetup"/>: while the lot is empty the
-    /// big top, ring, benches and prep room gear built by <see cref="ShowArena"/> are hidden, the packed tent and gear
+    /// big top, ring, benches, ticket booth and prep room gear built by <see cref="ShowArena"/> are hidden, the packed tent and gear
     /// ride on the truck bed, a carried item sits in the carrier's arms, stakes and a sign mark the tent spot, and the
     /// tent poles rise out of the ground while the crew raises it. It finds the arena's parts by the names
     /// <see cref="ShowArena"/> gives them, like the art dressing does, so the arena needs no change. Local only.
@@ -20,13 +20,15 @@ namespace CircusGame.Lot
         const float k_PoleRadius = 14f;
 
         static readonly string[] k_TentParts = { "Tent pole", "Tent flag", "Tent rope", "Centre crown" };
-        static readonly string[] k_RingParts = { "Ring floor", "Curb" };
         static readonly string[][] k_GearParts =
         {
             null,
             new[] { "Ladder rack" },
             new[] { "Cigarette table", "Cigarette pack" },
             new[] { "Changing rug", "Mirror frame", "Mirror glass" },
+            new[] { "Ring floor", "Curb" },
+            new[] { "Bench" },
+            new[] { "Ticket booth" },
         };
 
         static readonly Color k_Canvas = new Color(0.78f, 0.30f, 0.26f);
@@ -41,6 +43,9 @@ namespace CircusGame.Lot
             new Vector3(-0.55f, 1.1f, -2.7f),
             new Vector3(0.55f, 1.2f, -2.6f),
             new Vector3(0f, 1.3f, -3.3f),
+            new Vector3(-0.55f, 1.15f, -1.7f),
+            new Vector3(0.55f, 1.15f, -1.7f),
+            new Vector3(0f, 1.75f, -2.2f),
         };
 
         static readonly Vector3[] k_ItemSizes =
@@ -49,15 +54,17 @@ namespace CircusGame.Lot
             new Vector3(0.5f, 0.3f, 1.6f),
             new Vector3(0.7f, 0.6f, 0.7f),
             new Vector3(0.9f, 0.9f, 0.15f),
+            new Vector3(0.8f, 0.5f, 0.8f),
+            new Vector3(0.6f, 0.5f, 1.2f),
+            new Vector3(0.9f, 0.6f, 0.9f),
         };
 
-        static readonly Color[] k_ItemColors = { k_Canvas, k_Ladder, k_Crate, k_Mirror };
+        static readonly Color[] k_ItemColors = { k_Canvas, k_Ladder, k_Crate, k_Mirror, k_Crate, k_Crate, k_Crate };
 
         static readonly Vector3 k_CarryLocal = new Vector3(0f, 1.1f, 0.6f);
 
         readonly Dictionary<Transform, Vector3> m_RestPositions = new Dictionary<Transform, Vector3>();
         readonly List<Transform> m_Tent = new List<Transform>();
-        readonly List<Transform> m_Ring = new List<Transform>();
         readonly List<Transform>[] m_Gear = new List<Transform>[LotSetup.ItemCount];
         readonly List<Transform> m_Rest = new List<Transform>();
         readonly GameObject[] m_Items = new GameObject[LotSetup.ItemCount];
@@ -66,6 +73,8 @@ namespace CircusGame.Lot
         GameObject m_Arena;
         GameObject m_Marker;
         GameObject m_TentBundle;
+        GameObject[] m_PosterBoards;
+        GameObject[] m_Posters;
         bool m_WasShowingEverything = true;
 
         public void Initialize(Material baseMaterial)
@@ -87,6 +96,7 @@ namespace CircusGame.Lot
             var network = LotSetupNetwork.Current;
             var setup = network != null && network.IsOnline ? network.Setup : null;
             var active = setup != null && setup.IsActive;
+            UpdatePosters(network);
 
             if (!active)
             {
@@ -123,7 +133,6 @@ namespace CircusGame.Lot
                 part.localPosition = m_RestPositions[part] + sink;
             }
 
-            SetActive(m_Ring, progress >= 0.5f);
             SetActive(m_Rest, setup.TentUp);
             for (var i = 1; i < LotSetup.ItemCount; i++)
             {
@@ -133,6 +142,40 @@ namespace CircusGame.Lot
             m_Marker.SetActive(!setup.TentUp);
             m_TentBundle.SetActive(tentPlaced && !setup.TentUp);
             PlaceItems(setup);
+        }
+
+        /// <summary>Poster boards at the town's poster spots (LOT-8), with a circus poster on each one the crew has hung.</summary>
+        void UpdatePosters(LotSetupNetwork network)
+        {
+            if (m_PosterBoards == null)
+            {
+                m_PosterBoards = new GameObject[TownPosters.SpotCount];
+                m_Posters = new GameObject[TownPosters.SpotCount];
+                for (var i = 0; i < TownPosters.SpotCount; i++)
+                {
+                    var spot = LotSpots.PosterSpots[i];
+                    var board = Piece($"Poster board {i}", new Vector3(1.3f, 1.8f, 0.12f), k_Stake);
+                    board.transform.SetParent(transform, false);
+                    board.transform.position = spot + Vector3.up * 1.4f;
+                    // Face the ring, so the poster reads from the yard.
+                    var toRing = LotSpots.TentSpot - spot;
+                    board.transform.rotation = Quaternion.LookRotation(new Vector3(toRing.x, 0f, toRing.z));
+                    m_PosterBoards[i] = board;
+
+                    var poster = Piece($"Poster {i}", new Vector3(1.0f, 1.4f, 0.02f), k_Canvas);
+                    poster.transform.SetParent(board.transform, false);
+                    poster.transform.localScale = new Vector3(1.0f / 1.3f, 1.4f / 1.8f, 0.02f / 0.12f);
+                    poster.transform.localPosition = new Vector3(0f, 0f, 0.6f);
+                    m_Posters[i] = poster;
+                }
+            }
+
+            var online = network != null && network.IsOnline;
+            for (var i = 0; i < TownPosters.SpotCount; i++)
+            {
+                m_PosterBoards[i].SetActive(online);
+                m_Posters[i].SetActive(online && network.Posters.IsHung(i));
+            }
         }
 
         bool FindArena()
@@ -149,7 +192,6 @@ namespace CircusGame.Lot
         void CollectParts()
         {
             m_Tent.Clear();
-            m_Ring.Clear();
             m_Rest.Clear();
             foreach (var list in m_Gear)
             {
@@ -166,9 +208,10 @@ namespace CircusGame.Lot
                         m_RestPositions[child] = child.localPosition;
                     }
                 }
-                else if (StartsWithAny(child.name, k_RingParts))
+                else if (GearOf(child.name) > 0)
                 {
-                    m_Ring.Add(child);
+                    // The ring, benches and ticket booth come off the truck like the prep room gear (LOT-6).
+                    m_Gear[GearOf(child.name)].Add(child);
                 }
                 else if (child.name == "Prep room")
                 {
@@ -203,7 +246,6 @@ namespace CircusGame.Lot
                 }
             }
 
-            SetActive(m_Ring, true);
             SetActive(m_Rest, true);
             foreach (var list in m_Gear)
             {

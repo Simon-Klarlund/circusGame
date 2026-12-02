@@ -75,7 +75,7 @@ namespace CircusGame.UI
 
         static bool ShouldShow()
         {
-            return FirstPersonPlayer.Local != null && !LoadingScreen.IsShowing && !UiMenus.AnyOpen && !WardrobeMenu.AnyOpen;
+            return FirstPersonPlayer.Local != null && !LoadingScreen.IsShowing && !UiMenus.AnyOpen && !WardrobeMenu.AnyOpen && !HudContext.Busy;
         }
 
         void OnGUI()

@@ -11,6 +11,9 @@ namespace CircusGame.Lot
                 case LotItem.Ladders: return "ladders";
                 case LotItem.PackTable: return "cigarette table";
                 case LotItem.Mirror: return "mirror";
+                case LotItem.Ring: return "ring";
+                case LotItem.Benches: return "benches";
+                case LotItem.TicketBooth: return "ticket booth";
                 default: return "crate";
             }
         }
@@ -21,7 +24,7 @@ namespace CircusGame.Lot
             {
                 case LotStep.CarryTent: return "Carry the tent from the truck to the tent spot";
                 case LotStep.RaiseTent: return "Raise the big top together";
-                case LotStep.UnpackGear: return $"Unpack the prep room gear from the truck ({gearPlaced}/{gearTotal})";
+                case LotStep.UnpackGear: return $"Unpack the circus from the truck ({gearPlaced}/{gearTotal})";
                 default: return null;
             }
         }
@@ -32,7 +35,7 @@ namespace CircusGame.Lot
             {
                 case LotStep.CarryTent:
                 case LotStep.RaiseTent: return "There is no tent yet. Raise the big top first.";
-                case LotStep.UnpackGear: return "The prep room is still packed. Unpack the gear from the truck first.";
+                case LotStep.UnpackGear: return "The circus is still packed. Unpack the truck first.";
                 default: return null;
             }
         }
@@ -42,14 +45,24 @@ namespace CircusGame.Lot
         public const string PlaceTentPrompt = "E: Put the tent down here";
         public static string UnpackPrompt(LotItem item) => $"E: Unpack the {ItemName(item)}";
         public const string RaisePrompt = "Hold E: Raise the tent (more hands are faster)";
-        public const string GearNeedsTent = "Raise the tent before you unpack the prep room.";
-        public static string CarryHint(LotItem item) => item == LotItem.Tent
-            ? "Carry the tent to the marked spot"
-            : $"Carry the {ItemName(item)} into the prep room";
+        public const string GearNeedsTent = "Raise the tent before you unpack the rest.";
+        public static string CarryHint(LotItem item)
+        {
+            switch (LotSetup.PlaceFor(item))
+            {
+                case LotPlace.TentSpot: return "Carry the tent to the marked spot";
+                case LotPlace.BigTop: return $"Carry the {ItemName(item)} into the big top";
+                case LotPlace.Entrance: return "Carry the ticket booth to the big top's entrance";
+                default: return $"Carry the {ItemName(item)} into the prep room";
+            }
+        }
 
         public const string TentSpotSign = "TENT GOES HERE";
         public const string TentUp = "The big top is up!";
         public const string AllUnpacked = "The circus is ready for its first show.";
+        public const string HangPosterPrompt = "E: Hang a poster";
+        public static string PostersObjective(int hung, int total) => $"Hang posters around town so people come to the show ({hung}/{total})";
+
         public const string DebugFinish = "F4: finish the setup (host, debug)";
     }
 }

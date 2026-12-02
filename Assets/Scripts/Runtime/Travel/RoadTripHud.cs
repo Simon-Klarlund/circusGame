@@ -15,6 +15,7 @@ namespace CircusGame.Travel
         const float k_BarFraction = 0.12f;
         const float k_BarFadeSeconds = 1.2f;
         const float k_CardFadeSeconds = 0.6f;
+        const float k_OpeningBlackSeconds = 4f;
         const float k_OrbitRadius = 13f;
         const float k_OrbitHeight = 3.2f;
         const float k_OrbitStartDegrees = 110f;
@@ -25,6 +26,8 @@ namespace CircusGame.Travel
         GUIStyle m_CardStyle;
         GUIStyle m_BigStyle;
         GUIStyle m_HintCenter;
+        readonly ArrivalCall m_Call = new ArrivalCall();
+        CircusGame.Audio.CallVoice m_Voice;
 
         void OnDisable()
         {
@@ -98,6 +101,18 @@ namespace CircusGame.Travel
             }
 
             var trip = network.Trip;
+            if (Event.current.type == EventType.Repaint)
+            {
+                m_Call.Tick(trip.IsArrival && trip.Phase == RoadTripPhase.Arriving, trip.Progress01, Time.unscaledDeltaTime);
+                if (m_Voice == null)
+                {
+                    m_Voice = gameObject.AddComponent<CircusGame.Audio.CallVoice>();
+                }
+
+                // The ring and his mumble follow the call; outside it this keeps the speaker quiet.
+                m_Voice.Show(m_Call.IsRinging, m_Call.CurrentLine, ArrivalCall.LineSeconds, m_Call.LineIndex);
+            }
+
             UiTheme.Apply();
             UiTheme.BeginScaled();
             m_ObjectiveStyle ??= new GUIStyle(UiTheme.Heading) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
@@ -109,6 +124,7 @@ namespace CircusGame.Travel
                 case RoadTripPhase.Leaving:
                 case RoadTripPhase.Arriving:
                     DrawDriving(trip);
+                    DrawCall();
                     break;
                 case RoadTripPhase.Cutscene:
                     DrawCutscene(network, trip);
@@ -131,23 +147,35 @@ namespace CircusGame.Travel
         {
             if (trip.IsArrival)
             {
-                UiTheme.Shadowed(new Rect(0f, 14f, UiTheme.Width, 30f), ArrivalCaptions.Objective, m_ObjectiveStyle);
+                MissionHud.Objective("trip", ArrivalCaptions.Objective);
                 UiTheme.Shadowed(new Rect(0f, 62f, UiTheme.Width, 20f), ArrivalCaptions.ObjectiveHint, m_HintCenter ??= new GUIStyle(UiTheme.Hint) { alignment = TextAnchor.MiddleCenter }, 1f);
             }
             else
             {
-                UiTheme.Shadowed(new Rect(0f, 14f, UiTheme.Width, 30f), RoadTripCaptions.Objective(trip.Phase), m_ObjectiveStyle);
+                MissionHud.Objective("trip", RoadTripCaptions.Objective(trip.Phase));
             }
 
             var bar = new Rect((UiTheme.Width - 320f) * 0.5f, 48f, 320f, 10f);
             UiTheme.Bar(bar, trip.Progress01, UiTheme.Tobacco);
         }
 
+        void DrawCall()
+        {
+            if (!m_Call.IsActive)
+            {
+                return;
+            }
+
+            // His poster portrait pops up top right on every machine (AR-5), with the subtitle under it.
+            CallCard.Draw(ArrivalCall.Portrait, ArrivalCall.Caller, m_Call.CurrentLine, m_Call.LineProgress01, m_Call.IsRinging, m_Call.SecondsIn);
+        }
+
         void DrawCutscene(RoadTripNetwork network, RoadTrip trip)
         {
             var seconds = trip.PhaseSeconds;
             var fade = Mathf.Clamp01(Mathf.Min(seconds, RoadTripTuning.CutsceneSeconds - seconds) / k_BarFadeSeconds);
-            var barHeight = UiTheme.Height * k_BarFraction * fade;
+            // Eased, so the letterbox glides in and out instead of moving at a constant speed (POL-17).
+            var barHeight = UiTheme.Height * k_BarFraction * (fade * fade * (3f - 2f * fade));
 
             var previous = GUI.color;
             GUI.color = Color.black;
@@ -156,6 +184,15 @@ namespace CircusGame.Travel
             GUI.color = previous;
 
             var arrival = trip.IsArrival;
+            if (arrival && seconds < k_OpeningBlackSeconds)
+            {
+                // AR-1: the arrival opens on black (engine and radio only) and fades into the cab.
+                var black = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((seconds - 1f) / (k_OpeningBlackSeconds - 1f)));
+                GUI.color = new Color(0f, 0f, 0f, black);
+                GUI.DrawTexture(new Rect(0f, 0f, UiTheme.Width, UiTheme.Height), Texture2D.whiteTexture);
+                GUI.color = previous;
+            }
+
             var index = arrival ? ArrivalCaptions.CardIndexAt(seconds) : RoadTripCaptions.CardIndexAt(seconds);
             if (index >= 0)
             {
@@ -170,7 +207,14 @@ namespace CircusGame.Travel
                 }
                 else
                 {
-                    var area = new Rect((UiTheme.Width - 760f) * 0.5f, UiTheme.Height - barHeight - 90f, 760f, 80f);
+                    // The card sits on a dark poster plate and slides up a little as it fades in.
+                    var slide = (1f - alpha) * 16f;
+                    var area = new Rect((UiTheme.Width - 760f) * 0.5f, UiTheme.Height - barHeight - 90f + slide, 760f, 80f);
+                    GUI.color = new Color(0.08f, 0.07f, 0.06f, 0.55f * alpha);
+                    GUI.DrawTexture(new Rect(area.x - 16f, area.y - 4f, area.width + 32f, area.height + 8f), Texture2D.whiteTexture);
+                    GUI.color = new Color(UiTheme.PrintYellow.r, UiTheme.PrintYellow.g, UiTheme.PrintYellow.b, alpha);
+                    GUI.DrawTexture(new Rect(area.x - 16f, area.y - 4f, 4f, area.height + 8f), Texture2D.whiteTexture);
+                    GUI.color = new Color(1f, 1f, 1f, alpha);
                     UiTheme.Shadowed(area, arrival ? ArrivalCaptions.Card(index) : RoadTripCaptions.Card(index), m_CardStyle);
                 }
 

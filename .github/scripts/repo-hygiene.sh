@@ -16,8 +16,9 @@ bad=$(git ls-files | grep -Ei '^(Library|Temp|Obj|Logs|UserSettings|Build|Builds
 [ -z "$bad" ] || err "Generated files are committed (remove them and fix .gitignore):"$'\n'"$bad"
 
 # 3. Every asset under Assets/ has a .meta, and every .meta has its asset.
+IFS=$'\n' # split lists on newlines only, so paths with spaces stay whole
 tracked=$(git ls-files Assets)
-dirs=$(echo "$tracked" | grep -v '\.meta$' | xargs -r -n1 dirname | sort -u | grep -v '^Assets$' || true)
+dirs=$(echo "$tracked" | grep -v '\.meta$' | sed 's|/[^/]*$||' | sort -u | grep -v '^Assets$' || true)
 # include parent dirs of nested paths
 alldirs=$(for d in $dirs; do p="$d"; while [ "$p" != "Assets" ] && [ "$p" != "." ]; do echo "$p"; p=$(dirname "$p"); done; done | sort -u)
 for f in $(echo "$tracked" | grep -v '\.meta$') $alldirs; do
@@ -27,6 +28,7 @@ for m in $(echo "$tracked" | grep '\.meta$'); do
   a="${m%.meta}"
   grep -qxF "$a" <<< "$tracked" || grep -qxF "$a" <<< "$alldirs" || err "Orphan .meta (asset is gone): $m"
 done
+unset IFS
 
 # 4. Files that .gitattributes routes through LFS must be LFS pointers, not raw binaries.
 if command -v git-lfs >/dev/null 2>&1 || git lfs version >/dev/null 2>&1; then

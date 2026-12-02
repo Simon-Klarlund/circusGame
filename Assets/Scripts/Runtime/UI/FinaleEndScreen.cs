@@ -9,20 +9,32 @@ namespace CircusGame.UI
     /// The finale's screens (issue #9, FN-4, FN-5): while the finale runs, a one-line status at the top of the screen;
     /// once the last instalment is paid, every player sees the ending with an epilogue, the crew's stats and the
     /// credits. Drawn with IMGUI as a placeholder, like <see cref="DemoEndScreen"/>. It frees the mouse while the
-    /// ending is up, so the buttons work.
+    /// ending is up, so the buttons work. The ending also shows the trophy shelf and gives the host
+    /// "Start a new season" (issue #10, NS-1); starting one ends the finale, so the screen closes on every machine.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class FinaleEndScreen : MonoBehaviour
     {
         const float k_Width = 560f;
-        const float k_Height = 560f;
+        const float k_Height = 640f;
 
         bool m_Shown;
         bool m_Dismissed;
+        int m_SeasonShown;
+        Vector2 m_Scroll;
 
         void Update()
         {
             var progress = BrailaProgressNetwork.Current;
+
+            // Each season's ending shows again, even if an earlier one was closed with "Stay in the ring".
+            var season = progress != null ? progress.CurrentSeason.Number : 0;
+            if (season != m_SeasonShown)
+            {
+                m_SeasonShown = season;
+                m_Dismissed = false;
+            }
+
             var show = progress != null && progress.IsReady && progress.IsFinale && progress.Finale.IsOver && !m_Dismissed;
             if (show == m_Shown)
             {
@@ -74,6 +86,7 @@ namespace CircusGame.UI
             var area = new Rect((UiTheme.Width - k_Width) * 0.5f, (UiTheme.Height - k_Height) * 0.5f, k_Width, k_Height);
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 20f, area.y + 16f, area.width - 40f, area.height - 32f));
+            m_Scroll = GUILayout.BeginScrollView(m_Scroll);
 
             GUILayout.Label(FinaleTexts.EndTitle, UiTheme.Title);
             GUILayout.Space(6f);
@@ -98,9 +111,29 @@ namespace CircusGame.UI
                 GUILayout.Label($"Clean money left: {wallet.Balance.Clean} lei · Dirty money: {wallet.Balance.Dirty} lei", UiTheme.Body);
             }
 
+            DrawShelf(progress.CurrentSeason);
+
             GUILayout.Space(8f);
             GUILayout.Label(FinaleTexts.Credits, UiTheme.Small);
-            GUILayout.FlexibleSpace();
+            GUILayout.EndScrollView();
+
+            GUILayout.Space(6f);
+            if (progress.IsHost)
+            {
+                var previous = GUI.enabled;
+                GUI.enabled = progress.CanStartNewSeason;
+                if (GUILayout.Button(SeasonTexts.StartButton, GUILayout.Height(32f)))
+                {
+                    progress.TryStartNewSeason();
+                }
+
+                GUI.enabled = previous;
+            }
+            else
+            {
+                GUILayout.Label(SeasonTexts.WaitingForHost, UiTheme.Small);
+            }
+
             if (GUILayout.Button("Stay in the ring a little longer", GUILayout.Height(32f)))
             {
                 m_Dismissed = true;
@@ -112,6 +145,25 @@ namespace CircusGame.UI
             }
 
             GUILayout.EndArea();
+        }
+
+        /// <summary>The season cups and milestone trophies (NS-5), and what a new season keeps (NS-2).</summary>
+        static void DrawShelf(Season season)
+        {
+            GUILayout.Space(6f);
+            GUILayout.Label(SeasonTexts.ShelfTitle, UiTheme.Heading);
+            GUILayout.Label(SeasonTexts.SeasonName(season.Number) + " finished · " + SeasonTexts.Cups(season.FinishedSeasons), UiTheme.Body);
+            for (var i = 0; i < TrophyCase.Count; i++)
+            {
+                var trophy = (Trophy)i;
+                var won = season.Trophies.Has(trophy);
+                GUILayout.Label((won ? "[x] " : "[ ] ") + SeasonTexts.Name(trophy) + ": " + SeasonTexts.Description(trophy, season.Tuning),
+                    won ? UiTheme.Body : UiTheme.Small);
+            }
+
+            GUILayout.Space(4f);
+            GUILayout.Label(SeasonTexts.NewSeasonPitch, UiTheme.Small);
+            GUILayout.Label(SeasonTexts.KeptLine, UiTheme.Small);
         }
     }
 }

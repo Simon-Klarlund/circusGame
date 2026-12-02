@@ -47,15 +47,15 @@ namespace CircusGame.Tests
         {
             Assert.AreEqual(4, (int)CrewId.Bear);
             Assert.AreEqual(7, (int)CrewId.FatMan);
-            Assert.AreEqual(8, CrewDefinition.All.Count);
+            Assert.AreEqual(21, CrewDefinition.All.Count, "8 + the 13 freakshow artists (#67)");
             for (var i = 0; i < CrewDefinition.All.Count; i++)
             {
                 Assert.AreEqual((CrewId)i, CrewDefinition.All[i].Id);
                 Assert.AreSame(CrewDefinition.All[i], CrewDefinition.ForTarget(CrewDefinition.All[i].Target));
             }
 
-            // Masks travel as one byte.
-            Assert.LessOrEqual(CrewDefinition.All.Count, 8);
+            // Masks travel as a low byte plus a high ushort appended to the state message (FA-7): 24 bits.
+            Assert.LessOrEqual(CrewDefinition.All.Count, 24);
         }
 
         [Test]
@@ -223,7 +223,7 @@ namespace CircusGame.Tests
             Assert.AreEqual(1f, CrewDefinition.Get(CrewId.Stefan).MachineJobFactor);
 
             var factory = WithBlendOnRollingTable(CrewId.Dwarf);
-            factory.UnlockExpansion(Expansion.RollingMachine);
+            ExpansionTestHelper.Extra(factory, Expansion.RollingMachine);
             PutOn(factory, CrewId.Dwarf, FactoryTarget.RollingMachine);
 
             var machineSeconds = dwarf.JobSeconds * ExpansionTuning.MachineCrewJobFactor * ArtistTuning.DwarfMachineJobFactor;
@@ -265,7 +265,9 @@ namespace CircusGame.Tests
             Assert.IsFalse(CrewDefinition.Get(CrewId.BlindMan).CanCarryToTruck);
             foreach (var definition in CrewDefinition.All)
             {
-                if (definition.Id != CrewId.BlindMan)
+                // The glass-boned strongman and the smallest horse don't either (#67, FA-3).
+                if (definition.Id != CrewId.BlindMan && definition.Id != CrewId.GlassStrongman
+                    && definition.Id != CrewId.SmallestHorse)
                 {
                     Assert.IsTrue(definition.CanCarryToTruck, definition.Name);
                 }

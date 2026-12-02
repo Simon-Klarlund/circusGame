@@ -40,7 +40,7 @@ The Unity project lives at the **repo root**. Never nest it in a subfolder: the
 ├── .github/             CI workflow (workflows/ci.yml) and scripts/repo-hygiene.sh
 ├── README.md            human setup instructions
 ├── DotNet/            .NET projects that compile Scripts/Logic and Tests/Logic for `dotnet test` (no Unity)
-├── docs/                design docs: decision-tree.md (all design decisions) and milestone-N.md specs
+├── docs/                design docs: HANDOVER.md (current state, start here), decision-tree.md (all design decisions) and milestone-N.md specs
 ├── .gitignore           Unity ignore rules (root-anchored)
 ├── .gitattributes       line endings, Unity YAML merge, Git LFS rules
 ├── Assets/              all game content (committed)
@@ -164,6 +164,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `TruckController.Levels`; the shop calls `TruckController.TryLevelUp()`. Level 2 grows the crate (12/16),
   raises top speed by 25 % and repaints the truck. Every machine reads `TruckController.Level` and
   `CanLeaveBraila` (Q36).
+- The cab on the drive (#255, AR-4, AR-4b, `CircusGame.Vehicles`): the engine-free `TruckCab` (radio channel and windows, one byte; `TruckCabTests`) is owned by the host's `TruckCabNetwork` (added by `TruckCabInstaller`); only `TruckCab.PassengerSeat` may change it (R radio, T windows, named messages `CircusGame.Vehicles.CabRequest`/`CabState`). It also draws the seat's control hints. `TruckCabView` (put on the truck by the network) plays the radio from `ShowMusicSounds` and rolls a pane in each door.
 - Truck styling and cargo (#79, TR-1–TR-6, `CircusGame.Vehicles`): paint (3 colours), a circus sign, string lights and a circus horn are
   `ShopItemKind.Cosmetic` items in `ShopCatalog` (prices in `TruckStyleTuning`). `TruckStyle.Resolve(CrewItems)` (Logic, dotnet-tested in
   `TruckStyleTests`) works the look out from the crew's items, which are already synced, so `TruckStyleView` (added to the truck by
@@ -318,6 +319,15 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   on stage, reported by `ShowDirector.CrewTalents.cs`, which also gives the show-start hype), the blind man (hand rolls) and the dwarf (jobs);
   its mask is one byte at the very end of the back room state message. The phone shop and the crew prompt show the talent line;
   `CrewView` builds each new artist from primitives. Tests: `CrewArtistTests`.
+- The 14 approved freakshow artists (#67, FA-1–FA-7, `CircusGame.Night`/`CircusGame.Show`): the snake person is the existing
+  `CrewId.SnakeMan`; the other 13 are `CrewId` 8–20 (`KnifeThrower` … `Clown`, `FactoryTarget.CrewKnifeThrower`–`CrewClown` = 30–42), more
+  `CrewDefinition` rows with one night trait each (job time, roll range, `FatigueFactor`, `MachineJobFactor`, the new `BowlJobFactor`, `CanStaffPosts`,
+  and `CanCarryToTruck`, which is now data). Every number (prices, wages, traits, stage numbers) is in `FreakshowTuning`; they are `ShopItemKind.Crew`
+  items, so they stay out of Braila's "buy everything" target, and `MaxCrew` stays 6. Their stage side is `FreakshowActs` (Logic/Show): opening hype,
+  a crowd reaction and an announcer line (`Opening`, capped), and a ×1.1 boost on a favourite `TrickFamily` (`FamilyFactor`, capped, never on fixed
+  steps). `ShowDirector.FreakshowArtists.cs` snapshots the roster at show start and multiplies it in `ApplyTrick`. The roster and paid masks' bits 8–23
+  ride as two `ushort`s at the very end of the back room state message. `CrewView` builds each look from primitives and fills the bunks in id order
+  of the hired crew. Tests: `FreakshowArtistTests`.
 - Back room expansions (#38, UD-1–UD-6, `CircusGame.Night`): three one-time phone shop items (`ShopItemKind.Expansion`, clean money, not in the
   "buy everything" target). `FactoryExpansions` (flag enum `Expansion`) lives on `BackRoomFactory.Expansions`; the shop's `SetEffect` calls
   `BackRoomFactory.UnlockExpansion`. The rolling machine is `FactoryTarget.RollingMachine` (`FactoryAction.MachineRoll`; steady quality 50–75 from
@@ -347,10 +357,17 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `-skipintro` (`LaunchOptions.SkipIntro`).
 - Game HUD (UI-9–UI-12, CH-7–CH-9, `CircusGame.UI`): every interact prompt goes through `InteractPrompt.Draw(prompt, title)` (key chip +
   verb under the crosshair; "E: verb", "Hold E: verb" or "[E] verb", a trailing "(...)" becomes the detail line), never a boxed label.
-  `HotbarHud` (self-installs, adds `InventoryScreen`) shows the hands slot and abilities 1–6; bottom-centre HUD should start above
+  `HotbarHud` (self-installs, adds `InventoryScreen`) shows the bag and a small ability strip; bottom-centre HUD should start above
   `HotbarHud.ReservedHeight`. All IMGUI scales through `UiTheme.BeginScaled()` (`ScaleFactor` = height / 720 × `GameSettings.UiScale`,
   also below 1). `DisplaySettings` owns window mode, resolution and Alt+Enter (Unity's own switch is off in the player settings).
   Esc opens the centred pause menu in `ConnectionMenu.DrawHud`.
+  Missions (UI-16, POL-19, POL-20): `MissionHud` (self-installing, `CircusGame.UI`) is the one place that draws the objective line
+  (`MissionHud.Objective(source, text)`), the GTA-style banner (`Announce` for a new objective, `Complete` for a finished one) and the
+  smoothed waypoint (`Waypoint(source, world)`). `IntroHud`, `HireHud`, `LotSetupHud` and `RoadTripHud` call it instead of drawing their own.
+  The Esc pause menu (UI-15) is `PauseMenu` (poster look via `MenuBackdrop`, pages Controls, Settings, Invite, confirm for the host), drawn by
+  `ConnectionMenu.DrawHud` while the cursor is free and no other panel is open; it never touches `Time.timeScale`.
+  Context (UI-13): `HudContext` says what fits the moment (`Cinematic`, `Seated`, `Busy`, `SettingUpLot`, `NearRing`, `NearBackRoom`,
+  `ShowsShowHud`); new HUD pieces should ask it instead of drawing everywhere.
   The bag (BAG-1–BAG-3): what a player carries is a `PlayerBag` (6 slots, `Logic/Night/`) per player on `BackRoomFactory.Bags`; the selected
   slot is "the hands", so `GetHeld`, `Plan` and every one-item rule only see that slot. `FactoryInteractor` picks slots (1–6, scroll) and uses
   `BackRoomFactory.PlanAnySlot` so E falls back to a free or matching slot; the slot rides along in the interact message. Stations outside the
@@ -378,13 +395,24 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   The arrival in Braila (CH-3, CH-16): `RoadTrip.BeginArrival` starts straight in the cutscene with `IsArrival` set (sent at the end of the
   state message); `RoadTripNetwork.TryBeginArrival` force-seats everyone (host at the wheel), plays the city flyover and English `ArrivalCaptions`
   in `RoadTripHud`, and ends with the truck back at the lot. `ArrivalDirector` starts it on the host when `LobbyNetwork.Started` fires.
+  Opening mood (AR-1): the engine-free `OpeningMood` (Logic/Travel) says when it is on (arrival trip running or the hire scene still locking the phones) and fades it; `OpeningMoodDirector` (added by `SoundEffectsInstaller`, local only) sets `ScreenGrade.DuskBlend` (golden light in the sky fog and colour grade) and plays the code-made `RadioSounds` Romanian pop loop quietly under it.
+  Uncle Viorel's call (AR-5, AR-8): the engine-free `ArrivalCall` runs on every machine from the synced trip progress; `RoadTripHud` draws it
+  with the reusable `CallCard` (poster portrait from `Resources/Portraits`, pop-in, shake while ringing, typed subtitle) and plays it through
+  `CallVoice` (code-made car-phone ring and phone-filtered gibberish per line). Later calls can reuse both.
+  Viorel's manual (LOT-2, LOT-2b, `CircusGame.Manual`): the engine-free `ViorelManual` (five `ManualPage`s with a `ManualDoodle` each, English text,
+  dotnet-tested in `ViorelManualTests`) and `ManualTuning`. `ManualNetwork` (added with `ManualScreen` by `ManualInstaller`) holds one crew flag
+  "the book is found" (host decides, named messages `CircusGame.Manual.State`/`Found`); it starts false when the lobby's Play fires (not with
+  `-skipintro`, and `-host` keeps the book). A tap of E in the passenger seat or at the cab's passenger door opens the glovebox
+  (`ManualNetwork.CanReachGlovebox`), M opens the book once found. `ManualScreen` draws the pages and doodles with IMGUI lines (no art files).
 - Setting up the empty lot (CH-6, CH-17, CH-18, `CircusGame.Lot`): the engine-free `LotSetup` (tent and three pieces of prep room gear on the
   truck bed, one item carried per player, the crew raises the tent together, `LotSetupTuning`, English `LotSetupTexts`; dotnet-tested in
   `LotSetupTests`). `LotSetupNetwork` (added with `LotSetupView`, `LotSetupInteractor` and `LotSetupHud` by `LotSetupInstaller`) packs the lot on
   the host when `LobbyNetwork.Started` fires (not with `-skipintro`; `-host` never fires it), takes pick-up, put-down and raise requests as named
   messages, checks positions with `LotSpots` and syncs the state. Every machine sets `ShowDirector.SetupLockedReason` (read through
   `ShowDirector.StartLock`) and `AudienceCrowd.Hidden` from its copy. `LotSetupView` hides `ShowArena`'s parts by name until they are built.
-  The tent spot is fixed (the ring's centre) until the bigger suburb lot exists. F4 finishes the setup on the host in debug builds.
+  The tent spot is fixed (the ring's centre) until the bigger suburb lot exists. The ring, the benches and the ticket booth are lot items too (#261, LOT-6, LOT-6b): `LotSetup.PlaceFor` sends them to `LotPlace.BigTop` (inside the poles) and `LotPlace.Entrance` (`ShowArena.TicketBoothSpot`, where `ShowArena` builds the grey-box booth); `LotSetupView` hides their arena parts by name until they are unpacked. F4 finishes the setup on the host in debug builds. `CaravanView` (#262, LOT-7, local only, added by `LotSetupInstaller`) draws the caravan hitched behind the truck while the setup is active and parked at `CaravanView.ParkedSpot` beside the back room afterwards. The caravan is the back room from the start (LOT-7, LOT-7b): `CaravanStages.NeedsBigTopRoom` (Logic/Night, dotnet-tested in `CaravanStagesTests`) lists the stations that only exist once the crew buys `Expansion.BigTopRoom` (phone shop item `ShopCatalog.BigTopRoomId`, `ExpansionTuning.BigTopRoomPrice`): seed tray, plant boxes, drying rack, rolling machine, secret room and cigar bench. `BackRoomFactory.IsStationAvailable` and `Plan` enforce it on the server, `ExpansionView` hides the stations on every machine, and the extras can only be bought once the big top room is owned. Blending and rolling (with shelf, jars, workbench and pack holder) work from the start. The caravan interior is not a separate room yet: both stages share the grey-box room's geometry. Posters in town (#263, LOT-8, LOT-8b, SH-1): the engine-free `TownPosters` (Logic/Lot, `TownPostersTests`) lives on `LotSetupNetwork.Posters`; a new game hands out `LotSetupTuning.PostersPerGame`, E at a free board in `LotSpots.PosterSpots` hangs one (request `HangPoster`, works after the setup too), the count and mask ride at the end of the lot state message, and `RunDirector` adds `Posters.FillBonus` to the show's fill bonus. F4 finishes the setup on the host in debug builds.
+- Stefan's hire scene (#258, LOT-1, LOT-3, `CircusGame.Hire`): the engine-free `StefanHire` (phases Off, Pending, Walking, Waiting, Handout, Done; `HireTuning`, English `HireTexts`; dotnet-tested in `StefanHireTests`) runs on the host in `HireNetwork` (added with `HireView` and `HireHud` by `HireInstaller`; named messages `CircusGame.Hire.State`/`Hire`). A new game from the lobby (not `-skipintro`) skips the old Danish intro (`IntroNetwork.SkipForEveryone`), locks the phone (`HireNetwork.PhonesUnlocked`, read by `PhoneMenu`) and the lot's crates (`HireNetwork.LotOpen`, read by `LotSetupInteractor`/`LotSetupHud`) until Stefan, who walks in after the drive, is hired with a tap of E and hands out the phones. `CrewView` places her through `HireNetwork.TryGetStefanSpot`. `HireView` also puts up the "LOT FOR RENT" board at the lot's edge (AR-7) until the phones are unlocked. Stefan only starts to walk in once the drive is over and the truck has stood still inside the marked parking field (`ParkingZone`, Logic/Hire; centre `HireSpots.ParkZone`, yaw `ParkZoneYaw`; painted by `HireView` and pointed at with a `MissionHud.Waypoint` while Pending) for `ParkSeconds` (objective "Park the truck in the marked field"; host-side `HireNetwork.TruckParked`). The arrival cutscene opens on black and fades in over 4 s (`RoadTripHud`).
+  The landlord's rent (#259, LOT-4, LOT-4b): the engine-free `LandlordRent` (Logic/Hire, dotnet-tested in `LandlordRentTests`) is owned by `HireNetwork` next to `StefanHire`. The scene's start puts Viorel's envelope (`HireTuning.RentLei` clean lei) in the wallet; once Stefan is hired the landlord (`HireView`, at `HireSpots.Landlord`) takes exactly that with a tap of E. `HireNetwork.LotOpen` stays false until the rent is paid. The rent flag rides at the end of `CircusGame.Hire.State`, and the pay request reuses `CircusGame.Hire.Hire` with request byte 2.
 - The finale (#9, FN-1–FN-6, `CircusGame.Progress`): the engine-free `FinaleRun` (phases `WaitingForShow`, `ShowWon`, `PaidOff`;
   the last instalment only after a successful show, all of it at once, clean money) and `FinaleTexts` (Danish epilogue and status
   lines) are in `Assets/Scripts/Logic/Progress/` (dotnet-tested in `FinaleTests`). `BrailaProgressNetwork` owns it on the server when
@@ -392,6 +420,14 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `FinaleRun.RecordShow`, the pay request goes through `FinaleRun.TryPayFinal`, "Forlad Braila" is off, and the state message carries
   the finale at its end. `PhoneProgressPage` shows the finale instead of the Braila requirements; `FinaleEndScreen` (added by
   `BrailaProgressInstaller`) draws the status line and the ending. When Aarhus exists, start the finale on arrival there instead.
+  New seasons (#10, NS-1–NS-7): the engine-free `Season` (season number, cups, career shows, `TrophyCase` of `Trophy` bits, `Keeps(SeasonPart)`),
+  `SeasonTuning` and English `SeasonTexts` are in `Logic/Progress/`; the harder audience is `AudienceDifficulty` (`Logic/Coupling/`), the one
+  place a season reaches the rules (`RunState.SetDifficulty` -> fill in `TryRecordShow`; `RunDirector` applies start hype and idle loss to
+  `ShowDirector.Tuning`). Dotnet-tested in `SeasonTests`. `BrailaProgressNetwork.Season.cs` finishes the season when the finale is paid
+  (shelf saved in the host's PlayerPrefs, `season.*`), and `TryStartNewSeason` (host; button on `FinaleEndScreen` and `PhoneProgressPage`)
+  empties the wallet, resets debt, crew XP and finale, calls `DayNightCycle.RestartDayOne` and `RunDirector.ServerStartNewSeason`. The season
+  and shelf are appended to `CircusGame.Progress.State`. Gear is kept for now (NS-4).
+- The time before the first show (#264, #265, SH-1–SH-4, `CircusGame.PreShow`): the engine-free rules are in `Assets/Scripts/Logic/PreShow/` (`PreShowCrowd` queue, people inside, snacks, helper prep; `PreShowRoles` one player per job; `PreShowTuning`, English `PreShowTexts`; dotnet-tested in `PreShowTests`). `PreShowNetwork` (added with `PreShowView`, `PreShowInteractor` and `PreShowHud` by `PreShowInstaller`) starts on the host when every poster is hung and the lot is set up, ticks the crowd, takes tap-E requests as named messages (`CircusGame.PreShow.Request`), checks reach with `PreShowSpots`, pays kiosk sales as clean lei and syncs state (`CircusGame.PreShow.State`). It sets `ShowDirector.PreShowLockedReason` on every machine until `ReadyToStart`, and `RunDirector.UpdateStartHype` adds `PreShowNetwork.StartHypeBonus`. The line at the booth (SH-3): `PreShowQueueView` (local, grey-box figures walking in, shuffling forward and into the tent or running off) draws the host's queue count at `PreShowSpots.QueueSlot`; holding E behind one sends a `Steal` request, and the host settles it with `QueueTheft` over the shared `PickpocketLedger` (same reach, notice chance and loot as the seated audience; people in the line face the booth, so only a thief in front is seen; `PreShowCrowd.SerialAt` keeps a robbed person robbed while the line moves, `Scare` sends the front of the line off). The result comes back as `CircusGame.PreShow.Result`. Not built yet: the change-making and shout minigames, proximity chat and ticket cheating.
 - The tour route and city looks (K8 draft, RU-1–RU-6, `docs/cities.md`): `TourRoute`/`TourCity` (`Assets/Scripts/Logic/World/`,
   dotnet-tested in `TourRouteTests`) hold the 12 stops from Braila to Aarhus with NPC ideas, road kilometres and the demo rule (only
   `InDemo` cities are playable, so only Braila). `CityPalette.For(id)` has a first palette per city (AD2); `BrailaLandmarks` builds

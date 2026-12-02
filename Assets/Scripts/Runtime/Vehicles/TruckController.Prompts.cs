@@ -8,6 +8,17 @@ namespace CircusGame.Vehicles
     // The on-screen prompts by the cab, bed and hidden crate. Split out of TruckController.cs with no change in behaviour.
     public sealed partial class TruckController
     {
+        // Set once the local driver has used the control, so its key chip stops showing (POL-22). Per session.
+        static bool s_TriedDriving;
+        static bool s_TriedHandbrake;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetDrivingHints()
+        {
+            s_TriedDriving = false;
+            s_TriedHandbrake = false;
+        }
+
         void OnGUI()
         {
             if (!IsSpawned)
@@ -50,12 +61,18 @@ namespace CircusGame.Vehicles
             var seat = SeatOf(local.OwnerClientId);
             if (seat == TruckSeats.DriverSeat)
             {
-                return $"WASD: drive · Space: handbrake · Hold E: get out · {CrateText()}";
+                var hints = (s_TriedDriving ? "" : "WASD: drive · ") + (s_TriedHandbrake ? "" : "Space: handbrake · ");
+                return $"{hints}Hold E: get out · {CrateText()}";
+            }
+
+            if (seat > 0 && seat < TruckLayout.CabSeats)
+            {
+                return "Riding up front · Hold E: get out";
             }
 
             if (seat > 0)
             {
-                return $"You are on the truck bed · Hold E: jump off · {CrateText()}";
+                return "Riding on the truck bed · Hold E: jump off";
             }
 
             if (local.IsSeated)

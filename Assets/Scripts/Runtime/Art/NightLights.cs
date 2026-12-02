@@ -42,7 +42,7 @@ namespace CircusGame.Art
         void Update()
         {
             var cycle = DayNightCycle.Current;
-            SetNight(cycle != null && cycle.IsRunning && cycle.State.IsNight);
+            SetNight(cycle != null && cycle.HasLook && cycle.LookState.IsNight);
 
             // GFX-9: the old generator-fed bulbs waver a little, never quite steady.
             var waver = 0.9f + 0.1f * Mathf.PerlinNoise(Time.time * 2.2f, 4.1f);

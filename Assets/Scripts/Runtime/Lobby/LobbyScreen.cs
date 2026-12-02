@@ -22,9 +22,21 @@ namespace CircusGame.Lobby
         string m_InviteLine;
         string m_OtherAddresses;
         float m_CopiedUntil;
+        float m_StartPressedAt = -1f;
+        float m_ShownAt = -10f;
+        float m_LastDrawAt = -10f;
+        readonly Dictionary<ulong, float> m_ReadySince = new Dictionary<ulong, float>();
+
+        const float k_StampSeconds = 0.55f;
+
+        static readonly Color[] k_SeatColors =
+        {
+            new Color(0.89f, 0.24f, 0.16f), new Color(0.95f, 0.76f, 0.31f), new Color(0.35f, 0.58f, 0.78f), new Color(0.50f, 0.72f, 0.42f),
+        };
         GUIStyle m_SeatName;
         GUIStyle m_Tag;
         GUIStyle m_BigButton;
+        GUIStyle m_InviteStyle;
 
         void OnGUI()
         {
@@ -67,6 +79,55 @@ namespace CircusGame.Lobby
 
             var buttonsY = Mathf.Min(Mathf.Max(crew.yMax, invite.yMax) + 24f, height - 70f);
             DrawButtons(lobby, new Rect(left, buttonsY, width - left - 16f, 46f));
+            DrawStartStamp(lobby, width, height);
+
+            // POL-11/38: the lobby comes up out of black, not with a hard cut from the menu.
+            if (Time.unscaledTime - m_LastDrawAt > 0.5f)
+            {
+                m_ShownAt = Time.unscaledTime;
+            }
+
+            m_LastDrawAt = Time.unscaledTime;
+            var fade = 1f - Mathf.Clamp01((Time.unscaledTime - m_ShownAt) / 0.5f);
+            if (fade > 0.001f)
+            {
+                GUI.color = new Color(0f, 0f, 0f, fade);
+                GUI.DrawTexture(new Rect(0f, 0f, width, height), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+            }
+        }
+
+        /// <summary>
+        /// POL-14: Play does not cut straight to the game. A red "LET'S GO" stamp slams in while the screen fades to black,
+        /// then the host starts the game (the arrival opens on black with the engine running).
+        /// </summary>
+        void DrawStartStamp(LobbyNetwork lobby, float width, float height)
+        {
+            if (m_StartPressedAt < 0f)
+            {
+                return;
+            }
+
+            var t = Mathf.Clamp01((Time.unscaledTime - m_StartPressedAt) / k_StampSeconds);
+            var slam = Mathf.Clamp01(t / 0.35f);
+            var scale = Mathf.Lerp(2.2f, 1f, 1f - (1f - slam) * (1f - slam));
+            GUI.color = new Color(0f, 0f, 0f, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.3f) / 0.7f)));
+            GUI.DrawTexture(new Rect(0f, 0f, width, height), Texture2D.whiteTexture);
+
+            var previous = LoadingPosterArt.PushTransform(new Vector2(width * 0.5f, height * 0.5f), -6f, scale);
+            GUI.color = new Color(UiTheme.PosterRed.r, UiTheme.PosterRed.g, UiTheme.PosterRed.b, slam);
+            var box = new Rect(width * 0.5f - 190f, height * 0.5f - 44f, 380f, 88f);
+            GUI.DrawTexture(box, Texture2D.whiteTexture);
+            GUI.color = new Color(UiTheme.Paper.r, UiTheme.Paper.g, UiTheme.Paper.b, slam);
+            GUI.Label(box, "LET'S GO!", UiTheme.Logo);
+            GUI.matrix = previous;
+            GUI.color = Color.white;
+
+            if (t >= 1f)
+            {
+                m_StartPressedAt = -1f;
+                lobby.StartGame();
+            }
         }
 
         void DrawCrew(LobbyNetwork lobby, Rect area)
@@ -102,7 +163,13 @@ namespace CircusGame.Lobby
                     name += "  (you)";
                 }
 
-                GUI.Label(new Rect(row.x + 14f, row.y, row.width - 120f, row.height), name, m_SeatName);
+                // Portrait badge in the seat's colour with the player's initial.
+                var badge = new Rect(row.x + 8f, row.y + 3f, 36f, 36f);
+                GUI.color = k_SeatColors[seat % k_SeatColors.Length];
+                GUI.DrawTexture(badge, UiTheme.SoftDot);
+                GUI.color = Color.white;
+                GUI.Label(badge, string.IsNullOrEmpty(name) ? "?" : name.Substring(0, 1).ToUpperInvariant(), UiTheme.Center);
+                GUI.Label(new Rect(row.x + 54f, row.y, row.width - 170f, row.height), name, m_SeatName);
 
                 string tag;
                 Color tagColor;
@@ -122,8 +189,39 @@ namespace CircusGame.Lobby
                     tagColor = new Color(0.8f, 0.75f, 0.65f, 0.7f);
                 }
 
+                // READY slams in as a rubber stamp the moment it flips on (POL-12).
+                var isReady = roster.IsReady(id) && id != NetworkManagerServerId;
+                if (isReady && !m_ReadySince.ContainsKey(id))
+                {
+                    m_ReadySince[id] = Time.unscaledTime;
+                    UiTheme.PlayConfirm();
+                }
+                else if (!isReady)
+                {
+                    m_ReadySince.Remove(id);
+                }
+
+                var stamp = new Rect(row.xMax - 116f, row.y + 6f, 106f, row.height - 12f);
+                var pop = 1f;
+                var angle = 0f;
+                if (isReady && m_ReadySince.TryGetValue(id, out var since))
+                {
+                    var age = Mathf.Clamp01((Time.unscaledTime - since) / 0.25f);
+                    pop = Mathf.Lerp(2f, 1f, 1f - (1f - age) * (1f - age));
+                    angle = -5f;
+                }
+
+                var matrix = LoadingPosterArt.PushTransform(stamp.center, angle, pop);
+                if (isReady)
+                {
+                    GUI.color = new Color(tagColor.r, tagColor.g, tagColor.b, 0.22f);
+                    GUI.DrawTexture(stamp, Texture2D.whiteTexture);
+                    GUI.color = Color.white;
+                }
+
                 m_Tag.normal.textColor = tagColor;
-                GUI.Label(new Rect(row.xMax - 120f, row.y, 106f, row.height), tag, m_Tag);
+                GUI.Label(stamp, tag, m_Tag);
+                GUI.matrix = matrix;
             }
         }
 
@@ -137,7 +235,7 @@ namespace CircusGame.Lobby
 
             m_InviteLine ??= BuildInviteLine();
             GUILayout.BeginHorizontal();
-            GUILayout.Label(m_InviteLine, m_SeatName);
+            GUILayout.Label(m_InviteLine, m_InviteStyle ??= new GUIStyle(m_SeatName) { fontSize = 26, fontStyle = FontStyle.Bold, normal = { textColor = UiTheme.PrintYellow } });
             var copied = Time.unscaledTime < m_CopiedUntil;
             if (UiTheme.Button(copied ? MainMenuTexts.Copied : MainMenuTexts.Copy, GUILayout.Width(80f)))
             {
@@ -169,8 +267,11 @@ namespace CircusGame.Lobby
                 var width = everyone ? 220f : 330f;
                 if (GUI.Button(new Rect(x, row.y, width, row.height), label, m_BigButton))
                 {
-                    UiTheme.PlayConfirm();
-                    lobby.StartGame();
+                    if (m_StartPressedAt < 0f)
+                    {
+                        UiTheme.PlayConfirm();
+                        m_StartPressedAt = Time.unscaledTime;
+                    }
                 }
 
                 x += width + 12f;
@@ -219,7 +320,7 @@ namespace CircusGame.Lobby
             {
                 if (player != null && player.Slot >= 0)
                 {
-                    m_Names[player.OwnerClientId] = MainMenuTexts.PlayerName(player.Slot);
+                    m_Names[player.OwnerClientId] = player.DisplayName;
                 }
             }
         }

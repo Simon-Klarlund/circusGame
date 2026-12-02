@@ -116,8 +116,12 @@ namespace CircusGame.Show
         /// <summary>Set on every machine by the lot setup (CH-6): why "Start show" is locked while the tent or prep room isn't up, or null.</summary>
         public static string SetupLockedReason { get; set; }
 
-        /// <summary>The reason "Start show" is locked now, from the lot setup or the run, or null when it is open.</summary>
-        public static string StartLock => !string.IsNullOrEmpty(SetupLockedReason) ? SetupLockedReason : StartLockedReason;
+        /// <summary>Set on every machine by the pre-show (SH-4): why "Start show" is locked until enough people are inside, or null.</summary>
+        public static string PreShowLockedReason { get; set; }
+
+        /// <summary>The reason "Start show" is locked now, from the lot setup, the pre-show or the run, or null when it is open.</summary>
+        public static string StartLock => !string.IsNullOrEmpty(SetupLockedReason) ? SetupLockedReason
+            : !string.IsNullOrEmpty(PreShowLockedReason) ? PreShowLockedReason : StartLockedReason;
 
         public static ShowTuning Tuning => s_Tuning;
 
@@ -190,6 +194,7 @@ namespace CircusGame.Show
             ShowFinished = null;
             StartLockedReason = null;
             SetupLockedReason = null;
+            PreShowLockedReason = null;
         }
 
         public override void OnNetworkSpawn()
@@ -330,6 +335,7 @@ namespace CircusGame.Show
             ClearResultsRpc();
             BeginTownAudience();
             BeginCrewTalents();
+            BeginFreakshowArtists();
 
             var all = ShowParticipant.All;
             var current = new PerformerRole[all.Count];
@@ -524,7 +530,7 @@ namespace CircusGame.Show
 
         float ApplyTrick(TrickType trick, float timing, float extra = 1f, ShowParticipant actor = null)
         {
-            var gain = m_Model.ApplyTrick(trick, timing, extra * TownTasteFactor(trick));
+            var gain = m_Model.ApplyTrick(trick, timing, extra * TownTasteFactor(trick) * ArtistFamilyFactor(trick));
             MarkStunt(trick, gain, actor);
             return gain;
         }

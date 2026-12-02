@@ -55,7 +55,7 @@ namespace CircusGame.Economy
         }
 
         /// <summary>
-        /// The shop's first 6 items, decided in M4-3 (docs/milestone-4.md, section 6), plus truck level 2 (LB-1, #76), the three crew hires (CR-1) and the four later artists (CA-1).
+        /// The shop's first 6 items, decided in M4-3 (docs/milestone-4.md, section 6), plus truck level 2 (LB-1, #76), the three crew hires (CR-1), the four later artists (CA-1) and the freakshow artists (FA-1).
         /// Prices are guesses. More items come later; proposals are in docs/phone-shop.md.
         /// </summary>
         public static ShopCatalog CreateBraila() => new ShopCatalog(new[]
@@ -75,8 +75,24 @@ namespace CircusGame.Economy
             new ShopItem(CrewRoster.ShopItemId(CrewId.Tiger), "Hire the Tiger", "Works no station. Guards the circus: the police bear sees less far at night.", CrewRoster.Price(CrewId.Tiger), ShopItemKind.Crew, 1),
             new ShopItem(CrewRoster.ShopItemId(CrewId.Dwarf), "Hire the Dwarf", "An average worker who climbs inside the rolling machine: much faster there.", CrewRoster.Price(CrewId.Dwarf), ShopItemKind.Crew, 1),
             new ShopItem(CrewRoster.ShopItemId(CrewId.FatMan), "Hire the Very Fat Man", "Slow at the stations and tires fast. Rumour has it the crowd could love him.", CrewRoster.Price(CrewId.FatMan), ShopItemKind.Crew, 1),
+            // The approved freakshow artists (#67, FA-1, FA-2): later artists (M6), so dearer still; Crew items are never in the
+            // "buy everything" target. The snake person is the Contortionist above.
+            new ShopItem(CrewRoster.ShopItemId(CrewId.KnifeThrower), "Hire the Blind Knife Thrower", "Cuts paper by feel: fast at the stations, middling hands. On stage: knives around the stage tricks.", CrewRoster.Price(CrewId.KnifeThrower), ShopItemKind.Crew, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.TwoHeadedMan), "Hire the Two-Headed Man", "The heads take turns napping, so he tires half as fast. Two heads want two wages.", CrewRoster.Price(CrewId.TwoHeadedMan), ShopItemKind.Crew, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.CannonballMan), "Hire the Cannonball Man", "Very fast at the stations, and very sloppy. On stage: a bang for the ladder jumps.", CrewRoster.Price(CrewId.CannonballMan), ShopItemKind.Crew, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.FireEater), "Hire the Fire Eater (with a cold)", "Sneezes while he rolls: his cigarettes are anything from great to ruined. On stage: fire for the smoke tricks.", CrewRoster.Price(CrewId.FireEater), ShopItemKind.Crew, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.Fakir), "Hire the Fakir", "Slow at the stations, but hardly ever tires. On stage: calm on his bed of nails.", CrewRoster.Price(CrewId.Fakir), ShopItemKind.Crew, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.CigaretteWoman), "Hire the Woman with 40 Cigarettes", "The best hand-roller of all, but wants a big wage. On stage: helps the smoke tricks.", CrewRoster.Price(CrewId.CigaretteWoman), ShopItemKind.Crew, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.GlassStrongman), "Hire the Glass-Boned Strongman", "Careful, good hands, but never carries goods to the truck. On stage: the crowd holds its breath.", CrewRoster.Price(CrewId.GlassStrongman), ShopItemKind.Crew, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.FortuneTeller), "Hire the Fortune Teller", "Knows the blend before it is mixed: twice as fast at the blending bowl. On stage: predicts a good show.", CrewRoster.Price(CrewId.FortuneTeller), ShopItemKind.Crew, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.Hypnotist), "Hire the Hypnotist", "The rolling machine's rhythm puts him in a trance: quicker there. On stage: hypnotises the crowd.", CrewRoster.Price(CrewId.Hypnotist), ShopItemKind.Crew, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.SmallestHorse), "Hire the Smallest Horse in the World", "Works no station and carries nothing. The crowd adores it.", CrewRoster.Price(CrewId.SmallestHorse), ShopItemKind.Crew, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.TattooedGrandmother), "Hire the Tattooed Grandmother", "Steady old hands for good cigarettes, but she tires fast.", CrewRoster.Price(CrewId.TattooedGrandmother), ShopItemKind.Crew, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.Mime), "Hire the Mime", "Mimes the blend, then mixes it: quicker at the blending bowl. On stage: an invisible ladder.", CrewRoster.Price(CrewId.Mime), ShopItemKind.Crew, 1),
+            new ShopItem(CrewRoster.ShopItemId(CrewId.Clown), "Hire the Clown Who Hates Children", "Quick, sloppy and sulky (tires fast). The grown-ups find him hilarious.", CrewRoster.Price(CrewId.Clown), ShopItemKind.Crew, 1),
             new ShopItem(TruckLevelTwoId, "Truck level 2", "Bigger hidden crate (12 packs, 16 expanded), faster, and fresh paint. Required to leave Braila.", 1200, ShopItemKind.Upgrade, 1),
             // Back room expansions (#38, UD-1 to UD-3): clean money like everything in the shop (UD-4), bought once.
+            new ShopItem(BigTopRoomId, "Back room in the big top", "Moves the factory out of the caravan into a real back room: room to grow and dry tobacco and for every expansion below.", ExpansionTuning.BigTopRoomPrice, ShopItemKind.Expansion, 1),
             new ShopItem(RollingMachineId, "Rolling machine", "A new station at the rolling table: rolls fast and evenly (quality 50 to 75), for the crew too.", ExpansionTuning.MachinePrice, ShopItemKind.Expansion, 1),
             new ShopItem(BiggerRackId, "Bigger drying rack", "4 more hooks (10 in total), and leaves dry 25% faster.", ExpansionTuning.BiggerRackPrice, ShopItemKind.Expansion, 1),
             new ShopItem(SecretRoomId, "Secret room", "A hidden shelf in the back room for 4 packs the police bear never takes. The fine gets smaller.", ExpansionTuning.SecretRoomPrice, ShopItemKind.Expansion, 1),
@@ -102,6 +118,7 @@ namespace CircusGame.Economy
         public const string RollingMachineId = "rolling_machine";
         public const string BiggerRackId = "bigger_rack";
         public const string SecretRoomId = "secret_room";
+        public const string BigTopRoomId = "big_top_room";
         public const string CigarBenchId = "cigar_bench";
         public const string PaintBlueId = "truck_paint_blue";
         public const string PaintGreenId = "truck_paint_green";

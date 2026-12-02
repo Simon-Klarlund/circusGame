@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CircusGame.Art;
 using UnityEngine;
 
 namespace CircusGame.Night
@@ -10,11 +11,14 @@ namespace CircusGame.Night
     [DisallowMultipleComponent]
     public sealed class WorkbenchItemView : MonoBehaviour
     {
-        static readonly int k_BaseColorId = Shader.PropertyToID("_BaseColor");
+        sealed class View
+        {
+            public GameObject Root;
+            public NightItem Item;
+        }
 
-        readonly List<Renderer> m_Views = new List<Renderer>();
+        readonly List<View> m_Views = new List<View>();
         Material m_BaseMaterial;
-        MaterialPropertyBlock m_Block;
 
         public void Initialize(Material baseMaterial)
         {
@@ -43,20 +47,29 @@ namespace CircusGame.Night
             var spacing = length / (BackRoomFactory.WorkbenchCapacity + 1);
             var start = -length * 0.5f + spacing;
 
-            m_Block ??= new MaterialPropertyBlock();
             for (var i = 0; i < count; i++)
             {
                 var item = factory.Workbench[i];
                 var view = m_Views[i];
-                var size = new Vector3(0.3f, 0.2f, 0.3f);
                 var offset = start + i * spacing;
-                var position = new Vector3(bounds.center.x, bounds.max.y + size.y * 0.5f, bounds.center.z) +
+
+                // The models are built with their middle at the origin, so lift each by about half its height.
+                var position = new Vector3(bounds.center.x, bounds.max.y + RestHeight(item.Kind), bounds.center.z) +
                                (alongX ? new Vector3(offset, 0f, 0f) : new Vector3(0f, 0f, offset));
 
-                view.transform.SetPositionAndRotation(position, Quaternion.identity);
-                view.transform.localScale = size;
-                m_Block.SetColor(k_BaseColorId, HeldItemView.ColorOf(item));
-                view.SetPropertyBlock(m_Block);
+                if (!view.Item.Equals(item) || view.Root.transform.childCount == 0)
+                {
+                    for (var c = view.Root.transform.childCount - 1; c >= 0; c--)
+                    {
+                        Destroy(view.Root.transform.GetChild(c).gameObject);
+                    }
+
+                    ItemModels.Build(item, view.Root.transform, m_BaseMaterial);
+                    view.Item = item;
+                }
+
+                view.Root.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, alongX ? 90f : 0f, 0f));
+                view.Root.transform.localScale = Vector3.one * 1.8f;
             }
         }
 
@@ -64,38 +77,41 @@ namespace CircusGame.Night
         {
             foreach (var view in m_Views)
             {
-                if (view != null)
+                if (view.Root != null)
                 {
-                    Destroy(view.gameObject);
+                    Destroy(view.Root);
                 }
             }
 
             m_Views.Clear();
         }
 
+        static float RestHeight(NightItemKind kind)
+        {
+            switch (kind)
+            {
+                case NightItemKind.Pack:
+                case NightItemKind.Seed:
+                    return 0.13f;
+                case NightItemKind.Blend:
+                    return 0.11f;
+                default:
+                    return 0.04f;
+            }
+        }
+
         void SetVisibleCount(int count)
         {
             while (m_Views.Count < count)
             {
-                var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                box.name = $"Workbench item {m_Views.Count}";
-
-                // Visual only: looking at an item must still hit the bench behind it, so the collider goes.
-                Destroy(box.GetComponent<Collider>());
-                var view = box.GetComponent<Renderer>();
-                if (m_BaseMaterial != null)
-                {
-                    view.sharedMaterial = m_BaseMaterial;
-                }
-
-                m_Views.Add(view);
+                m_Views.Add(new View { Root = new GameObject($"Workbench item {m_Views.Count}") });
             }
 
             for (var i = 0; i < m_Views.Count; i++)
             {
-                if (m_Views[i] != null)
+                if (m_Views[i].Root != null)
                 {
-                    m_Views[i].gameObject.SetActive(i < count);
+                    m_Views[i].Root.SetActive(i < count);
                 }
             }
         }

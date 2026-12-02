@@ -1,6 +1,8 @@
 using CircusGame.Player;
+using CircusGame.Show;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace CircusGame.Character
 {
@@ -39,6 +41,10 @@ namespace CircusGame.Character
         float m_BobPhase;
         float m_BobWeight;
         float m_AirOffset;
+        float m_Smoke;
+        float m_Wheel;
+        float m_Reach;
+        float m_Steer;
         Color m_SkinColor;
         Color m_SleeveColor;
 
@@ -143,6 +149,41 @@ namespace CircusGame.Character
             // The hands swing against each other, like arms when walking.
             m_Left.localPosition = k_LeftHome + new Vector3(side, up - m_AirOffset, 0f);
             m_Right.localPosition = k_RightHome + new Vector3(side, -up - m_AirOffset + k_BobHeight * m_BobWeight, 0f);
+            ApplyActions(player, deltaTime);
+        }
+
+        /// <summary>
+        /// Hand animations on top of the walk sway: the right hand lifts a cigarette to the mouth while inhaling, both hands
+        /// grip the wheel while seated (turning with A/D) and the right hand reaches out when E is tapped.
+        /// </summary>
+        void ApplyActions(FirstPersonPlayer player, float deltaTime)
+        {
+            var blend = 1f - Mathf.Exp(-12f * deltaTime);
+            var participant = ShowParticipant.Local;
+            var smoking = participant != null && participant.InhaleProgress > 0f;
+            m_Smoke = Mathf.Lerp(m_Smoke, smoking ? 1f : 0f, blend);
+            m_Wheel = Mathf.Lerp(m_Wheel, player.IsSeated ? 1f : 0f, blend);
+
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.eKey.wasPressedThisFrame)
+            {
+                m_Reach = 1f;
+            }
+
+            m_Reach = Mathf.MoveTowards(m_Reach, 0f, deltaTime * 4f);
+            var steer = keyboard != null ? (keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f) : 0f;
+            m_Steer = Mathf.Lerp(m_Steer, steer, blend);
+
+            // A quick out-and-back arc for the reach.
+            var reach = Mathf.Sin(m_Reach * Mathf.PI);
+            m_Right.localPosition += new Vector3(-0.05f, 0.1f, 0.06f) * reach;
+
+            // Cigarette to the lips: up, in towards the centre and tipped back.
+            m_Right.localPosition += new Vector3(-0.12f, 0.2f, -0.05f) * m_Smoke;
+
+            // Hands up at the wheel, the grip turning with the steering.
+            m_Left.localPosition += new Vector3(0.1f + 0.04f * m_Steer, 0.2f - 0.03f * m_Steer, 0f) * m_Wheel;
+            m_Right.localPosition += new Vector3(-0.1f + 0.04f * m_Steer, 0.2f + 0.03f * m_Steer, 0f) * m_Wheel;
         }
 
         void UpdateColors()
