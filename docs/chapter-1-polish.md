@@ -96,7 +96,7 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
 
 - [x] **POL-36** Al tekst i hele åbningen er engelsk, stavet rigtigt og med samme tone (CH-1). *polish*
 - [x] **POL-37** Ingen debug-tekst, F-taster eller "TODO" synlige i en release-build. *polish*
-- [ ] **POL-38** Alle overgange (menu → lobby → lastbil → plads, loading-skærm) går via fade, aldrig et hårdt klip. *polish*
+- [x] **POL-38** Alle overgange (menu → lobby → lastbil → plads, loading-skærm) går via fade, aldrig et hårdt klip. *polish*
 - [ ] **POL-39** Lydniveauer: musik, motor og UI i samme loudness, intet der skriger. *polish*
 - [ ] **POL-40** Stabil 60 FPS på Høj på Peters PC gennem hele åbningen; ingen hak ved scene-skift. *polish*
 - [ ] **POL-41** HUD'en ser rigtig ud i 1080p, 1440p og 4K og i et lille vindue (CH-7, #246). *UI*
