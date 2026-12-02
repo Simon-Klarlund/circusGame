@@ -17,7 +17,7 @@ namespace CircusGame.Onboarding
         /// <summary>The prep room phase: pick tools, take packs from the shelf, smoke up before the act.</summary>
         PrepRoom = 3,
 
-        /// <summary>The act, for a performer: follow Stefan's beats, hold the ladder, keep the hype up.</summary>
+        /// <summary>The act, for a performer: follow Stefan's beats, climb the ladder, keep the hype up.</summary>
         Performer = 4,
 
         /// <summary>The act, for a judge: scores, clap, boo, drink, throw.</summary>

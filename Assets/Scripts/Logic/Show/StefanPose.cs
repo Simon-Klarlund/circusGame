@@ -12,5 +12,7 @@ namespace CircusGame.Show
         ArmsUp,
         Bow,
         Grumpy,
+        /// <summary>Stefan holds the ladder steady at its foot while the performers climb and do tricks (PT-10).</summary>
+        HoldLadder,
     }
 }

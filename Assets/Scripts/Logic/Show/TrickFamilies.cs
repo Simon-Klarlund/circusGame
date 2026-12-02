@@ -17,6 +17,7 @@ namespace CircusGame.Show
                 case TrickType.DoubleRing:
                 case TrickType.SmokeFromTop:
                 case TrickType.StefanHop:
+                case TrickType.SmokeDive:
                     return TrickFamily.Smoke;
                 case TrickType.TrampolineBounce:
                 case TrickType.RingDive:

@@ -13,7 +13,7 @@ namespace CircusGame.Tests
         {
             CollectionAssert.AreEqual(new[]
             {
-                BeatType.PlaceLadder, BeatType.HoldLadder, BeatType.GrabBeard, BeatType.FreeAct, BeatType.SmokeRing,
+                BeatType.PlaceLadder, BeatType.ClimbLadder, BeatType.FreeAct, BeatType.SmokeRing,
                 BeatType.Jump, BeatType.Bow,
             }, Types(true, true));
         }
@@ -22,7 +22,7 @@ namespace CircusGame.Tests
         public void NoCigarettesSkipsTheSmokeRing()
         {
             CollectionAssert.DoesNotContain(Types(true, false), BeatType.SmokeRing);
-            Assert.AreEqual(6, Types(true, false).Length);
+            Assert.AreEqual(5, Types(true, false).Length);
         }
 
         [Test]
@@ -48,7 +48,9 @@ namespace CircusGame.Tests
         {
             var beats = ActDefinition.Build(true, true);
             Assert.IsTrue(beats.First(b => b.Type == BeatType.Jump).Counts(TrickType.Flip));
-            Assert.IsFalse(beats.First(b => b.Type == BeatType.HoldLadder).Counts(TrickType.Flip));
+            Assert.IsFalse(beats.First(b => b.Type == BeatType.ClimbLadder).Counts(TrickType.Flip));
+            Assert.IsTrue(beats.First(b => b.Type == BeatType.Jump).Counts(TrickType.SmokeDive));
+            Assert.IsTrue(beats.First(b => b.Type == BeatType.SmokeRing).Counts(TrickType.SmokeDive));
             Assert.IsTrue(beats.First(b => b.Type == BeatType.FreeAct).Counts(TrickType.Pose));
         }
     }

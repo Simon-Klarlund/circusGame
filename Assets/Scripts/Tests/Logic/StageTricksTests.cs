@@ -71,7 +71,7 @@ namespace CircusGame.Tests
         public void FreeActCountsStageTricksAndOtherBeatsDont()
         {
             var free = new BeatDefinition(BeatType.FreeAct, 20f, 0f, "x", "y");
-            var hold = new BeatDefinition(BeatType.HoldLadder, 12f, 0f, "x", "y");
+            var hold = new BeatDefinition(BeatType.ClimbLadder, 12f, 0f, "x", "y");
             Assert.IsTrue(free.Counts(TrickType.RingDive));
             Assert.IsTrue(free.Counts(TrickType.TrampolineBounce));
             Assert.IsFalse(hold.Counts(TrickType.RingDive));

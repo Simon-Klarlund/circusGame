@@ -48,7 +48,6 @@ namespace CircusGame.UI
         CharacterAppearance m_Editing;
         FaceTattoo m_KnownTattoo;
         SicknessState m_TestSickness;
-        GUIStyle m_HintStyle;
         GUIStyle m_HeaderStyle;
         Camera m_Camera;
         CharacterAvatar m_Avatar;
@@ -104,7 +103,9 @@ namespace CircusGame.UI
                     Open(network, player, 0);
                 }
             }
-            else if (!m_Open && m_Mirror != null && m_Mirror.WasPressedThisFrame() && NearMirror(player) && UiMenus.CanOpenPanel)
+            // Playtest: the mirror's reach covers the ladder rack; the show's own E prompt (take the ladder) wins there.
+            else if (!m_Open && m_Mirror != null && m_Mirror.WasPressedThisFrame() && NearMirror(player) && UiMenus.CanOpenPanel &&
+                     (ShowParticipant.Local == null || string.IsNullOrEmpty(ShowParticipant.Local.Prompt)))
             {
                 Open(network, player, k_FacePaintTab);
             }
@@ -201,15 +202,15 @@ namespace CircusGame.UI
 
             UiTheme.Apply();
             UiTheme.BeginScaled();
-            m_HintStyle ??= UiTheme.Hint;
             m_HeaderStyle ??= UiTheme.Heading;
 
             if (!m_Open)
             {
-                if (NearMirror(FirstPersonPlayer.Local) && UiMenus.CanOpenPanel)
+                // Playtest: this hint was drawn behind the hotbar; it is a normal interact prompt now (UI-9).
+                if (NearMirror(FirstPersonPlayer.Local) && UiMenus.CanOpenPanel &&
+                    (ShowParticipant.Local == null || string.IsNullOrEmpty(ShowParticipant.Local.Prompt)))
                 {
-                    UiTheme.Shadowed(new Rect(UiTheme.Width * 0.5f - 130f, UiTheme.Height - 110f, 260f, 22f),
-                        "E: Changing room (face paint and costume)", m_HintStyle, 1f);
+                    InteractPrompt.Draw("E: Changing room (face paint and costume)");
                 }
 
                 return;

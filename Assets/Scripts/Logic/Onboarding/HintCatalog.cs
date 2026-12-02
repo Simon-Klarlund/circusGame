@@ -24,7 +24,7 @@ namespace CircusGame.Onboarding
                         "Grab the ladder and your tools before time runs out. Packs from the night sit on the show shelf, and if you smoke up here, the effect lasts the whole act.");
                 case HintId.Performer:
                     return new HintText("You're performing",
-                        "Follow Stefan's cards at the top left. Keep the ladder steady and counter the sway with the mouse. The happier the crowd, the more fame.");
+                        "Follow Stefan's cards. She holds the ladder: climb up, then pose, flip, blow smoke rings and jump through them. The happier the crowd, the more fame.");
                 case HintId.Judge:
                     return new HintText("You're a judge",
                         "Give points with scroll and show the card with left click. Clap (C), boo (B), drink (hold R) and throw with right click. The crowd gives a grade too.");

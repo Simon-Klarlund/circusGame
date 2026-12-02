@@ -31,5 +31,8 @@ namespace CircusGame.Show
         SwingThroughRing,
         ClimbAndDive,
         BounceStreak,
+
+        // PT-10: jumping through your own smoke ring, see CigaretteTrickTracker.TryDive.
+        SmokeDive,
     }
 }

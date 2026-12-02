@@ -545,7 +545,7 @@ Detaljer og begrundelser: `docs/milestone-1.md`, `docs/milestone-2.md` (afsnit 1
 | Ref | Beslutning | Status | Hvornår |
 |---|---|---|---|
 | M1 | Milepæl 1 (gå rundt sammen over LAN/direkte IP) er færdig og testet med 2 spillere (#113). | Besluttet | Demo |
-| M2-1 | Stefans første nummer er "Skæg og stige" (7 beats). "Ja, vi prøver." | Besluttet | Demo |
+| M2-1 | Stefans første nummer er "Skæg og stige" (7 beats). "Ja, vi prøver." Ændret af PT-10: Stefan holder stigen, spillerne laver tricks (6 beats). | Besluttet | Demo |
 | M2-2 | Dommerne vægter en lille smule: deres gennemsnit flytter slutscoren højst ±5 point (tallet er et gæt). | Besluttet | Demo |
 | M2-3 | Et show er succesfuldt ved slutscore mindst 67. | Besluttet | Demo |
 | M2-4 | Højst 2 optrædende ad gangen. Resten dømmer eller ser på. | Besluttet | Demo |
@@ -597,6 +597,7 @@ Detaljer og begrundelser: `docs/milestone-1.md`, `docs/milestone-2.md` (afsnit 1
 | CT-5 | Stefan hopper gennem røgringen: en ring blæst mod Stefan på 2–9 m, mens hun står eller går på gulvet; hun hopper en meter op (kun visuelt). Maks. hver 8. sek. pr. optræder. **Claudes valg (kan rettes).** | Besluttet (gæt) | Demo |
 | CT-6 | Resultattavlen viser røgtricks som en note ved "tricks", fx "tricks +22 (røgtricks +6)"; vises kun, hvis der er nogen (PT-8). **Claudes valg (kan rettes).** | Besluttet | Demo |
 | PT-9 | Showet kan ikke startes, mens nogen sidder i lastbilen; værten får en besked om at stå af først. | Besluttet (playtest) | Demo |
+| PT-10 | Stefans nummer vendes om (Simon 2. dec. 2026: "kedeligt kun at holde stigen"): Stefan holder stigen ved foden, og spillerne klatrer op og laver tricks. Beatene "hold stigen" og "grib skægget" er væk; nyt beat *Klatr op* (Stefan skubber dem op, hvis tiden løber ud). Røgring-beatet er "pust fra toppen og hop igennem den" (nyt trick *røgdyk*, 14 point, røg-familien), og springet er "flip ned" (Stefan skubber alle op på toppen først). Stefans greb holder stigen mest rolig; den kan stadig vælte med to oppe eller en dårlig blanding. Den korte udgave uden stige er uændret. Se `ActDefinition`, `CigaretteTrickTracker.TryDive` og `docs/milestone-2.md` afsnit 4. | Besluttet (playtest) | Demo |
 | M4 | Spec for milepæl 4 (Koblingen) er skrevet: døgnet hænger sammen over flere dage, hvidvask gennem billetsalget, telefonshoppen, blandinger fra natten på scenen, grå træthed for crewet, grå ry for Braila og lastbilens kapacitet. Ændrer ikke dag/nat-cyklussen. Se `docs/milestone-4.md`. | Besluttet | Demo |
 | M4-1 | Hvidvask-loft = billetsalget × 2 ved succesfuldt show, × 1 ved mislykket; holdet vælger beløbet på dagtavlen. | Besluttet | Demo |
 | M4-2 | Sorte penge er kontanter. De kan bruges til cash-only-køb: mindre ting som gadgets og tobak købt personligt hos lyssky typer (leverandøren). Alt andet kræver rene penge, så de skal hvidvaskes først. | Besluttet | Demo |

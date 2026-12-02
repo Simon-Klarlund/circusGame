@@ -82,26 +82,13 @@ namespace CircusGame.Show
 
             var carrying = director.LadderMode == LadderMode.Carried && director.LadderCarrier == OwnerClientId;
             var beat = director.CurrentBeat;
-            var beardBeat = beat != null && (beat.Type == BeatType.GrabBeard || beat.Type == BeatType.BeardLift);
+            var beardBeat = beat != null && beat.Type == BeatType.BeardLift;
 
             if (beardBeat && director.StefanPose == StefanPose.BeardDown &&
                 LadderGeometry.HorizontalDistance(position, director.StefanPosition) <= 2.6f &&
                 position.y < TrickDetector.LadderHeight)
             {
                 Set("E: Grab the beard!", ShowInteraction.GrabBeard);
-                return;
-            }
-
-            if (carrying)
-            {
-                Prompt = "E: Set the ladder up here";
-                m_PromptPlacesLadder = true;
-                return;
-            }
-
-            if (director.LadderMode == LadderMode.InRack && Near(position, ShowArena.LadderRack, k_Reach + 0.4f))
-            {
-                Set("E: Take the ladder", ShowInteraction.TakeLadder);
                 return;
             }
 
@@ -123,6 +110,19 @@ namespace CircusGame.Show
                 return;
             }
 
+            if (carrying)
+            {
+                Prompt = "E: Set the ladder up here";
+                m_PromptPlacesLadder = true;
+                return;
+            }
+
+            if (director.LadderMode == LadderMode.InRack && Near(position, ShowArena.LadderRack, k_Reach + 0.4f))
+            {
+                Set("E: Take the ladder", ShowInteraction.TakeLadder);
+                return;
+            }
+
             var nearLadder = LadderGeometry.HorizontalDistance(position, director.LadderPosition) <= k_Reach &&
                              position.y < 1.5f;
             if (!nearLadder)
@@ -136,9 +136,11 @@ namespace CircusGame.Show
             }
             else if (director.LadderMode == LadderMode.Standing)
             {
-                var loaded = director.StefanPose == StefanPose.Climb || director.StefanPose == StefanPose.OnTop ||
-                             director.StefanPose == StefanPose.BeardDown || IsAnyoneOnTop(director);
-                if (loaded || (beat != null && beat.Type == BeatType.HoldLadder))
+                if (director.StefanPose == StefanPose.HoldLadder)
+                {
+                    Prompt = "Stefan holds the ladder. Walk into it with W to climb";
+                }
+                else if (IsAnyoneOnTop(director))
                 {
                     Prompt = "Hold E: hold the ladder, counter the sway with the mouse";
                     m_PromptHolds = true;
