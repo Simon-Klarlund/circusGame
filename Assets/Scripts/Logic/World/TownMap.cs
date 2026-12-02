@@ -81,7 +81,7 @@ namespace CircusGame.World
             new MapPlace("Police", "Police station door", MapPlaceKind.Police),
             new MapPlace("Kiosk", "Kiosk", MapPlaceKind.Landmark),
             new MapPlace("Tavern", "Tavern", MapPlaceKind.Landmark),
-            new MapPlace("Church sq.", "Church", MapPlaceKind.Landmark),
+            new MapPlace("Church sq.", "Church square", MapPlaceKind.Landmark),
             new MapPlace("Clock tower", "Clock tower", MapPlaceKind.Landmark),
             new MapPlace("Vasile", "Vasile", MapPlaceKind.Folk),
             new MapPlace("Rodica", "Rodica", MapPlaceKind.Folk),

@@ -83,7 +83,7 @@ f fortune teller, k kiosk, t tavern, W warehouses.
 | Poster board 3 | (-20.5, 22.5) | (36, 20), outside the east gate | #408 |
 | Poster board 4 | (20.5, 25) | (50, 38), kiosk corner of Lane B | #408 |
 | Poster board 5 | (14, 27) | (84, 98), market square | #408 |
-| Drop-off 1, nervous baker, behind the bakery on the main road | (-26.5, -26.5) | (96, 6) | #408 |
+| Drop-off 1, nervous baker, on the bakery street in front of the bakery | (-26.5, -26.5) | (59, 103) | #408, moved from (96, 6) |
 | Drop-off 2, old lady by the church | (26.5, -26.5) | (46, 120) | #408 |
 | Drop-off 3, dock worker under the bridge | (26.5, 6) | (150, 90) | #408 |
 | Vasile the fisherman (`TownsfolkCatalog`) | (10, -22) | (166, 52), on the quay | #408 |
@@ -99,12 +99,14 @@ f fortune teller, k kiosk, t tavern, W warehouses.
 | Clock tower (`BrailaLandmarks.ClockTowerPosition`) | (-8, 60) | (100, 128) | #406 |
 | Church building | none | (46, 138) | #406 |
 | Bakery building | none | (66, 100) | #406 |
+| Church square marker (phone map) | none | (53, 125), open square in front of the church | #411 |
 | Bridge deck | none | z 88..96 across the quay road at x = 150 | #406 |
 | Warehouses | none | x 128..145, z 24..80 | #406 |
 
 Bear's beat (a loop starting at the station): (90, 18), the east gate (36, 14), Lane B corner (45, 14), up Lane B to
-(45, 90), back to (45, 14), east to the crossroads (100, 14), (96, 6), and back to the station. The port and the bridge
-are not on it, the bakery drop-off is, and the church end of Lane B is only sometimes in sight.
+(45, 104), east along the bakery street to (58, 104) and back, down to (45, 14), east to the crossroads (100, 14),
+(96, 14), and back to the station. The port and the bridge are not on it, the bakery drop-off is, and the church
+drop-off (46, 120) is only sometimes in sight. Poster boards outside the lot face the nearest street.
 
 ## Movement (CH-4f)
 
@@ -117,7 +119,7 @@ shortcuts: A1 from the end of Lane A (45, 44) east to (60, 44) and north to (60,
 
 | Drop-off | Place | Distance on foot from the back room | Risk | Pay (suggested, set in #384) |
 |---|---|---|---|---|
-| 1, nervous baker | main road, opposite the police station | 124 m + 50 m | close, on the bear's beat | highest (x1.5) |
+| 1, nervous baker | bakery street, in front of the bakery | 124 m + 50 m | close, on the bear's beat | highest (x1.5) |
 | 2, old lady by the church | church square, up Lane B | 171 m + 50 m | in between, the beat reaches Lane B | middle (x1.25) |
 | 3, dock worker | under the bridge on the quay | 246 m + 50 m | safe, off the beat, but far | base (x1.0), the truck makes it quick |
 
@@ -129,7 +131,7 @@ The 50 m is the walk from the caravan to the east gate. Round trip = 2 x path / 
 | Run | Path one way | Walking | Sprinting | By truck |
 |---|---|---|---|---|
 | Back room to the east gate | 50 m | 13 s | 8 s | - |
-| Drop-off 1 (bakery) | 174 m | 1 min 57 s | 1 min 24 s | not worth it |
+| Drop-off 1 (bakery) | about 170 m | 1 min 57 s | 1 min 24 s | not worth it |
 | Drop-off 2 (church) | 221 m | 2 min 20 s | 1 min 38 s | about 1 min 20 s |
 | Drop-off 3 (bridge) | 296 m | 2 min 58 s | 2 min 01 s | about 1 min 36 s |
 

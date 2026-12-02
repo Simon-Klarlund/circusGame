@@ -173,7 +173,7 @@ namespace CircusGame.Tests
         [Test]
         public void TheBeatCoversTheBakeryAndNeverTheBridge()
         {
-            Assert.Less(NearestOnBeat(new PlanePoint(96f, 6f)), PoliceTuning.SightRange, "bakery: close, on the beat");
+            Assert.Less(NearestOnBeat(new PlanePoint(59f, 103f)), PoliceTuning.SightRange, "bakery: close, on the beat");
             Assert.Greater(NearestOnBeat(new PlanePoint(150f, 90f)), PoliceTuning.SightRange * 2f, "bridge: safe");
         }
 

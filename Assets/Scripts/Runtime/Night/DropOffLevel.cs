@@ -6,7 +6,7 @@ namespace CircusGame.Night
 {
     /// <summary>
     /// Builds the three drop-off points (#32, #49) as grey-box customers: a coat, a head with a face and a hat beside a small sign
-    /// post. They stand where the town plan puts them (#408): the bakery on the bear's beat, the church in between, the bridge
+    /// post. They stand where the town plan puts them (#408): the bakery on the bakery street on the bear's beat, the church in between, the bridge
     /// far off the beat. Every machine builds them locally; sales go through the host.
     /// </summary>
     public static class DropOffLevel
@@ -22,7 +22,7 @@ namespace CircusGame.Night
         /// <summary>Where each customer stands, in the order of <see cref="CustomerDefinition.All"/>.</summary>
         static readonly Vector3[] k_Spots =
         {
-            new Vector3(96f, 0f, 6f), // behind the bakery, on the main road
+            new Vector3(59f, 0f, 103f), // on the bakery street, by the bakery's front
             new Vector3(46f, 0f, 120f), // by the church
             new Vector3(150f, 0f, 90f), // under the bridge
         };

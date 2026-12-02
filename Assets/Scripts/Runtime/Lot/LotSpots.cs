@@ -66,6 +66,9 @@ namespace CircusGame.Lot
             new Vector3(84f, 0f, 98f), // market square
         };
 
+        /// <summary>A board within this many metres of a street centre line faces that street (see <c>BrailaTownLayout.TryFaceNearestStreet</c>).</summary>
+        public const float PosterStreetReach = 15f;
+
         public static bool IsNearPosterSpot(Vector3 position, int spot, LotSetupTuning tuning) =>
             spot >= 0 && spot < PosterSpots.Length && FlatDistance(position, PosterSpots[spot]) <= tuning.PosterReach;
 

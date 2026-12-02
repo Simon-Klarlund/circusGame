@@ -65,18 +65,21 @@ namespace CircusGame.Police
 
         /// <summary>
         /// The bear's beat through town (docs/braila-town.md, #384, CH-4g), a closed loop from the station's door: the
-        /// east gate, Lane B up to (45, 90) and back, the main road to the crossroads, the bakery drop-off (96, 6), home.
-        /// The bakery is on it, the church end of Lane B is only sometimes in sight and the bridge (150, 90) is never.
+        /// east gate, Lane B up to the bakery street (45, 104) with a detour east to (58, 104) past the bakery drop-off (59, 103),
+        /// back down Lane B, the main road to the crossroads, home. The bakery is on it, the church drop-off (46, 120) is only
+        /// sometimes in sight and the bridge (150, 90) is never.
         /// </summary>
         public static readonly PlanePoint[] PatrolRoute =
         {
             StationDoor,
             new PlanePoint(36f, 14f),
             new PlanePoint(45f, 14f),
-            new PlanePoint(45f, 90f),
+            new PlanePoint(45f, 104f),
+            new PlanePoint(58f, 104f),
+            new PlanePoint(45f, 104f),
             new PlanePoint(45f, 14f),
             new PlanePoint(100f, 14f),
-            new PlanePoint(96f, 6f),
+            new PlanePoint(96f, 14f),
         };
     }
 }
