@@ -15,6 +15,7 @@ namespace CircusGame.PreShow
         PreShowInteractor m_Interactor;
         PreShowNetwork m_Network;
         bool m_Announced;
+        bool m_AnnouncedReady;
         string m_Shout;
         float m_ShoutUntil;
 
@@ -39,6 +40,7 @@ namespace CircusGame.PreShow
 
             if (network == null || !network.IsOnline || !network.IsActive)
             {
+                m_AnnouncedReady = false;
                 if (m_Announced)
                 {
                     m_Announced = false;
@@ -57,6 +59,12 @@ namespace CircusGame.PreShow
 
             if (crowd.ReadyToStart)
             {
+                if (!m_AnnouncedReady)
+                {
+                    m_AnnouncedReady = true;
+                    MissionHud.Complete("The tent is filling up!");
+                }
+
                 MissionHud.Objective("preshow", "Start the show at the ring", false);
             }
             else

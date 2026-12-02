@@ -89,13 +89,13 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
 
 ## 7. Før showet
 
-- [ ] **POL-34** Rollerne (SH-2) vælges med tydelige skilte/prompts ved stederne. *flow*
+- [x] **POL-34** Rollerne (SH-2) vælges med tydelige skilte/prompts ved stederne. *flow*
 - [ ] **POL-35** "Start the show"-prompten ved manegen er en stor plakat-prompt med fanfare. *flow + polish*
 
 ## 8. Gennemgående
 
 - [ ] **POL-36** Al tekst i hele åbningen er engelsk, stavet rigtigt og med samme tone (CH-1). *polish*
-- [ ] **POL-37** Ingen debug-tekst, F-taster eller "TODO" synlige i en release-build. *polish*
+- [x] **POL-37** Ingen debug-tekst, F-taster eller "TODO" synlige i en release-build. *polish*
 - [ ] **POL-38** Alle overgange (menu → lobby → lastbil → plads, loading-skærm) går via fade, aldrig et hårdt klip. *polish*
 - [ ] **POL-39** Lydniveauer: musik, motor og UI i samme loudness, intet der skriger. *polish*
 - [ ] **POL-40** Stabil 60 FPS på Høj på Peters PC gennem hele åbningen; ingen hak ved scene-skift. *polish*
