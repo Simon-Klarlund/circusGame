@@ -67,6 +67,21 @@ namespace CircusGame.Character
             return this;
         }
 
+        /// <summary>Moves every vertex by the offset <paramref name="offset"/> (x, y, z) returns, e.g. a sagging roof ridge.</summary>
+        public MeshData Warp(Func<float, float, float, (float dx, float dy, float dz)> offset)
+        {
+            for (var i = 0; i < VertexCount; i++)
+            {
+                var (dx, dy, dz) = offset(X(i), Y(i), Z(i));
+                m_Positions[i * 3] += dx;
+                m_Positions[i * 3 + 1] += dy;
+                m_Positions[i * 3 + 2] += dz;
+            }
+
+            RecalculateNormals();
+            return this;
+        }
+
         public MeshData Translate(float x, float y, float z)
         {
             for (var i = 0; i < VertexCount; i++)

@@ -653,7 +653,7 @@ namespace CircusGame.Character
         /// creases, highlights on nose and knuckles) shows without a texture or a new shader asset. Null when the shader is not in
         /// the build or when started with <c>-flatcharacters</c>; then the characters are lit flat with the same meshes.
         /// </summary>
-        static Shader VertexShadeShader
+        internal static Shader VertexShadeShader
         {
             get
             {
