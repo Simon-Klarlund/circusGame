@@ -144,7 +144,7 @@ namespace CircusGame.Tests
                 skin.Dress(Library());
 
                 Assert.IsTrue(skin.Dressed);
-                Assert.IsFalse(roof.GetComponent<Renderer>().enabled, "the grey-box roof is hidden under the model");
+                Assert.IsTrue(roof.GetComponent<Renderer>().enabled, "the grey-box roof stays just inside the model: it is what the driver sees (#422)");
                 Assert.IsTrue(bed.GetComponent<Renderer>().enabled, "the bed stays as the wooden deck");
                 Assert.IsNotNull(roof.GetComponent<Collider>(), "colliders are untouched");
 
