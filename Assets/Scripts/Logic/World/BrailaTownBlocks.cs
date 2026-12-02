@@ -208,7 +208,7 @@ namespace CircusGame.World
             new TownRect(48f, 36f, 52f, 40f),
             new TownRect(-24f, 48f, -8f, 64f),
             new TownRect(64f, -22f, 80f, -7f),
-            new TownRect(50f, 88f, 57f, 99f),
+            new TownRect(53.5f, 83f, 62.5f, 93f), // the fortune teller's house, x 55.5..60.5, z 85..91
             new TownRect(BridgeMinX - 2f, BridgeMinZ - 2f, BridgeMaxX, BridgeMaxZ + 2f),
             new TownRect(160f, 44f, 168f, 60f),
         };
