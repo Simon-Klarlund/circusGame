@@ -11,17 +11,17 @@ using Random = UnityEngine.Random;
 namespace CircusGame.Character
 {
     /// <summary>
-    /// Grey-box character body built from primitives: torso, belly, hands and a head with eyes, brows, nose, mouth,
-    /// ears, hair and beard. <see cref="Apply"/> moves and scales the parts from a <see cref="CharacterLook"/>, and
-    /// <see cref="Tick"/> animates the sickness effects (shaking hands, sweat, cough puffs, splats). The comic particle
-    /// effects come from <see cref="SicknessVfx"/>; the primitive puffs and splats here are its fallback.
+    /// Low-poly character built in code (GFX-31): meshes from <see cref="BodyMeshes"/> (torso, jointed arms and legs, big hands,
+    /// boots, a head with jaw, brow ridge, nose and pointy ears) cached per <see cref="BodyBuild"/>, eyes with irises and lids,
+    /// heavy brows and a morphing mouth (<see cref="FaceExpression"/>, see CharacterRig.Face.cs), plus hair, beard and the
+    /// primitive-built extras. <see cref="Apply"/> places and colours the parts from a <see cref="CharacterLook"/>, and
+    /// <see cref="Tick"/> animates the sickness effects (shaking hands, sweat, cough puffs, splats) and the face. The comic
+    /// particle effects come from <see cref="SicknessVfx"/>; the primitive puffs and splats here are its fallback.
     /// Nothing here collides with players or is networked; every machine builds its own copy from the synced look.
-    /// Placeholder until real low-poly models with blend shapes replace it (AD1, M5).
     /// </summary>
     sealed partial class CharacterRig : IDisposable
     {
         const float k_HeadHeight = 1.6f;
-        const float k_TorsoHeight = 1.45f;
         const int k_MaxSweatDrops = 4;
         const int k_MaxSplats = 25;
         const float k_SplatLifetime = 20f;
@@ -71,7 +71,6 @@ namespace CircusGame.Character
         readonly HashSet<Transform> m_UsedPieces = new HashSet<Transform>();
 
         readonly Transform m_Torso;
-        readonly Transform m_Belly;
         readonly Transform m_HandLeft;
         readonly Transform m_HandRight;
         readonly Transform m_Head;
@@ -83,6 +82,9 @@ namespace CircusGame.Character
         readonly Transform m_EyeRight;
         readonly Transform m_PupilLeft;
         readonly Transform m_PupilRight;
+        readonly Transform m_IrisLeft;
+        readonly Transform m_IrisRight;
+        readonly Material m_Iris;
         readonly Transform m_BrowLeft;
         readonly Transform m_BrowRight;
         readonly Transform m_NoseBall;
@@ -103,7 +105,6 @@ namespace CircusGame.Character
         readonly Transform m_PaintTear;
         readonly Transform[] m_PaintParts = new Transform[k_MaxPaintParts];
         readonly Transform m_CostumeBody;
-        readonly Transform m_CostumeBelly;
         readonly Transform[] m_CostumeTrim = new Transform[k_MaxTrimParts];
 
         readonly List<(Transform transform, float born)> m_Puffs = new List<(Transform, float)>();
@@ -131,6 +132,9 @@ namespace CircusGame.Character
             m_Root = new GameObject("Character");
             m_Root.transform.SetParent(owner, false);
 
+            m_MoodSeed = owner.GetInstanceID();
+            ShowDirector.ReactionPlayed += OnReaction;
+
             m_Skin = CreateMaterial("Skin", CharacterPalette.SkinTone(1));
             m_HandSkin = CreateMaterial("Hand skin", CharacterPalette.SkinTone(1));
             m_Nose = CreateMaterial("Nose", CharacterPalette.SkinTone(1));
@@ -155,24 +159,22 @@ namespace CircusGame.Character
             m_Ink = CreateMaterial("Tattoo ink", k_Ink);
 
             var root = m_Root.transform;
-            m_Torso = Part(PrimitiveType.Capsule, "Torso", root, m_Shirt);
-            m_Belly = Part(PrimitiveType.Sphere, "Belly", root, m_Shirt);
-            m_CostumeBody = Part(PrimitiveType.Capsule, "Costume body", root, m_Costume);
-            m_CostumeBelly = Part(PrimitiveType.Sphere, "Costume belly", root, m_Costume);
+            m_Torso = Part(PrimitiveType.Cube, "Torso", root, m_Shirt);
+            m_CostumeBody = Part(PrimitiveType.Cube, "Costume body", root, m_Costume);
             for (var i = 0; i < k_MaxTrimParts; i++)
             {
                 m_CostumeTrim[i] = Part(i < 3 ? PrimitiveType.Sphere : PrimitiveType.Cube, $"Costume trim {i + 1}", root, m_Trim);
             }
-            m_HandLeft = Part(PrimitiveType.Sphere, "Hand L", root, m_HandSkin);
-            m_HandRight = Part(PrimitiveType.Sphere, "Hand R", root, m_HandSkin);
+            m_HandLeft = MeshPart(CharacterMeshCache.Hand(-1f), "Hand L", root, m_HandSkin);
+            m_HandRight = MeshPart(CharacterMeshCache.Hand(1f), "Hand R", root, m_HandSkin);
             BuildLimbs(root);
 
             m_Head = new GameObject("Head").transform;
             m_Head.SetParent(root, false);
             m_Head.localPosition = new Vector3(0f, k_HeadHeight, 0f);
-            m_HeadBall = Part(PrimitiveType.Sphere, "Skull", m_Head, m_Skin);
-            m_EarLeft = Part(PrimitiveType.Sphere, "Ear L", m_Head, m_Skin);
-            m_EarRight = Part(PrimitiveType.Sphere, "Ear R", m_Head, m_Skin);
+            m_HeadBall = MeshPart(CharacterMeshCache.Get("Head", BodyMeshes.Head), "Skull", m_Head, m_Skin);
+            m_EarLeft = MeshPart(CharacterMeshCache.Get("Ear:L", () => BodyMeshes.Ear().Mirrored()), "Ear L", m_Head, m_Skin);
+            m_EarRight = MeshPart(CharacterMeshCache.Get("Ear:R", BodyMeshes.Ear), "Ear R", m_Head, m_Skin);
             m_HairCap = Part(PrimitiveType.Sphere, "Hair", m_Head, m_Hair);
             m_Mohawk = Part(PrimitiveType.Cube, "Mohawk", m_Head, m_Hair);
             m_HairBack = Part(PrimitiveType.Cube, "Long hair", m_Head, m_Hair);
@@ -180,18 +182,23 @@ namespace CircusGame.Character
             // The face features sit on their own pivot so a crooked face can twist them without the skull.
             m_Face = new GameObject("Face").transform;
             m_Face.SetParent(m_Head, false);
-            m_EyeLeft = Part(PrimitiveType.Sphere, "Eye L", m_Face, eyeWhite);
-            m_EyeRight = Part(PrimitiveType.Sphere, "Eye R", m_Face, eyeWhite);
-            m_PupilLeft = Part(PrimitiveType.Sphere, "Pupil L", m_Face, dark);
-            m_PupilRight = Part(PrimitiveType.Sphere, "Pupil R", m_Face, dark);
-            m_BrowLeft = Part(PrimitiveType.Cube, "Brow L", m_Face, dark);
-            m_BrowRight = Part(PrimitiveType.Cube, "Brow R", m_Face, dark);
-            m_NoseBall = Part(PrimitiveType.Sphere, "Nose", m_Face, m_Nose);
-            m_Mouth = Part(PrimitiveType.Cube, "Mouth", m_Face, dark);
+            m_Iris = CreateMaterial("Iris", Color.grey);
+            m_EyeLeft = MeshPart(CharacterMeshCache.EyeSphere, "Eye L", m_Face, eyeWhite);
+            m_EyeRight = MeshPart(CharacterMeshCache.EyeSphere, "Eye R", m_Face, eyeWhite);
+            m_IrisLeft = MeshPart(CharacterMeshCache.DotSphere, "Iris L", m_Face, m_Iris);
+            m_IrisRight = MeshPart(CharacterMeshCache.DotSphere, "Iris R", m_Face, m_Iris);
+            m_PupilLeft = MeshPart(CharacterMeshCache.DotSphere, "Pupil L", m_Face, dark);
+            m_PupilRight = MeshPart(CharacterMeshCache.DotSphere, "Pupil R", m_Face, dark);
+            var browMesh = CharacterMeshCache.Get("Brow", BodyMeshes.Brow);
+            m_BrowMaterial = CreateMaterial("Brow", k_Dark);
+            m_BrowLeft = MeshPart(browMesh, "Brow L", m_Face, m_BrowMaterial);
+            m_BrowRight = MeshPart(browMesh, "Brow R", m_Face, m_BrowMaterial);
+            m_NoseBall = MeshPart(CharacterMeshCache.Get("Nose", BodyMeshes.Nose), "Nose", m_Face, m_Nose);
+            m_Mouth = BuildMouth(dark);
             m_Teeth = Part(PrimitiveType.Cube, "Teeth", m_Face, tooth);
             m_ToothGap = Part(PrimitiveType.Cube, "Tooth gap", m_Face, dark);
-            m_Moustache = Part(PrimitiveType.Cube, "Moustache", m_Face, m_Hair);
-            m_Beard = Part(PrimitiveType.Sphere, "Beard", m_Face, m_Hair);
+            m_Moustache = MeshPart(CharacterMeshCache.Get("Moustache", BodyMeshes.Moustache), "Moustache", m_Face, m_Hair);
+            m_Beard = MeshPart(CharacterMeshCache.Get("Beard", BodyMeshes.Beard), "Beard", m_Face, m_Hair);
             m_BloodLeft = Part(PrimitiveType.Cube, "Blood L", m_Face, blood);
             m_BloodRight = Part(PrimitiveType.Cube, "Blood R", m_Face, blood);
             for (var i = 0; i < k_MaxSweatDrops; i++)
@@ -238,32 +245,37 @@ namespace CircusGame.Character
             SetColor(m_Nose, look.Nose);
             SetColor(m_Hair, look.HairColor);
 
-            // Body. Unity's capsule is 2 m tall with a 0.5 m radius; the sphere has a 0.5 m radius.
+            // Body. The meshes are made for the look's build (cached); the look's width only fine-tunes them.
+            var build = BodyBuilds.Pick(look.Fatness);
+            if (!m_HasBuild || build != m_Build)
+            {
+                ApplyBuildMeshes(build);
+            }
+
             var width = look.BodyWidth;
-            // The torso ends at the hips (GFX-23); the legs carry on below it.
-            const float torsoBottom = 0.62f;
-            m_Torso.localPosition = new Vector3(0f, (torsoBottom + k_TorsoHeight) * 0.5f, 0f);
-            m_Torso.localScale = new Vector3(0.6f * width, (k_TorsoHeight - torsoBottom) * 0.5f, 0.5f * width);
-            var belly = look.BellySize;
-            m_Belly.localPosition = new Vector3(0f, 0.85f, 0.08f + 0.06f * look.Fatness);
-            m_Belly.localScale = new Vector3(belly, belly * 0.9f, belly);
-            var handX = 0.3f * width + 0.06f;
-            m_HandLeftHome = new Vector3(-handX, 0.8f, 0.05f);
-            m_HandRightHome = new Vector3(handX, 0.8f, 0.05f);
+            var bodyScale = width / BodyBuilds.NominalWidth(build);
+            m_BodyScale = bodyScale;
+            var torsoScale = new Vector3(bodyScale, 1f, bodyScale);
+            m_Torso.localScale = torsoScale;
+            m_Pelvis.localScale = torsoScale;
+            m_Belt.localScale = torsoScale;
+            m_Buckle.localScale = torsoScale;
+            m_CostumeBody.localScale = torsoScale;
+            var handX = BodyBuilds.Dims(build).ShoulderX * bodyScale + 0.03f;
+            m_HandLeftHome = new Vector3(-handX, 0.76f, 0.05f);
+            m_HandRightHome = new Vector3(handX, 0.76f, 0.05f);
             m_HandLeft.localPosition = m_HandLeftHome;
             m_HandRight.localPosition = m_HandRightHome;
-            m_HandLeft.localScale = Vector3.one * 0.1f;
-            m_HandRight.localScale = Vector3.one * 0.1f;
             ApplyLimbs(look);
 
-            // Head: about 30 cm wide, centred at eye height. The face points along +Z like the player.
+            // Head: the mesh is centred at eye height and faces +Z; the look widens it.
             var head = look.HeadWidth;
-            m_HeadBall.localScale = new Vector3(0.3f * head, 0.32f, 0.3f);
+            m_HeadBall.localScale = new Vector3(head, 1f, 1f);
             var ear = look.EarScale;
-            m_EarLeft.localPosition = new Vector3(-0.15f * head, 0f, 0f);
-            m_EarRight.localPosition = new Vector3(0.15f * head, 0f, 0f);
-            m_EarLeft.localScale = new Vector3(0.035f, 0.065f, 0.045f) * ear;
-            m_EarRight.localScale = new Vector3(0.035f, 0.065f, 0.045f) * ear;
+            m_EarLeft.localPosition = new Vector3(-0.145f * head, 0f, 0f);
+            m_EarRight.localPosition = new Vector3(0.145f * head, 0f, 0f);
+            m_EarLeft.localScale = Vector3.one * ear;
+            m_EarRight.localScale = Vector3.one * ear;
 
             BeginPieces();
             var hatOn = look.Hat != Hat.None;
@@ -285,50 +297,34 @@ namespace CircusGame.Character
             var eye = look.EyeScale;
             var eyeX = look.EyeOffset;
             const float eyeY = 0.03f;
-            m_EyeLeft.localPosition = new Vector3(-eyeX, eyeY, 0.125f);
-            m_EyeRight.localPosition = new Vector3(eyeX, eyeY, 0.125f);
-            m_EyeLeft.localScale = Vector3.one * (0.055f * eye);
-            m_EyeRight.localScale = Vector3.one * (0.055f * eye);
-            var pupilZ = 0.125f + 0.025f * eye;
-            m_PupilLeft.localPosition = new Vector3(-eyeX, eyeY, pupilZ);
-            m_PupilRight.localPosition = new Vector3(eyeX, eyeY, pupilZ);
-            m_PupilLeft.localScale = Vector3.one * (0.025f * eye);
-            m_PupilRight.localScale = Vector3.one * (0.025f * eye);
+            SetColor(m_Iris, look.Iris);
+            SetColor(m_BrowMaterial, Color.Lerp(look.HairColor, k_Dark, 0.45f));
+            m_FaceHead = head;
+            m_FaceEye = eye;
+            m_FaceEyeX = eyeX;
+            m_FaceBrowAngle = look.BrowAngle;
+            m_FaceMouth = look.MouthWidth;
 
-            // Rotating about +Z lifts a brow's +X end. Angry = inner ends down, so the left brow turns the other way.
-            var browY = eyeY + 0.045f * eye;
-            m_BrowLeft.localPosition = new Vector3(-eyeX, browY, 0.14f);
-            m_BrowRight.localPosition = new Vector3(eyeX, browY, 0.14f);
-            m_BrowLeft.localRotation = Quaternion.Euler(0f, 0f, -look.BrowAngle);
-            m_BrowRight.localRotation = Quaternion.Euler(0f, 0f, look.BrowAngle);
-            m_BrowLeft.localScale = new Vector3(0.055f, 0.012f, 0.015f);
-            m_BrowRight.localScale = new Vector3(0.055f, 0.012f, 0.015f);
+            // The nose sits on the face just below the eyes and grows with the nose slider.
+            m_NoseBall.localPosition = new Vector3(0f, 0.002f, 0.135f);
+            m_NoseBall.localScale = Vector3.one * look.NoseScale;
 
-            m_NoseBall.localPosition = new Vector3(0f, -0.005f, 0.15f);
-            m_NoseBall.localScale = new Vector3(0.045f, 0.045f, 0.07f) * look.NoseScale;
-
-            var mouth = look.MouthWidth;
-            m_Mouth.localPosition = new Vector3(0f, -0.06f, 0.13f);
-            m_Mouth.localScale = new Vector3(0.08f * mouth, 0.016f, 0.02f);
-            m_Teeth.localPosition = new Vector3(0f, -0.056f, 0.138f);
-            m_Teeth.localScale = new Vector3(0.066f * mouth, 0.008f, 0.01f);
             m_ToothGap.gameObject.SetActive(look.ToothGap);
-            m_ToothGap.localPosition = new Vector3(0.012f * mouth, -0.056f, 0.141f);
-            m_ToothGap.localScale = new Vector3(0.012f, 0.009f, 0.01f);
 
             m_Moustache.gameObject.SetActive(look.Beard == FacialHair.Moustache);
-            m_Moustache.localPosition = new Vector3(0f, -0.042f, 0.148f);
-            m_Moustache.localScale = new Vector3(0.1f * mouth, 0.022f, 0.022f);
+            m_Moustache.localPosition = new Vector3(0f, -0.042f, 0.14f);
+            m_Moustache.localScale = new Vector3(look.MouthWidth, 1f, 1f);
             m_Beard.gameObject.SetActive(look.Beard == FacialHair.Beard);
-            m_Beard.localPosition = new Vector3(0f, -0.14f, 0.06f);
-            m_Beard.localScale = new Vector3(0.24f * head, 0.13f, 0.2f);
-            ApplyExtraBeard(look, head, mouth);
+            m_Beard.localPosition = Vector3.zero;
+            m_Beard.localScale = new Vector3(head, 1f, 1f);
+            ApplyExtraBeard(look, head, look.MouthWidth);
 
+            PlaceFace();
             ApplyLife(look, head, eye, eyeX, eyeY);
             ApplyFacePaint(look, head, eye, eyeX, eyeY);
-            ApplyCostume(look, width, belly);
+            ApplyCostume(look, bodyScale);
             ApplyHat(look, head);
-            ApplyAccessory(look, head, width, eye, eyeX, eyeY);
+            ApplyAccessory(look, head, bodyScale, eye, eyeX, eyeY);
             ApplyFaceTattoo(look, head, eye, eyeX, eyeY);
             EndPieces();
 
@@ -400,7 +396,7 @@ namespace CircusGame.Character
             part.localRotation = Quaternion.Euler(0f, 0f, roll);
         }
 
-        /// <summary>Colours the torso and belly (the player's slot colour for now, so friends can tell each other apart).</summary>
+        /// <summary>Colours the torso and arms (the player's slot colour for now, so friends can tell each other apart).</summary>
         public void SetShirtColor(Color color) => SetColor(m_Shirt, color);
 
         /// <summary>
@@ -469,6 +465,7 @@ namespace CircusGame.Character
         {
             TickLimbs(Time.deltaTime);
             TickLife(time);
+            TickFace(time, Time.deltaTime);
             if (m_Look.HandShake > 0f)
             {
                 m_HandLeft.localPosition += Shake(time, 0f) * m_Look.HandShake;
@@ -542,6 +539,13 @@ namespace CircusGame.Character
                 Object.Destroy(m_Root);
             }
 
+            if (m_MouthMesh != null)
+            {
+                Object.Destroy(m_MouthMesh);
+            }
+
+            ShowDirector.ReactionPlayed -= OnReaction;
+
             foreach (var material in m_Materials)
             {
                 if (material != null)
@@ -570,6 +574,13 @@ namespace CircusGame.Character
                 part.transform.SetParent(parent, false);
             }
 
+            // Soft low-poly stand-ins for Unity's primitives (same sizes), so hats, hair and trim are not faceted 768-triangle balls.
+            var soft = CharacterMeshCache.Primitive(type);
+            if (soft != null)
+            {
+                part.GetComponent<MeshFilter>().sharedMesh = soft;
+            }
+
             var renderer = part.GetComponent<Renderer>();
             if (material != null)
             {
@@ -585,6 +596,16 @@ namespace CircusGame.Character
 
             return part.transform;
         }
+
+        /// <summary>A part that draws a generated mesh from <see cref="CharacterMeshCache"/>.</summary>
+        Transform MeshPart(Mesh mesh, string name, Transform parent, Material material)
+        {
+            var part = Part(PrimitiveType.Cube, name, parent, material);
+            part.GetComponent<MeshFilter>().sharedMesh = mesh;
+            return part;
+        }
+
+        static void SetMesh(Transform part, Mesh mesh) => part.GetComponent<MeshFilter>().sharedMesh = mesh;
 
         Material CreateMaterial(string name, Color color)
         {
@@ -604,10 +625,48 @@ namespace CircusGame.Character
                 material = new Material(shader);
             }
 
+            var shaded = VertexShadeShader;
+            if (shaded != null)
+            {
+                // Same colour and smoothness, but the shader multiplies the mesh's vertex shade in (creases, highlights).
+                material.shader = shaded;
+            }
+
             material.name = $"Character {name} (instance)";
             SetColor(material, color);
             m_Materials.Add(material);
             return material;
+        }
+
+        static Shader s_VertexShadeShader;
+        static bool s_LookedForShader;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetShaderLookup()
+        {
+            s_VertexShadeShader = null;
+            s_LookedForShader = false;
+        }
+
+        /// <summary>
+        /// URP's Particles/Lit multiplies the mesh's vertex colour into the albedo, so the generated shade (ambient occlusion in
+        /// creases, highlights on nose and knuckles) shows without a texture or a new shader asset. Null when the shader is not in
+        /// the build or when started with <c>-flatcharacters</c>; then the characters are lit flat with the same meshes.
+        /// </summary>
+        static Shader VertexShadeShader
+        {
+            get
+            {
+                if (!s_LookedForShader)
+                {
+                    s_LookedForShader = true;
+                    var flat = Array.IndexOf(Environment.GetCommandLineArgs(), "-flatcharacters") >= 0;
+                    var shader = flat ? null : Shader.Find("Universal Render Pipeline/Particles/Lit");
+                    s_VertexShadeShader = shader != null && shader.isSupported ? shader : null;
+                }
+
+                return s_VertexShadeShader;
+            }
         }
 
         static void SetColor(Material material, Color color)

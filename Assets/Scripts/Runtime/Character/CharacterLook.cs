@@ -36,6 +36,9 @@ namespace CircusGame.Character
         public float EarScale { get; private set; }
 
         public Color Skin { get; private set; }
+
+        /// <summary>Colour of the irises.</summary>
+        public Color Iris { get; private set; }
         public Color Nose { get; private set; }
 
         /// <summary>0..1, how stained with nicotine the fingers are (GF-1..).</summary>
@@ -102,6 +105,9 @@ namespace CircusGame.Character
         /// <summary>0..1, how green the face is; strong enough and green stink rises over the head.</summary>
         public float GreenFaceStrength { get; private set; }
 
+        /// <summary>0..1, the worst visible sickness effect, which makes the face look ill (<see cref="ExpressionRules"/>).</summary>
+        public float FaceSickness { get; private set; }
+
         /// <summary>0..1, for a voice or cough sound to read once there is audio.</summary>
         public float Hoarseness { get; private set; }
 
@@ -132,6 +138,7 @@ namespace CircusGame.Character
             look.Nose = Color.Lerp(look.Skin, CharacterPalette.NoseRed, redNose);
             look.NicotineStain = sickness.Stain;
             look.HandSkin = Color.Lerp(look.Skin, CharacterPalette.NicotineStain, look.NicotineStain * NicotineStainTuning.MaxTint);
+            look.Iris = CharacterPalette.Iris(appearance.GetChoice(AppearanceChoice.SkinTone), appearance.GetChoice(AppearanceChoice.HairColor));
             look.HairColor = CharacterPalette.HairColor(appearance.GetChoice(AppearanceChoice.HairColor));
             look.Hair = appearance.Hair;
             look.Beard = appearance.Beard;
@@ -170,6 +177,7 @@ namespace CircusGame.Character
             look.DiarrheaStrength = sickness.Get(SicknessEffect.Diarrhea);
             look.SplatsPerMinute = look.DiarrheaStrength * 20f;
             look.Hoarseness = sickness.Get(SicknessEffect.HoarseVoice);
+            look.FaceSickness = ExpressionRules.SickSeverity(sickness);
             return look;
         }
     }
