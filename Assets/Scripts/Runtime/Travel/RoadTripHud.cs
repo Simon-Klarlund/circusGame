@@ -15,6 +15,7 @@ namespace CircusGame.Travel
         const float k_BarFraction = 0.12f;
         const float k_BarFadeSeconds = 1.2f;
         const float k_CardFadeSeconds = 0.6f;
+        const float k_OpeningBlackSeconds = 4f;
         const float k_OrbitRadius = 13f;
         const float k_OrbitHeight = 3.2f;
         const float k_OrbitStartDegrees = 110f;
@@ -183,6 +184,15 @@ namespace CircusGame.Travel
             GUI.color = previous;
 
             var arrival = trip.IsArrival;
+            if (arrival && seconds < k_OpeningBlackSeconds)
+            {
+                // AR-1: the arrival opens on black (engine and radio only) and fades into the cab.
+                var black = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((seconds - 1f) / (k_OpeningBlackSeconds - 1f)));
+                GUI.color = new Color(0f, 0f, 0f, black);
+                GUI.DrawTexture(new Rect(0f, 0f, UiTheme.Width, UiTheme.Height), Texture2D.whiteTexture);
+                GUI.color = previous;
+            }
+
             var index = arrival ? ArrivalCaptions.CardIndexAt(seconds) : RoadTripCaptions.CardIndexAt(seconds);
             if (index >= 0)
             {

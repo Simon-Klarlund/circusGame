@@ -17,5 +17,11 @@ namespace CircusGame.Hire
 
         /// <summary>How close to the landlord a player must stand to pay him, in metres.</summary>
         public const float LandlordReach = 3f;
+
+        /// <summary>How close to its parking spot the truck must stand (m) before Stefan turns up (AR-7).</summary>
+        public const float ParkRadius = 15f;
+
+        /// <summary>How long the truck must stand still there (seconds).</summary>
+        public const float ParkSeconds = 1.5f;
     }
 }

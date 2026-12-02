@@ -30,6 +30,8 @@ namespace CircusGame.Hire
         readonly LandlordRent m_Rent = new LandlordRent();
         NetworkManager m_NetworkManager;
         LobbyNetwork m_Lobby;
+        Vector3 m_LastTruckPosition;
+        float m_ParkedSeconds;
         bool m_ServerHandler;
         bool m_ClientHandler;
 
@@ -244,7 +246,11 @@ namespace CircusGame.Hire
                 var trip = RoadTripNetwork.Current;
                 if (trip == null || trip.Trip == null || !trip.Trip.IsRunning)
                 {
-                    m_Hire.Begin();
+                    // AR-7: Stefan only turns up once the truck stands still on the lot.
+                    if (TruckParked(dt))
+                    {
+                        m_Hire.Begin();
+                    }
                 }
             }
             else
@@ -284,6 +290,23 @@ namespace CircusGame.Hire
 
             Broadcast();
             RentPaid?.Invoke();
+        }
+
+        /// <summary>True after the truck has stood still near its parking spot for a moment, or when there is no truck.</summary>
+        bool TruckParked(float dt)
+        {
+            var truck = CircusGame.Vehicles.TruckController.Current;
+            if (truck == null)
+            {
+                return true;
+            }
+
+            var position = truck.transform.position;
+            var still = (position - m_LastTruckPosition).sqrMagnitude < 0.0004f;
+            var near = IntroLocations.FlatDistance(position, CircusGame.World.GreyboxLevel.TruckPosition) <= HireTuning.ParkRadius;
+            m_LastTruckPosition = position;
+            m_ParkedSeconds = still && near ? m_ParkedSeconds + dt : 0f;
+            return m_ParkedSeconds >= HireTuning.ParkSeconds;
         }
 
         void ServerHire(ulong clientId)

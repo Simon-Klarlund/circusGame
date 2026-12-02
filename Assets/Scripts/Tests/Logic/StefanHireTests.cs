@@ -78,9 +78,9 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void EveryActivePhaseHasAnObjectiveExceptPending()
+        public void EveryActivePhaseHasAnObjective()
         {
-            Assert.IsNull(HireTexts.Objective(HirePhase.Pending));
+            Assert.AreEqual("Park the truck", HireTexts.Objective(HirePhase.Pending));
             Assert.IsNotNull(HireTexts.Objective(HirePhase.Walking));
             Assert.IsNotNull(HireTexts.Objective(HirePhase.Waiting));
             Assert.IsNotNull(HireTexts.Objective(HirePhase.Handout));
