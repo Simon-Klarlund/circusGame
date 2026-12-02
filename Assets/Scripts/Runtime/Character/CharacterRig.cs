@@ -132,7 +132,7 @@ namespace CircusGame.Character
             m_Root = new GameObject("Character");
             m_Root.transform.SetParent(owner, false);
 
-            m_MoodSeed = owner.GetInstanceID();
+            m_MoodSeed = owner.GetHashCode();
             ShowDirector.ReactionPlayed += OnReaction;
 
             m_Skin = CreateMaterial("Skin", CharacterPalette.SkinTone(1));
