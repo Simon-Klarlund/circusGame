@@ -228,6 +228,10 @@ namespace CircusGame.Show
                     var used = UiTheme.KeyHints(screenWidth * 0.5f, y, Mathf.Min(720f, screenWidth - 40f), local.Prompt);
                     y -= used + 12f;
                 }
+                else if (local.Prompt == ShowParticipant.StartPrompt)
+                {
+                    StartShowPoster.Draw("Start the show", "E", "Start the show");
+                }
                 else
                 {
                     InteractPrompt.Draw(local.Prompt);
