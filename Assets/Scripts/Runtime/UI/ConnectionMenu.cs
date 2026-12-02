@@ -16,7 +16,6 @@ namespace CircusGame.UI
         SessionService m_Session;
         MainMenuScreen m_MainMenu;
         PauseMenu m_Pause;
-        // The in-game corner line is rebuilt only when what it shows changes (OnGUI runs at least twice per frame).
         GUIStyle m_MessageStyle;
         bool m_WasCursorFree;
 
