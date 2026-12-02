@@ -194,5 +194,20 @@ namespace CircusGame.Tests
             Assert.IsNull(CouplingTexts.StartLockReason(ShowStartLock.Open));
             StringAssert.Contains("Today's show is done", CouplingTexts.StartLockReason(ShowStartLock.AlreadyPlayed));
         }
+
+        [Test]
+        public void FirstShowHoldsTheDayOnlyOnDayOneUntilAShowIsPlayed()
+        {
+            var run = NewRun();
+            Assert.IsTrue(run.HoldsDayForFirstShow(true));
+            Assert.IsFalse(run.HoldsDayForFirstShow(false));
+            Assert.Greater(run.Tuning.FirstShowHoldSecondsBeforeNight, run.Tuning.ShowLockSecondsBeforeNight);
+
+            run.TryRecordShow(3, true, 0, false);
+            Assert.IsFalse(run.HoldsDayForFirstShow(true));
+
+            run.StartDay(2);
+            Assert.IsFalse(run.HoldsDayForFirstShow(true));
+        }
     }
 }

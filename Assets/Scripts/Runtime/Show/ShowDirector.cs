@@ -650,6 +650,9 @@ namespace CircusGame.Show
             ReactionPlayed?.Invoke(reaction);
         }
 
+        /// <summary>Shows a line in this machine's announcement strip only (no network).</summary>
+        public static void AnnounceLocal(string message) => Announced?.Invoke(message);
+
         [Rpc(SendTo.ClientsAndHost)]
         void AnnounceRpc(string message)
         {
