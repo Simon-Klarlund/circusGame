@@ -55,6 +55,11 @@ namespace CircusGame.Lot
             var network = LotSetupNetwork.Current;
             var local = FirstPersonPlayer.Local;
             var setup = network != null ? network.Setup : null;
+            if (TryHangPoster(network, local))
+            {
+                return;
+            }
+
             var canAct = setup != null && setup.IsActive && CircusGame.Hire.HireNetwork.LotOpen && local != null && !local.IsSeated && !local.MovementLocked
                 && Cursor.lockState == CursorLockMode.Locked && !PoliceJail.IsJailed(local.OwnerClientId);
             if (!canAct)
@@ -119,6 +124,29 @@ namespace CircusGame.Lot
                     Prompt = LotSetupTexts.GearNeedsTent;
                 }
             }
+        }
+
+        /// <summary>The poster prompt at a free poster spot (LOT-8); works before and after the lot is set up.</summary>
+        bool TryHangPoster(LotSetupNetwork network, FirstPersonPlayer local)
+        {
+            if (network == null || network.Posters.Left <= 0 || local == null || local.IsSeated || local.MovementLocked
+                || Cursor.lockState != CursorLockMode.Locked || PoliceJail.IsJailed(local.OwnerClientId))
+            {
+                return false;
+            }
+
+            var tuning = network.Setup.Tuning;
+            for (var spot = 0; spot < TownPosters.SpotCount; spot++)
+            {
+                if (network.Posters.CanHang(spot) && LotSpots.IsNearPosterSpot(local.transform.position, spot, tuning))
+                {
+                    var chosen = spot;
+                    Act(LotSetupTexts.HangPosterPrompt, m_Interact.WasPressedThisFrame(), () => network.RequestHangPoster(chosen));
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         void Act(string prompt, bool pressed, System.Action action)

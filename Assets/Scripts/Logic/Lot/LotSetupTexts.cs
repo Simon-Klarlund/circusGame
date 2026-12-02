@@ -60,6 +60,9 @@ namespace CircusGame.Lot
         public const string TentSpotSign = "TENT GOES HERE";
         public const string TentUp = "The big top is up!";
         public const string AllUnpacked = "The circus is ready for its first show.";
+        public const string HangPosterPrompt = "E: Hang a poster";
+        public static string PostersObjective(int hung, int total) => $"Hang posters around town so people come to the show ({hung}/{total})";
+
         public const string DebugFinish = "F4: finish the setup (host, debug)";
     }
 }

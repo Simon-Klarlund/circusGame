@@ -90,7 +90,9 @@ namespace CircusGame.Lot
 
             var setup = network.Setup;
             var showBanner = !string.IsNullOrEmpty(m_Banner) && Time.unscaledTime < m_BannerUntil;
-            if (!setup.IsActive && !showBanner)
+            var posters = network.Posters;
+            var postersDue = !setup.IsActive && posters.Left > 0;
+            if (!setup.IsActive && !showBanner && !postersDue)
             {
                 return;
             }
@@ -110,6 +112,12 @@ namespace CircusGame.Lot
             if (showBanner)
             {
                 UiTheme.Shadowed(new Rect(0f, UiTheme.Height * 0.28f, UiTheme.Width, 40f), m_Banner, UiTheme.Title);
+            }
+
+            if (postersDue)
+            {
+                DrawPosters(network);
+                return;
             }
 
             if (!setup.IsActive || !CircusGame.Hire.HireNetwork.LotOpen)
@@ -139,6 +147,24 @@ namespace CircusGame.Lot
             if (network.IsHost && Debug.isDebugBuild)
             {
                 UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 48f, 360f, 20f), LotSetupTexts.DebugFinish, UiTheme.Hint, 1f);
+            }
+        }
+
+        void DrawPosters(LotSetupNetwork network)
+        {
+            var posters = network.Posters;
+            UiTheme.Shadowed(new Rect(0f, 46f, UiTheme.Width, 30f), LotSetupTexts.PostersObjective(posters.Hung, posters.Hung + posters.Left), m_ObjectiveStyle);
+            for (var spot = 0; spot < TownPosters.SpotCount; spot++)
+            {
+                if (posters.CanHang(spot))
+                {
+                    DrawMarker(LotSpots.PosterSpots[spot]);
+                }
+            }
+
+            if (m_Interactor != null && !string.IsNullOrEmpty(m_Interactor.Prompt))
+            {
+                InteractPrompt.Draw(m_Interactor.Prompt, null, -1f);
             }
         }
 
