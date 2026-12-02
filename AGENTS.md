@@ -360,6 +360,8 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `HotbarHud.ReservedHeight`. All IMGUI scales through `UiTheme.BeginScaled()` (`ScaleFactor` = height / 720 × `GameSettings.UiScale`,
   also below 1). `DisplaySettings` owns window mode, resolution and Alt+Enter (Unity's own switch is off in the player settings).
   Esc opens the centred pause menu in `ConnectionMenu.DrawHud`.
+  The Esc pause menu (UI-15) is `PauseMenu` (poster look via `MenuBackdrop`, pages Controls, Settings, Invite, confirm for the host), drawn by
+  `ConnectionMenu.DrawHud` while the cursor is free and no other panel is open; it never touches `Time.timeScale`.
   Context (UI-13): `HudContext` says what fits the moment (`Cinematic`, `Seated`, `Busy`, `SettingUpLot`, `NearRing`, `NearBackRoom`,
   `ShowsShowHud`); new HUD pieces should ask it instead of drawing everywhere.
   The bag (BAG-1–BAG-3): what a player carries is a `PlayerBag` (6 slots, `Logic/Night/`) per player on `BackRoomFactory.Bags`; the selected

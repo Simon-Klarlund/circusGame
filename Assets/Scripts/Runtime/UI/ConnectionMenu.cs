@@ -1,6 +1,5 @@
 using CircusGame.Abilities;
 using CircusGame.Networking;
-using CircusGame.Player;
 using UnityEngine;
 
 namespace CircusGame.UI
@@ -16,12 +15,8 @@ namespace CircusGame.UI
 
         SessionService m_Session;
         MainMenuScreen m_MainMenu;
+        PauseMenu m_Pause;
         // The in-game corner line is rebuilt only when what it shows changes (OnGUI runs at least twice per frame).
-        string m_HudLine;
-        string m_HudRole;
-        string m_HudYou;
-        int m_HudPlayerCount = -1;
-        int m_HudMaxPlayers = -1;
         GUIStyle m_MessageStyle;
         bool m_WasCursorFree;
 
@@ -29,6 +24,7 @@ namespace CircusGame.UI
         {
             m_Session = session;
             m_MainMenu = new MainMenuScreen(session, port);
+            m_Pause = new PauseMenu(session);
         }
 
         /// <summary>Called by the launch options so the fields show what was used.</summary>
@@ -86,6 +82,7 @@ namespace CircusGame.UI
                 }
 
                 m_WasCursorFree = cursorFree;
+                m_Pause.Reset();
                 return;
             }
 
@@ -95,68 +92,19 @@ namespace CircusGame.UI
             var screenHeight = UiTheme.Height;
             if (!connecting)
             {
-                var previous = GUI.color;
-                GUI.color = new Color(0f, 0f, 0f, 0.5f * previous.a);
-                GUI.DrawTexture(new Rect(0f, 0f, screenWidth, screenHeight), Texture2D.whiteTexture);
-                GUI.color = previous;
+                // The poster pause menu (UI-15); the game keeps running for the others.
+                m_Pause.Draw(screenWidth, screenHeight);
+                return;
             }
 
-            var panelHeight = connecting ? 90f : Mathf.Min(screenHeight - 24f, 330f + k_PrankControlHeight + GraphicsOptions.ControlsHeight + GameSettings.HintControlsHeight);
-            var area = new Rect((screenWidth - 360f) * 0.5f, (screenHeight - panelHeight) * 0.5f, 360f, panelHeight);
+            var area = new Rect((screenWidth - 360f) * 0.5f, (screenHeight - 90f) * 0.5f, 360f, 90f);
             UiTheme.Panel(area);
             GUILayout.BeginArea(new Rect(area.x + 14f, area.y + 8f, area.width - 28f, area.height - 16f));
-            if (!connecting)
+            GUILayout.Label(m_Session.StatusMessage, UiTheme.Body);
+            GUILayout.FlexibleSpace();
+            if (UiTheme.Button("Cancel"))
             {
-                GUILayout.Label("PAUSED", UiTheme.Title);
-                if (UiTheme.Button("Resume"))
-                {
-                    UiMenus.RelockCursor();
-                }
-
-                GUILayout.Space(4f);
-            }
-
-            if (m_Session.State == SessionState.Connecting)
-            {
-                GUILayout.Label(m_Session.StatusMessage, UiTheme.Body);
-            }
-            else
-            {
-                var role = m_Session.State == SessionState.Hosting ? "Host" : "Connected";
-                var local = FirstPersonPlayer.Local;
-                var you = local != null ? local.DisplayName : null;
-                var count = FirstPersonPlayer.Players.Count;
-                var max = m_Session.MaxPlayers;
-                if (m_HudLine == null || m_HudRole != role || m_HudYou != you || m_HudPlayerCount != count || m_HudMaxPlayers != max)
-                {
-                    m_HudRole = role;
-                    m_HudYou = you;
-                    m_HudPlayerCount = count;
-                    m_HudMaxPlayers = max;
-                    var youText = you != null ? $" · You are {you}" : string.Empty;
-                    m_HudLine = $"<b>{role}</b> · {count}/{max} players{youText}";
-                }
-
-                GUILayout.Label(m_HudLine, UiTheme.Body);
-                GUILayout.Label(m_Session.StatusMessage, UiTheme.Hint);
-            }
-
-            if (cursorFree && m_Session.State != SessionState.Connecting)
-            {
-                GUILayout.Space(6f);
-                DrawPrankSetting();
-                GameSettings.DrawControls();
-            }
-
-            if (cursorFree || m_Session.State == SessionState.Connecting)
-            {
-                GUILayout.FlexibleSpace();
-                var leaveLabel = m_Session.State == SessionState.Connecting ? "Cancel" :
-                    m_Session.State == SessionState.Hosting ? "Quit to menu" : "Leave game";
-                if (UiTheme.Button(leaveLabel))
-                {
-                    m_Session.Leave();
-                }
+                m_Session.Leave();
             }
 
             GUILayout.EndArea();
