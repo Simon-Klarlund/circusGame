@@ -36,6 +36,7 @@ namespace CircusGame.Lobby
             host.AddComponent<LobbyNetwork>().Initialize(networkManager);
             host.AddComponent<LobbyScreen>();
             host.AddComponent<MenuCameraDrift>();
+            host.AddComponent<MenuCursor>();
         }
     }
 }

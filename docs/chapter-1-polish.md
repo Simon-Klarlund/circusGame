@@ -20,83 +20,83 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
 
 ## 1. Opstart og splash
 
-- [ ] **POL-1** Splash ca. 3 s (ST-1): sort skærm, en tændstik strikes (lyd + gnist), en cigaret gløder op og
+- [x] **POL-1** Splash ca. 3 s (ST-1): sort skærm, en tændstik strikes (lyd + gnist), en cigaret gløder op og
   røgen former titlen. Skip med ethvert tast/klik. Kun ved første opstart pr. session. *polish*
-- [ ] **POL-2** Ingen hvide/grå frames mellem Unitys splash, vores splash og menuen: alt fader via sort. *polish*
-- [ ] **POL-3** Første opstart spørger om spillernavn i en lille plakat-boks (ST-6), gemmes i indstillinger. *polish*
+- [x] **POL-2** Ingen hvide/grå frames mellem Unitys splash, vores splash og menuen: alt fader via sort. *polish*
+- [x] **POL-3** Første opstart spørger om spillernavn i en lille plakat-boks (ST-6), gemmes i indstillinger. *polish*
 
 ## 2. Hovedmenu
 
-- [ ] **POL-4** Baggrunden er en aften-scene (ST-2): menu-kameraet viser teltet i skumringen med lyskæder, røg og
+- [x] **POL-4** Baggrunden er en aften-scene (ST-2): menu-kameraet viser teltet i skumringen med lyskæder, røg og
   lastbilen, uanset hvad klokken er i spillet. Kameraet glider langsomt og blødt (ingen ryk ved loop). *polish*
-- [ ] **POL-5** Menumusik (ST-3): støvet grammofon-vals med knas, fader ind efter splash og ud når man trykker
+- [x] **POL-5** Menumusik (ST-3): støvet grammofon-vals med knas, fader ind efter splash og ud når man trykker
   Play/Join. *polish*
-- [ ] **POL-6** Knapper med "juice": hover flytter knappen lidt og giver en lille lyd, klik lyder som et askebæger
+- [x] **POL-6** Knapper med "juice": hover flytter knappen lidt og giver en lille lyd, klik lyder som et askebæger
   (ST-5), valgt knap har en tydelig gul markering. *polish*
-- [ ] **POL-7** Cigaret-markør i menuerne (ST-5) med en lille røgpuf ved hover. Almindelig markør tilbage i spillet. *polish*
-- [ ] **POL-8** Credits-knap og en simpel credits-side (holdet, CC0-kilder fra `CREDITS`). Quit også i editoren
+- [x] **POL-7** Cigaret-markør i menuerne (ST-5) med en lille røgpuf ved hover. Almindelig markør tilbage i spillet. *polish*
+- [x] **POL-8** Credits-knap og en simpel credits-side (holdet, CC0-kilder fra `CREDITS`). Quit også i editoren
   skjult. *polish*
-- [ ] **POL-9** Logoet får en plakat-behandling (tykke bogstaver, rød forskudt skygge, lille stjerne/røg-ornament)
+- [x] **POL-9** Logoet får en plakat-behandling (tykke bogstaver, rød forskudt skygge, lille stjerne/røg-ornament)
   og en lille "ind-animation" når menuen kommer frem. *polish*
-- [ ] **POL-10** Menuen fader ind fra sort, og kort/sider glider ind i stedet for at poppe. *polish*
+- [x] **POL-10** Menuen fader ind fra sort, og kort/sider glider ind i stedet for at poppe. *polish*
 
 ## 3. Lobby
 
-- [ ] **POL-11** Lobbyen har samme backdrop og musik som menuen, uden hårdt skift. *polish*
-- [ ] **POL-12** Spillerkort med navn, farve og en lille figur/portræt, "READY"-stempel der slår i med lyd. *polish*
-- [ ] **POL-13** Invite-adressen er stor og tydelig med Copy-knap og "Copied!"-feedback. *flow (CH-15, findes) / polish*
-- [ ] **POL-14** Play: kort nedtælling eller "stempel"-animation, så fade til sort med motorlyd (AR-1). *polish*
+- [x] **POL-11** Lobbyen har samme backdrop og musik som menuen, uden hårdt skift. *polish*
+- [x] **POL-12** Spillerkort med navn, farve og en lille figur/portræt, "READY"-stempel der slår i med lyd. *polish*
+- [x] **POL-13** Invite-adressen er stor og tydelig med Copy-knap og "Copied!"-feedback. *flow (CH-15, findes) / polish*
+- [x] **POL-14** Play: kort nedtælling eller "stempel"-animation, så fade til sort med motorlyd (AR-1). *polish*
 
 ## 4. Køreturen ind i Braila
 
-- [ ] **POL-15** Ankomsten starter i sort med motorlyd og radio og fader ind i lastbilen (AR-1). *polish*
-- [ ] **POL-16** Skumrings-look under ankomsten: lav sol, varm himmel, Donau til venstre, lange skygger. Første
+- [x] **POL-15** Ankomsten starter i sort med motorlyd og radio og fader ind i lastbilen (AR-1). *polish*
+- [x] **POL-16** Skumrings-look under ankomsten: lav sol, varm himmel, Donau til venstre, lange skygger. Første
   billede skal kunne bruges som screenshot. *polish (grafik)*
-- [ ] **POL-17** Cutscene-kort med plakat-typografi (AR-3-teksterne), letterbox der glider ind/ud, kort der
+- [x] **POL-17** Cutscene-kort med plakat-typografi (AR-3-teksterne), letterbox der glider ind/ud, kort der
   fader/skubber ind med en lille lyd, ingen tekst der klipper i små vinduer. *polish*
-- [ ] **POL-18** Cutscene-kameraet bevæger sig blødt (easing, ingen ryk ved start/slut), og overgangen tilbage til
+- [x] **POL-18** Cutscene-kameraet bevæger sig blødt (easing, ingen ryk ved start/slut), og overgangen tilbage til
   førstepersonskameraet er en kort fade, ikke et hop. *polish*
-- [ ] **POL-19** Missionsbanner i GTA-stil når en mission starter ("Drive to the circus lot"): stor titel der slår
+- [x] **POL-19** Missionsbanner i GTA-stil når en mission starter ("Drive to the circus lot"): stor titel der slår
   ind og glider op i objective-listen, med en lyd. Samme banner ved "Mission complete". *polish*
-- [ ] **POL-20** Waypoint/markør mod pladsen med afstand i meter, der ikke flimrer og står pænt i kanten af skærmen,
+- [x] **POL-20** Waypoint/markør mod pladsen med afstand i meter, der ikke flimrer og står pænt i kanten af skærmen,
   når målet er bag én. *polish*
-- [ ] **POL-21** Lastbilen føles god at køre: blød acceleration, kameraryst ved hul i vejen, motorlyd der følger
+- [x] **POL-21** Lastbilen føles god at køre: blød acceleration, kameraryst ved hul i vejen, motorlyd der følger
   farten, horn. *polish*
-- [ ] **POL-22** Køre-guides (AR-4) som små tast-chips, der forsvinder, når man har prøvet dem. *polish*
-- [ ] **POL-23** Uncle Viorels opkald (AR-5): portræt glider ind øverst til højre med ringelyd og en lille rystelse,
+- [x] **POL-22** Køre-guides (AR-4) som små tast-chips, der forsvinder, når man har prøvet dem. *polish*
+- [x] **POL-23** Uncle Viorels opkald (AR-5): portræt glider ind øverst til højre med ringelyd og en lille rystelse,
   undertekster i plakat-boks. *flow + polish*
-- [ ] **POL-24** Vejen ind har noget at se på: vejkant, lygtepæle, træer, skilte, et par huse og biler, så det
+- [x] **POL-24** Vejen ind har noget at se på: vejkant, lygtepæle, træer, skilte, et par huse og biler, så det
   ikke er en grå boks-vej i ingenting. *polish (grafik)*
 
 ## 5. Ankomst og pladsen
 
-- [ ] **POL-25** "LOT FOR RENT"-skilt og en tom grusplads, der ser forladt men stemningsfuld ud (ukrudt, pytter,
-  hegn, lygte). *polish (grafik)*
-- [ ] **POL-26** "Park the truck": en tydelig parkerings-markering på jorden, der lyser og forsvinder pænt. *polish*
-- [ ] **POL-27** Stefans hire-scene (LOT-1) har kamera-fokus eller i det mindste en tydelig prompt og en lille
-  sjov reaktion (animation/lyd). *flow + polish*
-- [ ] **POL-28** Grundejeren med høj tophat (LOT-4) ser ud som en figur, ikke en boks. *grafik*
+- [x] **POL-25** "LOT FOR RENT"-skilt og en tom grusplads, der ser forladt men stemningsfuld ud (ukrudt, pytter,
+  hegn, lygte). *polish (grafik)* (skiltet er `HireView`s, hegnet er gårdens vægge; ny: ukrudt, pytter og en lygte, `LotDressing`/`LotDressingSpots`.)
+- [x] **POL-26** "Park the truck": en tydelig parkerings-markering på jorden, der lyser og forsvinder pænt. *polish*
+- [x] **POL-27** Stefans hire-scene (LOT-1) har kamera-fokus eller i det mindste en tydelig prompt og en lille
+  sjov reaktion (animation/lyd). *flow + polish* (to hop og en lille jubel-lyd, ingen kamera-fokus; `HireFx`.)
+- [x] **POL-28** Grundejeren med høj tophat (LOT-4) ser ud som en figur, ikke en boks. *grafik*
 
 ## 6. Opbygning: teltet og kasserne
 
-- [ ] **POL-29** Teltet rejser sig synligt mens man holder E (stænger op, dug der folder sig ud, flag der kommer op),
+- [x] **POL-29** Teltet rejser sig synligt mens man holder E (stænger op, dug der folder sig ud, flag der kommer op),
   ikke bare en procentbar. *polish*
-- [ ] **POL-30** Pløkke-minispillet (LOT-5) har slag-lyd, støvpuf og kameraryst i takt. *flow + polish*
-- [ ] **POL-31** "Ta-da"-øjeblik når teltet står: lyskæderne tændes, lille fanfare, konfetti/støv, kort kamerapause. *polish*
-- [ ] **POL-32** Bære-feedback: kassen sidder pænt i hænderne, ghost-preview viser hvor den lander, "klonk" når den
+- [x] **POL-30** Pløkke-minispillet (LOT-5) har slag-lyd, støvpuf og kameraryst i takt. *flow + polish* (`TentRaiseFx`; minispillet tæller nu med, LOT-5c; LOT-5b er afløst.)
+- [x] **POL-31** "Ta-da"-øjeblik når teltet står: lyskæderne tændes, lille fanfare, konfetti/støv, kort kamerapause. *polish* (`TentRaiseFx`; kamerapausen er et 1 s blik op mod teltet, LOT-5b; takten tæller, se LOT-5c.)
+- [x] **POL-32** Bære-feedback: kassen sidder pænt i hænderne, ghost-preview viser hvor den lander, "klonk" når den
   sættes. *polish*
-- [ ] **POL-33** Spøgelses-/markeringsfeltet for teltpladsen (CH-17) ser ud som cirkus-maling på jorden, ikke debug-grafik. *polish*
+- [x] **POL-33** Spøgelses-/markeringsfeltet for teltpladsen (CH-17) ser ud som cirkus-maling på jorden, ikke debug-grafik. *polish*
 
 ## 7. Før showet
 
-- [ ] **POL-34** Rollerne (SH-2) vælges med tydelige skilte/prompts ved stederne. *flow*
-- [ ] **POL-35** "Start the show"-prompten ved manegen er en stor plakat-prompt med fanfare. *flow + polish*
+- [x] **POL-34** Rollerne (SH-2) vælges med tydelige skilte/prompts ved stederne. *flow*
+- [x] **POL-35** "Start the show"-prompten ved manegen er en stor plakat-prompt med fanfare. *flow + polish*
 
 ## 8. Gennemgående
 
-- [ ] **POL-36** Al tekst i hele åbningen er engelsk, stavet rigtigt og med samme tone (CH-1). *polish*
-- [ ] **POL-37** Ingen debug-tekst, F-taster eller "TODO" synlige i en release-build. *polish*
-- [ ] **POL-38** Alle overgange (menu → lobby → lastbil → plads, loading-skærm) går via fade, aldrig et hårdt klip. *polish*
+- [x] **POL-36** Al tekst i hele åbningen er engelsk, stavet rigtigt og med samme tone (CH-1). *polish*
+- [x] **POL-37** Ingen debug-tekst, F-taster eller "TODO" synlige i en release-build. *polish*
+- [x] **POL-38** Alle overgange (menu → lobby → lastbil → plads, loading-skærm) går via fade, aldrig et hårdt klip. *polish*
 - [ ] **POL-39** Lydniveauer: musik, motor og UI i samme loudness, intet der skriger. *polish*
 - [ ] **POL-40** Stabil 60 FPS på Høj på Peters PC gennem hele åbningen; ingen hak ved scene-skift. *polish*
 - [ ] **POL-41** HUD'en ser rigtig ud i 1080p, 1440p og 4K og i et lille vindue (CH-7, #246). *UI*

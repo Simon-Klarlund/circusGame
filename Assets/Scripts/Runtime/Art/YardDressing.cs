@@ -30,6 +30,8 @@ namespace CircusGame.Art
             if (yard != null)
             {
                 count += SurfaceSkin.ApplyByName(yard, "Ground", art.DryMud, palette.Dust, 5f);
+                count += SurfaceSkin.ApplyByName(yard, "Street cobble", art.Cobblestone, new Color(0.9f, 0.88f, 0.84f), 2f, 0.2f);
+                count += SurfaceSkin.ApplyByName(yard, "Street dirt", art.DryMud, palette.Dust, 4f);
                 count += SurfaceSkin.ApplyByName(yard, "Wall", art.CorrugatedIron, k_Fence, 2.5f, 0.3f);
                 count += SurfaceSkin.ApplyByName(yard, "Crate", art.WeatheredPlanks, k_Wood, 1f);
                 count += SurfaceSkin.ApplyByName(yard, "Platform", art.Planks, k_Wood, 2f);

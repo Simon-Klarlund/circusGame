@@ -4,17 +4,23 @@ namespace CircusGame.Art
 {
     /// <summary>
     /// Braila's landmark (RU-6): a grey-box copy of the old-town clock tower (Turnul cu Ceas) behind the north street,
-    /// tall enough to rise over the backdrop houses, so players can tell which city they are in from the yard. Built
-    /// from primitives tinted with the city palette. Pure decoration: no colliders, nothing networked, same on every
+    /// tall enough to rise over the town's houses, so players can tell which city they are in. Built
+    /// from primitives tinted with the city palette. No colliders here (BrailaHouses adds one), nothing networked, same on every
     /// client. Each later city gets its own landmark the same way.
     /// </summary>
     public static class BrailaLandmarks
     {
-        /// <summary>Behind the north houses (they stand 37–43 m out and are at most 13 m tall).</summary>
-        public static readonly Vector3 ClockTowerPosition = new Vector3(-8f, 0f, 60f);
+        /// <summary>On the market square's north edge (plan, #406); <c>BrailaHouses</c> gives it a collider.</summary>
+        public static readonly Vector3 ClockTowerPosition = new Vector3(100f, 0f, 128f);
+
+        static Material s_Base;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => s_Base = null;
 
         public static GameObject Build(CityPalette palette)
         {
+            s_Base = FindGreyboxMaterial();
             var root = new GameObject("Braila landmarks");
             var tower = new GameObject("Clock tower (Turnul cu Ceas)");
             tower.transform.SetParent(root.transform, false);
@@ -50,6 +56,13 @@ namespace CircusGame.Art
             return root;
         }
 
+        static Material FindGreyboxMaterial()
+        {
+            var greybox = GameObject.Find("Greybox");
+            var renderer = greybox != null ? greybox.GetComponentInChildren<Renderer>() : null;
+            return renderer != null ? renderer.sharedMaterial : null;
+        }
+
         static Color Pick(Color[] colors, int index, Color fallback) =>
             colors != null && colors.Length > index ? colors[index] : fallback;
 
@@ -67,6 +80,13 @@ namespace CircusGame.Art
             go.transform.localPosition = localPosition;
             go.transform.localScale = scale;
             ModelPlacer.StripColliders(go);
+            // A bare primitive's built-in default material has no URP shader in a player build and renders magenta
+            // (the "purple tower", MM-1), so start from the grey-box URP material the level uses.
+            if (s_Base != null)
+            {
+                go.GetComponent<Renderer>().sharedMaterial = s_Base;
+            }
+
             ModelPlacer.Tint(go, color);
         }
     }

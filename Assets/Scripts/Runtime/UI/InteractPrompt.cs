@@ -17,6 +17,8 @@ namespace CircusGame.UI
         static int s_Frame = -1;
         static EventType s_Event;
         static float s_NextY;
+        static int s_BestNow = int.MinValue;
+        static int s_BestBefore = int.MinValue;
         static GUIStyle s_Title;
         static GUIStyle s_Detail;
 
@@ -24,6 +26,8 @@ namespace CircusGame.UI
         static void ResetStatics()
         {
             s_Frame = -1;
+            s_BestNow = int.MinValue;
+            s_BestBefore = int.MinValue;
             s_Title = null;
             s_Detail = null;
         }
@@ -33,10 +37,19 @@ namespace CircusGame.UI
         /// ladder", "[E] Pick up" or several joined with " · ". A trailing "(...)" becomes the detail line. Text with
         /// no key is drawn as a dim hint. <paramref name="title"/> names what is looked at (optional).
         /// <paramref name="progress"/> from 0 to 1 draws a thin hold bar under the verb (negative = none).
+        /// <paramref name="priority"/>: one prompt per spot (#343). A prompt is skipped when another system drew one with a
+        /// higher priority in the previous event (OnGUI order between systems is not fixed, so the winner is one event late);
+        /// equal priorities still stack.
         /// </summary>
-        public static void Draw(string prompt, string title = null, float progress = -1f)
+        public static void Draw(string prompt, string title = null, float progress = -1f, int priority = 0)
         {
             if (string.IsNullOrEmpty(prompt) && string.IsNullOrEmpty(title))
+            {
+                return;
+            }
+
+            // World prompts must not show through the phone or the wardrobe (#391); the rolling table has its own hints.
+            if (UiMenus.AnyOpen && !UiMenus.RollingActive)
             {
                 return;
             }
@@ -51,6 +64,14 @@ namespace CircusGame.UI
                 s_Frame = Time.frameCount;
                 s_Event = current;
                 s_NextY = UiTheme.Height * 0.5f + k_FirstRowOffset;
+                s_BestBefore = s_BestNow;
+                s_BestNow = int.MinValue;
+            }
+
+            s_BestNow = Mathf.Max(s_BestNow, priority);
+            if (priority < s_BestBefore)
+            {
+                return;
             }
 
             var centerX = UiTheme.Width * 0.5f;
@@ -112,7 +133,7 @@ namespace CircusGame.UI
             }
 
             var colon = prompt.IndexOf(": ", System.StringComparison.Ordinal);
-            return colon > 0 && colon <= 22;
+            return colon > 0 && colon <= 14;
         }
 
         /// <summary>
@@ -162,7 +183,7 @@ namespace CircusGame.UI
 
                 // "E: knock" reads as a game prompt only with a capital verb: "E: Knock".
                 var colon = parts[i].IndexOf(": ", System.StringComparison.Ordinal);
-                if (colon > 0 && colon <= 22 && colon + 2 < parts[i].Length && char.IsLower(parts[i][colon + 2]))
+                if (colon > 0 && colon <= 14 && colon + 2 < parts[i].Length && char.IsLower(parts[i][colon + 2]))
                 {
                     parts[i] = parts[i].Substring(0, colon + 2) + char.ToUpperInvariant(parts[i][colon + 2]) + parts[i].Substring(colon + 3);
                 }

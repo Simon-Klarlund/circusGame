@@ -123,12 +123,12 @@ namespace CircusGame.Tests
         [Test]
         public void Tuning_FitsTheDesign()
         {
-            // K3: 2 to 5 minutes out, about 2 minutes in, at the truck's top speed of 11 m/s.
+            // K3: 2 to 5 minutes out, about 1 minute in (AR-8), at the truck's top speed of 11 m/s.
             const float topSpeed = 11f;
             var outMinutes = RoadTripTuning.LeaveRoadMeters / topSpeed / 60f;
             var inMinutes = RoadTripTuning.ArriveRoadMeters / topSpeed / 60f;
             Assert.That(outMinutes, Is.InRange(2f, 5f));
-            Assert.That(inMinutes, Is.InRange(1.5f, 2.5f));
+            Assert.That(inMinutes, Is.InRange(0.75f, 1.5f));
             Assert.That(RoadTripTuning.LeaveMaxSeconds, Is.LessThanOrEqualTo(300f));
         }
 
@@ -153,6 +153,19 @@ namespace CircusGame.Tests
             Assert.IsTrue(riders.Report(7, false, 1.5f));
             Assert.IsFalse(riders.Report(7, false, 1f));
             Assert.IsTrue(riders.Report(7, false, 1.5f));
+        }
+
+        [Test]
+        public void Riders_NobodyIsPulledBackWhileTheTruckIsDriving()
+        {
+            var riders = new RoadTripRiders();
+            Assert.IsTrue(RoadTripRiders.MayHopOff(RoadTripPhase.Leaving));
+            Assert.IsTrue(RoadTripRiders.MayHopOff(RoadTripPhase.Arriving));
+            Assert.IsFalse(RoadTripRiders.MayHopOff(RoadTripPhase.Cutscene));
+            Assert.IsFalse(RoadTripRiders.MayHopOff(RoadTripPhase.Arrived));
+            Assert.IsFalse(riders.Report(7, false, 10f, true));
+            Assert.IsFalse(riders.Report(7, false, 10f, true));
+            Assert.IsFalse(riders.Report(7, false, 1f), "the clock starts fresh once the driving is over");
         }
 
         [Test]

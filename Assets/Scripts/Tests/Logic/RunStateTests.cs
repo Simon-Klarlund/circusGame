@@ -67,6 +67,19 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void ThePreShowCrowdIsTheAudienceCappedBySeats()
+        {
+            var run = NewRun();
+            run.TryRecordShow(1, false, 0, false, 0.0, 7);
+            Assert.AreEqual(7, run.Audience);
+            Assert.AreEqual(70, run.TicketSalesLei);
+
+            var packed = NewRun();
+            packed.TryRecordShow(1, false, 0, false, 0.0, 500);
+            Assert.AreEqual(packed.Seats, packed.Audience);
+        }
+
+        [Test]
         public void NewDayResetsTheShowAndTheCap()
         {
             var run = NewRun();
@@ -180,6 +193,21 @@ namespace CircusGame.Tests
         {
             Assert.IsNull(CouplingTexts.StartLockReason(ShowStartLock.Open));
             StringAssert.Contains("Today's show is done", CouplingTexts.StartLockReason(ShowStartLock.AlreadyPlayed));
+        }
+
+        [Test]
+        public void FirstShowHoldsTheDayOnlyOnDayOneUntilAShowIsPlayed()
+        {
+            var run = NewRun();
+            Assert.IsTrue(run.HoldsDayForFirstShow(true));
+            Assert.IsFalse(run.HoldsDayForFirstShow(false));
+            Assert.Greater(run.Tuning.FirstShowHoldSecondsBeforeNight, run.Tuning.ShowLockSecondsBeforeNight);
+
+            run.TryRecordShow(3, true, 0, false);
+            Assert.IsFalse(run.HoldsDayForFirstShow(true));
+
+            run.StartDay(2);
+            Assert.IsFalse(run.HoldsDayForFirstShow(true));
         }
     }
 }

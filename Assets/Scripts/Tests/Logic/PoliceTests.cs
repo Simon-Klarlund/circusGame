@@ -151,6 +151,75 @@ namespace CircusGame.Tests
             Assert.Greater(bear.Position.DistanceTo(start), 20f);
         }
 
+        static float NearestOnBeat(PlanePoint spot)
+        {
+            var route = PoliceTuning.PatrolRoute;
+            var best = float.MaxValue;
+            for (var i = 0; i < route.Length; i++)
+            {
+                var from = route[i];
+                var to = route[(i + 1) % route.Length];
+                for (var step = 0; step <= 100; step++)
+                {
+                    var t = step / 100f;
+                    var p = new PlanePoint(from.X + (to.X - from.X) * t, from.Z + (to.Z - from.Z) * t);
+                    best = System.Math.Min(best, p.DistanceTo(spot));
+                }
+            }
+
+            return best;
+        }
+
+        [Test]
+        public void TheBeatCoversTheBakeryAndNeverTheBridge()
+        {
+            Assert.Less(NearestOnBeat(new PlanePoint(96f, 6f)), PoliceTuning.SightRange, "bakery: close, on the beat");
+            Assert.Greater(NearestOnBeat(new PlanePoint(150f, 90f)), PoliceTuning.SightRange * 2f, "bridge: safe");
+        }
+
+        [Test]
+        public void TheBeatStartsAtTheStationDoorAndStaysOnStreets()
+        {
+            var route = PoliceTuning.PatrolRoute;
+            Assert.AreEqual(PoliceTuning.StationDoor, route[0]);
+            Assert.AreEqual(PoliceTuning.StationDoor, new PoliceBear().Position);
+
+            // Walk every leg in 1 m steps (the bear walks straight between points): never off a street, never in the station.
+            for (var i = 0; i < route.Length; i++)
+            {
+                var from = route[i];
+                var to = route[(i + 1) % route.Length];
+                var steps = (int)System.Math.Ceiling(from.DistanceTo(to));
+                for (var step = 0; step <= steps; step++)
+                {
+                    var t = steps == 0 ? 0f : step / (float)steps;
+                    var x = from.X + (to.X - from.X) * t;
+                    var z = from.Z + (to.Z - from.Z) * t;
+                    Assert.IsTrue(CircusGame.World.BrailaTownLayout.IsOnStreet(x, z), $"leg {i} at ({x}, {z}) is off the streets");
+                    Assert.IsFalse(InStation(x, z), $"leg {i} at ({x}, {z}) walks through the station");
+                }
+            }
+        }
+
+        static bool InStation(float x, float z) =>
+            x >= PoliceTuning.StationMinX && x <= PoliceTuning.StationMaxX && z >= PoliceTuning.StationMinZ && z <= PoliceTuning.StationMaxZ;
+
+        [Test]
+        public void TheCellIsInsideTheStationAndTheDoorIsOnTheStreet()
+        {
+            var cell = PoliceTuning.CellCentre;
+            var margin = 2.8f; // cell walls reach 2.5 m + thickness from the centre
+            Assert.IsTrue(InStation(cell.X - margin, cell.Z - margin) && InStation(cell.X + margin, cell.Z + margin), "cell box fits in the station");
+            foreach (var spot in new[] { CellmateTuning.OldTimerSpot, CellmateTuning.TattooArtistSpot })
+            {
+                Assert.IsTrue(InStation(cell.X + spot.X, cell.Z + spot.Z), "cellmate stands inside the station");
+            }
+
+            Assert.IsTrue(CircusGame.World.BrailaTownLayout.IsOnStreet(PoliceTuning.StationDoor.X, PoliceTuning.StationDoor.Z), "release spot is on the road");
+            Assert.IsFalse(InStation(PoliceTuning.StationDoor.X, PoliceTuning.StationDoor.Z));
+            Assert.IsFalse(PoliceRules.InTentYard(PoliceTuning.StationDoor), "the bear can see people at the door");
+        }
+
         [Test]
         public void BearChasesAndCatchesAPlayerWhoStandsStill()
         {

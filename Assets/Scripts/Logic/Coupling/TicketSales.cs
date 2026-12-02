@@ -43,6 +43,20 @@ namespace CircusGame.Coupling
         public static int Audience(int seats, double reputation, double fillBonus, CouplingTuning tuning) =>
             Math.Max(0, (int)Math.Floor(Math.Max(0, seats) * FillRate(reputation, fillBonus, tuning) + 1e-9));
 
+        /// <summary>
+        /// How many come with a promotion's fill bonus in front of a season's harder audience (#10, NS-3): the fill
+        /// with the bonus, then <see cref="AudienceDifficulty.ApplyFill"/>, × seats, rounded down.
+        /// </summary>
+        public static int Audience(int seats, double reputation, double fillBonus, AudienceDifficulty difficulty, CouplingTuning tuning) =>
+            Math.Max(0, (int)Math.Floor(Math.Max(0, seats) * difficulty.ApplyFill(FillRate(reputation, fillBonus, tuning)) + 1e-9));
+
+        /// <summary>
+        /// The one audience number for a show (#351, #394): the people the pre-show let in when there are any
+        /// (<paramref name="admitted"/> 0 or more, capped by the seats), otherwise the reputation fill. The run and the phone's forecast both use it.
+        /// </summary>
+        public static int ShowAudience(int seats, int admitted, double reputation, double fillBonus, AudienceDifficulty difficulty, CouplingTuning tuning) =>
+            admitted >= 0 ? Math.Min(admitted, Math.Max(0, seats)) : Audience(seats, reputation, fillBonus, difficulty, tuning);
+
         /// <summary>How many come: seats × fill, rounded down (nobody comes in halves).</summary>
         public static int Audience(int seats, double reputation, CouplingTuning tuning)
         {

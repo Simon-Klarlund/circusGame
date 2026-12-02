@@ -32,10 +32,15 @@ namespace CircusGame.Lot
             PickUp = 0,
             PutDown = 1,
             Work = 2,
+            HangPoster = 3,
+            Hammer = 4,
         }
 
         readonly LotSetup m_Setup = new LotSetup();
+        readonly TownPosters m_Posters = new TownPosters();
         readonly HashSet<ulong> m_Workers = new HashSet<ulong>();
+        readonly PegHammering m_Pegs = new PegHammering();
+        readonly List<ulong> m_Hammerers = new List<ulong>();
         readonly List<ulong> m_Scratch = new List<ulong>();
         readonly LotItemState[] m_StateScratch = new LotItemState[LotSetup.ItemCount];
         readonly ulong[] m_CarrierScratch = new ulong[LotSetup.ItemCount];
@@ -53,6 +58,9 @@ namespace CircusGame.Lot
 
         /// <summary>The setup state. Authoritative on the host, a copy on clients. Read it, don't change it.</summary>
         public LotSetup Setup => m_Setup;
+
+        /// <summary>The crew's posters for town (LOT-8, SH-1); <see cref="TownPosters.FillBonus"/> feeds ticket sales.</summary>
+        public TownPosters Posters => m_Posters;
 
         public bool IsOnline => m_NetworkManager != null && m_NetworkManager.IsListening;
         public bool IsHost => IsOnline && m_NetworkManager.IsServer;
@@ -136,6 +144,7 @@ namespace CircusGame.Lot
                     var before = m_Setup.Step;
                     m_Setup.CompleteAll();
                     m_Workers.Clear();
+                    m_Pegs.Clear();
                     Commit(before);
                 }
             }
@@ -154,6 +163,16 @@ namespace CircusGame.Lot
 
         /// <summary>Tells the host whether this player is holding E to raise the tent.</summary>
         public void RequestWork(bool working) => SendRequest(RequestKind.Work, working ? (byte)1 : (byte)0);
+
+        /// <summary>Asks the host to hang one of the crew's posters at this spot.</summary>
+        public void RequestHangPoster(int spot) => SendRequest(RequestKind.HangPoster, (byte)spot);
+
+        /// <summary>Asks the host to count a hammer swing at this beat phase (0 to 1, from <see cref="PegHammering.BeatPhase"/>) for the peg minigame (#260).</summary>
+        public void RequestHammer(float beatPhase) =>
+            SendRequest(RequestKind.Hammer, (byte)Mathf.Clamp(Mathf.RoundToInt(beatPhase * 255f), 0, 255));
+
+        /// <summary>The shared time the beat runs on, the same on every machine within network lag.</summary>
+        public double BeatClock => m_NetworkManager != null && m_NetworkManager.IsListening ? m_NetworkManager.ServerTime.Time : Time.timeAsDouble;
 
         void HookLobby()
         {
@@ -185,7 +204,9 @@ namespace CircusGame.Lot
 
             var before = m_Setup.Step;
             m_Setup.Pack();
+            m_Posters.HandOut();
             m_Workers.Clear();
+            m_Pegs.Clear();
             Commit(before);
         }
 
@@ -233,17 +254,33 @@ namespace CircusGame.Lot
                 m_Workers.Remove(clientId);
             }
 
-            if (Workers != m_Workers.Count)
+            // Anyone who hit the beat lately counts as one more worker with the same share as someone holding E (#260),
+            // but only while at least one player holds the mast; Setup.RaiseRate caps the total at MaxWorkers.
+            var effective = m_Workers.Count;
+            if (effective > 0)
             {
-                Workers = m_Workers.Count;
+                m_Pegs.ActiveClients(BeatClock, m_Hammerers);
+                foreach (var hammerer in m_Hammerers)
+                {
+                    if (CanWork(hammerer))
+                    {
+                        effective++;
+                    }
+                }
+            }
+
+            if (Workers != effective)
+            {
+                Workers = effective;
                 m_ProgressDirty = true;
             }
 
-            if (m_Workers.Count > 0 && m_Setup.Step == LotStep.RaiseTent)
+            if (effective > 0 && m_Setup.Step == LotStep.RaiseTent)
             {
-                if (m_Setup.Raise(m_Workers.Count, deltaTime))
+                if (m_Setup.Raise(effective, deltaTime))
                 {
                     m_Workers.Clear();
+                    m_Pegs.Clear();
                     Workers = 0;
                     changed = true;
                 }
@@ -309,6 +346,18 @@ namespace CircusGame.Lot
         void HandleRequest(ulong clientId, RequestKind kind, byte value)
         {
             var player = FirstPersonPlayer.ForClient(clientId);
+            if (kind == RequestKind.HangPoster)
+            {
+                // Posters work after the lot is set up too, so this skips the setup's own checks.
+                if (player != null && !player.IsSeated && !PoliceJail.IsJailed(clientId) && value < TownPosters.SpotCount
+                    && LotSpots.IsNearPosterSpot(player.transform.position, value, m_Setup.Tuning) && m_Posters.TryHang(value))
+                {
+                    Commit(m_Setup.Step);
+                }
+
+                return;
+            }
+
             if (!m_Setup.IsActive || player == null || PoliceJail.IsJailed(clientId))
             {
                 return;
@@ -331,15 +380,20 @@ namespace CircusGame.Lot
 
                 case RequestKind.PutDown:
                     var place = (LotPlace)value;
-                    var there = place == LotPlace.TruckBed ? LotSpots.IsNearTruckBed(position, tuning)
-                        : place == LotPlace.TentSpot ? LotSpots.IsNearTentSpot(position, tuning)
-                        : place == LotPlace.PrepRoom && LotSpots.IsInPrepRoom(position);
-                    if (there && !player.IsSeated)
+                    if (LotSpots.IsAt(place, position, tuning) && !player.IsSeated)
                     {
                         result = m_Setup.TryPutDown(clientId, place);
                     }
 
                     break;
+
+                case RequestKind.Hammer:
+                    if (m_Setup.Step == LotStep.RaiseTent && CanWork(clientId))
+                    {
+                        m_Pegs.Hit(clientId, value / 255f, BeatClock);
+                    }
+
+                    return;
 
                 case RequestKind.Work:
                     if (value != 0 && CanWork(clientId))
@@ -372,7 +426,9 @@ namespace CircusGame.Lot
         void OnServerStarted()
         {
             m_Setup.CompleteAll();
+            m_Posters.Reset();
             m_Workers.Clear();
+            m_Pegs.Clear();
             Workers = 0;
             if (!m_ServerHandlerRegistered && m_NetworkManager.CustomMessagingManager != null)
             {
@@ -389,6 +445,7 @@ namespace CircusGame.Lot
             }
 
             m_Setup.CompleteAll();
+            m_Posters.Reset();
             if (!m_ClientHandlerRegistered && m_NetworkManager.CustomMessagingManager != null)
             {
                 m_NetworkManager.CustomMessagingManager.RegisterNamedMessageHandler(k_StateMessage, ReceiveState);
@@ -424,7 +481,9 @@ namespace CircusGame.Lot
             UnregisterHandlers();
             var before = m_Setup.Step;
             m_Setup.CompleteAll();
+            m_Posters.Reset();
             m_Workers.Clear();
+            m_Pegs.Clear();
             Workers = 0;
             Changed?.Invoke(before);
         }
@@ -463,7 +522,7 @@ namespace CircusGame.Lot
 
         void SendStateTo(ulong clientId)
         {
-            var size = sizeof(bool) + sizeof(float) + sizeof(byte) + LotSetup.ItemCount * (sizeof(byte) + sizeof(ulong));
+            var size = sizeof(bool) + sizeof(float) + sizeof(byte) + LotSetup.ItemCount * (sizeof(byte) + sizeof(ulong)) + 2 * sizeof(byte);
             var writer = new FastBufferWriter(size, Allocator.Temp);
             using (writer)
             {
@@ -475,6 +534,9 @@ namespace CircusGame.Lot
                     writer.WriteValueSafe((byte)m_Setup.StateOf((LotItem)i));
                     writer.WriteValueSafe(m_Setup.CarrierOf((LotItem)i));
                 }
+
+                writer.WriteValueSafe((byte)Mathf.Clamp(m_Posters.Left, 0, 255));
+                writer.WriteValueSafe(m_Posters.HungMask);
 
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer, NetworkDelivery.ReliableSequenced);
             }
@@ -497,6 +559,10 @@ namespace CircusGame.Lot
                 m_StateScratch[i] = state <= (byte)LotItemState.Placed ? (LotItemState)state : LotItemState.Placed;
                 m_CarrierScratch[i] = carrier;
             }
+
+            reader.ReadValueSafe(out byte postersLeft);
+            reader.ReadValueSafe(out byte postersHung);
+            m_Posters.SetState(postersLeft, postersHung);
 
             var before = m_Setup.Step;
             m_Setup.SetState(active, progress, m_StateScratch, m_CarrierScratch);

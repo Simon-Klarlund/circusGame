@@ -25,10 +25,10 @@ namespace CircusGame.Art
         static readonly Color k_Deck = new Color(0.95f, 0.88f, 0.78f);
         static readonly Color k_Panel = new Color(0.75f, 0.55f, 0.42f);
 
-        // The parts the model replaces: they would poke through it or block the driver's view.
+        // The parts the model replaces. The cab's roof, pillars and windscreen frame stay: they sit just inside the model and
+        // are what the driver sees, since the model's faces only render from outside.
         static readonly string[] k_Hidden =
         {
-            "Cab Roof", "Pillar Front Left", "Pillar Front Right", "Windscreen Frame",
             "Wheel Front Left", "Wheel Front Right", "Wheel Rear Left", "Wheel Rear Right",
         };
 

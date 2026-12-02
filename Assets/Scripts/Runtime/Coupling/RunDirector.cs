@@ -40,6 +40,7 @@ namespace CircusGame.Coupling
         bool m_ClientHandlersRegistered;
         long m_Draft;
         float m_DefaultStartHype;
+        float m_DefaultIdlePerSecond;
 
         /// <summary>The run in the running scene, for the day board and other systems.</summary>
         public static RunDirector Current { get; private set; }
@@ -69,6 +70,7 @@ namespace CircusGame.Coupling
         {
             Current = this;
             m_DefaultStartHype = ShowDirector.Tuning.StartHype;
+            m_DefaultIdlePerSecond = ShowDirector.Tuning.IdlePerSecond;
         }
 
         /// <summary>Hooks the run to the session's network manager. Call once, right after adding the component.</summary>
@@ -128,7 +130,22 @@ namespace CircusGame.Coupling
             if (m_NetworkManager.IsServer)
             {
                 UpdateStartHype();
+                UpdateDayHold();
             }
+        }
+
+        /// <summary>Host only: the day waits while the first show of day 1 is pending (#379).</summary>
+        void UpdateDayHold()
+        {
+            if (m_Cycle == null)
+            {
+                return;
+            }
+
+            var preShow = CircusGame.PreShow.PreShowNetwork.Current;
+            var director = ShowDirector.Instance;
+            var running = (preShow != null && preShow.IsActive) || (director != null && director.InShow);
+            m_Cycle.SetDayHold(m_State.HoldsDayForFirstShow(running) ? m_State.Tuning.FirstShowHoldSecondsBeforeNight : 0.0);
         }
 
         /// <summary>
@@ -251,7 +268,13 @@ namespace CircusGame.Coupling
             var marketing = MarketingNetwork.Current;
             var showDay = m_State.DayNumber;
             var fillBonus = marketing != null ? marketing.FillBonusServer(showDay) : 0.0;
-            if (!m_State.TryRecordShow(outcome.Stars, outcome.Success, benches, posters, fillBonus))
+            // The crew's posters in town bring more people to every show here (SH-1, LOT-8b).
+            var lot = CircusGame.Lot.LotSetupNetwork.Current;
+            fillBonus += lot != null ? lot.Posters.FillBonus : 0.0;
+            // The first show's audience is the people the pre-show let in (#351); later shows fill from reputation.
+            var preShow = CircusGame.PreShow.PreShowNetwork.Current;
+            var admitted = preShow != null ? preShow.TakeAdmittedServer() : -1;
+            if (!m_State.TryRecordShow(outcome.Stars, outcome.Success, benches, posters, fillBonus, admitted))
             {
                 Debug.LogWarning("A second show ended on the same day; it sold no tickets (M4-8).");
                 return;
@@ -289,7 +312,38 @@ namespace CircusGame.Coupling
 
             var shop = PhoneShopNetwork.Current;
             var posters = shop != null && shop.Items.Owns(ShopCatalog.PostersId);
-            ShowDirector.Tuning.StartHype = ReputationModel.StartHype(m_State.ReputationModel.ForNextShow(posters), s_Tuning);
+            var startHype = ReputationModel.StartHype(m_State.ReputationModel.ForNextShow(posters), s_Tuning);
+
+            // A later season's audience starts colder and gets bored faster (#10, NS-3).
+            // Stefan's helper in the prep room adds a little before the first show (SH-2).
+            var preShow = CircusGame.PreShow.PreShowNetwork.Current;
+            if (preShow != null)
+            {
+                startHype += preShow.StartHypeBonus;
+            }
+
+            ShowDirector.Tuning.StartHype = m_State.Difficulty.ApplyStartHype(startHype);
+            ShowDirector.Tuning.IdlePerSecond = m_State.Difficulty.ApplyIdlePerSecond(m_DefaultIdlePerSecond);
+        }
+
+        /// <summary>
+        /// Server only: a new season after the finale (#10, NS-2): the run starts over (day, reputation in every town,
+        /// today's show and cap) on day 1 with the season's harder audience. Put the day/night clock back to day 1 too.
+        /// </summary>
+        public void ServerStartNewSeason(AudienceDifficulty difficulty)
+        {
+            if (!m_HasState || m_NetworkManager == null || !m_NetworkManager.IsServer)
+            {
+                return;
+            }
+
+            m_State = new RunState(s_Tuning);
+            m_State.SetDifficulty(difficulty);
+
+            // The clock was just put back to day 1; its State only catches up next frame, so don't read it here.
+            m_State.StartDay(1);
+            m_Draft = 0;
+            Broadcast();
         }
 
         static long DirtyMoney()
@@ -470,6 +524,7 @@ namespace CircusGame.Coupling
             m_State = new RunState(s_Tuning);
             ShowDirector.StartLockedReason = null;
             ShowDirector.Tuning.StartHype = m_DefaultStartHype;
+            ShowDirector.Tuning.IdlePerSecond = m_DefaultIdlePerSecond;
             StateChanged?.Invoke();
         }
 

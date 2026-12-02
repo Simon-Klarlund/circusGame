@@ -71,6 +71,7 @@ namespace CircusGame.Economy
             RegisterCrewHires();
 
             // Back room expansions (#38): the factory unlocks them once the crew has paid.
+            RegisterExpansion(ShopCatalog.BigTopRoomId, Expansion.BigTopRoom);
             RegisterExpansion(ShopCatalog.RollingMachineId, Expansion.RollingMachine);
             RegisterExpansion(ShopCatalog.BiggerRackId, Expansion.BiggerRack);
             RegisterExpansion(ShopCatalog.SecretRoomId, Expansion.SecretRoom);
@@ -80,7 +81,9 @@ namespace CircusGame.Economy
         void RegisterExpansion(string itemId, Expansion expansion)
         {
             m_Shop.SetEffect(itemId,
-                () => HireFactory() != null && !HireFactory().Expansions.Has(expansion),
+                // The extras for the real back room can only be bought once the crew has it (LOT-7).
+                () => HireFactory() != null && !HireFactory().Expansions.Has(expansion)
+                      && (expansion == Expansion.BigTopRoom || HireFactory().Expansions.Has(Expansion.BigTopRoom)),
                 () => HireFactory() != null && HireFactory().UnlockExpansion(expansion));
         }
 

@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using CircusGame.Art;
+using CircusGame.Character;
 using CircusGame.Player;
 using UnityEngine;
 
@@ -12,12 +14,19 @@ namespace CircusGame.Night
     public sealed class HeldItemView : MonoBehaviour
     {
         static readonly Vector3 k_HoldOffset = new Vector3(0.25f, 1.15f, 0.55f);
-        static readonly int k_BaseColorId = Shader.PropertyToID("_BaseColor");
+        /// <summary>The models are real-size; a little bigger reads better from across the room.</summary>
+        const float k_ViewScale = 1.5f;
 
-        readonly Dictionary<ulong, Renderer> m_Views = new Dictionary<ulong, Renderer>();
+        sealed class View
+        {
+            public GameObject Root;
+            public NightItem Item;
+            public float PickedUpAt;
+        }
+
+        readonly Dictionary<ulong, View> m_Views = new Dictionary<ulong, View>();
         readonly List<ulong> m_Stale = new List<ulong>();
         Material m_BaseMaterial;
-        MaterialPropertyBlock m_Block;
 
         public void Initialize(Material baseMaterial)
         {
@@ -56,9 +65,9 @@ namespace CircusGame.Night
 
             foreach (var clientId in m_Stale)
             {
-                if (m_Views.TryGetValue(clientId, out var view) && view != null)
+                if (m_Views.TryGetValue(clientId, out var view) && view.Root != null)
                 {
-                    Destroy(view.gameObject);
+                    Destroy(view.Root);
                 }
 
                 m_Views.Remove(clientId);
@@ -69,65 +78,47 @@ namespace CircusGame.Night
         {
             foreach (var view in m_Views.Values)
             {
-                if (view != null)
+                if (view.Root != null)
                 {
-                    Destroy(view.gameObject);
+                    Destroy(view.Root);
                 }
             }
 
             m_Views.Clear();
         }
 
-        Renderer GetView(ulong clientId)
+        View GetView(ulong clientId)
         {
-            if (m_Views.TryGetValue(clientId, out var view) && view != null)
+            if (m_Views.TryGetValue(clientId, out var view) && view.Root != null)
             {
                 return view;
             }
 
-            var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            box.name = $"Held item ({clientId})";
-
-            // Visual only: it must not block the carrier's own raycasts or movement.
-            Destroy(box.GetComponent<Collider>());
-
-            view = box.GetComponent<Renderer>();
-            if (m_BaseMaterial != null)
-            {
-                view.sharedMaterial = m_BaseMaterial;
-            }
-
+            view = new View { Root = new GameObject($"Held item ({clientId})") };
             m_Views[clientId] = view;
             return view;
         }
 
-        void Place(Renderer view, Transform body, NightItem item)
+        void Place(View view, Transform body, NightItem item)
         {
-            var viewTransform = view.transform;
-            viewTransform.SetPositionAndRotation(body.TransformPoint(k_HoldOffset), body.rotation);
-            viewTransform.localScale = SizeOf(item.Kind);
-
-            m_Block ??= new MaterialPropertyBlock();
-            var color = ColorOf(item);
-            m_Block.SetColor(k_BaseColorId, color);
-            view.SetPropertyBlock(m_Block);
-        }
-
-        static Vector3 SizeOf(NightItemKind kind)
-        {
-            switch (kind)
+            // Rebuilt only when the item changes. The models have no colliders, so they never block the carrier's raycasts.
+            if (!view.Item.Equals(item) || view.Root.transform.childCount == 0)
             {
-                case NightItemKind.Cigarette:
-                    return new Vector3(0.02f, 0.02f, 0.18f);
-                case NightItemKind.Pack:
-                    return new Vector3(0.12f, 0.16f, 0.05f);
-                case NightItemKind.Cigar:
-                    return new Vector3(0.035f, 0.035f, 0.2f);
-                case NightItemKind.RollingPaper:
-                    return new Vector3(0.12f, 0.03f, 0.08f);
-                default:
-                    return new Vector3(0.3f, 0.2f, 0.3f);
+                for (var i = view.Root.transform.childCount - 1; i >= 0; i--)
+                {
+                    Destroy(view.Root.transform.GetChild(i).gameObject);
+                }
+
+                ItemModels.Build(item, view.Root.transform, m_BaseMaterial);
+                view.Item = item;
+                view.PickedUpAt = Time.time;
             }
+
+            // A new item rises out of the hand's reach and pops to size (GFX-29); purely visual, on every machine.
+            var age = Time.time - view.PickedUpAt;
+            var offset = k_HoldOffset - Vector3.up * InteractionMotion.PickupOffset(age);
+            view.Root.transform.SetPositionAndRotation(body.TransformPoint(offset), body.rotation);
+            view.Root.transform.localScale = Vector3.one * (k_ViewScale * InteractionMotion.PickupScale(age));
         }
 
         /// <summary>Grey-box colours from the milestone 3 spec: green-brown tobacco, coloured tops by additive.</summary>

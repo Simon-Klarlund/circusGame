@@ -1,0 +1,162 @@
+# Braila: the town plan
+
+Decisions CH-4, CH-4a to CH-4h in `docs/decision-tree.md`; epic #403, plan issue #404 (Peter/Claude, 2 Dec 2026).
+This file is the layout every town issue (#405 to #412) builds against. Change a coordinate here first.
+
+World metres, +Z north, +X east. The lot's centre is the origin, exactly where today's 60 x 60 m yard is, so the
+existing lot code (`ShowArena`, `BackRoomLevel`, `HireSpots`, `LotSpots`) keeps its numbers. The playable town is the
+200 x 200 m square x -30..170, z -30..170, with the lot in its south-west corner. Fields lie south and west of it, the
+Danube east of x = 170, hills north of z = 170.
+
+## Districts (CH-4e)
+
+- **The lot** (x -30..30, z -30..30, fenced): front yard in the south half (ticket booth, poster boards, truck on
+  arrival), the big top at the ring centre, back yard in the north half (back room, caravan, truck night parking).
+  Gates: the south gate for the road in (x = -20, built, #410) and a new east gate to the town at (30, 14).
+- **Lanes around the lot:** Lane A runs west-east at z = 44 north of the lot, Lane B north-south at x = 45 east of it.
+  Low houses with gardens, the kiosk at (50, 8), the tavern at (110, -10) and the owl and creaky easter-egg houses.
+- **Main road (Strada Mare):** from the east gate along z = 14 to the port at x = 150. The **police station** stands on
+  it at (90, 22), so the bear's beat starts there.
+- **Old town (north, a small centre in the demo):** market square x 80..120, z 90..130 with the clock tower on its north
+  edge; the bakery street runs west from the square at z = 104; the church square lies north-west at x 30..62,
+  z 112..148.
+- **Danube port (east):** quay road at x = 150, quay edge at x = 168, warehouses x 128..145, z 24..80, and the bridge
+  over the quay at z = 92 where the dock worker waits "under the bridge". Vasile fishes off the quay.
+- **Outskirts:** fields south of z = -30 and west of x = -30. The road in comes from the south along x = -20 (built).
+
+## Top-down map
+
+One column is 5 m and one row is 10 m, so a letter can be up to 5 m off its true spot; the tables hold the real numbers.
+`=` is a street you can drive, `:` a lane or alley, `|` and `-` the lot's fence. The river is east of the right edge.
+
+```
+ 170 
+     
+ 150 
+                    +
+ 130                           K
+                    2
+ 110                :          M
+                    : ::b:::
+  90                :  f       :         3
+                    :          :         =
+  70                :          :         =
+        o           :          :         =
+  50                :          :     W   =  V
+     ::::::::::::::::          :         =
+  30 |--C--------|  :          :         =
+     |        P  |  :        X :         =
+  10 |     T     G==:k========1:==========
+     |           |
+ -10 |     B     |       h       t
+     |           |
+ -30 |-S---------|
+           |         |         |         |    
+     -30       20        70        120       170   x (m)
+```
+
+T tent, C caravan, P truck night park, B ticket booth, G east gate, S south gate, X police station, 1/2/3 drop-offs
+(bakery, church, bridge), K clock tower, M market square, + church, b bakery, V Vasile, o owl house, h creaky house,
+f fortune teller, k kiosk, t tavern, W warehouses.
+
+## Coordinates of every placed spot
+
+"Today" is the position in the current code; "Plan" is where it goes. Spots with no change keep their code.
+
+| Spot | Today | Plan (x, z) | Moved by |
+|---|---|---|---|
+| Lot centre, fence | walls at +-30 | (0, 0), x/z +-30 | unchanged |
+| South gate (road in) | x = -20 | (-20, -30), 16 m wide | built (#410) |
+| East gate (new) | none | (30, 14), 8 m wide, truck-wide | #405 |
+| Road in, field fence, arrival stop | x = -20, z -790..-30, fence z = -50, stop z = -65 | unchanged | built (#410, #412) |
+| Arrival parking field (`HireSpots.ParkZone`) | (-21, 5) | unchanged | - |
+| Stefan walks in (`HireSpots.Entrance`), landlord | (-26, -22), (-22.5, -19.5) | unchanged | - |
+| Tent spot, ring centre (`ShowArena.RingCenter`) | (0, 12) | unchanged | - |
+| Ticket booth (`ShowArena.TicketBoothSpot`) | (-0.6, -5.0) | unchanged | - |
+| Prep room centre | (-11.5, 12) | unchanged | - |
+| Back room centre (`BackRoomLevel.Center`) | (0, 24.75) | unchanged | - |
+| Caravan parked (`CaravanView.ParkedSpot`) | (-14, 25) | unchanged | - |
+| Truck on arrival (`GreyboxLevel.TruckPosition`) | (-12, -4) | unchanged | - |
+| Truck night parking, back yard | none | (14, 24) | #405 |
+| Poster board 1 | (12, -22) | (12, -22), front yard | unchanged |
+| Poster board 2 | (-20.5, -16) | (-20.5, -16), front yard | unchanged |
+| Poster board 3 | (-20.5, 22.5) | (36, 20), outside the east gate | #408 |
+| Poster board 4 | (20.5, 25) | (50, 38), kiosk corner of Lane B | #408 |
+| Poster board 5 | (14, 27) | (84, 98), market square | #408 |
+| Drop-off 1, nervous baker, behind the bakery on the main road | (-26.5, -26.5) | (96, 6) | #408 |
+| Drop-off 2, old lady by the church | (26.5, -26.5) | (46, 120) | #408 |
+| Drop-off 3, dock worker under the bridge | (26.5, 6) | (150, 90) | #408 |
+| Vasile the fisherman (`TownsfolkCatalog`) | (10, -22) | (166, 52), on the quay | #408 |
+| Rodica the baker | (-3, -20) | (66, 108), bakery street | #408 |
+| Petru the accordion player | (18, -14) | (108, 98), market square | #408 |
+| Owl house (night door), door +3.5 x | (-24, 18) | (-16, 56), Lane A | #408 |
+| Creaky house (plate), door -3.5 x, plate z -4.5 | (24, 20) | (72, -12), south-east lane | #408 |
+| Fortune teller, door +3.5 x | (-24, -12) | (58, 88), lane west of the market | #408 |
+| Kiosk, tavern | none | (50, 8), (110, -10) | #406 |
+| Police station, door | none | (90, 22), door (90, 18) | #409 |
+| Police cell and release spot | (-400, 0, 400), (0, -12) | inside the station at (92, 25) (station footprint x 84..96, z 20..29); release at the door (90, 18) | #409 |
+| Bear's beat (`PoliceTuning.PatrolRoute`) | yard ring +-24 | see below | #409 |
+| Clock tower (`BrailaLandmarks.ClockTowerPosition`) | (-8, 60) | (100, 128) | #406 |
+| Church building | none | (46, 138) | #406 |
+| Bakery building | none | (66, 100) | #406 |
+| Bridge deck | none | z 88..96 across the quay road at x = 150 | #406 |
+| Warehouses | none | x 128..145, z 24..80 | #406 |
+
+Bear's beat (a loop starting at the station): (90, 18), the east gate (36, 14), Lane B corner (45, 14), up Lane B to
+(45, 90), back to (45, 14), east to the crossroads (100, 14), (96, 6), and back to the station. The port and the bridge
+are not on it, the bakery drop-off is, and the church end of Lane B is only sometimes in sight.
+
+## Movement (CH-4f)
+
+You walk along streets. Gardens are fenced, houses are solid, and low walls close the blocks, so there is no free
+roaming across every garden. Streets are 8 m wide on the main road and the quay and 5 m on lanes. Two alleys are
+shortcuts: A1 from the end of Lane A (45, 44) east to (60, 44) and north to (60, 86), and A2 from the main road at
+(130, 14) north behind the warehouses to the quay road at (130, 80). The market and church squares are open.
+
+## Drop-offs and risk (CH-4g, #384)
+
+| Drop-off | Place | Distance on foot from the back room | Risk | Pay (suggested, set in #384) |
+|---|---|---|---|---|
+| 1, nervous baker | main road, opposite the police station | 124 m + 50 m | close, on the bear's beat | highest (x1.5) |
+| 2, old lady by the church | church square, up Lane B | 171 m + 50 m | in between, the beat reaches Lane B | middle (x1.25) |
+| 3, dock worker | under the bridge on the quay | 246 m + 50 m | safe, off the beat, but far | base (x1.0), the truck makes it quick |
+
+## Walking times
+
+Player speed is 4 m/s walking and 6.5 m/s sprinting (`FirstPersonPlayer`); a sale takes about 30 s at the drop-off.
+The 50 m is the walk from the caravan to the east gate. Round trip = 2 x path / speed + 30 s.
+
+| Run | Path one way | Walking | Sprinting | By truck |
+|---|---|---|---|---|
+| Back room to the east gate | 50 m | 13 s | 8 s | - |
+| Drop-off 1 (bakery) | 174 m | 1 min 57 s | 1 min 24 s | not worth it |
+| Drop-off 2 (church) | 221 m | 2 min 20 s | 1 min 38 s | about 1 min 20 s |
+| Drop-off 3 (bridge) | 296 m | 2 min 58 s | 2 min 01 s | about 1 min 36 s |
+
+The goal of 1.5 to 3 minutes holds for all three on foot (the bridge is right at the top, which is why the truck matters there). The truck column assumes 8 m/s on average through town from the night parking (14, 24). Crossing the whole town corner to corner is about 60 s on
+foot. Everything hangs on the east gate, 19 m from the night parking.
+
+## Order of the sub-issues
+
+1. **#404** this plan. Nothing moves in code.
+2. **#405 Terrain:** ground for x -30..170, z -30..170, the bank to the river, street surfaces, the east gate in
+   `GreyboxLevel`, the truck night parking. Replaces `BrailaBackdrop`'s inner ring where streets now run.
+3. **#406 Houses and blocks:** solid houses, fences, lanes, kiosk, tavern, bakery, church, warehouses, bridge, the clock
+   tower moves to (100, 128) (`BrailaLandmarks`). Replaces the decorative ring.
+4. **#408 Place people and spots:** `TownsfolkCatalog`, `EasterEggLocations`, `DropOffLevel`, `LotSpots.PosterSpots`;
+   update `TownsfolkTests`, `EasterEggTests`, `LotSetupTests`. Needs #405 and #406.
+5. **#409 Police (done):** `PoliceTuning.PatrolRoute`, station building, cell moves from (-400, 400) into it (`PoliceCellLevel`);
+   update `PoliceTests`. Needs the streets from #406.
+6. **#411 Phone map:** `MapProjector` bounds from the 60 m yard to the 200 m town, new landmarks, `MapTests`. Needs the
+   final positions from #408 and #409.
+7. **#407 Far backdrop:** hills, river, poplars and haze beyond the edge; independent of the above after #405.
+8. **#410 Road in** and **#412 the drive** are built as far as the road, gate and drive (#413); #412's last part, the
+   town ahead of you, needs #406 and #407.
+
+## The drive in (CH-4c)
+
+`RoadTripLevel` builds the arrival road along x = -20 from about z = -790 to the lot's south fence (z = -30). Braila
+(the backdrop houses, the street ring and the clock tower) stands ahead the whole way. The arrival's drive phase ends
+about 15 m before the field fence; when the trip finishes the truck stays where it stopped and the crew drives through
+the gate to the parking field (`HireSpots.ParkZone`). A fenced lane (corrugated iron, like the lot's fence) joins the
+road to the gate, and invisible walls round the fields keep players from walking off the edge of the world.

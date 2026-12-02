@@ -75,6 +75,7 @@ namespace CircusGame.Player
         bool m_Seated;
         string m_DisplayName;
         int m_DisplayNameSlot = int.MinValue;
+        int m_DisplayNameVersion = -1;
         float m_SeatYaw;
 
         /// <summary>All spawned players on this machine, local and remote.</summary>
@@ -106,12 +107,15 @@ namespace CircusGame.Player
         {
             get
             {
-                // Cached per slot: this is read from OnGUI every frame.
+                // Cached per slot and name version: this is read from OnGUI every frame. A picked name (ST-6) wins.
                 var slot = Slot;
-                if (m_DisplayName == null || m_DisplayNameSlot != slot)
+                var version = PlayerNameNetwork.Version;
+                if (m_DisplayName == null || m_DisplayNameSlot != slot || m_DisplayNameVersion != version)
                 {
                     m_DisplayNameSlot = slot;
-                    m_DisplayName = slot >= 0 ? $"Player {slot + 1}" : "Player";
+                    m_DisplayNameVersion = version;
+                    m_DisplayName = PlayerNameNetwork.TryGetName(OwnerClientId, out var picked) ? picked
+                        : slot >= 0 ? $"Player {slot + 1}" : "Player";
                 }
 
                 return m_DisplayName;
@@ -171,6 +175,25 @@ namespace CircusGame.Player
         /// apart because the show writes <see cref="CameraRoll"/> every frame.
         /// </summary>
         public float PrankRoll { get; set; }
+
+        /// <summary>
+        /// Owner only: a short camera jolt in degrees (hammering tent pegs POL-30, truck bumps POL-21), added on top of the
+        /// other rolls. Set it to kick; it fades back to 0 by itself, so several systems can share it.
+        /// </summary>
+        public float ShakeRoll { get; set; }
+
+        float m_GlanceUntil;
+        Vector3 m_GlancePoint;
+
+        /// <summary>
+        /// Owner only: turns the view smoothly towards <paramref name="point"/> for <paramref name="seconds"/>, ignoring
+        /// the mouse meanwhile, then hands the look back (the big top standing, POL-31). Does nothing while seated.
+        /// </summary>
+        public void GlanceAt(Vector3 point, float seconds)
+        {
+            m_GlancePoint = point;
+            m_GlanceUntil = Time.time + seconds;
+        }
 
         /// <summary>Owner only: multiplies speed on top of <see cref="MoveSpeedMultiplier"/> while pranked (#73). 1 is normal.</summary>
         public float PrankSpeedMultiplier { get; set; } = 1f;
@@ -319,7 +342,8 @@ namespace CircusGame.Player
         {
             if (IsSpawned && IsOwner && m_CameraPivot != null)
             {
-                m_CameraPivot.localRotation = Quaternion.Euler(m_Pitch, 0f, CameraRoll + PrankRoll);
+                ShakeRoll = Mathf.MoveTowards(ShakeRoll, 0f, Time.deltaTime * 12f);
+                m_CameraPivot.localRotation = Quaternion.Euler(m_Pitch, 0f, CameraRoll + PrankRoll + ShakeRoll);
             }
 
             if (!m_Seated)
@@ -388,6 +412,17 @@ namespace CircusGame.Player
 
         void Look(Vector2 degrees)
         {
+            if (Time.time < m_GlanceUntil && !IsSeated && !YawLocked && m_CameraPivot != null)
+            {
+                var to = m_GlancePoint - m_CameraPivot.position;
+                var blend = 1f - Mathf.Exp(-6f * Time.deltaTime);
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 0f), blend);
+                var pitch = -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg;
+                m_Pitch = Mathf.Lerp(m_Pitch, Mathf.Clamp(pitch, -m_PitchLimit, m_PitchLimit), blend);
+                LastLookDegrees = Vector2.zero;
+                return;
+            }
+
             LastLookDegrees = degrees;
             if (IsSeated)
             {

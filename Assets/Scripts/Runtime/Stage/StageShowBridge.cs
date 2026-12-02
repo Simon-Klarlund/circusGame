@@ -1,3 +1,4 @@
+using CircusGame.Lot;
 using CircusGame.Player;
 using CircusGame.Show;
 using UnityEngine;
@@ -38,9 +39,15 @@ namespace CircusGame.Stage
             }
         }
 
-        /// <summary>Building waits while a show runs, from the prep room to the result board (SB-10).</summary>
+        /// <summary>Building waits while the lot is being set up, and while a show runs, from the prep room to the result board (SB-10).</summary>
         static bool IsShowRunning()
         {
+            var lot = LotSetupNetwork.Current;
+            if (lot != null && lot.Setup.IsActive)
+            {
+                return true;
+            }
+
             var director = ShowDirector.Instance;
             return director != null && director.InShow;
         }

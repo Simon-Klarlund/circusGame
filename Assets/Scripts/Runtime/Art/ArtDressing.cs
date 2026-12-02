@@ -51,8 +51,13 @@ namespace CircusGame.Art
             Palette = palette;
 
             YardDressing.Apply(art, palette);
+            BigTopCanvas.Build(art);
+            BigTopEntrance.Build(art);
+            BigTopInterior.Build(art);
             var backdrop = BrailaBackdrop.Build(art, palette);
+            BrailaHouses.Build(art, palette);
             BrailaLandmarks.Build(palette);
+            LotDressing.Build();
             PropDressing.Apply(art, palette);
             gameObject.AddComponent<SkyAtmosphere>().Initialize(art, palette);
             gameObject.AddComponent<ScreenGrade>().Initialize(palette);
@@ -60,8 +65,9 @@ namespace CircusGame.Art
             new GameObject("Ground mist").AddComponent<GroundMist>().Initialize(art);
             gameObject.AddComponent<ShowEffects>().Initialize(art, palette);
             gameObject.AddComponent<NightLights>().Initialize(art);
-            gameObject.AddComponent<TownWindows>().Initialize(backdrop);
-            gameObject.AddComponent<TownSmoke>().Initialize(art, backdrop);
+            gameObject.AddComponent<BrailaStreetLife>().Initialize();
+            gameObject.AddComponent<TownWindows>().Initialize(backdrop, BrailaHouses.Placed);
+            gameObject.AddComponent<TownSmoke>().Initialize(art, backdrop, BrailaHouses.Placed);
             gameObject.AddComponent<ShowSpotlight>().Initialize();
             gameObject.AddComponent<FlagWind>().Initialize();
             gameObject.AddComponent<CrowFlock>();
@@ -88,6 +94,11 @@ namespace CircusGame.Art
             if (truck != null && !truck.TryGetComponent<TruckSkin>(out _))
             {
                 truck.gameObject.AddComponent<TruckSkin>();
+            }
+
+            if (truck != null && !truck.TryGetComponent<TruckLivery>(out _))
+            {
+                truck.gameObject.AddComponent<TruckLivery>();
             }
 
             if (truck != null && !truck.TryGetComponent<TruckLights>(out _))

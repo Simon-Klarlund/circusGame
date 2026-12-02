@@ -23,15 +23,18 @@ namespace CircusGame.UI
         const float k_Slot = 52f;
         const float k_Gap = 6f;
         const float k_GroupGap = 16f;
-        const float k_AbilitySlot = 34f;
+        const float k_AbilitySlot = 64f;
         const float k_AbilityGap = 4f;
         const float k_Bottom = 14f;
+        const int k_MaxNameChars = 11;
 
         static HotbarHud s_Instance;
         static bool s_Visible;
 
         GUIStyle m_Number;
         GUIStyle m_Label;
+        GUIStyle m_AbilityName;
+        GUIStyle m_WideSlot;
         GUIStyle m_Count;
         Texture2D m_SlotTexture;
         Texture2D m_SlotSelected;
@@ -42,9 +45,16 @@ namespace CircusGame.UI
         /// </summary>
         public static float ReservedHeight => s_Visible ? k_Slot + k_Bottom + 30f : 0f;
 
+        /// <summary>
+        /// Height of the show's key-hint rows drawn right above the bar this frame (set by <c>ShowHud</c>, zero when
+        /// none), so the onboarding card stacks above them instead of over them (#350).
+        /// </summary>
+        public static float KeyHintHeight { get; set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
+            KeyHintHeight = 0f;
             s_Instance = null;
             s_Visible = false;
         }
@@ -75,7 +85,7 @@ namespace CircusGame.UI
 
         static bool ShouldShow()
         {
-            return FirstPersonPlayer.Local != null && !LoadingScreen.IsShowing && !UiMenus.AnyOpen && !WardrobeMenu.AnyOpen;
+            return FirstPersonPlayer.Local != null && !LoadingScreen.IsShowing && !UiMenus.AnyOpen && !WardrobeMenu.AnyOpen && !HudContext.Busy;
         }
 
         void OnGUI()
@@ -134,11 +144,11 @@ namespace CircusGame.UI
                     DrawIcon(rect, ItemIcons.For(item.Kind), 1f);
                     if (item.Count > 1)
                     {
-                        GUI.Label(new Rect(rect.x, rect.yMax - 16f, rect.width - 5f, 14f), item.Count.ToString(), m_Count);
+                        GUI.Label(new Rect(rect.x, rect.yMax - 24f, rect.width - 9f, 20f), item.Count.ToString(), m_Count);
                     }
                 }
 
-                GUI.Label(new Rect(rect.x + 4f, rect.y + 2f, 14f, 14f), (i + 1).ToString(), m_Number);
+                GUI.Label(new Rect(rect.x + 8f, rect.y + 4f, 18f, 18f), (i + 1).ToString(), m_Number);
                 x += k_Slot + k_Gap;
             }
 
@@ -150,7 +160,7 @@ namespace CircusGame.UI
             {
                 var height = (k_Slot - k_AbilityGap) * 0.5f;
                 var rect = new Rect(x + (i % 3) * (k_AbilitySlot + k_AbilityGap), y + (i / 3) * (height + k_AbilityGap), k_AbilitySlot, height);
-                GUI.DrawTexture(rect, m_SlotTexture);
+                m_WideSlot.Draw(rect, false, false, false, false);
                 var ability = inventory != null ? inventory.Get(i) : null;
                 if (ability == null)
                 {
@@ -159,7 +169,7 @@ namespace CircusGame.UI
 
                 var previous = GUI.contentColor;
                 GUI.contentColor = RarityColor(ability.Rarity);
-                GUI.Label(rect, Initials(ability.Name), m_Label);
+                GUI.Label(rect, ShortName(ability.Name), m_AbilityName);
                 GUI.contentColor = previous;
 
                 var cooldown = inventory.CooldownLeft(i, now);
@@ -234,19 +244,9 @@ namespace CircusGame.UI
             GUI.color = previous;
         }
 
-        /// <summary>Two-letter tag for an ability slot until abilities get icons.</summary>
-        public static string Initials(string name)
-        {
-            if (string.IsNullOrEmpty(name))
-            {
-                return string.Empty;
-            }
-
-            var words = name.Split(' ');
-            return words.Length >= 2 && words[1].Length > 0
-                ? $"{char.ToUpperInvariant(words[0][0])}{char.ToUpperInvariant(words[1][0])}"
-                : name.Length > 4 ? name.Substring(0, 4) : name;
-        }
+        /// <summary>The ability's name cut to fit a strip slot, with ".." when shortened.</summary>
+        public static string ShortName(string name) =>
+            string.IsNullOrEmpty(name) || name.Length <= k_MaxNameChars ? name : name.Substring(0, k_MaxNameChars - 2).TrimEnd() + "..";
 
         /// <summary>The colour the hotbar and inventory use for a rarity.</summary>
         public static Color RarityColor(AbilityRarity rarity)
@@ -264,13 +264,18 @@ namespace CircusGame.UI
 
         void EnsureStyles()
         {
-            m_Number ??= UiTheme.HudStyle(10, UiTheme.PrintYellow, TextAnchor.UpperLeft, true);
+            m_Number ??= UiTheme.HudStyle(13, UiTheme.PrintYellow, TextAnchor.UpperLeft, true);
             m_Label ??= UiTheme.HudStyle(10, UiTheme.Paper, TextAnchor.MiddleCenter);
-            m_Count ??= UiTheme.HudStyle(11, UiTheme.Paper, TextAnchor.LowerRight, true);
+            m_Count ??= UiTheme.HudStyle(14, UiTheme.Paper, TextAnchor.LowerRight, true);
             if (m_SlotTexture == null)
             {
                 m_SlotTexture = UiTheme.SlotTexture(false);
                 m_SlotSelected = UiTheme.SlotTexture(true);
+                // 9-slice so the wide ability slots keep crisp corners (same fix as the inventory, #415).
+                m_WideSlot = new GUIStyle { border = new RectOffset(10, 10, 10, 10), normal = { background = m_SlotTexture } };
+                m_AbilityName = UiTheme.HudStyle(10, UiTheme.Paper, TextAnchor.MiddleCenter);
+                m_AbilityName.clipping = TextClipping.Clip;
+                m_AbilityName.wordWrap = false;
             }
         }
     }

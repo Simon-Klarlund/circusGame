@@ -82,7 +82,7 @@ namespace CircusGame.Tests
             Assert.IsTrue(lot.TentUp);
             Assert.IsFalse(lot.Raise(1, 1f));
             Assert.AreEqual(LotStep.UnpackGear, lot.Step);
-            Assert.AreEqual(LotItem.Ladders, lot.NextOnTruck());
+            Assert.AreEqual(LotItem.Ring, lot.NextOnTruck());
         }
 
         [Test]
@@ -97,12 +97,24 @@ namespace CircusGame.Tests
                 Assert.IsTrue(lot.IsActive);
                 Assert.AreEqual(LotResult.Ok, lot.TryPickUp(2, item));
                 Assert.AreEqual(LotResult.WrongPlace, lot.TryPutDown(2, LotPlace.TentSpot));
-                Assert.AreEqual(LotResult.Ok, lot.TryPutDown(2, LotPlace.PrepRoom));
+                var other = LotSetup.PlaceFor(item) == LotPlace.PrepRoom ? LotPlace.BigTop : LotPlace.PrepRoom;
+                Assert.AreEqual(LotResult.WrongPlace, lot.TryPutDown(2, other));
+                Assert.AreEqual(LotResult.Ok, lot.TryPutDown(2, LotSetup.PlaceFor(item)));
             }
 
             Assert.IsFalse(lot.IsActive);
             Assert.AreEqual(LotStep.Done, lot.Step);
-            Assert.AreEqual(3, lot.GearPlaced);
+            Assert.AreEqual(LotSetup.Gear.Length, lot.GearPlaced);
+        }
+
+        [Test]
+        public void RingAndBenchesGoInTheBigTopAndTheBoothByTheEntrance()
+        {
+            Assert.AreEqual(LotPlace.BigTop, LotSetup.PlaceFor(LotItem.Ring));
+            Assert.AreEqual(LotPlace.BigTop, LotSetup.PlaceFor(LotItem.Benches));
+            Assert.AreEqual(LotPlace.Entrance, LotSetup.PlaceFor(LotItem.TicketBooth));
+            Assert.AreEqual(LotPlace.PrepRoom, LotSetup.PlaceFor(LotItem.Mirror));
+            Assert.AreEqual(LotSetup.ItemCount - 1, LotSetup.Gear.Length, "every item but the tent is gear");
         }
 
         [Test]

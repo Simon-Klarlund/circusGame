@@ -38,6 +38,14 @@ namespace CircusGame.Coupling
 
         ReputationModel TownModel => m_Towns.Current;
 
+        /// <summary>
+        /// The season's audience (#10, NS-3): fewer of the seats fill. Normal in the first season. The server sets it
+        /// with <see cref="SetDifficulty"/> when a season starts.
+        /// </summary>
+        public AudienceDifficulty Difficulty { get; private set; }
+
+        public void SetDifficulty(AudienceDifficulty difficulty) => Difficulty = difficulty;
+
         /// <summary>Clean money today's show took at the door. 0 before the show.</summary>
         public long TicketSalesLei { get; private set; }
 
@@ -102,6 +110,12 @@ namespace CircusGame.Coupling
             LaunderCap = 0;
         }
 
+        /// <summary>
+        /// Whether the day clock must wait for the first show (#379, Peter 2 Dec 2026): day 1, no show played yet and the
+        /// pre-show or the show is running. Night never starts before the first show has been played.
+        /// </summary>
+        public bool HoldsDayForFirstShow(bool firstShowRunning) => firstShowRunning && DayNumber == 1 && !ShowPlayedToday;
+
         /// <summary>Whether "Start show" may be pressed now (M4-8).</summary>
         public ShowStartLock StartLock(bool isDay, double secondsLeftInDay)
         {
@@ -122,9 +136,10 @@ namespace CircusGame.Coupling
         /// Records today's show: sells the tickets at the reputation the show played at (posters add a star), opens
         /// the laundering cap and moves the reputation by the show's stars. A booked promotion adds its <c>fillBonus</c>
         /// to the fill (#85) without touching the reputation. Returns false and changes nothing if today's
-        /// show is already played.
+        /// show is already played. <paramref name="admitted"/> (0 or more) is how many people the pre-show let in: then they
+        /// are the audience, capped by the seats, instead of the reputation fill (#351).
         /// </summary>
-        public bool TryRecordShow(int stars, bool success, int extraBenches, bool hasPosters, double fillBonus = 0.0)
+        public bool TryRecordShow(int stars, bool success, int extraBenches, bool hasPosters, double fillBonus = 0.0, int admitted = -1)
         {
             if (ShowPlayedToday)
             {
@@ -133,7 +148,7 @@ namespace CircusGame.Coupling
 
             var playedAt = TownModel.ForNextShow(hasPosters);
             Seats = TicketSales.Seats(extraBenches, m_Tuning);
-            Audience = TicketSales.Audience(Seats, playedAt, fillBonus, m_Tuning);
+            Audience = TicketSales.ShowAudience(Seats, admitted, playedAt, fillBonus, Difficulty, m_Tuning);
             TicketSalesLei = TicketSales.SalesLei(Audience, m_Tuning);
             ShowSuccess = success;
             ShowStars = stars;

@@ -13,10 +13,26 @@ namespace CircusGame.Lot
     public sealed class LotSetup
     {
         /// <summary>Number of <see cref="LotItem"/> values.</summary>
-        public const int ItemCount = 4;
+        public const int ItemCount = 7;
 
-        /// <summary>The gear that goes into the prep room, in the order it is offered from the truck.</summary>
-        public static readonly LotItem[] Gear = { LotItem.Ladders, LotItem.PackTable, LotItem.Mirror };
+        /// <summary>Everything but the tent, in the order it is offered from the truck: the big top's own gear first (LOT-6), then the prep room's.</summary>
+        public static readonly LotItem[] Gear =
+        {
+            LotItem.Ring, LotItem.Benches, LotItem.TicketBooth, LotItem.Ladders, LotItem.PackTable, LotItem.Mirror,
+        };
+
+        /// <summary>Where an item is put down to stay.</summary>
+        public static LotPlace PlaceFor(LotItem item)
+        {
+            switch (item)
+            {
+                case LotItem.Tent: return LotPlace.TentSpot;
+                case LotItem.Ring:
+                case LotItem.Benches: return LotPlace.BigTop;
+                case LotItem.TicketBooth: return LotPlace.Entrance;
+                default: return LotPlace.PrepRoom;
+            }
+        }
 
         readonly LotItemState[] m_States = new LotItemState[ItemCount];
         readonly ulong[] m_Carriers = new ulong[ItemCount];
@@ -193,7 +209,9 @@ namespace CircusGame.Lot
                 case LotPlace.TentSpot when item == LotItem.Tent:
                     m_States[(int)item] = LotItemState.Placed;
                     break;
-                case LotPlace.PrepRoom when item != LotItem.Tent:
+                case LotPlace.PrepRoom when PlaceFor(item) == LotPlace.PrepRoom:
+                case LotPlace.BigTop when PlaceFor(item) == LotPlace.BigTop:
+                case LotPlace.Entrance when PlaceFor(item) == LotPlace.Entrance:
                     if (!TentUp)
                     {
                         return LotResult.TentFirst;

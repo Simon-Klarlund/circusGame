@@ -42,7 +42,7 @@ namespace CircusGame.Onboarding
                         "A calm pace and the right amount of tobacco give top quality. Too fast tears the paper, too much tobacco spills out. Esc gives up without wasting anything.");
                 case HintId.Selling:
                     return new HintText("Sell the pack",
-                        "Sell packs at drop-off points around town (the bakery, the church, the bridge), or put them in the truck's hidden crate (Y). Each customer only wants so many per night.");
+                        "Sell packs at drop-off points around town (the bakery, the church, the bridge), or put them in the truck's hidden crate (E at the tailgate). Each customer only wants so many per night.");
                 case HintId.Crew:
                     return new HintText("The crew",
                         "Say \"Come along\" at the bunks, and put the crew at a station so they work on their own. They get tired, so send them back to bed. Hire new crew on the phone.");

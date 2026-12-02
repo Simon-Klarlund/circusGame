@@ -15,14 +15,21 @@ namespace CircusGame.Lot
     public sealed class LotSetupInteractor : MonoBehaviour
     {
         InputAction m_Interact;
+        InputAction m_Swing;
         bool m_OwnsInteract;
         bool m_Working;
 
         /// <summary>The prompt to draw, or null.</summary>
         public string Prompt { get; private set; }
 
+        /// <summary>Raised on a click at the tent; true when it looked on the beat locally. Only for instant feel: the host decides what counts (#260).</summary>
+        public event System.Action<bool> Swung;
+
         /// <summary>True while the prompt is the tent raise, so the HUD draws the progress bar.</summary>
         public bool PromptIsRaise { get; private set; }
+
+        /// <summary>True while the local player holds E to raise the tent.</summary>
+        public bool IsWorking => m_Working;
 
         void Awake()
         {
@@ -37,6 +44,7 @@ namespace CircusGame.Lot
             }
 
             m_Interact.Enable();
+            m_Swing = asset != null ? asset.FindAction("Player/Attack") : null;
         }
 
         void OnDestroy()
@@ -55,7 +63,12 @@ namespace CircusGame.Lot
             var network = LotSetupNetwork.Current;
             var local = FirstPersonPlayer.Local;
             var setup = network != null ? network.Setup : null;
-            var canAct = setup != null && setup.IsActive && local != null && !local.IsSeated && !local.MovementLocked
+            if (TryHangPoster(network, local))
+            {
+                return;
+            }
+
+            var canAct = setup != null && setup.IsActive && CircusGame.Hire.HireNetwork.LotOpen && local != null && !local.IsSeated && !local.MovementLocked
                 && Cursor.lockState == CursorLockMode.Locked && !PoliceJail.IsJailed(local.OwnerClientId);
             if (!canAct)
             {
@@ -72,13 +85,11 @@ namespace CircusGame.Lot
             {
                 StopWorking(network);
                 var item = carried.Value;
-                if (item == LotItem.Tent && LotSpots.IsNearTentSpot(position, tuning))
+                var home = LotSetup.PlaceFor(item);
+                if (LotSpots.IsAt(home, position, tuning))
                 {
-                    Act(LotSetupTexts.PlaceTentPrompt, pressed, () => network.RequestPutDown(LotPlace.TentSpot));
-                }
-                else if (item != LotItem.Tent && LotSpots.IsInPrepRoom(position))
-                {
-                    Act(LotSetupTexts.UnpackPrompt(item), pressed, () => network.RequestPutDown(LotPlace.PrepRoom));
+                    Act(item == LotItem.Tent ? LotSetupTexts.PlaceTentPrompt : LotSetupTexts.UnpackPrompt(item), pressed,
+                        () => network.RequestPutDown(home));
                 }
                 else if (LotSpots.IsNearTruckBed(position, tuning))
                 {
@@ -103,6 +114,13 @@ namespace CircusGame.Lot
                     network.RequestWork(held);
                 }
 
+                if (m_Swing != null && m_Swing.WasPressedThisFrame())
+                {
+                    var phase = PegHammering.BeatPhase(network.BeatClock);
+                    network.RequestHammer(phase);
+                    Swung?.Invoke(PegHammering.OnBeat(phase));
+                }
+
                 return;
             }
 
@@ -121,6 +139,29 @@ namespace CircusGame.Lot
                     Prompt = LotSetupTexts.GearNeedsTent;
                 }
             }
+        }
+
+        /// <summary>The poster prompt at a free poster spot (LOT-8); works before and after the lot is set up.</summary>
+        bool TryHangPoster(LotSetupNetwork network, FirstPersonPlayer local)
+        {
+            if (network == null || network.Posters.Left <= 0 || local == null || local.IsSeated || local.MovementLocked
+                || Cursor.lockState != CursorLockMode.Locked || PoliceJail.IsJailed(local.OwnerClientId))
+            {
+                return false;
+            }
+
+            var tuning = network.Setup.Tuning;
+            for (var spot = 0; spot < TownPosters.SpotCount; spot++)
+            {
+                if (network.Posters.CanHang(spot) && LotSpots.IsNearPosterSpot(local.transform.position, spot, tuning))
+                {
+                    var chosen = spot;
+                    Act(LotSetupTexts.HangPosterPrompt, m_Interact.WasPressedThisFrame(), () => network.RequestHangPoster(chosen));
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         void Act(string prompt, bool pressed, System.Action action)

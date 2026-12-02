@@ -32,6 +32,8 @@ namespace CircusGame.UI
         Texture2D m_SlotTexture;
         Texture2D m_SlotSelected;
         GUIStyle m_SlotLabel;
+        GUIStyle m_WideSlot;
+        GUIStyle m_WideSlotSelected;
         GUIStyle m_Section;
 
         void Awake()
@@ -203,7 +205,8 @@ namespace CircusGame.UI
                     hover = i;
                 }
 
-                GUI.DrawTexture(rect, hovered && ability != null ? m_SlotSelected : m_SlotTexture);
+                // 9-slice: the wide ability slot keeps crisp rounded corners (#395) instead of a stretched square texture.
+                (hovered && ability != null ? m_WideSlotSelected : m_WideSlot).Draw(rect, false, false, false, false);
                 if (ability == null)
                 {
                     continue;
@@ -247,6 +250,12 @@ namespace CircusGame.UI
                 text += $"Hidden crate: {truck.StashCount}/{truck.StashCapacity} packs\n";
             }
 
+            var manual = CircusGame.Manual.ManualNetwork.Current;
+            if (manual != null && manual.IsOnline && manual.HasBook)
+            {
+                text += "Viorel's book (M)\n";
+            }
+
             return text.Length > 0 ? text : "Nothing yet.";
         }
 
@@ -258,6 +267,8 @@ namespace CircusGame.UI
             {
                 m_SlotTexture = UiTheme.SlotTexture(false);
                 m_SlotSelected = UiTheme.SlotTexture(true);
+                m_WideSlot = new GUIStyle { border = new RectOffset(10, 10, 10, 10), normal = { background = m_SlotTexture } };
+                m_WideSlotSelected = new GUIStyle { border = new RectOffset(10, 10, 10, 10), normal = { background = m_SlotSelected } };
             }
         }
     }

@@ -298,6 +298,19 @@ namespace CircusGame.Night
                 case FactoryTarget.CrewTiger:
                 case FactoryTarget.CrewDwarf:
                 case FactoryTarget.CrewFatMan:
+                case FactoryTarget.CrewKnifeThrower:
+                case FactoryTarget.CrewTwoHeadedMan:
+                case FactoryTarget.CrewCannonballMan:
+                case FactoryTarget.CrewFireEater:
+                case FactoryTarget.CrewFakir:
+                case FactoryTarget.CrewCigaretteWoman:
+                case FactoryTarget.CrewGlassStrongman:
+                case FactoryTarget.CrewFortuneTeller:
+                case FactoryTarget.CrewHypnotist:
+                case FactoryTarget.CrewSmallestHorse:
+                case FactoryTarget.CrewTattooedGrandmother:
+                case FactoryTarget.CrewMime:
+                case FactoryTarget.CrewClown:
                     var crew = CrewFor(m_Crew, target);
                     if (!Roster.IsHired(crew.Definition.Id))
                     {

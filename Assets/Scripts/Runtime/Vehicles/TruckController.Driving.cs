@@ -27,6 +27,10 @@ namespace CircusGame.Vehicles
                 throttle = drive.y;
                 steer = drive.x;
                 handbrake = m_Input.Handbrake;
+
+                // The driving hints (POL-22) go away once the player has tried each control.
+                s_TriedDriving |= drive.sqrMagnitude > 0.25f;
+                s_TriedHandbrake |= handbrake;
             }
 
             var distance = m_Model.Step(throttle, steer, handbrake, deltaTime, out var yawDegrees);

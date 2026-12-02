@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using CircusGame.Character;
+using CircusGame.DayNight;
 using CircusGame.Night;
 using CircusGame.Player;
 using CircusGame.Stage;
@@ -116,8 +117,12 @@ namespace CircusGame.Show
         /// <summary>Set on every machine by the lot setup (CH-6): why "Start show" is locked while the tent or prep room isn't up, or null.</summary>
         public static string SetupLockedReason { get; set; }
 
-        /// <summary>The reason "Start show" is locked now, from the lot setup or the run, or null when it is open.</summary>
-        public static string StartLock => !string.IsNullOrEmpty(SetupLockedReason) ? SetupLockedReason : StartLockedReason;
+        /// <summary>Set on every machine by the pre-show (SH-4): why "Start show" is locked until enough people are inside, or null.</summary>
+        public static string PreShowLockedReason { get; set; }
+
+        /// <summary>The reason "Start show" is locked now, from the lot setup, the pre-show or the run, or null when it is open.</summary>
+        public static string StartLock => !string.IsNullOrEmpty(SetupLockedReason) ? SetupLockedReason
+            : !string.IsNullOrEmpty(PreShowLockedReason) ? PreShowLockedReason : StartLockedReason;
 
         public static ShowTuning Tuning => s_Tuning;
 
@@ -190,6 +195,7 @@ namespace CircusGame.Show
             ShowFinished = null;
             StartLockedReason = null;
             SetupLockedReason = null;
+            PreShowLockedReason = null;
         }
 
         public override void OnNetworkSpawn()
@@ -276,6 +282,15 @@ namespace CircusGame.Show
                     }
 
                     break;
+                case ShowPhase.Results:
+                    var cycle = DayNightCycle.Current;
+                    if (ShowRules.ResultsExpired(ShowPhase.Results, Now, m_PhaseEndsAt.Value, ShowReplayNetwork.IsPlaying,
+                        cycle != null && cycle.IsRunning && cycle.State.IsNight))
+                    {
+                        EndShow(null); // #341: closes the board and the show HUD on every machine through the synced phase
+                    }
+
+                    break;
             }
 
             if (ShowRules.ShouldAbort(m_Phase.Value, CountRole(PerformerRole.Performer)))
@@ -330,6 +345,7 @@ namespace CircusGame.Show
             ClearResultsRpc();
             BeginTownAudience();
             BeginCrewTalents();
+            BeginFreakshowArtists();
 
             var all = ShowParticipant.All;
             var current = new PerformerRole[all.Count];
@@ -493,7 +509,7 @@ namespace CircusGame.Show
             var outcome = new ShowOutcome(score, stars, success);
             ShowFinished?.Invoke(outcome);
 
-            SetPhase(ShowPhase.Results, 0f);
+            SetPhase(ShowPhase.Results, (float)ShowRules.ResultsSeconds);
             m_StefanPose.Value = StefanPose.Idle;
             ResultsRpc(score, Mathf.RoundToInt(m_Model.Hype), shift, stars, success, best, fail,
                 (int)outcome.TicketSalesLei, judges.ToString(), cards.Count > 0, breakdown, RpcTarget.ClientsAndHost);
@@ -524,7 +540,7 @@ namespace CircusGame.Show
 
         float ApplyTrick(TrickType trick, float timing, float extra = 1f, ShowParticipant actor = null)
         {
-            var gain = m_Model.ApplyTrick(trick, timing, extra * TownTasteFactor(trick));
+            var gain = m_Model.ApplyTrick(trick, timing, extra * TownTasteFactor(trick) * ArtistFamilyFactor(trick));
             MarkStunt(trick, gain, actor);
             return gain;
         }
@@ -633,6 +649,9 @@ namespace CircusGame.Show
         {
             ReactionPlayed?.Invoke(reaction);
         }
+
+        /// <summary>Shows a line in this machine's announcement strip only (no network).</summary>
+        public static void AnnounceLocal(string message) => Announced?.Invoke(message);
 
         [Rpc(SendTo.ClientsAndHost)]
         void AnnounceRpc(string message)

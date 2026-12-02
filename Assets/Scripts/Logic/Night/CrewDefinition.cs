@@ -15,7 +15,8 @@ namespace CircusGame.Night
         {
             new CrewDefinition(CrewId.Stefan, FactoryTarget.CrewStefan, "Stefan Lazar", 12f, 90, 90),
             new CrewDefinition(CrewId.Mouse, FactoryTarget.CrewMouse, "The Mouse", 5f, 0, 40),
-            new CrewDefinition(CrewId.BlindMan, FactoryTarget.CrewBlindMan, "The Blind Man", 8f, 65, 85),
+            new CrewDefinition(CrewId.BlindMan, FactoryTarget.CrewBlindMan, "The Blind Man", 8f, 65, 85,
+                canCarryToTruck: false),
             // Slangemennesket (CR-3): folds into corners the others can't reach, so quick, but loose-handed.
             // Show role idea: folds himself through the ring of fire and into the trunk for the finale.
             new CrewDefinition(CrewId.SnakeMan, FactoryTarget.CrewSnakeMan, "The Contortionist", 7f, 50, 75),
@@ -30,13 +31,57 @@ namespace CircusGame.Night
             new CrewDefinition(CrewId.FatMan, FactoryTarget.CrewFatMan, "The Very Fat Man", ArtistTuning.FatManJobSeconds,
                 ArtistTuning.FatManRollQualityMin, ArtistTuning.FatManRollQualityMax,
                 fatigueFactor: ArtistTuning.FatManFatigueFactor),
+            // The 14 approved freakshow artists (#67, FA-1 to FA-3): the snake person is SnakeMan above, the other 13
+            // follow, each with one night trait. Every number is in FreakshowTuning.
+            new CrewDefinition(CrewId.KnifeThrower, FactoryTarget.CrewKnifeThrower, "The Blind Knife Thrower",
+                FreakshowTuning.KnifeThrowerJobSeconds, FreakshowTuning.KnifeThrowerRollQualityMin,
+                FreakshowTuning.KnifeThrowerRollQualityMax),
+            new CrewDefinition(CrewId.TwoHeadedMan, FactoryTarget.CrewTwoHeadedMan, "The Two-Headed Man",
+                FreakshowTuning.TwoHeadedManJobSeconds, FreakshowTuning.TwoHeadedManRollQualityMin,
+                FreakshowTuning.TwoHeadedManRollQualityMax, fatigueFactor: FreakshowTuning.TwoHeadedManFatigueFactor),
+            new CrewDefinition(CrewId.CannonballMan, FactoryTarget.CrewCannonballMan, "The Cannonball Man",
+                FreakshowTuning.CannonballManJobSeconds, FreakshowTuning.CannonballManRollQualityMin,
+                FreakshowTuning.CannonballManRollQualityMax),
+            new CrewDefinition(CrewId.FireEater, FactoryTarget.CrewFireEater, "The Fire Eater",
+                FreakshowTuning.FireEaterJobSeconds, FreakshowTuning.FireEaterRollQualityMin,
+                FreakshowTuning.FireEaterRollQualityMax),
+            new CrewDefinition(CrewId.Fakir, FactoryTarget.CrewFakir, "The Fakir",
+                FreakshowTuning.FakirJobSeconds, FreakshowTuning.FakirRollQualityMin, FreakshowTuning.FakirRollQualityMax,
+                fatigueFactor: FreakshowTuning.FakirFatigueFactor),
+            new CrewDefinition(CrewId.CigaretteWoman, FactoryTarget.CrewCigaretteWoman, "The Woman with 40 Cigarettes",
+                FreakshowTuning.CigaretteWomanJobSeconds, FreakshowTuning.CigaretteWomanRollQualityMin,
+                FreakshowTuning.CigaretteWomanRollQualityMax),
+            new CrewDefinition(CrewId.GlassStrongman, FactoryTarget.CrewGlassStrongman, "The Glass-Boned Strongman",
+                FreakshowTuning.GlassStrongmanJobSeconds, FreakshowTuning.GlassStrongmanRollQualityMin,
+                FreakshowTuning.GlassStrongmanRollQualityMax, canCarryToTruck: false),
+            new CrewDefinition(CrewId.FortuneTeller, FactoryTarget.CrewFortuneTeller, "The Fortune Teller",
+                FreakshowTuning.FortuneTellerJobSeconds, FreakshowTuning.FortuneTellerRollQualityMin,
+                FreakshowTuning.FortuneTellerRollQualityMax, bowlJobFactor: FreakshowTuning.FortuneTellerBowlJobFactor),
+            new CrewDefinition(CrewId.Hypnotist, FactoryTarget.CrewHypnotist, "The Hypnotist",
+                FreakshowTuning.HypnotistJobSeconds, FreakshowTuning.HypnotistRollQualityMin,
+                FreakshowTuning.HypnotistRollQualityMax, machineJobFactor: FreakshowTuning.HypnotistMachineJobFactor),
+            new CrewDefinition(CrewId.SmallestHorse, FactoryTarget.CrewSmallestHorse, "The Smallest Horse in the World",
+                FreakshowTuning.SmallestHorseJobSeconds, 0, 0, canStaffPosts: false, canCarryToTruck: false),
+            new CrewDefinition(CrewId.TattooedGrandmother, FactoryTarget.CrewTattooedGrandmother, "The Tattooed Grandmother",
+                FreakshowTuning.TattooedGrandmotherJobSeconds, FreakshowTuning.TattooedGrandmotherRollQualityMin,
+                FreakshowTuning.TattooedGrandmotherRollQualityMax,
+                fatigueFactor: FreakshowTuning.TattooedGrandmotherFatigueFactor),
+            new CrewDefinition(CrewId.Mime, FactoryTarget.CrewMime, "The Mime",
+                FreakshowTuning.MimeJobSeconds, FreakshowTuning.MimeRollQualityMin, FreakshowTuning.MimeRollQualityMax,
+                bowlJobFactor: FreakshowTuning.MimeBowlJobFactor),
+            new CrewDefinition(CrewId.Clown, FactoryTarget.CrewClown, "The Clown Who Hates Children",
+                FreakshowTuning.ClownJobSeconds, FreakshowTuning.ClownRollQualityMin, FreakshowTuning.ClownRollQualityMax,
+                fatigueFactor: FreakshowTuning.ClownFatigueFactor),
         };
 
         const float k_BlendWeight = 0.25f;
 
         CrewDefinition(CrewId id, FactoryTarget target, string name, float jobSeconds, int rollQualityMin,
-            int rollQualityMax, bool canStaffPosts = true, float fatigueFactor = 1f, float machineJobFactor = 1f)
+            int rollQualityMax, bool canStaffPosts = true, float fatigueFactor = 1f, float machineJobFactor = 1f,
+            float bowlJobFactor = 1f, bool canCarryToTruck = true)
         {
+            BowlJobFactor = bowlJobFactor;
+            CanCarryToTruck = canCarryToTruck;
             CanStaffPosts = canStaffPosts;
             FatigueFactor = fatigueFactor;
             MachineJobFactor = machineJobFactor;
@@ -74,10 +119,17 @@ namespace CircusGame.Night
         public float MachineJobFactor { get; }
 
         /// <summary>
-        /// Whether this crew member may carry goods out to the truck (Q38, CA-6). The blind man never does. No crew job
-        /// carries goods to the truck yet; when one is built it must ask this first.
+        /// Share of their normal job time this crew member needs at the blending bowl (the fortune teller and the mime,
+        /// FA-3).
         /// </summary>
-        public bool CanCarryToTruck => Id != CrewId.BlindMan;
+        public float BowlJobFactor { get; }
+
+        /// <summary>
+        /// Whether this crew member may carry goods out to the truck (Q38, CA-6). The blind man, the glass-boned strongman
+        /// and the smallest horse never do (FA-3). No crew job carries goods to the truck yet; when one is built it must
+        /// ask this first.
+        /// </summary>
+        public bool CanCarryToTruck { get; }
 
         /// <summary>
         /// The quality of one cigarette this crew member rolls from a blend: mostly their own hands, a quarter the

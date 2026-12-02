@@ -14,8 +14,10 @@ namespace CircusGame.Show
     public sealed class ShowHud : MonoBehaviour
     {
         const float k_FeedSeconds = 6f;
+        const float k_FeedShortSeconds = 2.5f;
 
-        readonly List<(string text, float until)> m_Feed = new List<(string, float)>();
+        // One announcement at a time (#369); shownAt is -1 while a line waits its turn.
+        readonly List<(string text, float shownAt)> m_Feed = new List<(string, float)>();
         GUIStyle m_Big;
         GUIStyle m_Medium;
         GUIStyle m_Small;
@@ -49,10 +51,10 @@ namespace CircusGame.Show
 
         void OnAnnounced(string message)
         {
-            m_Feed.Add((message, Time.time + k_FeedSeconds));
+            m_Feed.Add((message, -1f));
             if (m_Feed.Count > 4)
             {
-                m_Feed.RemoveAt(0);
+                m_Feed.RemoveAt(1); // keep the line on screen, drop the oldest waiting one
             }
         }
 
@@ -78,6 +80,7 @@ namespace CircusGame.Show
             var local = ShowParticipant.Local;
             if (director == null || local == null)
             {
+                HotbarHud.KeyHintHeight = 0f;
                 return;
             }
 
@@ -89,7 +92,12 @@ namespace CircusGame.Show
 
             DrawSplat(width, height);
             DrawCrosshair(width, height, local);
-            DrawStatus(director, local, width);
+            // Only near the ring or during a show (UI-13): not in the truck, not while the lot is being unpacked.
+            if (HudContext.ShowsShowHud)
+            {
+                DrawStatus(director, local, height);
+            }
+
             DrawFeed(width);
             DrawBottom(director, local, width, height);
 
@@ -105,7 +113,7 @@ namespace CircusGame.Show
             }
         }
 
-        void DrawStatus(ShowDirector director, ShowParticipant local, float screenWidth)
+        void DrawStatus(ShowDirector director, ShowParticipant local, float screenHeight)
         {
             var lines = new StringBuilder();
             var phase = director.Phase;
@@ -177,41 +185,54 @@ namespace CircusGame.Show
             var body = newline >= 0 ? text.Substring(newline + 1).TrimEnd() : string.Empty;
             var headingStyle = UiTheme.Heading;
             var size = m_Small.CalcHeight(new GUIContent(body), 316f);
-            // Below the connection HUD (top left); the day/night HUD sits top right.
-            var area = new Rect(12f, 84f, 340f, size + 44f);
+            // #349: the heading font's line is taller than a fixed 26 px row and clipped its top; size the row from the font.
+            var headingHeight = Mathf.Max(30f, headingStyle.CalcHeight(new GUIContent(heading), 316f) + 4f);
+            // Below the connection HUD (top left); the day/night HUD sits top right. Clamped so it fits small windows.
+            var area = new Rect(12f, 84f, 340f, Mathf.Min(headingHeight + size + 22f, screenHeight - 96f));
             UiTheme.Panel(area);
-            GUI.Label(new Rect(area.x + 12f, area.y + 6f, area.width - 24f, 26f), heading, headingStyle);
-            GUI.Label(new Rect(area.x + 12f, area.y + 32f, area.width - 24f, size + 4f), body, m_Small);
+            GUI.Label(new Rect(area.x + 12f, area.y + 8f, area.width - 24f, headingHeight), heading, headingStyle);
+            GUI.Label(new Rect(area.x + 12f, area.y + 8f + headingHeight, area.width - 24f, size + 4f), body, m_Small);
         }
 
         void DrawFeed(float screenWidth)
         {
-            var y = 12f;
-            for (var i = m_Feed.Count - 1; i >= 0; i--)
+            var now = Time.time;
+            if (m_Feed.Count > 0 && m_Feed[0].shownAt >= 0f)
             {
-                if (Time.time > m_Feed[i].until)
+                // A waiting line cuts the current one short, so the feed never falls far behind the act.
+                var hold = m_Feed.Count > 1 ? k_FeedShortSeconds : k_FeedSeconds;
+                if (now - m_Feed[0].shownAt > hold)
                 {
-                    m_Feed.RemoveAt(i);
+                    m_Feed.RemoveAt(0);
                 }
             }
 
-            foreach (var entry in m_Feed)
+            if (m_Feed.Count == 0)
             {
-                Shadowed(new Rect(screenWidth * 0.5f - 300f, y + 160f, 600f, 26f), entry.text, m_Medium);
-                y += 26f;
+                return;
             }
+
+            if (m_Feed[0].shownAt < 0f)
+            {
+                m_Feed[0] = (m_Feed[0].text, now);
+            }
+
+            UiTheme.Backed(new Rect(screenWidth * 0.5f - 320f, 172f, 640f, 26f), m_Feed[0].text, m_Medium);
         }
 
         void DrawBottom(ShowDirector director, ShowParticipant local, float screenWidth, float screenHeight)
         {
             var y = screenHeight - 16f - HotbarHud.ReservedHeight;
-            var controls = Controls(director, local);
+            HotbarHud.KeyHintHeight = 0f;
+            // The act's keys mean nothing on the result board (#372).
+            var controls = HudContext.ShowsShowHud && director.Phase != ShowPhase.Results ? Controls(director, local) : null;
             if (!string.IsNullOrEmpty(controls))
             {
                 // Key chips instead of one long sentence (playtest: the judge controls were hard to read).
                 // Keep clear of the wallet panel in the bottom-right corner.
                 var used = UiTheme.KeyHints(screenWidth * 0.5f, y, Mathf.Clamp(screenWidth - 600f, 360f, 760f), controls);
                 y -= used + 10f;
+                HotbarHud.KeyHintHeight = used + 10f;
             }
 
             if (!string.IsNullOrEmpty(local.Prompt))
@@ -222,6 +243,10 @@ namespace CircusGame.Show
                 {
                     var used = UiTheme.KeyHints(screenWidth * 0.5f, y, Mathf.Min(720f, screenWidth - 40f), local.Prompt);
                     y -= used + 12f;
+                }
+                else if (local.Prompt == ShowParticipant.StartPrompt)
+                {
+                    StartShowPoster.Draw("Start the show", "E", "Start the show");
                 }
                 else
                 {
@@ -246,13 +271,18 @@ namespace CircusGame.Show
             var beat = director.CurrentBeat;
             if (beat != null && director.StefanPose != StefanPose.Hidden)
             {
-                Shadowed(new Rect(0f, y - 30f, screenWidth, 30f), $"Stefan: «{beat.StefanLine}»", m_Italic);
-                y -= 34f;
+                var stefan = $"Stefan: «{beat.StefanLine}»";
+                var stefanWidth = Mathf.Min(screenWidth - 40f, 900f);
+                var stefanHeight = m_Italic.CalcHeight(new GUIContent(stefan), stefanWidth - 48f) + 12f;
+                UiTheme.Backed(new Rect(screenWidth * 0.5f - stefanWidth * 0.5f, y - stefanHeight, stefanWidth, 30f), stefan, m_Italic);
+                y -= stefanHeight + 6f;
             }
 
             if (!string.IsNullOrEmpty(helper))
             {
-                Shadowed(new Rect(0f, y - 40f, screenWidth, 40f), helper, m_Big);
+                var helperWidth = Mathf.Min(screenWidth - 40f, 1000f);
+                var helperHeight = m_Big.CalcHeight(new GUIContent(helper), helperWidth - 48f) + 12f;
+                UiTheme.Backed(new Rect(screenWidth * 0.5f - helperWidth * 0.5f, y - helperHeight, helperWidth, 40f), helper, m_Big);
             }
         }
 
@@ -288,10 +318,10 @@ namespace CircusGame.Show
 
             if (local.Role == PerformerRole.Performer && director.InShow)
             {
-                return "E: use · Q: pose (on ladder) / bow (on floor) · W at ladder: climb · Space: jump · Left click: smoke ring" + host;
+                return "E: Use · Q: Pose (on ladder) / bow (on floor) · W: Climb (at the ladder) · Space: jump · Left click: smoke ring" + host;
             }
 
-            return director.InShow ? "H: hype meter" + host : "E at the signs: pick role · H: hype meter";
+            return director.InShow ? "H: Hype meter" + host : "E: Pick a role (at the signs) · H: Hype meter";
         }
 
         void DrawResults(ShowResults results, float screenWidth, float screenHeight)
@@ -428,14 +458,14 @@ namespace CircusGame.Show
                 return;
             }
 
-            m_Big = new GUIStyle(UiTheme.Title) { fontSize = 24 };
+            m_Big = new GUIStyle(UiTheme.Title) { fontSize = 24, wordWrap = true };
             m_Big.normal.textColor = UiTheme.Paper;
             m_Medium = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter, wordWrap = true, richText = true };
             m_Small = new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = true, richText = true };
             m_ResultTitle = new GUIStyle(UiTheme.Title) { fontSize = 28 };
             m_ScoreStyle = new GUIStyle(UiTheme.Logo) { fontSize = 42 };
             m_ScoreStyle.normal.textColor = UiTheme.Paper;
-            m_Italic = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Italic, alignment = TextAnchor.MiddleCenter };
+            m_Italic = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Italic, alignment = TextAnchor.MiddleCenter, wordWrap = true };
             m_Italic.normal.textColor = new Color(0.95f, 0.85f, 0.6f);
             m_Center = new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.MiddleCenter };
 

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CircusGame.DayNight;
 using CircusGame.Night;
 using CircusGame.Player;
+using CircusGame.Lot;
 using CircusGame.Police;
 using CircusGame.Show;
 using CircusGame.Vehicles;
@@ -11,8 +12,9 @@ using UnityEngine;
 namespace CircusGame.UI
 {
     /// <summary>
-    /// The "Kort" page of the phone (#85, TM-1, TM-2): a simple top-down map of Braila's yard in IMGUI with the tent, the back
-    /// room, the truck, the drop-off points (and whether they still want packs tonight) and every player as a coloured dot.
+    /// The "Kort" page of the phone (#85, TM-1, TM-2): a top-down map of the whole town in IMGUI (#411): streets, squares, the Danube, district names, the lot, the drop-offs
+    /// (and whether they still want packs tonight), townsfolk by day, the landmarks and every player as a coloured dot. Tapping a place sets a
+    /// local <see cref="MissionHud.Waypoint"/> to it; tapping it again, or getting there, clears it.
     /// The police bear is only drawn while a player is close enough to see it. Reads the world locally on every machine; it
     /// sends and changes nothing. Drawn by <see cref="PhoneMenu"/>.
     /// </summary>
@@ -44,30 +46,104 @@ namespace CircusGame.UI
         static readonly MapProjector s_Map = MapProjector.Braila();
         static readonly List<PlanePoint> s_PlayerPoints = new List<PlanePoint>();
 
+        static readonly Color k_Street = new Color(0.50f, 0.47f, 0.42f, 1f);
+        static readonly Color k_Water = new Color(0.20f, 0.36f, 0.48f, 1f);
+        static readonly Color k_Square = new Color(0.40f, 0.37f, 0.31f, 1f);
+        static readonly Color k_Landmark = new Color(0.82f, 0.70f, 0.55f, 1f);
+        static readonly Color k_Police = new Color(0.45f, 0.55f, 0.95f, 1f);
+        static readonly Color k_District = new Color(1f, 1f, 1f, 0.28f);
+        static readonly Color k_Picked = new Color(0.98f, 0.90f, 0.30f, 1f);
+
+        // Local only: the place the player tapped (#411). Static so the waypoint also draws while the phone is away.
+        static readonly MapNavigation s_Nav = new MapNavigation();
+        static readonly Color k_Booth = new Color(0.90f, 0.78f, 0.35f, 1f);
+        static readonly Color k_Folk = new Color(0.70f, 0.85f, 0.95f, 1f);
+        static readonly Color k_PosterFree = new Color(0.95f, 0.95f, 0.85f, 0.9f);
+        static readonly Color k_PosterHung = new Color(0.45f, 0.75f, 0.45f, 0.9f);
+
+        // Labels never wrap: a one-line label centred on its block or placed beside its dot.
+        static GUIStyle s_Centered;
+        static GUIStyle s_Side;
+        static GUIStyle s_SideLeft;
+
+        static GUIStyle Centered => s_Centered ??= new GUIStyle(UiTheme.Small) { wordWrap = false, alignment = TextAnchor.MiddleCenter };
+
+        static GUIStyle Side => s_Side ??= new GUIStyle(UiTheme.Small) { wordWrap = false, alignment = TextAnchor.MiddleLeft };
+
+        static GUIStyle SideLeft => s_SideLeft ??= new GUIStyle(UiTheme.Small) { wordWrap = false, alignment = TextAnchor.MiddleRight };
+
         public void Draw()
         {
             var area = GUILayoutUtility.GetRect(k_MapSize, k_MapSize, GUILayout.ExpandWidth(false));
             var previousColor = GUI.color;
 
             Fill(area, k_Ground);
-            DrawBlock(area, new Vector3(ShowArena.RingCenter.x, 0f, ShowArena.RingCenter.z), 9f, 9f, k_Tent, "Tent");
-            DrawBlock(area, ShowArena.PrepRoomCenter, ShowArena.PrepRoomSize.x, ShowArena.PrepRoomSize.z, k_PrepRoom, "Prep");
-            DrawBlock(area, BackRoomLevel.Center, k_BackRoomHalfWidth * 2f, k_BackRoomNorthZ - k_BackRoomSouthZ, k_BackRoom, "Back room");
+            DrawRiver(area);
+            foreach (var street in BrailaTownLayout.Streets)
+            {
+                var r = BrailaTownBlocks.StreetRect(street);
+                DrawRect(area, (r.MinX + r.MaxX) * 0.5f, (r.MinZ + r.MaxZ) * 0.5f, r.MaxX - r.MinX, r.MaxZ - r.MinZ, k_Street);
+            }
+
+            foreach (var square in BrailaTownLayout.Squares)
+            {
+                DrawRect(area, (square[0] + square[2]) * 0.5f, (square[1] + square[3]) * 0.5f, square[2] - square[0], square[3] - square[1], k_Square);
+            }
+
+            foreach (var district in TownMap.Districts)
+            {
+                GUI.color = k_District;
+                var at = s_Map.Project(district.X, district.Z);
+                GUI.Label(new Rect(area.x + at.X * area.width - 60f, area.y + at.Y * area.height - 9f, 120f, 18f), district.Name, Centered);
+            }
+
+            DrawRect(area, ShowArena.RingCenter.x, ShowArena.RingCenter.z, 9f, 9f, k_Tent);
+            DrawRect(area, ShowArena.PrepRoomCenter.x, ShowArena.PrepRoomCenter.z, ShowArena.PrepRoomSize.x, ShowArena.PrepRoomSize.z, k_PrepRoom);
+            DrawRect(area, BackRoomLevel.Center.x, BackRoomLevel.Center.z, k_BackRoomHalfWidth * 2f, k_BackRoomNorthZ - k_BackRoomSouthZ, k_BackRoom);
+            DrawDot(area, ShowArena.TicketBoothSpot, 6f, k_Booth, null);
 
             var truck = TruckController.Current;
             if (truck != null)
             {
                 var position = truck.transform.position;
-                DrawBlock(area, position, 2.6f, 5.5f, k_Truck, "Truck");
+                DrawRect(area, position.x, position.z, 2.6f, 5.5f, k_Truck);
+                DrawDot(area, position, 7f, k_Truck, "Truck");
             }
 
             var factory = BackRoomNetwork.Current != null ? BackRoomNetwork.Current.Factory : null;
             var cycle = DayNightCycle.Current;
             var isNight = cycle != null && cycle.IsRunning && cycle.State.IsNight;
-            for (var i = 0; i < CustomerDefinition.All.Count && i < DropOffLevel.Spots.Count; i++)
+
+            // Townsfolk are home at night (see TownsfolkLevel), so they leave the map too.
+            for (var i = 0; i < TownMap.Places.Length; i++)
             {
-                var wants = isNight && factory != null && factory.DemandLeft(i) > 0;
-                DrawDot(area, DropOffLevel.Spots[i], 12f, wants ? k_Wants : k_Full, wants ? "Buyer" : null);
+                var place = TownMap.Places[i];
+                if (isNight && place.DayOnly)
+                {
+                    continue;
+                }
+
+                var color = place.Kind == MapPlaceKind.Folk ? k_Folk
+                    : place.Kind == MapPlaceKind.Police ? k_Police
+                    : place.Kind == MapPlaceKind.Landmark ? k_Landmark
+                    : place.Kind == MapPlaceKind.Lot ? k_Booth
+                    : factory != null && isNight && factory.DemandLeft(place.DropOffIndex) > 0 ? k_Wants : k_Full;
+                var size = place.Kind == MapPlaceKind.DropOff ? 12f : 10f;
+                if (s_Nav.Selected == i)
+                {
+                    DrawDot(area, new Vector3(place.X, 0f, place.Z), size + 6f, k_Picked, null);
+                }
+
+                DrawDot(area, new Vector3(place.X, 0f, place.Z), size, color, place.Name);
+            }
+
+            var posters = LotSetupNetwork.Current != null ? LotSetupNetwork.Current.Posters : null;
+            if (posters != null)
+            {
+                for (var i = 0; i < LotSpots.PosterSpots.Length; i++)
+                {
+                    DrawDot(area, LotSpots.PosterSpots[i], 8f, posters.IsHung(i) ? k_PosterHung : k_PosterFree, null);
+                }
             }
 
             s_PlayerPoints.Clear();
@@ -98,6 +174,7 @@ namespace CircusGame.UI
             }
 
             GUI.color = previousColor;
+            HandleTap(area, isNight);
             DrawLegend(factory, isNight);
         }
 
@@ -123,10 +200,11 @@ namespace CircusGame.UI
                     status = left > 0 ? $"wants {left} more packs" : "has had enough tonight";
                 }
 
-                GUILayout.Label($"{customer.Name}: {customer.Wish} · {status}", UiTheme.Small);
+                var place = System.Array.Find(TownMap.Places, p => p.DropOffIndex == i);
+                GUILayout.Label($"{place.Name} · {place.Hint} — {customer.Wish} · {status}", UiTheme.Small);
             }
 
-            GUILayout.Label("The dots are the players. The police bear only shows up when one of you is close to it.", UiTheme.Small);
+            GUILayout.Label("Tap a place on the map to set a waypoint; tap it again to clear it. Small pale dots are poster boards (green when hung). The dots are the players. The police bear only shows up when one of you is close to it.", UiTheme.Small);
         }
 
         static void Fill(Rect rect, Color color)
@@ -135,16 +213,60 @@ namespace CircusGame.UI
             GUI.DrawTexture(rect, Texture2D.whiteTexture);
         }
 
-        // A box of width x depth metres centred on a world position.
-        static void DrawBlock(Rect area, Vector3 center, float width, float depth, Color color, string label)
+        // A box of width x depth metres centred on a world position (x, z).
+        static void DrawRect(Rect area, float x, float z, float width, float depth, Color color)
         {
-            var middle = s_Map.Project(center.x, center.z);
+            var middle = s_Map.Project(x, z);
             var w = s_Map.ScaleX(width) * area.width;
             var h = s_Map.ScaleY(depth) * area.height;
-            var rect = new Rect(area.x + middle.X * area.width - w * 0.5f, area.y + middle.Y * area.height - h * 0.5f, w, h);
-            Fill(rect, color);
+            Fill(new Rect(area.x + middle.X * area.width - w * 0.5f, area.y + middle.Y * area.height - h * 0.5f, w, h), color);
+        }
+
+        // The Danube lies east of the quay edge; only a thin strip of it is inside the map.
+        static void DrawRiver(Rect area)
+        {
+            var west = s_Map.Project(BrailaTownLayout.QuayEdgeX, BrailaTownLayout.MaxZ);
+            Fill(new Rect(area.x + west.X * area.width, area.y, area.xMax - (area.x + west.X * area.width), area.height), k_Water);
             GUI.color = Color.white;
-            GUI.Label(rect, label, UiTheme.Small);
+            GUI.Label(new Rect(area.xMax - 74f, area.y + area.height * 0.5f - 9f, 72f, 18f), "Danube", SideLeft);
+        }
+
+        // A tap on the map sends the waypoint to the nearest marker, or clears it when that marker is already picked.
+        static void HandleTap(Rect area, bool isNight)
+        {
+            var e = Event.current;
+            if (e.type != EventType.MouseDown || e.button != 0 || !area.Contains(e.mousePosition))
+            {
+                return;
+            }
+
+            var pick = TownMap.Pick(s_Map, (e.mousePosition.x - area.x) / area.width, (e.mousePosition.y - area.y) / area.height, isNight);
+            if (pick >= 0)
+            {
+                s_Nav.Tap(pick);
+                UiTheme.PlayConfirm();
+                e.Use();
+            }
+        }
+
+        /// <summary>Draws the waypoint to the tapped place (even with the phone away) and clears it on arrival. Call from OnGUI.</summary>
+        public static void DrawWaypoint()
+        {
+            if (s_Nav.Selected < 0)
+            {
+                return;
+            }
+
+            var player = FirstPersonPlayer.Local;
+            if (player != null && s_Nav.UpdateReached(player.transform.position.x, player.transform.position.z))
+            {
+                return;
+            }
+
+            var place = TownMap.Places[s_Nav.Selected];
+            UiTheme.Apply();
+            UiTheme.BeginScaled();
+            MissionHud.Waypoint("map", new Vector3(place.X, 3f, place.Z));
         }
 
         static void DrawDot(Rect area, Vector3 position, float size, Color color, string label)
@@ -156,7 +278,14 @@ namespace CircusGame.UI
             if (!string.IsNullOrEmpty(label))
             {
                 GUI.color = Color.white;
-                GUI.Label(new Rect(rect.x + size, rect.y - 3f, 90f, 18f), label, UiTheme.Small);
+                if (point.X > 0.8f)
+                {
+                    GUI.Label(new Rect(rect.xMin - 111f, rect.center.y - 9f, 110f, 18f), label, SideLeft);
+                }
+                else
+                {
+                    GUI.Label(new Rect(rect.xMax + 1f, rect.center.y - 9f, 110f, 18f), label, Side);
+                }
             }
         }
     }

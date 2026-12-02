@@ -94,6 +94,9 @@ namespace CircusGame.Police
         /// <summary>Raised on every machine with an English line to show (for example "The police bear has spotted you!").</summary>
         public event Action<string> MessageRaised;
 
+        /// <summary>Raised on every machine when the bear catches a player: who and the fine in dirty lei (for the morning board, #389).</summary>
+        public event Action<ulong, long> PlayerCaught;
+
         /// <summary>The latest message and when it expires, for the HUD.</summary>
         public string LastMessage { get; private set; }
 
@@ -670,6 +673,7 @@ namespace CircusGame.Police
                         : $"The police bear has spotted {NameOf(a)} and is cycling after them!";
                     break;
                 case EventKind.Caught:
+                    PlayerCaught?.Invoke(a, amount);
                     text = a == local
                         ? $"You're busted! You lost what you were carrying plus a {amount} lei fine. You're in jail until noon."
                         : $"{NameOf(a)} was caught by the police bear! Pay bail with B, or let them sit.";
@@ -733,7 +737,7 @@ namespace CircusGame.Police
             else if (!jailed && m_LocalWasJailed)
             {
                 player.MovementLocked = false;
-                player.TeleportTo(PoliceCellLevel.ReleaseSpot, 0f);
+                player.TeleportTo(PoliceCellLevel.ReleaseSpot, 180f); // face the street
             }
             else if (jailed)
             {

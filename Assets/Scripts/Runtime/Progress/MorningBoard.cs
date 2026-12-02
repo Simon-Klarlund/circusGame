@@ -37,7 +37,14 @@ namespace CircusGame.Progress
         long m_NightDirtyChange;
         int m_NightXpGained;
 
+        bool m_ShowPlayedAtDusk;
+        bool m_ShowMissed;
+        PoliceNetwork m_Police;
+
         readonly List<string> m_Tired = new List<string>();
+        // Caught since the last dawn (filled by PoliceNetwork.PlayerCaught on every machine), and the set the board shows.
+        readonly List<CaughtPlayer> m_CaughtSinceDawn = new List<CaughtPlayer>();
+        readonly List<CaughtPlayer> m_Caught = new List<CaughtPlayer>();
 
         void Awake()
         {
@@ -49,7 +56,15 @@ namespace CircusGame.Progress
 
         void OnDisable() => m_Toggle.Disable();
 
-        void OnDestroy() => m_Toggle.Dispose();
+        void OnDestroy()
+        {
+            if (m_Police != null)
+            {
+                m_Police.PlayerCaught -= OnPlayerCaught;
+            }
+
+            m_Toggle.Dispose();
+        }
 
         void Update()
         {
@@ -64,6 +79,7 @@ namespace CircusGame.Progress
                 return;
             }
 
+            HookPolice();
             var state = cycle.State;
             if (m_HasPhase && state.IsNight != m_WasNight)
             {
@@ -73,6 +89,8 @@ namespace CircusGame.Progress
                     m_DirtyAtDusk = Dirty();
                     m_XpAtDusk = progress.Crew.Xp;
                     m_HasDusk = true;
+                    var run = CircusGame.Coupling.RunDirector.Current;
+                    m_ShowPlayedAtDusk = run == null || !run.IsReady || run.State.ShowPlayedToday;
                 }
                 else
                 {
@@ -81,6 +99,10 @@ namespace CircusGame.Progress
                     m_NightDirtyChange = m_HasDusk ? Dirty() - m_DirtyAtDusk : 0;
                     m_NightXpGained = m_HasDusk ? progress.Crew.Xp - m_XpAtDusk : 0;
                     m_HasDusk = false;
+                    m_ShowMissed = m_HasNight && !m_ShowPlayedAtDusk;
+                    m_Caught.Clear();
+                    m_Caught.AddRange(m_CaughtSinceDawn);
+                    m_CaughtSinceDawn.Clear();
                     m_Open = true;
                     m_CloseAt = Time.unscaledTime + k_ShowSeconds;
                     UiTheme.PlayOpen();
@@ -109,6 +131,28 @@ namespace CircusGame.Progress
                 m_Open = false;
             }
         }
+
+        void HookPolice()
+        {
+            var police = PoliceNetwork.Current;
+            if (police == m_Police)
+            {
+                return;
+            }
+
+            if (m_Police != null)
+            {
+                m_Police.PlayerCaught -= OnPlayerCaught;
+            }
+
+            m_Police = police;
+            if (m_Police != null)
+            {
+                m_Police.PlayerCaught += OnPlayerCaught;
+            }
+        }
+
+        void OnPlayerCaught(ulong clientId, long fine) => m_CaughtSinceDawn.Add(new CaughtPlayer(PoliceNetwork.NameOf(clientId), fine));
 
         static long Dirty()
         {
@@ -153,6 +197,8 @@ namespace CircusGame.Progress
                 HasNight = m_HasNight,
                 NightDirtyChange = m_NightDirtyChange,
                 NightXpGained = m_NightXpGained,
+                ShowMissed = m_ShowMissed,
+                Caught = m_Caught,
                 CleanLei = balance.Clean,
                 DirtyLei = balance.Dirty,
                 CrewXp = progress.Crew.Xp,
@@ -166,9 +212,29 @@ namespace CircusGame.Progress
             };
         }
 
+        /// <summary>Points a new crew to the caravan after the first show and on the first night (#373).</summary>
+        static void DrawFirstNightObjective(BrailaProgressNetwork progress)
+        {
+            var run = CircusGame.Coupling.RunDirector.Current;
+            var cycle = DayNightCycle.Current;
+            string text = null;
+            if (progress != null && progress.IsReady && run != null && cycle != null && cycle.IsRunning)
+            {
+                var intro = CircusGame.Intro.IntroNetwork.Current;
+                var preShow = CircusGame.PreShow.PreShowNetwork.Current;
+                var guided = (intro != null && intro.IsRunning) || (preShow != null && preShow.IsActive);
+                text = FirstNightObjective.For(run.State.DayNumber, guided, run.State.ShowPlayedToday, cycle.State.IsNight);
+            }
+
+            UiTheme.Apply();
+            UiTheme.BeginScaled();
+            MissionHud.Objective("first-night", text);
+        }
+
         void OnGUI()
         {
             var progress = BrailaProgressNetwork.Current;
+            DrawFirstNightObjective(progress);
             if (!m_Open || progress == null || !progress.IsReady)
             {
                 return;

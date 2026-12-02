@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CircusGame.Art;
 using UnityEngine;
 
 namespace CircusGame.Night
@@ -70,6 +71,11 @@ namespace CircusGame.Night
             Box(root, "Door lintel", new Vector3(k_HalfWidth, k_WallHeight - 0.4f, (k_DoorSouthZ + k_DoorNorthZ) * 0.5f),
                 new Vector3(k_WallThickness, 0.8f, k_DoorNorthZ - k_DoorSouthZ), wall);
 
+            // The caravan's wall (LOT-7): until the big top room is bought the factory works in the narrow strip east of it.
+            // CaravanLayout shows it and moves the blending and rolling stations in; it hides it again with the upgrade.
+            Box(root, "Caravan wall", new Vector3(CaravanLayout.WallX, k_WallHeight * 0.5f, midZ),
+                new Vector3(k_WallThickness, k_WallHeight, length), wall);
+
             // Stations. Later stations (blending, rolling, packing) go along the south wall.
             Station(root, FactoryTarget.TobaccoShelf, "Tobacco shelf", new Vector3(-6.4f, 0.75f, 28.6f),
                 new Vector3(2.4f, 1.5f, 1f), Get(k_Shelf));
@@ -117,18 +123,51 @@ namespace CircusGame.Night
             Station(root, FactoryTarget.CigarBench, "Cigar bench", new Vector3(5.8f, 0.45f, 20.9f),
                 new Vector3(1.6f, 0.9f, 1.0f), Get(k_CigarBench));
 
-            // One warm bulb: the factory should feel cosy and a bit shady (K12).
+            // Roof (#385): a flat slab on top of the walls so the night sky is not overhead.
+            Box(root, "Roof", new Vector3(0f, k_WallHeight + 0.05f, midZ),
+                new Vector3(k_HalfWidth * 2f + k_WallThickness, 0.1f, length + k_WallThickness), Get(k_Floor));
+
+            // Two warm hanging bulbs (#385, K12): one over the big room, one over the strip east of the caravan wall.
+            // The real light sits above the bulb mesh, not at it, and stays modest, so the bulb does not bloom (#386).
+            var bulbMaterial = ParticleFx.MaterialFor(Texture2D.whiteTexture);
+            var bulb = bulbMaterial != null ? new Material(bulbMaterial) { name = "Back room bulb", color = k_Lamp * 1.1f } : null;
+            Lamp(root, new Vector3(-3f, 0f, midZ), bulb);
+            Lamp(root, new Vector3(5.2f, 0f, midZ), bulb);
+
+            return root;
+        }
+
+        static void Lamp(GameObject root, Vector3 xz, Material bulb)
+        {
             var lamp = new GameObject("Lamp");
             lamp.transform.SetParent(root.transform, false);
-            lamp.transform.localPosition = new Vector3(0f, 2.7f, midZ);
+            lamp.transform.localPosition = new Vector3(xz.x, 2.85f, xz.z);
             var light = lamp.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = k_Lamp;
-            light.range = 12f;
-            light.intensity = 2.5f;
-            light.shadows = LightShadows.Soft;
+            light.range = 9f;
+            light.intensity = 1.8f;
+            light.shadows = LightShadows.None;
 
-            return root;
+            var cord = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            cord.name = "Lamp cord";
+            cord.transform.SetParent(root.transform, false);
+            cord.transform.localPosition = new Vector3(xz.x, 2.7f, xz.z);
+            cord.transform.localScale = new Vector3(0.03f, 0.25f, 0.03f);
+            Object.Destroy(cord.GetComponent<Collider>());
+
+            var sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            sphere.name = "Lamp bulb";
+            sphere.transform.SetParent(root.transform, false);
+            sphere.transform.localPosition = new Vector3(xz.x, 2.4f, xz.z);
+            sphere.transform.localScale = Vector3.one * 0.22f;
+            Object.Destroy(sphere.GetComponent<Collider>());
+            var renderer = sphere.GetComponent<Renderer>();
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (bulb != null)
+            {
+                renderer.sharedMaterial = bulb;
+            }
         }
 
         internal static void Station(GameObject parent, FactoryTarget target, string name, Vector3 position, Vector3 size, Material material)

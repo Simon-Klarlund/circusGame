@@ -22,6 +22,7 @@ namespace CircusGame.Audio
         const float k_SkidBaseVolume = 0.6f;
         const float k_StartupSeconds = 1.4f;
         const float k_SpeedSmoothing = 0.1f;
+        const float k_BumpsPerMetre = 0.04f;
         const float k_TeleportMetres = 5f;
 
         readonly EngineSoundModel m_Model = new EngineSoundModel();
@@ -93,6 +94,26 @@ namespace CircusGame.Audio
             TrackSeats();
             UpdateEngine(deltaTime);
             UpdateHorn();
+            UpdateBumps(deltaTime);
+        }
+
+        /// <summary>
+        /// POL-21: riders feel the road. Now and then the local player's camera jolts and the bed knocks, more often and
+        /// harder the faster the truck goes.
+        /// shortcut: bumps fall at random, not on real potholes; place them on the road when the roads get potholes.
+        /// </summary>
+        void UpdateBumps(float deltaTime)
+        {
+            var local = FirstPersonPlayer.Local;
+            var speed = Mathf.Abs(m_Speed);
+            if (local == null || speed < 2f || m_Truck.SeatOf(local.OwnerClientId) < 0 || UnityEngine.Random.value >= speed * deltaTime * k_BumpsPerMetre)
+            {
+                return;
+            }
+
+            var strength = Mathf.Clamp01(speed / AudioTuning.ReferenceTopSpeed);
+            local.ShakeRoll = (UnityEngine.Random.value < 0.5f ? -1f : 1f) * Mathf.Lerp(0.4f, 1.6f, strength);
+            SpatialSound.PlayAt(FactorySounds.WorkbenchThud, transform.position, Mathf.Lerp(0.2f, 0.5f, strength), 2f, 20f, UnityEngine.Random.Range(0.6f, 0.75f));
         }
 
         void TrackSpeed(float deltaTime)

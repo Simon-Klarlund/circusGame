@@ -8,6 +8,17 @@ namespace CircusGame.Vehicles
     // The on-screen prompts by the cab, bed and hidden crate. Split out of TruckController.cs with no change in behaviour.
     public sealed partial class TruckController
     {
+        // Set once the local driver has used the control, so its key chip stops showing (POL-22). Per session.
+        static bool s_TriedDriving;
+        static bool s_TriedHandbrake;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetDrivingHints()
+        {
+            s_TriedDriving = false;
+            s_TriedHandbrake = false;
+        }
+
         void OnGUI()
         {
             if (!IsSpawned)
@@ -30,7 +41,7 @@ namespace CircusGame.Vehicles
             if (seated)
             {
                 var width = CircusGame.UI.UiTheme.Width;
-                CircusGame.UI.UiTheme.KeyHints(width * 0.5f, CircusGame.UI.UiTheme.Height - 20f, Mathf.Min(760f, width - 40f), prompt);
+                CircusGame.UI.UiTheme.KeyHints(width * 0.5f, CircusGame.UI.UiTheme.Height - 20f, Mathf.Min(760f, width - 40f), prompt + " · " + TruckRideNetwork.RideHint);
             }
             else
             {
@@ -50,12 +61,19 @@ namespace CircusGame.Vehicles
             var seat = SeatOf(local.OwnerClientId);
             if (seat == TruckSeats.DriverSeat)
             {
-                return $"WASD: drive · Space: handbrake · Hold E: get out · {CrateText()}";
+                var hints = (s_TriedDriving ? "" : "WASD: drive · ") + (s_TriedHandbrake ? "" : "Space: handbrake · ");
+                return $"{hints}V: horn · Hold E: get out · {CrateText()}";
+            }
+
+            if (seat > 0 && seat < TruckLayout.CabSeats)
+            {
+                // The cab keys live in this one chip row; TruckCabNetwork used to draw a second line on top of it.
+                return TruckCab.CanControl(seat) ? "R: radio · T: windows · Hold E: get out" : "Riding up front · Hold E: get out";
             }
 
             if (seat > 0)
             {
-                return $"You are on the truck bed · Hold E: jump off · {CrateText()}";
+                return "Riding on the truck bed · Hold E: jump off";
             }
 
             if (local.IsSeated)
@@ -98,7 +116,7 @@ namespace CircusGame.Vehicles
             {
                 m_CrateTextCount = count;
                 m_CrateTextCapacity = capacity;
-                m_CrateText = $"Hidden crate: {count}/{capacity} packs";
+                m_CrateText = $"hidden crate {count}/{capacity} packs"; // no ": ", or the chip row reads "Hidden crate" as a key
             }
 
             return m_CrateText;

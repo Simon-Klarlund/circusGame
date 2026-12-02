@@ -205,12 +205,13 @@ namespace CircusGame.Vehicles
                 hint = null;
             }
 
-            var status = $"Bed: {cargo.Count}/{cargo.Capacity} slots (legal cargo)";
+            // No ": " in it, or the prompt reads "Bed" as a key chip.
+            var status = $"{cargo.Count}/{cargo.Capacity} slots, legal cargo";
             UiTheme.Apply();
             UiTheme.BeginScaled();
             // A full bed has no action, so the status line is the prompt; otherwise "Y: verb (bed 2/4)".
             var text = hint == null || !InteractPrompt.HasKey(hint) ? (hint ?? status) : $"{hint} ({status})";
-            InteractPrompt.Draw(text, "Truck bed");
+            InteractPrompt.Draw(text, "Truck bed", -1f, -5);
         }
 
         static NightItemKind HeldKind()

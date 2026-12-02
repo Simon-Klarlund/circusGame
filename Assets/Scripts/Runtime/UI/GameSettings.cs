@@ -154,7 +154,7 @@ namespace CircusGame.UI
             DisplaySettings.DrawControls();
 
             GUILayout.Space(4f);
-            var hints = GUILayout.Toggle(OnboardingHints.Enabled, " Show tips for new players");
+            var hints = UiTheme.Toggle(OnboardingHints.Enabled, "Show tips for new players");
             if (hints != OnboardingHints.Enabled)
             {
                 OnboardingHints.Enabled = hints;
@@ -167,7 +167,7 @@ namespace CircusGame.UI
                 UiTheme.PlayClick();
             }
 
-            var replay = GUILayout.Toggle(ShowReplay, " Show replay after the act");
+            var replay = UiTheme.Toggle(ShowReplay, "Show replay after the act");
             if (replay != ShowReplay)
             {
                 ShowReplay = replay;

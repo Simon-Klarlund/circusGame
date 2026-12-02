@@ -37,13 +37,34 @@ namespace CircusGame.Lobby
         public const string NotReady = "Not ready";
         public const string Play = "Play";
         public const string PlayWaiting = "Play (not everyone is ready)";
-        public const string WaitingForHost = "Waiting for the host to press Play...";
+        public const string WaitingForHost = "Waiting for the host to press Play…";
         public const string Wardrobe = "O: change your look";
         public const string Leave = "Leave";
         public const string StopHosting = "Close lobby";
-        public const string Connecting = "Connecting...";
+        public const string Connecting = "Connecting…";
         public const string Cancel = "Cancel";
         public const string Unknown = "unknown";
+
+        public const string Credits = "Credits";
+        public const string StageBuilder = "Stage builder (prototype)";
+        public const string Kicker = "THE TRAVELLING FAMILY CIRCUS PRESENTS";
+
+        /// <summary>The credits card (ST-4): the team, then the free assets from Assets/ThirdParty/CREDITS.md.</summary>
+        public static readonly string[] CreditLines =
+        {
+            "<b>Made by</b>  Peter & Simown",
+            "<b>Built with</b>  Unity 6 and a lot of cheap cigarettes",
+            "",
+            "<b>Free assets (CC0)</b>",
+            "Kenney: city, car, nature, furniture, food and survival kits, UI and sounds",
+            "Quaternius: cars, base characters and animations",
+            "Poly Haven: skies and textures  ·  ambientCG: materials and decals",
+            "",
+            "<b>Fonts (SIL OFL 1.1)</b>",
+            "Rye, Sancreek, Ruslan Display, Alfa Slab One, Oswald, IBM Plex Sans",
+            "",
+            "Full list: Assets/ThirdParty/CREDITS.md",
+        };
 
         public const string PortError = "The port must be a number between 1 and 65535.";
 
