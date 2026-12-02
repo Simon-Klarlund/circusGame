@@ -11,7 +11,7 @@ namespace CircusGame.Police
     public static class PoliceCellLevel
     {
         /// <summary>Centre of the cell. Far outside the fence and the street of houses, so nobody walks in by accident.</summary>
-        public static readonly Vector3 Center = new Vector3(0f, 0f, -90f);
+        public static readonly Vector3 Center = new Vector3(-400f, 0f, 400f); // out of sight of the town and the road in (CH-4c) until the police station exists (#409)
 
         /// <summary>Where a caught player stands inside the cell.</summary>
         public static readonly Vector3 CellSpawn = Center + new Vector3(0f, 0.1f, 0f);

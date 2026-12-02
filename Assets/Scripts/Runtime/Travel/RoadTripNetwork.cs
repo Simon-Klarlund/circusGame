@@ -278,7 +278,11 @@ namespace CircusGame.Travel
         void OnPhaseChanged(RoadTripPhase phase)
         {
             TruckController.DriveLocked = phase == RoadTripPhase.Cutscene || phase == RoadTripPhase.Arrived;
-            LoadingScreen.Flash(0.4f);
+            // Fade only over a cut: the arrival in Braila ends where the truck stopped, in front of the town (CH-4c).
+            if (phase != RoadTripPhase.Arrived && !(phase == RoadTripPhase.Finished && m_Trip.IsArrival))
+            {
+                LoadingScreen.Flash(0.4f);
+            }
 
             if (m_NetworkManager == null || !m_NetworkManager.IsServer)
             {
@@ -296,13 +300,15 @@ namespace CircusGame.Travel
                     break;
                 case RoadTripPhase.Finished:
                     // The demo end says "Bliv i Braila lidt endnu", so the crew is taken home before it shows (VJ-6).
-                    // The arrival (CH-3) ends the same way: home is the circus lot.
+                    // The arrival (CH-3, CH-4c) is already on the road into Braila: the truck stays put and the crew
+                    // drives through the lot's gate to the parking field themselves.
                     if (truck != null && truck.IsSpawned)
                     {
                         PullBackStragglers(truck, 0f, false, true);
-                        var arrival = m_Trip.IsArrival;
-                        truck.TeleportTo(arrival ? CircusGame.Hire.HireSpots.ArrivalEnd : m_HomePosition,
-                            arrival ? CircusGame.Hire.HireSpots.ParkZoneYaw : m_HomeYaw);
+                        if (!m_Trip.IsArrival)
+                        {
+                            truck.TeleportTo(m_HomePosition, m_HomeYaw);
+                        }
                     }
 
                     m_SettleSeconds = RoadTripTuning.SettleSeconds;

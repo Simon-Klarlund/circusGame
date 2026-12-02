@@ -57,9 +57,25 @@ namespace CircusGame.Art
                 ring.SetParent(root, false);
                 ring.localRotation = Quaternion.Euler(0f, side * 90f, 0f);
                 BuildSide(ring, random, side);
+                ClearGateLane(ring);
             }
 
             SetNight(false);
+        }
+
+        // The road in crosses the south street through the lot's gate (CH-4c); the street itself runs on under it.
+        static void ClearGateLane(Transform ring)
+        {
+            var doomed = new System.Collections.Generic.List<GameObject>();
+            foreach (Transform child in ring)
+            {
+                if (World.GreyboxLevel.InGateLane(ring.localRotation * child.localPosition, 1f))
+                {
+                    doomed.Add(child.gameObject);
+                }
+            }
+
+            doomed.ForEach(Destroy);
         }
 
         void Update()
