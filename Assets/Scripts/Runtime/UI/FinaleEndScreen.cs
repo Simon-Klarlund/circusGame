@@ -43,6 +43,7 @@ namespace CircusGame.UI
 
             m_Shown = show;
             UiMenus.DemoEndOpen = show;
+            LoadingScreen.Flash(); // POL-38: the panel fades in and out of black instead of popping
             if (show)
             {
                 UiMenus.FreeCursor();
