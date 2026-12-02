@@ -69,6 +69,27 @@ namespace CircusGame.DayNight
             return state.IsNight ? state.SecondsLeftInPhase + k_SkipMargin : 0;
         }
 
+        /// <summary>
+        /// How many seconds to take off the clock to hold the day (#379): 0 unless it is day and less than
+        /// <paramref name="holdAtSecondsLeft"/> is left, then enough to put <paramref name="stepSeconds"/> back above that point.
+        /// Called each frame by the host, the clock sawtooths in a window of one step, so only one message per step is needed.
+        /// </summary>
+        public double SecondsToHoldDay(double elapsedSeconds, double holdAtSecondsLeft, double stepSeconds = 10.0)
+        {
+            if (!(holdAtSecondsLeft > 0) || !(stepSeconds > 0) || double.IsNaN(elapsedSeconds) || elapsedSeconds < 0)
+            {
+                return 0;
+            }
+
+            var state = Evaluate(elapsedSeconds);
+            if (state.IsNight || state.SecondsLeftInPhase >= holdAtSecondsLeft)
+            {
+                return 0;
+            }
+
+            return Math.Min(elapsedSeconds, holdAtSecondsLeft - state.SecondsLeftInPhase + stepSeconds);
+        }
+
         /// <summary>Formats a countdown as m:ss, rounding up so the display reaches 0:00 only when the phase ends.</summary>
         public static string FormatCountdown(double seconds)
         {

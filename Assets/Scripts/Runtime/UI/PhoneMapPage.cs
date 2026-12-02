@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using CircusGame.DayNight;
 using CircusGame.Night;
 using CircusGame.Player;
+using CircusGame.Lot;
 using CircusGame.Police;
 using CircusGame.Show;
+using CircusGame.Townsfolk;
 using CircusGame.Vehicles;
 using CircusGame.World;
 using UnityEngine;
@@ -44,6 +46,30 @@ namespace CircusGame.UI
         static readonly MapProjector s_Map = MapProjector.Braila();
         static readonly List<PlanePoint> s_PlayerPoints = new List<PlanePoint>();
 
+        static readonly string[] k_DropOffNames = { "Bakery", "Church", "Bridge" };
+        static readonly Color k_Booth = new Color(0.90f, 0.78f, 0.35f, 1f);
+        static readonly Color k_Folk = new Color(0.70f, 0.85f, 0.95f, 1f);
+        static readonly Color k_PosterFree = new Color(0.95f, 0.95f, 0.85f, 0.9f);
+        static readonly Color k_PosterHung = new Color(0.45f, 0.75f, 0.45f, 0.9f);
+
+        // Labels never wrap: a one-line label centred on its block or placed beside its dot.
+        static GUIStyle s_Centered;
+        static GUIStyle s_Side;
+
+        static GUIStyle Centered => s_Centered ??= new GUIStyle(UiTheme.Small) { wordWrap = false, alignment = TextAnchor.MiddleCenter };
+
+        static GUIStyle Side => s_Side ??= new GUIStyle(UiTheme.Small) { wordWrap = false, alignment = TextAnchor.MiddleLeft };
+
+        static string ShortName(Townsperson npc)
+        {
+            switch (npc)
+            {
+                case Townsperson.Fisherman: return "Vasile";
+                case Townsperson.Baker: return "Rodica";
+                default: return "Petru";
+            }
+        }
+
         public void Draw()
         {
             var area = GUILayoutUtility.GetRect(k_MapSize, k_MapSize, GUILayout.ExpandWidth(false));
@@ -52,7 +78,9 @@ namespace CircusGame.UI
             Fill(area, k_Ground);
             DrawBlock(area, new Vector3(ShowArena.RingCenter.x, 0f, ShowArena.RingCenter.z), 9f, 9f, k_Tent, "Tent");
             DrawBlock(area, ShowArena.PrepRoomCenter, ShowArena.PrepRoomSize.x, ShowArena.PrepRoomSize.z, k_PrepRoom, "Prep");
-            DrawBlock(area, BackRoomLevel.Center, k_BackRoomHalfWidth * 2f, k_BackRoomNorthZ - k_BackRoomSouthZ, k_BackRoom, "Back room");
+            DrawBlock(area, BackRoomLevel.Center, k_BackRoomHalfWidth * 2f, k_BackRoomNorthZ - k_BackRoomSouthZ, k_BackRoom, "Caravan");
+
+            DrawDot(area, ShowArena.TicketBoothSpot, 12f, k_Booth, "Tickets");
 
             var truck = TruckController.Current;
             if (truck != null)
@@ -67,7 +95,26 @@ namespace CircusGame.UI
             for (var i = 0; i < CustomerDefinition.All.Count && i < DropOffLevel.Spots.Count; i++)
             {
                 var wants = isNight && factory != null && factory.DemandLeft(i) > 0;
-                DrawDot(area, DropOffLevel.Spots[i], 12f, wants ? k_Wants : k_Full, wants ? "Buyer" : null);
+                var name = i < k_DropOffNames.Length ? k_DropOffNames[i] : "Buyer";
+                DrawDot(area, DropOffLevel.Spots[i], 12f, wants ? k_Wants : k_Full, name);
+            }
+
+            // Townsfolk are home at night (see TownsfolkLevel), so they leave the map too.
+            if (!isNight)
+            {
+                foreach (var npc in TownsfolkCatalog.All)
+                {
+                    DrawDot(area, new Vector3(TownsfolkCatalog.X(npc), 0f, TownsfolkCatalog.Z(npc)), 10f, k_Folk, ShortName(npc));
+                }
+            }
+
+            var posters = LotSetupNetwork.Current != null ? LotSetupNetwork.Current.Posters : null;
+            if (posters != null)
+            {
+                for (var i = 0; i < LotSpots.PosterSpots.Length; i++)
+                {
+                    DrawDot(area, LotSpots.PosterSpots[i], 8f, posters.IsHung(i) ? k_PosterHung : k_PosterFree, null);
+                }
             }
 
             s_PlayerPoints.Clear();
@@ -126,7 +173,7 @@ namespace CircusGame.UI
                 GUILayout.Label($"{customer.Name}: {customer.Wish} · {status}", UiTheme.Small);
             }
 
-            GUILayout.Label("The dots are the players. The police bear only shows up when one of you is close to it.", UiTheme.Small);
+            GUILayout.Label("Small pale dots are poster boards (green when hung). The dots are the players. The police bear only shows up when one of you is close to it.", UiTheme.Small);
         }
 
         static void Fill(Rect rect, Color color)
@@ -144,7 +191,7 @@ namespace CircusGame.UI
             var rect = new Rect(area.x + middle.X * area.width - w * 0.5f, area.y + middle.Y * area.height - h * 0.5f, w, h);
             Fill(rect, color);
             GUI.color = Color.white;
-            GUI.Label(rect, label, UiTheme.Small);
+            GUI.Label(new Rect(rect.center.x - 60f, rect.center.y - 9f, 120f, 18f), label, Centered);
         }
 
         static void DrawDot(Rect area, Vector3 position, float size, Color color, string label)
@@ -156,7 +203,7 @@ namespace CircusGame.UI
             if (!string.IsNullOrEmpty(label))
             {
                 GUI.color = Color.white;
-                GUI.Label(new Rect(rect.x + size, rect.y - 3f, 90f, 18f), label, UiTheme.Small);
+                GUI.Label(new Rect(rect.xMax + 1f, rect.center.y - 9f, 110f, 18f), label, Side);
             }
         }
     }

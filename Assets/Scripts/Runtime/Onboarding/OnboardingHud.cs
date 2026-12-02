@@ -92,7 +92,8 @@ namespace CircusGame.Onboarding
         {
             var tracker = OnboardingHints.Tracker;
             var text = HintCatalog.Get(tracker.Visible);
-            if (text == null || CircusGame.UI.HudContext.Cinematic)
+            // No cards in the cell: the old tip may be stale and would cover the cellmates' lines (#383).
+            if (text == null || CircusGame.UI.HudContext.Cinematic || (PoliceNetwork.Current != null && PoliceNetwork.Current.LocalIsJailed))
             {
                 return;
             }
@@ -169,6 +170,7 @@ namespace CircusGame.Onboarding
             {
                 situation.BearActive = police.BearActive;
                 situation.LocalJailed = police.LocalIsJailed;
+                paused |= police.LocalIsJailed;
             }
 
             var progress = BrailaProgressNetwork.Current;

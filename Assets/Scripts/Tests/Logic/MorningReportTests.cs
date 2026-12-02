@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using CircusGame.Economy;
 using CircusGame.Progress;
@@ -199,6 +200,31 @@ namespace CircusGame.Tests
             Assert.That(seen, Has.Some.Contains("You're short"));
             Assert.That(seen, Has.Some.Contains("instalment"));
             Assert.That(seen, Has.Some.Contains("Truck level 2"));
+        }
+
+        [Test]
+        public void MissedShowAndCaughtPlayersGetTheirOwnLines()
+        {
+            var facts = Facts(clean: 10, dirty: 20);
+            facts.HasNight = true;
+            facts.ShowMissed = true;
+            facts.Caught = new List<CaughtPlayer> { new CaughtPlayer("Peter", 30), new CaughtPlayer("Simown", 0) };
+
+            var lines = MorningReport.Build(facts).NightLines;
+
+            CollectionAssert.Contains(lines, "No show yesterday. A day without a show costs reputation.");
+            Assert.IsTrue(lines.Any(l => l.Contains("Peter was caught by the police bear") && l.Contains("30 lei fine")));
+            Assert.IsTrue(lines.Any(l => l == "Simown was caught by the police bear: goods taken."));
+        }
+
+        [Test]
+        public void NoMissedShowLineWithoutANight()
+        {
+            var facts = Facts();
+            facts.HasNight = false;
+            facts.ShowMissed = true;
+
+            Assert.IsFalse(MorningReport.Build(facts).NightLines.Any(l => l.StartsWith("No show")));
         }
     }
 }

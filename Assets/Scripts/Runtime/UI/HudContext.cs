@@ -60,7 +60,17 @@ namespace CircusGame.UI
         public static bool NearBackRoom => IsNear(BackRoomLevel.Center, k_BackRoomReach);
 
         /// <summary>The show's role panel and keys belong on screen: during a show, or on foot by the ring once the tent is up.</summary>
-        public static bool ShowsShowHud => ShowRunning || (!Busy && !SettingUpLot && NearRing);
+        public static bool ShowsShowHud => ShowRunning || (!Busy && !SettingUpLot && !IsNight && NearRing);
+
+        /// <summary>It is night, so the factory's HUD applies and the pre-show panel and keys do not (#380).</summary>
+        public static bool IsNight
+        {
+            get
+            {
+                var cycle = CircusGame.DayNight.DayNightCycle.Current;
+                return cycle != null && cycle.IsRunning && cycle.State.IsNight;
+            }
+        }
 
         static bool IsNear(Vector3 point, float reach)
         {
