@@ -54,7 +54,7 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
   billede skal kunne bruges som screenshot. *polish (grafik)*
 - [x] **POL-17** Cutscene-kort med plakat-typografi (AR-3-teksterne), letterbox der glider ind/ud, kort der
   fader/skubber ind med en lille lyd, ingen tekst der klipper i små vinduer. *polish*
-- [ ] **POL-18** Cutscene-kameraet bevæger sig blødt (easing, ingen ryk ved start/slut), og overgangen tilbage til
+- [x] **POL-18** Cutscene-kameraet bevæger sig blødt (easing, ingen ryk ved start/slut), og overgangen tilbage til
   førstepersonskameraet er en kort fade, ikke et hop. *polish*
 - [x] **POL-19** Missionsbanner i GTA-stil når en mission starter ("Drive to the circus lot"): stor titel der slår
   ind og glider op i objective-listen, med en lyd. Samme banner ved "Mission complete". *polish*
