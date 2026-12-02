@@ -169,6 +169,10 @@ namespace CircusGame.Travel
             var height = 9f + (float)random.NextDouble() * 4f;
             parts.Shape(PrimitiveType.Cylinder, tree, "Trunk", new Vector3(0f, 1.2f, 0f), new Vector3(0.3f, 1.2f, 0.3f), k_Trunk);
             parts.Shape(PrimitiveType.Sphere, tree, "Crown", new Vector3(0f, height * 0.55f, 0f), new Vector3(1.9f, height * 0.9f, 1.9f), k_Leaves[random.Next(k_Leaves.Length)]);
+            foreach (var part in tree.GetComponentsInChildren<Renderer>())
+            {
+                Glow(part.sharedMaterial);
+            }
         }
 
         static void UtilityPole(Parts parts, float x, float z, bool nest)
@@ -348,6 +352,22 @@ namespace CircusGame.Travel
             var leaves = k_Leaves[random.Next(k_Leaves.Length)];
             parts.Shape(PrimitiveType.Sphere, tree, "Crown", new Vector3(0f, height + 1.2f, 0f), Vector3.one * (3f + (float)random.NextDouble() * 1.5f), leaves);
             parts.Shape(PrimitiveType.Sphere, tree, "Crown small", new Vector3(1.1f, height + 0.4f, 0.6f), Vector3.one * 2.2f, leaves * 0.9f);
+            // Seen against the sun the shaded side goes black, so trees glow a little in their own colour (#352).
+            foreach (var part in tree.GetComponentsInChildren<Renderer>())
+            {
+                Glow(part.sharedMaterial);
+            }
+        }
+
+        static void Glow(Material material)
+        {
+            if (material == null || !material.HasProperty("_EmissionColor"))
+            {
+                return;
+            }
+
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", material.GetColor("_BaseColor") * 0.45f);
         }
 
         static void Field(Parts parts, Random random, float x, float z)

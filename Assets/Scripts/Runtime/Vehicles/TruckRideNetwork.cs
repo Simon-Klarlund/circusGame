@@ -41,6 +41,9 @@ namespace CircusGame.Vehicles
         bool m_ServerHandler;
         bool m_ClientHandler;
         bool m_LocalHasCan;
+
+        /// <summary>The B / C / click keys for the local seated player, for the seat's chip row.</summary>
+        public static string RideHint { get; private set; } = TruckRideTexts.EmptyHandsHint;
         float m_HitNoticeUntil;
         GUIStyle m_HintStyle;
         readonly List<GameObject> m_Cans = new List<GameObject>();
@@ -94,6 +97,7 @@ namespace CircusGame.Vehicles
         void Update()
         {
             CheckCarHits();
+            RideHint = m_LocalHasCan ? TruckRideTexts.CanHint : TruckRideTexts.EmptyHandsHint;
             if (m_NetworkManager == null || !m_NetworkManager.IsListening || Cursor.lockState != CursorLockMode.Locked
                 || UiMenus.AnyOpen || !LocalSeated(out var local))
             {
@@ -155,12 +159,11 @@ namespace CircusGame.Vehicles
             UiTheme.Apply();
             UiTheme.BeginScaled();
             m_HintStyle ??= new GUIStyle(UiTheme.Hint) { alignment = TextAnchor.MiddleCenter };
-            // Above the seat hint and its notice line, which TruckCabNetwork draws.
-            var y = UiTheme.Height - HotbarHud.ReservedHeight - 34f - 56f;
-            UiTheme.Shadowed(new Rect(0f, y, UiTheme.Width, 24f), m_LocalHasCan ? TruckRideTexts.CanHint : TruckRideTexts.EmptyHandsHint, m_HintStyle, 1f);
+            // The B/C keys are part of the seat's one chip row (TruckController.LocalPrompt reads RideHint), not a line here.
             if (Time.unscaledTime < m_HitNoticeUntil)
             {
-                UiTheme.Shadowed(new Rect(0f, y - 28f, UiTheme.Width, 24f), TruckRideTexts.HitByCan, m_HintStyle, 1f);
+                var y = UiTheme.Height - HotbarHud.ReservedHeight - 34f - 56f;
+                UiTheme.Shadowed(new Rect(0f, y, UiTheme.Width, 24f), TruckRideTexts.HitByCan, m_HintStyle, 1f);
             }
         }
 
