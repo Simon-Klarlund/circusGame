@@ -148,7 +148,8 @@ namespace CircusGame.Pickpocket
             var bestDistance = float.MaxValue;
             var seats = ShowArena.AudienceSeats;
             var thief = new PlanePoint(position.x, position.z);
-            for (var i = 0; i < seats.Count; i++)
+            var present = AudienceCrowd.PresentCount();
+            for (var i = 0; i < seats.Count && i < present; i++)
             {
                 var seat = seats[i];
                 if (Mathf.Abs(seat.y - position.y) > k_SeatHeightReach)
@@ -190,7 +191,7 @@ namespace CircusGame.Pickpocket
         {
             var cycle = DayNightCycle.Current;
             var seats = ShowArena.AudienceSeats;
-            if (!m_IsServer || cycle == null || !cycle.IsRunning || seat < 0 || seat >= seats.Count ||
+            if (!m_IsServer || cycle == null || !cycle.IsRunning || seat < 0 || seat >= seats.Count || seat >= AudienceCrowd.PresentCount() ||
                 !m_NetworkManager.ConnectedClients.TryGetValue(clientId, out var client) || client.PlayerObject == null)
             {
                 return;

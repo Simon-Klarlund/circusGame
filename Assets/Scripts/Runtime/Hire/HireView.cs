@@ -220,9 +220,11 @@ namespace CircusGame.Hire
 
             var sign = new GameObject("Sign").transform;
             sign.SetParent(m_Root, false);
-            Piece(sign, PrimitiveType.Cube, "Stick", new Vector3(0.55f, 1.0f, 0.2f), new Vector3(0.05f, 2f, 0.05f), new Color(0.4f, 0.28f, 0.16f));
-            Piece(sign, PrimitiveType.Cube, "Board", new Vector3(0.55f, 1.85f, 0.2f), new Vector3(0.9f, 0.5f, 0.04f), new Color(0.82f, 0.7f, 0.45f));
-            Piece(sign, PrimitiveType.Cube, "Scribble", new Vector3(0.55f, 1.85f, 0.17f), new Vector3(0.7f, 0.08f, 0.01f), new Color(0.15f, 0.1f, 0.08f));
+            // Held beside her at chest height, not in front of her face, with the words on it (#353).
+            Piece(sign, PrimitiveType.Cube, "Stick", new Vector3(0.85f, 0.75f, 0.2f), new Vector3(0.05f, 1.5f, 0.05f), new Color(0.4f, 0.28f, 0.16f));
+            Piece(sign, PrimitiveType.Cube, "Board", new Vector3(0.85f, 1.35f, 0.2f), new Vector3(0.9f, 0.5f, 0.04f), new Color(0.82f, 0.7f, 0.45f));
+            var words = CircusGame.Show.ShowArena.Label(sign.gameObject, "WILL WORK FOR\nCIGARETTES", new Vector3(0.85f, 1.35f, 0.23f), 0.018f, Quaternion.Euler(0f, 180f, 0f));
+            words.color = new Color(0.45f, 0.08f, 0.06f);
 
             Piece(m_Root, PrimitiveType.Cube, "Suitcase", new Vector3(-0.55f, 0.2f, 0.1f), new Vector3(0.5f, 0.38f, 0.18f), new Color(0.45f, 0.18f, 0.14f));
             Piece(m_Root, PrimitiveType.Cube, "Strap", new Vector3(-0.55f, 0.2f, 0.1f), new Vector3(0.52f, 0.06f, 0.2f), new Color(0.2f, 0.1f, 0.08f));

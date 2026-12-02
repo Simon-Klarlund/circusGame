@@ -67,6 +67,19 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void ThePreShowCrowdIsTheAudienceCappedBySeats()
+        {
+            var run = NewRun();
+            run.TryRecordShow(1, false, 0, false, 0.0, 7);
+            Assert.AreEqual(7, run.Audience);
+            Assert.AreEqual(70, run.TicketSalesLei);
+
+            var packed = NewRun();
+            packed.TryRecordShow(1, false, 0, false, 0.0, 500);
+            Assert.AreEqual(packed.Seats, packed.Audience);
+        }
+
+        [Test]
         public void NewDayResetsTheShowAndTheCap()
         {
             var run = NewRun();

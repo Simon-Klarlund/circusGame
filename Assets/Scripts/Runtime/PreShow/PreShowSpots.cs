@@ -10,8 +10,8 @@ namespace CircusGame.PreShow
     /// </summary>
     public static class PreShowSpots
     {
-        /// <summary>The ticket seller's place, beside the booth outside the entrance.</summary>
-        public static Vector3 TicketSeller => ShowArena.TicketBoothSpot + new Vector3(-2.2f, 0f, 0f);
+        /// <summary>The ticket seller's place: at the booth's window corner, beside the front of the line (#353).</summary>
+        public static Vector3 TicketSeller => ShowArena.TicketBoothSpot + new Vector3(-1.2f, 0f, -1.3f);
 
         /// <summary>The barker's place at the entrance, between the booth and the arch.</summary>
         public static Vector3 Barker => ShowArena.TicketBoothSpot + new Vector3(-5.5f, 0f, 1.5f);

@@ -16,6 +16,17 @@ namespace CircusGame.Show
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetHidden() => Hidden = false;
 
+        /// <summary>
+        /// How many seats (from the first) hold someone: during the pre-show and its show exactly the people let in
+        /// (#351), otherwise every seat. Pickpocketing only works on these.
+        /// </summary>
+        public static int PresentCount()
+        {
+            var preShow = CircusGame.PreShow.PreShowNetwork.Current;
+            return preShow != null && (preShow.IsActive || (preShow.IsFinished && preShow.Crowd.Inside > 0))
+                ? preShow.Crowd.Inside : int.MaxValue;
+        }
+
         // Faded poster colours for coats and dresses (GFX-17), so the benches read as a crowd of different people.
         static readonly Color[] k_Colors =
         {
@@ -140,10 +151,12 @@ namespace CircusGame.Show
             var waveT = (time - m_WaveStartedAt) / k_WaveSeconds;
             var waveFront = waveT >= 0f && waveT <= 1f ? -Mathf.PI + waveT * 2f * Mathf.PI * 1.15f : float.NaN;
 
+            var present = PresentCount();
+
             for (var index = 0; index < m_Members.Count; index++)
             {
                 var member = m_Members[index];
-                var gone = Hidden || (inShow && mood == CrowdMood.Hostile && member.LeavesWhenHostile);
+                var gone = Hidden || index >= present || (inShow && mood == CrowdMood.Hostile && member.LeavesWhenHostile);
                 if (member.Body.gameObject.activeSelf == gone)
                 {
                     member.Body.gameObject.SetActive(!gone);

@@ -256,7 +256,10 @@ namespace CircusGame.Coupling
             // The crew's posters in town bring more people to every show here (SH-1, LOT-8b).
             var lot = CircusGame.Lot.LotSetupNetwork.Current;
             fillBonus += lot != null ? lot.Posters.FillBonus : 0.0;
-            if (!m_State.TryRecordShow(outcome.Stars, outcome.Success, benches, posters, fillBonus))
+            // The first show's audience is the people the pre-show let in (#351); later shows fill from reputation.
+            var preShow = CircusGame.PreShow.PreShowNetwork.Current;
+            var admitted = preShow != null ? preShow.TakeAdmittedServer() : -1;
+            if (!m_State.TryRecordShow(outcome.Stars, outcome.Success, benches, posters, fillBonus, admitted))
             {
                 Debug.LogWarning("A second show ended on the same day; it sold no tickets (M4-8).");
                 return;
