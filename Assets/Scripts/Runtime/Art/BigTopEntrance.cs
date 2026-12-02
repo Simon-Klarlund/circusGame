@@ -190,7 +190,7 @@ namespace CircusGame.Art
         }
 
         /// <summary>A flat five-pointed star facing local -z, double-sided.</summary>
-        static GameObject Star(string name, Transform parent, Material template, Color colour, float outer, float inner)
+        internal static GameObject Star(string name, Transform parent, Material template, Color colour, float outer, float inner)
         {
             var points = new List<Vector3>();
             for (var i = 0; i < 10; i++)
@@ -208,7 +208,7 @@ namespace CircusGame.Art
         }
 
         /// <summary>Convex quads (local x, y) as one flat, double-sided mesh in the parent's xy plane.</summary>
-        static GameObject Polygon(string name, Transform parent, Material template, Color colour, Vector2[][] quads)
+        internal static GameObject Polygon(string name, Transform parent, Material template, Color colour, Vector2[][] quads)
         {
             var points = new List<Vector3>();
             foreach (var quad in quads)
@@ -228,7 +228,7 @@ namespace CircusGame.Art
         /// Loose triangles (three points each, in <paramref name="parent"/>'s space, or world space with
         /// <paramref name="worldSpace"/>) as one double-sided, flat-shaded mesh: each side gets its own face normal.
         /// </summary>
-        static GameObject Triangles(string name, Transform parent, Material template, Color colour, List<Vector3> points, bool worldSpace = false)
+        internal static GameObject Triangles(string name, Transform parent, Material template, Color colour, List<Vector3> points, bool worldSpace = false)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -276,20 +276,20 @@ namespace CircusGame.Art
             return go;
         }
 
-        static GameObject Part(PrimitiveType type, string name, Transform parent, Vector3 localPosition, Vector3 localScale, Material template)
+        internal static GameObject Part(PrimitiveType type, string name, Transform parent, Vector3 localPosition, Vector3 localScale, Material template)
         {
             var part = GreyboxShapes.Part(type, name, parent, localPosition, localScale, template);
             part.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
             return part;
         }
 
-        static void Tint(GameObject part, Color colour)
+        internal static void Tint(GameObject part, Color colour)
         {
             var renderer = part.GetComponent<Renderer>();
             renderer.sharedMaterial = GreyboxShapes.Tinted(renderer.sharedMaterial, colour, part.name);
         }
 
-        static void Skin(GameObject part, ArtLibrary art, Color colour, float metresPerTile)
+        internal static void Skin(GameObject part, ArtLibrary art, Color colour, float metresPerTile)
         {
             if (art != null && art.Hessian != null)
             {
