@@ -318,10 +318,10 @@ namespace CircusGame.Show
 
             if (local.Role == PerformerRole.Performer && director.InShow)
             {
-                return "E: use · Q: pose (on ladder) / bow (on floor) · W at ladder: climb · Space: jump · Left click: smoke ring" + host;
+                return "E: Use · Q: Pose (on ladder) / bow (on floor) · W: Climb (at the ladder) · Space: jump · Left click: smoke ring" + host;
             }
 
-            return director.InShow ? "H: hype meter" + host : "E at the signs: pick role · H: hype meter";
+            return director.InShow ? "H: Hype meter" + host : "E: Pick a role (at the signs) · H: Hype meter";
         }
 
         void DrawResults(ShowResults results, float screenWidth, float screenHeight)

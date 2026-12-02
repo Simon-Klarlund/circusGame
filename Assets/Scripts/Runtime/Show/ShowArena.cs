@@ -282,8 +282,9 @@ namespace CircusGame.Show
             GreyboxLevel.Box(room, "Roof", new Vector3(0f, h + 0.05f, 0f), new Vector3(size.x + 0.2f, 0.1f, size.z + 0.2f), wall);
 
             Label(room, "PREP ROOM", new Vector3(size.x * 0.5f + 0.15f, h - 0.3f, 0f), 0.1f, Quaternion.Euler(0f, -90f, 0f));
-            // On the lintel's inner face, not floating in the doorway where the frame cut it in half (#369).
-            Label(room, "TO THE RING →", new Vector3(size.x * 0.5f - 0.12f, h - 0.3f, 0f), 0.05f, Quaternion.Euler(0f, 90f, 0f));
+            // On the lintel's inner face, not floating in the doorway where the frame cut it in half (#369). Small enough
+            // to sit between the door posts (the opening is 1.8 m wide, #400).
+            Label(room, "TO THE RING →", new Vector3(size.x * 0.5f - 0.14f, h - 0.3f, 0f), 0.034f, Quaternion.Euler(0f, 90f, 0f));
 
             // Ladder rack against the west wall; the ladder itself is drawn by LadderView.
             var rackLocal = LadderRack - PrepRoomCenter;
