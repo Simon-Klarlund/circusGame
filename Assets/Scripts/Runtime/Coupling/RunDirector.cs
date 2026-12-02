@@ -297,6 +297,13 @@ namespace CircusGame.Coupling
             var startHype = ReputationModel.StartHype(m_State.ReputationModel.ForNextShow(posters), s_Tuning);
 
             // A later season's audience starts colder and gets bored faster (#10, NS-3).
+            // Stefan's helper in the prep room adds a little before the first show (SH-2).
+            var preShow = CircusGame.PreShow.PreShowNetwork.Current;
+            if (preShow != null)
+            {
+                startHype += preShow.StartHypeBonus;
+            }
+
             ShowDirector.Tuning.StartHype = m_State.Difficulty.ApplyStartHype(startHype);
             ShowDirector.Tuning.IdlePerSecond = m_State.Difficulty.ApplyIdlePerSecond(m_DefaultIdlePerSecond);
         }

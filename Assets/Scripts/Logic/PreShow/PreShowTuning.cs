@@ -1,0 +1,56 @@
+namespace CircusGame.PreShow
+{
+    /// <summary>Every number for the time before the first show (SH-1 to SH-4). Claude's first guesses; tune after a playtest.</summary>
+    public sealed class PreShowTuning
+    {
+        /// <summary>Seats in the tent. More people than this never get in.</summary>
+        public int Capacity = 20;
+
+        /// <summary>How many must be inside before "Start the show" opens (SH-4).</summary>
+        public int MinInsideToStart = 6;
+
+        /// <summary>People walking up to the booth per minute with no posters at all.</summary>
+        public float BaseArrivalsPerMinute = 3f;
+
+        /// <summary>Extra arrivals per minute for each poster hung in town (SH-1).</summary>
+        public float ArrivalsPerPoster = 4f;
+
+        /// <summary>Longest the line at the booth gets; the rest give up and walk away.</summary>
+        public int MaxQueue = 8;
+
+        /// <summary>Seconds between one person and the next being let in when nobody works the booth.</summary>
+        public float UnattendedAdmitSeconds = 12f;
+
+        /// <summary>Seconds between two people being let in by the ticket seller (the seller's tap).</summary>
+        public float SellerAdmitSeconds = 1f;
+
+        /// <summary>People the barker pulls into the line with one shout.</summary>
+        public int ShoutPullsIn = 2;
+
+        /// <summary>Seconds before the barker can shout again.</summary>
+        public float ShoutCooldownSeconds = 6f;
+
+        /// <summary>Clean lei one snack sells for at the kiosk.</summary>
+        public int SnackLei = 8;
+
+        /// <summary>Seconds between two kiosk sales.</summary>
+        public float SnackCooldownSeconds = 3f;
+
+        /// <summary>Snacks the kiosk sells before the show; people only buy so much.</summary>
+        public int MaxSnackSales = 10;
+
+        /// <summary>Times the helper can prepare the performers (comb, powder, colour the beard) before the show.</summary>
+        public int MaxPrep = 3;
+
+        /// <summary>Seconds between two preparations.</summary>
+        public float PrepCooldownSeconds = 4f;
+
+        /// <summary>Start hype each preparation adds to the show (the show's start hype is about 30).</summary>
+        public float HypePerPrep = 3f;
+
+        /// <summary>How far from a station a player may stand to work it.</summary>
+        public float StationReach = 2.6f;
+
+        public static PreShowTuning Default => new PreShowTuning();
+    }
+}
