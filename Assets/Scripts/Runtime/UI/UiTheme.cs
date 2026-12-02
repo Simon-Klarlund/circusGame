@@ -42,6 +42,9 @@ namespace CircusGame.UI
         static GUIStyle s_Center;
         static Texture2D s_SoftDot;
         static Texture2D s_KeyChip;
+        static Texture2D s_CheckOff;
+        static Texture2D s_CheckOn;
+        static GUIStyle s_ToggleLabel;
         static GUIStyle s_KeyStyle;
         static GUIStyle s_KeyActionStyle;
         static AudioSource s_Audio;
@@ -58,6 +61,8 @@ namespace CircusGame.UI
             s_Logo = s_Title = s_Heading = s_Body = s_Small = s_Hint = s_Center = null;
             s_SoftDot = null;
             s_KeyChip = null;
+            s_CheckOff = s_CheckOn = null;
+            s_ToggleLabel = null;
             s_KeyStyle = s_KeyActionStyle = null;
             s_Audio = null;
         }
@@ -364,6 +369,35 @@ namespace CircusGame.UI
 
             PlayClick();
             return true;
+        }
+
+        /// <summary>
+        /// A themed checkbox row. Unity's own toggle kept its tiny dark tick on our dark panels, so on and off looked
+        /// the same. Callers play their own click when the value changes.
+        /// </summary>
+        public static bool Toggle(bool value, string text)
+        {
+            s_ToggleLabel ??= new GUIStyle(Body) { alignment = TextAnchor.MiddleLeft, wordWrap = false };
+            var rect = GUILayoutUtility.GetRect(new GUIContent(text), s_ToggleLabel, GUILayout.Height(26f), GUILayout.ExpandWidth(true));
+            if (Event.current.type == EventType.Repaint)
+            {
+                s_CheckOff ??= RoundedTexture(new Color(0.16f, 0.14f, 0.12f, 1f), PrintYellow, 2, 4);
+                s_CheckOn ??= RoundedTexture(PrintYellow, Ink, 2, 4);
+                var box = new Rect(rect.x, rect.y + (rect.height - 18f) * 0.5f, 18f, 18f);
+                GUI.DrawTexture(box, value ? s_CheckOn : s_CheckOff);
+                if (value)
+                {
+                    var previous = GUI.color;
+                    GUI.color = Ink;
+                    GUI.DrawTexture(new Rect(box.x + 5f, box.y + 5f, 8f, 8f), Texture2D.whiteTexture);
+                    GUI.color = previous;
+                }
+
+                GUI.Label(new Rect(box.xMax + 8f, rect.y, rect.width - 26f, rect.height), text, s_ToggleLabel);
+                PlayHoverTick(rect);
+            }
+
+            return GUI.Button(rect, GUIContent.none, GUIStyle.none) ? !value : value;
         }
 
         /// <summary>A themed button at a fixed rect that also plays the click sound.</summary>

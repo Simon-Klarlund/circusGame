@@ -94,7 +94,7 @@ namespace CircusGame.Character
             var camera = player != null ? player.ViewCamera : null;
 
             // Only while the camera really sits in the local player's head: cutscenes and replays move it away.
-            var visible = !Hidden && camera != null && camera.isActiveAndEnabled && camera.transform.IsChildOf(player.transform);
+            var visible = !Hidden && !CircusGame.UI.UiMenus.LobbyOpen && camera != null && camera.isActiveAndEnabled && camera.transform.IsChildOf(player.transform);
             if (!visible)
             {
                 if (m_Root != null && m_Root.gameObject.activeSelf)

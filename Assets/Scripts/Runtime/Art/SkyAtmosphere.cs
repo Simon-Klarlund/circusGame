@@ -16,6 +16,7 @@ namespace CircusGame.Art
         const float k_NightFogScale = 0.6f;
         const float k_GoldenFogScale = 0.85f;
         const float k_FogUpdateSeconds = 0.25f;
+        const float k_FogEyeHeight = 6f;
 
         static readonly Color k_GoldenHaze = new Color(0.95f, 0.62f, 0.36f);
 
@@ -73,8 +74,33 @@ namespace CircusGame.Art
             var golden = Color.Lerp(m_Palette.DayFog, k_GoldenHaze, 0.55f);
             RenderSettings.fogColor = Color.Lerp(Color.Lerp(m_Palette.DayFog, golden, look.Golden), m_Palette.NightFog, look.Night);
             var scale = Mathf.Lerp(Mathf.Lerp(1f, k_GoldenFogScale, look.Golden), k_NightFogScale, look.Night);
+
+            // The fog distances suit eyes near the ground; the arrival flyover looks down from far higher and its town
+            // turned into one flat fog-coloured shape, so the fog thins out with the viewing camera's height. It still
+            // ends before the far clip, so the ground's edge melts into the haze instead of cutting off.
+            var view = ViewCamera();
+            if (view != null)
+            {
+                var maxLift = Mathf.Max(1f, view.farClipPlane * 0.9f / (m_Palette.FogEnd * scale));
+                scale *= Mathf.Clamp(view.transform.position.y / k_FogEyeHeight, 1f, maxLift);
+            }
             RenderSettings.fogStartDistance = m_Palette.FogStart * scale;
             RenderSettings.fogEndDistance = m_Palette.FogEnd * scale;
+        }
+
+        // The camera that ends up on screen is the enabled one drawn last (cutscene and replay cameras sit above the player's).
+        static Camera ViewCamera()
+        {
+            Camera top = null;
+            foreach (var camera in Camera.allCameras)
+            {
+                if (camera.targetTexture == null && (top == null || camera.depth > top.depth))
+                {
+                    top = camera;
+                }
+            }
+
+            return top;
         }
     }
 }

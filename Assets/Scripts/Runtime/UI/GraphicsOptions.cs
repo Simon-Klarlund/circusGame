@@ -145,7 +145,7 @@ namespace CircusGame.UI
             }
 
             GUILayout.Space(4f);
-            var vsync = GUILayout.Toggle(VSync, " VSync");
+            var vsync = UiTheme.Toggle(VSync, "VSync");
             if (vsync != VSync)
             {
                 VSync = vsync;

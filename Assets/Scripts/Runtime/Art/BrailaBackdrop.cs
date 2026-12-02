@@ -13,6 +13,7 @@ namespace CircusGame.Art
         public const float InnerDistance = 37f;
 
         const float k_Spacing = 12f;
+        const float k_OutskirtsSize = 2000f;
         const int k_Seed = 1859; // Braila's old town was rebuilt around then.
 
         public static GameObject Build(ArtLibrary art, CityPalette palette)
@@ -25,6 +26,16 @@ namespace CircusGame.Art
             var root = new GameObject("Braila backdrop");
             var random = new System.Random(k_Seed);
             var index = 0;
+
+            // Flat land out to the far clip: from the arrival flyover the town otherwise floated on the sky photo's
+            // own ground (a lagoon and a stone pier). A little below the yard's ground so the two never fight.
+            var outskirts = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            outskirts.name = "Outskirts ground";
+            Object.Destroy(outskirts.GetComponent<Collider>());
+            outskirts.transform.SetParent(root.transform, false);
+            outskirts.transform.localPosition = new Vector3(0f, -0.15f, 0f);
+            outskirts.transform.localScale = new Vector3(k_OutskirtsSize / 10f, 1f, k_OutskirtsSize / 10f);
+            SurfaceSkin.Apply(outskirts.GetComponent<MeshRenderer>(), art.DryMud, palette.Dust, 0.5f); // tiling reads the scale; a plane is 10 m, so 5 m tiles
 
             // Four sides of a square street around the yard, houses facing in.
             for (var side = 0; side < 4; side++)

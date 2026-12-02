@@ -18,11 +18,16 @@ namespace CircusGame.UI
         const float k_RingReach = 14f;
         const float k_BackRoomReach = 9f;
 
-        /// <summary>A road trip or the arrival cutscene is running.</summary>
+        /// <summary>A road trip or the arrival cutscene is running, or the lobby (see-through backdrop) covers the game.</summary>
         public static bool Cinematic
         {
             get
             {
+                if (UiMenus.LobbyOpen)
+                {
+                    return true;
+                }
+
                 var trip = RoadTripNetwork.Current;
                 return trip != null && trip.Trip != null && trip.Trip.IsRunning;
             }

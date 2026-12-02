@@ -23,9 +23,8 @@ namespace CircusGame.Intro
                 return;
             }
 
-            // During the arrival drive (CH-3) the road trip's objective is the only one on screen.
-            var trip = CircusGame.Travel.RoadTripNetwork.Current;
-            if (trip != null && trip.Trip.IsRunning)
+            // During the arrival drive (CH-3) the road trip's objective is the only one on screen; the lobby shows none.
+            if (HudContext.Cinematic)
             {
                 return;
             }
