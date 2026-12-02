@@ -64,13 +64,15 @@ namespace CircusGame.Art
             SetNight(false);
         }
 
-        // The road in crosses the south street through the lot's gate (CH-4c); the street itself runs on under it.
+        // The road in crosses the south street through the lot's gate (CH-4c), and north and east of the lot the town's own
+        // streets (#405) replace the ring, whose houses BrailaBackdrop no longer builds there.
         static void ClearGateLane(Transform ring)
         {
             var doomed = new System.Collections.Generic.List<GameObject>();
             foreach (Transform child in ring)
             {
-                if (World.GreyboxLevel.InGateLane(ring.localRotation * child.localPosition, 1f))
+                var position = ring.localRotation * child.localPosition;
+                if (World.GreyboxLevel.InGateLane(position, 1f) || World.BrailaTownLayout.IsWalkable(position.x, position.z))
                 {
                     doomed.Add(child.gameObject);
                 }
