@@ -10,29 +10,29 @@ namespace CircusGame.Tests
         public void CenterIsInTheMiddleAndNorthIsUp()
         {
             var map = MapProjector.Braila();
-            var center = map.Project(70f, 70f);
+            var center = map.Project(-500f, 300f);
             Assert.AreEqual(0.5f, center.X, 1e-6f);
             Assert.AreEqual(0.5f, center.Y, 1e-6f);
 
-            Assert.AreEqual(0f, map.Project(70f, 170f).Y, 1e-6f);
-            Assert.AreEqual(1f, map.Project(170f, 70f).X, 1e-6f);
+            Assert.AreEqual(0f, map.Project(-500f, 1300f).Y, 1e-6f);
+            Assert.AreEqual(1f, map.Project(500f, 300f).X, 1e-6f);
         }
 
         [Test]
         public void PositionsOutsideArePinnedToTheEdge()
         {
-            var p = MapProjector.Braila().Project(-100f, -100f);
+            var p = MapProjector.Braila().Project(-5000f, -5000f);
             Assert.AreEqual(0f, p.X);
             Assert.AreEqual(1f, p.Y);
         }
 
         [Test]
-        public void MapCoversTheWholeTown()
+        public void MapCoversTheWholePlayArea()
         {
-            Assert.AreEqual(BrailaTownLayout.MinX, MapTuning.MinX);
-            Assert.AreEqual(BrailaTownLayout.MaxX, MapTuning.MaxX);
-            Assert.AreEqual(BrailaTownLayout.MinZ, MapTuning.MinZ);
-            Assert.AreEqual(BrailaTownLayout.MaxZ, MapTuning.MaxZ);
+            Assert.AreEqual(BrailaTownLayout.AreaMinX, MapTuning.MinX);
+            Assert.AreEqual(BrailaTownLayout.AreaMaxX, MapTuning.MaxX);
+            Assert.AreEqual(BrailaTownLayout.AreaMinZ, MapTuning.MinZ);
+            Assert.AreEqual(BrailaTownLayout.AreaMaxZ, MapTuning.MaxZ);
         }
 
         [Test]
@@ -57,7 +57,7 @@ namespace CircusGame.Tests
         public void StreetEndsProjectInsideTheMap()
         {
             var map = MapProjector.Braila();
-            foreach (var street in BrailaTownLayout.Streets)
+            foreach (var street in BrailaTownLayout.AllStreets)
             {
                 foreach (var p in new[] { map.Project(street.X0, street.Z0), map.Project(street.X1, street.Z1) })
                 {
@@ -91,7 +91,7 @@ namespace CircusGame.Tests
             var petru = System.Array.FindIndex(TownMap.Places, p => p.Name == "Petru");
             var p0 = map.Project(TownMap.Places[petru].X, TownMap.Places[petru].Z);
             Assert.AreEqual(petru, TownMap.Pick(map, p0.X, p0.Y, false));
-            Assert.AreEqual(-1, TownMap.Pick(map, p0.X, p0.Y, true));
+            Assert.AreNotEqual(petru, TownMap.Pick(map, p0.X, p0.Y, true)); // another marker may now be within reach on the bigger map
             Assert.AreEqual(-1, TownMap.Pick(map, 0.99f, 0.01f, false));
         }
 
@@ -112,9 +112,25 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void NightDropsAWaypointToATownspersonButKeepsOtherPlaces()
+        {
+            var nav = new MapNavigation();
+            var petru = System.Array.FindIndex(TownMap.Places, p => p.Name == "Petru");
+            nav.Tap(petru);
+            Assert.IsFalse(nav.ClearIfGoneHome(false));
+            Assert.AreEqual(petru, nav.Selected);
+            Assert.IsTrue(nav.ClearIfGoneHome(true));
+            Assert.AreEqual(-1, nav.Selected);
+
+            nav.Tap(1); // the bakery drop-off stays open at night
+            Assert.IsFalse(nav.ClearIfGoneHome(true));
+            Assert.AreEqual(1, nav.Selected);
+        }
+
+        [Test]
         public void ScaleIsAShareOfTheMap()
         {
-            Assert.AreEqual(0.03f, MapProjector.Braila().ScaleX(6f), 1e-6f);
+            Assert.AreEqual(0.003f, MapProjector.Braila().ScaleX(6f), 1e-6f);
         }
 
         [Test]

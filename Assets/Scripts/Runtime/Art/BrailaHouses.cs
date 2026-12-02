@@ -1,28 +1,49 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using CircusGame.Character;
 using CircusGame.World;
 using UnityEngine;
 
 namespace CircusGame.Art
 {
     /// <summary>
-    /// The solid houses of Braila (#406, CH-4f): draws what <see cref="BrailaTownBlocks"/> lays out as primitives tinted
-    /// with the city palette (AD2) and static-batched, so the streets are real corridors between houses with colliders,
-    /// fences and walls. Houses are boxes with a roof and a door, old-town shops get awnings, the church, the clock
-    /// tower's collider, the bridge over the quay and the warehouses are unique pieces. Nobody can enter a house; the
+    /// The solid houses of Braila (#406, CH-4f): draws what <see cref="BrailaTownBlocks"/> lays out, tinted with the city
+    /// palette (AD2) and static-batched, so the streets are real corridors between houses with colliders, fences and walls.
+    /// Since #437 the buildings are generated low-poly meshes (<see cref="BuildingMeshes"/>: bevelled walls, overhanging and
+    /// sagging roofs, plinth, door and window frames, chimneys, awnings, landmark details) with the same vertex-shade material
+    /// as the characters, one cached mesh per quantised size stretched to the exact one; fences and garden walls come from
+    /// <see cref="StreetMeshes"/>. The colliders are still plain boxes. Nobody can enter a house; the
     /// places that have a job (back room, easter-egg houses, police station) are built elsewhere. A fixed seed gives
     /// every client the same town. Tinted materials come from <see cref="ModelPlacer.Tint"/>, so they are shared.
     /// </summary>
     public static class BrailaHouses
     {
-        static readonly Color k_Door = new Color(0.22f, 0.15f, 0.10f);
         static readonly Color k_Wood = new Color(0.55f, 0.42f, 0.30f);
         static readonly Color k_Plaster = new Color(0.78f, 0.74f, 0.66f);
         static readonly Color k_Steel = new Color(0.45f, 0.46f, 0.48f);
 
         static Material s_Base;
-        static Mesh s_Prism;
-        static Mesh s_Pyramid;
+        static Material s_Shaded;
+        static readonly Dictionary<string, BuildingParts> s_Parts = new Dictionary<string, BuildingParts>();
+        static readonly int k_BaseColor = Shader.PropertyToID("_BaseColor");
+        static readonly Color k_Brick = new Color(0.60f, 0.34f, 0.26f);
+        static readonly Color k_Concrete = new Color(0.74f, 0.72f, 0.68f);
+        static readonly Color k_Rust = new Color(0.55f, 0.30f, 0.20f);
+        static readonly Color k_MetalRoof = new Color(0.46f, 0.49f, 0.52f);
+        static readonly Color[] k_Pastels =
+        {
+            new Color(0.93f, 0.88f, 0.74f), new Color(0.93f, 0.85f, 0.58f), new Color(0.90f, 0.74f, 0.68f),
+            new Color(0.74f, 0.82f, 0.70f), new Color(0.72f, 0.80f, 0.86f), new Color(0.86f, 0.74f, 0.55f),
+        };
+
+        const float k_ShedCullDistance = 350f;
+        const float k_HouseCullDistance = 950f; // past the fog's end (900 m)
+
+        static readonly Color[] k_Trims =
+        {
+            new Color(0.86f, 0.80f, 0.68f), new Color(0.34f, 0.45f, 0.36f), new Color(0.50f, 0.36f, 0.25f), new Color(0.42f, 0.50f, 0.58f),
+        };
 
         /// <summary>The buildings that were built, for night windows and chimney smoke. Empty until <see cref="Build"/> runs.</summary>
         public static IReadOnlyList<TownBuilding> Placed { get; private set; } = Array.Empty<TownBuilding>();
@@ -31,8 +52,8 @@ namespace CircusGame.Art
         static void ResetStatics()
         {
             s_Base = null;
-            s_Prism = null;
-            s_Pyramid = null;
+            s_Shaded = null;
+            s_Parts.Clear();
             Placed = Array.Empty<TownBuilding>();
         }
 
@@ -53,15 +74,13 @@ namespace CircusGame.Art
 
             foreach (var wall in blocks.Walls)
             {
-                var rect = wall.Rect;
-                var colour = wall.Kind == WallKind.Fence ? k_Wood : k_Plaster;
-                var part = Part(root.transform, wall.Kind == WallKind.Fence ? "Fence" : "Garden wall",
-                    new Vector3((rect.MinX + rect.MaxX) * 0.5f, wall.Height * 0.5f, (rect.MinZ + rect.MaxZ) * 0.5f),
-                    new Vector3(rect.MaxX - rect.MinX, wall.Height, rect.MaxZ - rect.MinZ), colour * palette.Dust, true);
-                part.isStatic = true;
+                BuildWall(root.transform, wall, palette);
             }
 
             BuildBridge(root.transform, palette);
+            BuildProps(root.transform, palette);
+
+            s_Parts.Clear(); // the Unity meshes stay in the cache; the engine-free data is not needed any more
 
             // One batch per material instead of a draw call per box.
             StaticBatchingUtility.Combine(root);
@@ -99,43 +118,120 @@ namespace CircusGame.Art
                 return;
             }
 
-            var wall = BodyColour(b, palette);
-            var roof = RoofColour(b, palette);
-            Part(pivot, "Body", new Vector3(0f, b.Height * 0.5f, 0f), new Vector3(b.Width, b.Height, b.Depth), wall, true);
+            // The meshes are built for the size rounded to 0.5 m (0.1 m high) and stretched to the exact one, so one mesh serves
+            // every house of a bucket; the collider on the same object is the exact box.
+            var q = BuildingFacade.Quantized(b);
+            pivot.localScale = new Vector3(b.Width / q.Width, b.Height / q.Height, b.Depth / q.Depth);
+            var box = pivot.gameObject.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, q.Height * 0.5f, 0f);
+            box.size = new Vector3(q.Width, q.Height, q.Depth);
 
-            if (b.Kind == BuildingKind.Pier)
+            var key = BuildingMeshes.Key(b);
+            if (!s_Parts.TryGetValue(key, out var parts))
+            {
+                parts = BuildingMeshes.Build(b);
+                s_Parts[key] = parts;
+            }
+
+            var trim = k_Trims[b.Kind == BuildingKind.Neoclassical ? 0 : b.Style % k_Trims.Length] * palette.Dust;
+            MeshPart(pivot, "Walls", $"{key}|walls", parts.Walls, BodyColour(b, palette));
+            MeshPart(pivot, "Roof", $"{key}|roof", parts.Roof, RoofColour(b, palette));
+            MeshPart(pivot, "Trim", $"{key}|trim", parts.Trim, trim);
+            MeshPart(pivot, "Awning", $"{key}|awning", parts.Awning, Face(palette, b.Style + 3) * palette.Dust);
+            DistanceCull.Apply(pivot.gameObject, pivot.GetComponentsInChildren<MeshRenderer>(), b.Kind == BuildingKind.Shed ? k_ShedCullDistance : k_HouseCullDistance);
+        }
+
+        // Cranes, pontoons, boats, street lamps and the far suspension bridge (#442): one cached mesh per kind and part, tinted, with the cranes' legs solid.
+        static void BuildProps(Transform parent, CityPalette palette)
+        {
+            var props = BrailaExpansion.Props();
+            var group = new GameObject("Port and street props").transform;
+            group.SetParent(parent, false);
+            var built = new Dictionary<PortPropKind, PortPropParts>();
+            for (var i = 0; i < props.Count; i++)
+            {
+                var prop = props[i];
+                if (!built.TryGetValue(prop.Kind, out var parts))
+                {
+                    parts = PortMeshes.Build(prop.Kind);
+                    built[prop.Kind] = parts;
+                }
+
+                var go = new GameObject($"{prop.Kind} {i}");
+                go.transform.SetParent(group, false);
+                var y = prop.Kind == PortPropKind.Boat || prop.Kind == PortPropKind.Pontoon ? -1.1f : 0f; // water level is -1.15
+                go.transform.localPosition = new Vector3(prop.X, y, prop.Z);
+                go.transform.localRotation = Quaternion.Euler(0f, prop.Yaw, 0f);
+                go.transform.localScale = Vector3.one * prop.Scale;
+                MeshPart(go.transform, "Main", $"prop|{prop.Kind}|main", parts.Main, PropColour(prop.Kind, false) * palette.Dust);
+                MeshPart(go.transform, "Accent", $"prop|{prop.Kind}|accent", parts.Accent, PropColour(prop.Kind, true) * palette.Dust);
+                if (prop.Kind == PortPropKind.Crane)
+                {
+                    foreach (var leg in PortMeshes.CraneLegs)
+                    {
+                        var box = go.AddComponent<BoxCollider>();
+                        box.center = new Vector3(leg[0], PortMeshes.CraneLegHeight * 0.5f, leg[1]);
+                        box.size = new Vector3(PortMeshes.CraneLegSize, PortMeshes.CraneLegHeight, PortMeshes.CraneLegSize);
+                    }
+                }
+
+                DistanceCull.Apply(go, go.GetComponentsInChildren<MeshRenderer>(), prop.Kind == PortPropKind.SuspensionBridge ? 2000f : prop.Kind == PortPropKind.Lamp ? 400f : k_HouseCullDistance);
+            }
+        }
+
+        static Color PropColour(PortPropKind kind, bool accent)
+        {
+            switch (kind)
+            {
+                case PortPropKind.Crane: return accent ? new Color(0.45f, 0.5f, 0.55f) : new Color(0.80f, 0.62f, 0.18f);
+                case PortPropKind.Boat: return accent ? new Color(0.9f, 0.86f, 0.74f) : new Color(0.45f, 0.18f, 0.15f);
+                case PortPropKind.Pontoon: return accent ? new Color(0.25f, 0.24f, 0.24f) : new Color(0.50f, 0.42f, 0.33f);
+                case PortPropKind.Lamp: return accent ? new Color(0.95f, 0.85f, 0.60f) : new Color(0.20f, 0.24f, 0.22f);
+                default: return accent ? new Color(0.45f, 0.50f, 0.55f) : new Color(0.62f, 0.66f, 0.70f);
+            }
+        }
+
+        static void BuildWall(Transform parent, TownWall wall, CityPalette palette)
+        {
+            var rect = wall.Rect;
+            var fence = wall.Kind == WallKind.Fence;
+            float sizeX = rect.MaxX - rect.MinX, sizeZ = rect.MaxZ - rect.MinZ;
+            var alongX = sizeX >= sizeZ;
+            float length = alongX ? sizeX : sizeZ, thickness = alongX ? sizeZ : sizeX;
+            var go = new GameObject(fence ? "Fence" : "Garden wall");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3((rect.MinX + rect.MaxX) * 0.5f, 0f, (rect.MinZ + rect.MaxZ) * 0.5f);
+            go.transform.localRotation = Quaternion.Euler(0f, alongX ? 0f : 90f, 0f);
+            go.isStatic = true;
+            var box = go.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, wall.Height * 0.5f, 0f);
+            box.size = new Vector3(length, wall.Height, thickness);
+
+            var cached = Mathf.Max(0.5f, Mathf.Round(length * 2f) * 0.5f);
+            var key = string.Format(CultureInfo.InvariantCulture, "{0}|{1:0.0}|{2:0.0}|{3:0.00}", fence ? "fence" : "wall", cached, wall.Height, thickness);
+            var mesh = CharacterMeshCache.Get(key, () => fence
+                ? StreetMeshes.Fence(cached, wall.Height, thickness)
+                : StreetMeshes.GardenWall(cached, wall.Height, thickness));
+            var visual = new GameObject("Mesh", typeof(MeshFilter), typeof(MeshRenderer));
+            visual.transform.SetParent(go.transform, false);
+            visual.transform.localScale = new Vector3(length / cached, 1f, 1f);
+            visual.isStatic = true;
+            visual.GetComponent<MeshFilter>().sharedMesh = mesh;
+            Skin(visual, (fence ? k_Wood : k_Plaster) * palette.Dust);
+        }
+
+        static void MeshPart(Transform parent, string name, string cacheKey, MeshData data, Color colour)
+        {
+            if (data.TriangleCount == 0)
             {
                 return;
             }
 
-            if (b.Roof == RoofKind.Pitched || b.Kind == BuildingKind.Tower)
-            {
-                var pyramid = b.Kind == BuildingKind.Tower;
-                var rise = pyramid ? b.Width * 1.6f : Mathf.Clamp(b.Depth * 0.3f, 1.2f, 3f);
-                Shape(pivot, "Roof", pyramid ? PyramidMesh() : PrismMesh(), new Vector3(0f, b.Height, 0f),
-                    new Vector3(b.Width + (pyramid ? 0.6f : 0.5f), rise, b.Depth + (pyramid ? 0.6f : 0.5f)), roof);
-            }
-            else
-            {
-                Part(pivot, "Roof slab", new Vector3(0f, b.Height + 0.15f, 0f), new Vector3(b.Width + 0.2f, 0.3f, b.Depth + 0.2f), roof, false);
-            }
-
-            if (b.Kind == BuildingKind.Shed || b.Kind == BuildingKind.Tower)
-            {
-                return;
-            }
-
-            // A door on the front, a big gate on warehouses.
-            var gate = b.Kind == BuildingKind.Warehouse;
-            Part(pivot, "Door", new Vector3(gate ? 0f : Mathf.Min(b.Width * 0.25f, 1.5f), gate ? 1.8f : 1f, b.Depth * 0.5f + 0.03f),
-                gate ? new Vector3(4f, 3.6f, 0.1f) : new Vector3(1.1f, 2f, 0.1f), k_Door, false);
-
-            if (b.Awning)
-            {
-                var awning = Part(pivot, "Awning", new Vector3(0f, 2.7f, b.Depth * 0.5f + 0.6f), new Vector3(Mathf.Max(1.5f, b.Width * 0.8f), 0.08f, 1.3f),
-                    Face(palette, b.Style + 3) * palette.Dust, false);
-                awning.transform.localRotation = Quaternion.Euler(20f, 0f, 0f);
-            }
+            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(parent, false);
+            go.isStatic = true;
+            go.GetComponent<MeshFilter>().sharedMesh = CharacterMeshCache.Get(cacheKey, () => data);
+            Skin(go, colour);
         }
 
         static void BuildBridge(Transform parent, CityPalette palette)
@@ -155,6 +251,10 @@ namespace CircusGame.Art
             {
                 case BuildingKind.Pier: return k_Steel * palette.Dust;
                 case BuildingKind.Shed: return k_Wood * palette.Dust;
+                case BuildingKind.Neoclassical: return k_Pastels[Mathf.Abs(b.Style) % k_Pastels.Length] * palette.Dust;
+                case BuildingKind.Mill: return k_Brick * palette.Dust;
+                case BuildingKind.MillChimney: return k_Brick * 0.9f * palette.Dust;
+                case BuildingKind.Silo: return k_Concrete * palette.Dust;
                 case BuildingKind.Church:
                 case BuildingKind.Tower: return Face(palette, 0) * palette.Dust;
                 case BuildingKind.Bakery: return Face(palette, 1) * palette.Dust;
@@ -170,6 +270,10 @@ namespace CircusGame.Art
             {
                 case BuildingKind.Tower: return Face(palette, 3) * 0.8f * palette.Dust;
                 case BuildingKind.Shed: return k_Steel * palette.Dust;
+                case BuildingKind.Neoclassical: return k_MetalRoof * palette.Dust;
+                case BuildingKind.Mill: return k_Rust * palette.Dust;
+                case BuildingKind.MillChimney: return k_Steel * 0.7f * palette.Dust;
+                case BuildingKind.Silo: return k_Steel * palette.Dust;
                 default: return Face(palette, b.Style + 2) * 0.7f * palette.Dust;
             }
         }
@@ -190,86 +294,45 @@ namespace CircusGame.Art
             return box;
         }
 
-        static void Shape(Transform parent, string name, Mesh mesh, Vector3 localPosition, Vector3 size, Color colour)
-        {
-            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPosition;
-            go.transform.localScale = size;
-            go.GetComponent<MeshFilter>().sharedMesh = mesh;
-            Skin(go, colour);
-        }
-
         static void Skin(GameObject go, Color colour)
         {
-            if (s_Base != null)
+            var material = ShadedBase();
+            if (material != null)
             {
-                go.GetComponent<Renderer>().sharedMaterial = s_Base;
+                go.GetComponent<Renderer>().sharedMaterial = material;
             }
 
             ModelPlacer.Tint(go, colour);
         }
 
-        /// <summary>A unit gable roof: ridge along local X at y = 1, base on y = 0, flat-shaded.</summary>
-        static Mesh PrismMesh()
+        /// <summary>
+        /// The grey-box URP material switched to the characters' vertex-shade shader (<see cref="CharacterRig.VertexShadeShader"/>), so the
+        /// generated creases and highlights show; plain grey-box material when that shader is missing (flat look, same meshes).
+        /// </summary>
+        static Material ShadedBase()
         {
-            if (s_Prism != null)
+            if (s_Base == null)
             {
-                return s_Prism;
+                return null;
             }
 
-            var v = new List<Vector3>();
-            var t = new List<int>();
-            Quad(v, t, new Vector3(-.5f, 0, -.5f), new Vector3(-.5f, 1, 0), new Vector3(.5f, 1, 0), new Vector3(.5f, 0, -.5f));
-            Quad(v, t, new Vector3(.5f, 0, .5f), new Vector3(.5f, 1, 0), new Vector3(-.5f, 1, 0), new Vector3(-.5f, 0, .5f));
-            Tri(v, t, new Vector3(.5f, 0, -.5f), new Vector3(.5f, 1, 0), new Vector3(.5f, 0, .5f));
-            Tri(v, t, new Vector3(-.5f, 0, .5f), new Vector3(-.5f, 1, 0), new Vector3(-.5f, 0, -.5f));
-            return s_Prism = Make("Gable roof", v, t);
-        }
-
-        /// <summary>A unit four-sided spire: apex at y = 1, square base on y = 0.</summary>
-        static Mesh PyramidMesh()
-        {
-            if (s_Pyramid != null)
+            if (s_Shaded == null)
             {
-                return s_Pyramid;
+                var shader = CharacterRig.VertexShadeShader;
+                if (shader == null)
+                {
+                    return s_Base;
+                }
+
+                s_Shaded = new Material(s_Base) { name = "Town vertex shade" };
+                s_Shaded.shader = shader;
+                if (s_Shaded.HasProperty(k_BaseColor))
+                {
+                    s_Shaded.SetColor(k_BaseColor, Color.white);
+                }
             }
 
-            var v = new List<Vector3>();
-            var t = new List<int>();
-            var apex = new Vector3(0, 1, 0);
-            Tri(v, t, new Vector3(-.5f, 0, -.5f), apex, new Vector3(.5f, 0, -.5f));
-            Tri(v, t, new Vector3(.5f, 0, .5f), apex, new Vector3(-.5f, 0, .5f));
-            Tri(v, t, new Vector3(.5f, 0, -.5f), apex, new Vector3(.5f, 0, .5f));
-            Tri(v, t, new Vector3(-.5f, 0, .5f), apex, new Vector3(-.5f, 0, -.5f));
-            return s_Pyramid = Make("Spire", v, t);
-        }
-
-        static void Tri(List<Vector3> v, List<int> t, Vector3 a, Vector3 b, Vector3 c)
-        {
-            var first = v.Count;
-            v.Add(a);
-            v.Add(b);
-            v.Add(c);
-            t.Add(first);
-            t.Add(first + 1);
-            t.Add(first + 2);
-        }
-
-        static void Quad(List<Vector3> v, List<int> t, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
-        {
-            Tri(v, t, a, b, c);
-            Tri(v, t, a, c, d);
-        }
-
-        static Mesh Make(string name, List<Vector3> v, List<int> t)
-        {
-            var mesh = new Mesh { name = name };
-            mesh.SetVertices(v);
-            mesh.SetTriangles(t, 0);
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
-            return mesh;
+            return s_Shaded;
         }
     }
 }

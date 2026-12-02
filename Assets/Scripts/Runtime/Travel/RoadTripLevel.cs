@@ -9,7 +9,7 @@ namespace CircusGame.Travel
     /// yard. The road in (CH-4c, #410, #412) comes north over the fields south of Braila and ends at the gate in the
     /// lot's south fence, so the real town stands ahead the whole drive and nobody is teleported at the end. Every
     /// machine builds them, so the truck's ground probe and bump check work wherever the driver sits. Both roads run
-    /// along +Z. Kerb walls keep the truck on the road; a field fence and invisible walls keep players on the fields.
+    /// along +Z. Kerb walls keep the truck on the road outside the play area; inside it (CountrysideLevel, the open world) the kerbs are low and there is no field fence.
     /// </summary>
     public static class RoadTripLevel
     {
@@ -33,7 +33,6 @@ namespace CircusGame.Travel
         const float k_ArriveStopZ = GreyboxLevel.LaneEndZ - 15f;
         const float k_FieldHalfWidth = 200f;
         const float k_FieldBackZ = -120f;
-        const float k_BoundaryHeight = 6f;
 
         static readonly Color k_Asphalt = new Color(0.22f, 0.22f, 0.24f);
         static readonly Color k_Grass = new Color(0.30f, 0.38f, 0.22f);
@@ -91,17 +90,39 @@ namespace CircusGame.Travel
             // in runs on to the lot's fence (the lane walls take over from the kerbs); its fields stop at the field fence.
             var fieldEnd = intoBraila ? GreyboxLevel.LaneEndZ - start.z : length + 40f;
             var kerbEnd = intoBraila ? fieldEnd : length;
-            Span(root, "Verge", 0f, -0.6f, k_FieldBackZ, fieldEnd, 2f * k_FieldHalfWidth, 1f, grass);
-            Span(root, "Asphalt", 0f, -0.25f, -80f, length, k_RoadWidth, 0.5f, asphalt);
+            if (intoBraila)
+            {
+                // The ground stops at the south channel's far shore and starts again at the island: the causeway between them has only its deck (BrailaWaterLevel).
+                Span(root, "Verge (mainland)", 0f, -0.6f, k_FieldBackZ, BrailaWater.CausewayMinZ - start.z, 2f * k_FieldHalfWidth, 1f, grass);
+                Span(root, "Verge (island)", 0f, -0.6f, BrailaWater.CausewayMaxZ - start.z, fieldEnd, 2f * k_FieldHalfWidth, 1f, grass);
+            }
+            else
+            {
+                Span(root, "Verge", 0f, -0.6f, k_FieldBackZ, fieldEnd, 2f * k_FieldHalfWidth, 1f, grass);
+            }
+
+            Span(root, "Asphalt", 0f, -0.21f, -80f, length, k_RoadWidth, 0.5f, asphalt); // top 4 cm above the countryside ground, no z-fighting
 
             var side = k_RoadWidth * 0.5f + 0.4f;
-            Span(root, "Kerb left", -side, k_KerbHeight * 0.5f, -80f, kerbEnd, 0.8f, k_KerbHeight, kerb);
-            Span(root, "Kerb right", side, k_KerbHeight * 0.5f, -80f, kerbEnd, 0.8f, k_KerbHeight, kerb);
+
+            // Tall kerbs keep the truck on the road until the causeway ends (the island starts); inside the open world
+            // they are low and without colliders, so players cross the road and the truck may leave it.
+            var tallEnd = intoBraila ? Mathf.Min(kerbEnd, BrailaWater.CausewayMaxZ - start.z) : kerbEnd;
+            Span(root, "Kerb left", -side, k_KerbHeight * 0.5f, -80f, tallEnd, 0.8f, k_KerbHeight, kerb);
+            Span(root, "Kerb right", side, k_KerbHeight * 0.5f, -80f, tallEnd, 0.8f, k_KerbHeight, kerb);
+            if (intoBraila)
+            {
+                foreach (var sign in new[] { -1f, 1f })
+                {
+                    GreyboxShapes.Part(PrimitiveType.Cube, "Kerb (low)", root, new Vector3(sign * side, 0.12f, (tallEnd + kerbEnd) * 0.5f),
+                        new Vector3(0.8f, 0.25f, kerbEnd - tallEnd), kerb);
+                }
+            }
+
             GreyboxShapes.Part(PrimitiveType.Cube, "Back wall", root, new Vector3(0f, 2f, -42f), new Vector3(k_RoadWidth + 2f, 4f, 1f), kerb, keepCollider: true);
             if (intoBraila)
             {
-                BuildFieldEdges(root, fieldEnd, post);
-                Span(root, "Lane ground", 0f, -0.25f, fieldEnd, length, 2f * GreyboxLevel.GateHalfWidth, 0.5f, asphalt); // wall to wall, no gap to fall through
+                Span(root, "Lane ground", 0f, -0.21f, fieldEnd, length, 2f * GreyboxLevel.GateHalfWidth, 0.5f, asphalt); // wall to wall, no gap to fall through
             }
             else
             {
@@ -111,6 +132,11 @@ namespace CircusGame.Travel
             // Posts along both sides so speed can be felt on an otherwise empty strip.
             for (var z = k_PostSpacing; z < kerbEnd; z += k_PostSpacing)
             {
+                if (intoBraila && BrailaWater.InBridgeBand(start.z + z))
+                {
+                    continue; // the causeway has its own rail
+                }
+
                 GreyboxShapes.Part(PrimitiveType.Cube, "Post", root, new Vector3(-side - 3f, 1.2f, z), new Vector3(0.3f, 2.4f, 0.3f), post);
                 GreyboxShapes.Part(PrimitiveType.Cube, "Post", root, new Vector3(side + 3f, 1.2f, z), new Vector3(0.3f, 2.4f, 0.3f), post);
             }
@@ -119,6 +145,10 @@ namespace CircusGame.Travel
             // in they stop short of the field fence; the real town (BrailaBackdrop) takes over from there.
             var sceneryLength = intoBraila ? fieldEnd - 10f : length - k_Overrun;
             RoadsideScenery.Build(root, sceneryLength, baseMaterial, intoBraila, intoBraila ? 7 : 3);
+            if (intoBraila)
+            {
+                HideOverWater(root);
+            }
 
             // Oncoming cars, a tractor, a horse cart and people by the road, so the drive has life (POL-24).
             RoadTraffic.Build(root, sceneryLength, baseMaterial, intoBraila ? 7 : 3);
@@ -129,46 +159,32 @@ namespace CircusGame.Travel
             }
         }
 
+        // The scenery is scattered beside the road all the way; what would stand in the south channel is switched off (it has no colliders).
+        static void HideOverWater(Transform root)
+        {
+            var scenery = root.Find("Roadside scenery");
+            if (scenery == null)
+            {
+                return;
+            }
+
+            foreach (var renderer in scenery.GetComponentsInChildren<Renderer>(true))
+            {
+                var p = renderer.transform.position;
+                if (BrailaWater.InBridgeBand(p.z) || (p.z > BrailaWater.CausewayMinZ - 12f && p.z < BrailaWater.CausewayMaxZ + 12f))
+                {
+                    if (Mathf.Abs(p.x - BrailaTownLayout.RoadInX) > 9f)
+                    {
+                        renderer.enabled = false;
+                    }
+                }
+            }
+        }
+
         /// <summary>A box along the road (local Z) from <paramref name="fromZ"/> to <paramref name="toZ"/>, with a collider.</summary>
         static void Span(Transform root, string name, float x, float y, float fromZ, float toZ, float width, float height, Material material) =>
             GreyboxShapes.Part(PrimitiveType.Cube, name, root, new Vector3(x, y, (fromZ + toZ) * 0.5f), new Vector3(width, height, toZ - fromZ), material,
                 keepCollider: true);
-
-        /// <summary>
-        /// The fields of the road in end at a wooden field fence where the fenced lane to the lot's gate starts, with
-        /// invisible walls on the other three sides, so nobody walks off the fields into the outskirts, which have no
-        /// ground collider.
-        /// </summary>
-        static void BuildFieldEdges(Transform root, float fenceZ, Material wood)
-        {
-            var gap = GreyboxLevel.GateHalfWidth + 0.5f;
-            var piece = k_FieldHalfWidth - gap;
-            var centre = gap + piece * 0.5f;
-            foreach (var sign in new[] { -1f, 1f })
-            {
-                GreyboxShapes.Part(PrimitiveType.Cube, "Field fence rail", root, new Vector3(sign * centre, 0.9f, fenceZ), new Vector3(piece, 0.12f, 0.08f), wood);
-                GreyboxShapes.Part(PrimitiveType.Cube, "Field fence rail", root, new Vector3(sign * centre, 0.45f, fenceZ), new Vector3(piece, 0.12f, 0.08f), wood);
-                for (var x = gap; x < k_FieldHalfWidth; x += 3f)
-                {
-                    GreyboxShapes.Part(PrimitiveType.Cube, "Field fence post", root, new Vector3(sign * x, 0.6f, fenceZ), new Vector3(0.14f, 1.2f, 0.14f), wood);
-                }
-
-                Wall(root, "Field fence (blocker)", new Vector3(sign * centre, k_BoundaryHeight * 0.5f, fenceZ), new Vector3(piece, k_BoundaryHeight, 0.5f));
-                Wall(root, "Field edge", new Vector3(sign * k_FieldHalfWidth, k_BoundaryHeight * 0.5f, (fenceZ + k_FieldBackZ) * 0.5f),
-                    new Vector3(0.5f, k_BoundaryHeight, fenceZ - k_FieldBackZ));
-            }
-
-            Wall(root, "Field edge", new Vector3(0f, k_BoundaryHeight * 0.5f, k_FieldBackZ), new Vector3(2f * k_FieldHalfWidth, k_BoundaryHeight, 0.5f));
-        }
-
-        /// <summary>An invisible wall: a collider with no renderer.</summary>
-        static void Wall(Transform root, string name, Vector3 localPosition, Vector3 size)
-        {
-            var wall = new GameObject(name, typeof(BoxCollider)).transform;
-            wall.SetParent(root, false);
-            wall.localPosition = localPosition;
-            wall.GetComponent<BoxCollider>().size = size;
-        }
 
         /// <summary>A gate banner where the road meets the town, so the arrival is something to drive towards.</summary>
         static void BuildTownEdge(Transform root, float gateZ, Material baseMaterial)

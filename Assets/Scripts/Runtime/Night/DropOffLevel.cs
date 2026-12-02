@@ -5,18 +5,14 @@ using UnityEngine;
 namespace CircusGame.Night
 {
     /// <summary>
-    /// Builds the three drop-off points (#32, #49) as grey-box customers: a coat, a head with a face and a hat beside a small sign
-    /// post. They stand where the town plan puts them (#408): the bakery on the bear's beat, the church in between, the bridge
+    /// Builds the three drop-off points (#32, #49) as grey-box customers: a character rig with a fixed look beside a small sign
+    /// post. They stand where the town plan puts them (#408): the bakery on the bakery street on the bear's beat, the church in between, the bridge
     /// far off the beat. Every machine builds them locally; sales go through the host.
     /// </summary>
     public static class DropOffLevel
     {
-        static readonly Color k_Coat = new Color(0.30f, 0.30f, 0.36f);
-        static readonly Color k_Hat = new Color(0.16f, 0.14f, 0.12f);
         static readonly Color k_Post = new Color(0.55f, 0.42f, 0.28f);
         static readonly Color k_Lamp = new Color(1f, 0.72f, 0.45f);
-        static readonly Color k_Concrete = new Color(0.52f, 0.51f, 0.49f);
-        static readonly Color k_Water = new Color(0.30f, 0.46f, 0.52f);
         static readonly Color k_Crate = new Color(0.58f, 0.42f, 0.24f);
         static readonly Color k_Barrel = new Color(0.25f, 0.33f, 0.40f);
         static readonly Color k_Rope = new Color(0.70f, 0.62f, 0.42f);
@@ -24,7 +20,7 @@ namespace CircusGame.Night
         /// <summary>Where each customer stands, in the order of <see cref="CustomerDefinition.All"/>.</summary>
         static readonly Vector3[] k_Spots =
         {
-            new Vector3(96f, 0f, 6f), // behind the bakery, on the main road
+            new Vector3(59f, 0f, 103f), // on the bakery street, by the bakery's front
             new Vector3(46f, 0f, 120f), // by the church
             new Vector3(150f, 0f, 90f), // under the bridge
         };
@@ -50,25 +46,18 @@ namespace CircusGame.Night
                 toYard.y = 0f;
                 spot.transform.localRotation = Quaternion.LookRotation(toYard);
 
-                var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                body.name = "Customer";
+                // The customer is a character rig with a fixed look (#443), so every client sees the same person; the invisible
+                // capsule keeps the old size and carries the marker that players interact with.
+                var look = CustomerLooks.For(i);
+                NpcFigure.Spawn(spot.transform, "Customer figure", look);
+                var body = new GameObject("Customer");
                 body.transform.SetParent(spot.transform, false);
                 body.transform.localPosition = new Vector3(0f, 0.8f, 0f);
-                body.transform.localScale = new Vector3(0.8f, 0.8f, 0.7f);
-                var coat = Get(k_Coat);
-                if (coat != null)
-                {
-                    body.GetComponent<Renderer>().sharedMaterial = coat;
-                }
-
+                var capsule = body.AddComponent<CapsuleCollider>();
+                capsule.radius = 0.4f;
+                capsule.height = 1.6f;
                 body.AddComponent<FactoryTargetMarker>().Initialize(customer.Target);
 
-                // A shady face under a hat (GFX-17); the seed is fixed so every client sees the same customer.
-                var style = NpcFace.RandomStyle(new System.Random(31 + i));
-                style.Hat = i == 1 ? NpcHat.FlatCap : NpcHat.Bowler;
-                style.HatColor = k_Hat;
-                style.BrowTilt = 12f;
-                NpcFace.Build(spot.transform, new Vector3(0f, 1.82f, 0f), 0.24f, baseMaterial, style, true);
                 BackRoomLevel.Box(spot, "Sign post", new Vector3(1.2f, 1f, 0f), new Vector3(0.15f, 2f, 0.15f), Get(k_Post));
 
                 // A small warm light so the customer can be found at night.
@@ -91,8 +80,8 @@ namespace CircusGame.Night
         }
 
         /// <summary>
-        /// Dresses the dock worker's spot (#390) so it reads as under a bridge by the water: a span with two pillars, a quay edge,
-        /// a strip of water, crates, a barrel and bollards with a rope. Pure dressing, no colliders, so it never blocks the E spot.
+        /// Dresses the dock worker's spot (#390): crates, a barrel and bollards with a rope. The bridge itself and the water are
+        /// the town's (BrailaHouses, BrailaTown). Pure dressing, no colliders, so it never blocks the E spot.
         /// </summary>
         static void BuildBridge(GameObject root, Vector3 spot, System.Func<Color, Material> get)
         {
@@ -113,17 +102,6 @@ namespace CircusGame.Night
                     part.GetComponent<Renderer>().sharedMaterial = material;
                 }
             }
-
-            // The span runs along z over the customer, the pillars stand at the yard wall behind him.
-            Part(PrimitiveType.Cube, "Bridge span", 0.8f, 4.6f, 0f, new Vector3(6f, 0.6f, 14f), k_Concrete);
-            Part(PrimitiveType.Cube, "Bridge rail W", -2.1f, 5.2f, 0f, new Vector3(0.2f, 0.6f, 14f), k_Concrete);
-            Part(PrimitiveType.Cube, "Bridge rail E", 3.7f, 5.2f, 0f, new Vector3(0.2f, 0.6f, 14f), k_Concrete);
-            Part(PrimitiveType.Cube, "Pillar S", 2.3f, 2.15f, -5.5f, new Vector3(1f, 4.3f, 1f), k_Concrete);
-            Part(PrimitiveType.Cube, "Pillar N", 2.3f, 2.15f, 5.5f, new Vector3(1f, 4.3f, 1f), k_Concrete);
-
-            // Quay edge and the water behind it.
-            Part(PrimitiveType.Cube, "Quay edge", 1.1f, 0.12f, 0f, new Vector3(0.4f, 0.24f, 12f), k_Concrete);
-            Part(PrimitiveType.Cube, "Water", 2.6f, 0.03f, 0f, new Vector3(2.4f, 0.06f, 12f), k_Water);
 
             // Crates, a barrel, bollards and a rope between them.
             Part(PrimitiveType.Cube, "Crate 1", 0.5f, 0.4f, -3.2f, new Vector3(0.8f, 0.8f, 0.8f), k_Crate);

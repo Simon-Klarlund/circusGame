@@ -23,63 +23,106 @@ namespace CircusGame.World
     }
 
     /// <summary>
-    /// Where Braila's far backdrop stands (#407, CH-4): hills round the town, poplar lines, and rooftops on the far bank of
-    /// the Danube and beyond the north edge. Engine-free so a test can keep every piece out of the walkable town, the
-    /// river channel and the road in. The same seed gives every client the same view.
+    /// Where Braila's far backdrop stands (#407, CH-4): hills beyond the water ring round the island, hills on the far bank of the Danube,
+    /// poplar lines on the mainland the road in comes from, and rooftops on the far banks. Engine-free so a test can keep every piece out of
+    /// the island, the water and the road in. The same seed gives every client the same view.
     /// </summary>
     public static class BrailaFarBackdrop
     {
         /// <summary>The Danube runs from the quay edge to here (about 130 m wide); the far bank starts at this x.</summary>
-        public const float FarBankX = 300f;
+        public const float FarBankX = BrailaWater.FarBankX;
 
-        /// <summary>Nothing of the backdrop may stand this close to the town's bounds (before its own radius).</summary>
-        public const float TownMargin = 40f;
+        /// <summary>Nothing of the backdrop may stand this close to the island (before its own radius).</summary>
+        public const float TownMargin = 60f;
 
-        /// <summary>The arrival road runs along this x south of the town; its corridor stays free.</summary>
+        /// <summary>The arrival road runs along this x south of the island; its corridor stays free.</summary>
         public const float RoadX = -20f;
         public const float RoadCorridor = 60f;
 
         const int k_Seed = 1859;
-        const float k_CentreX = 70f;
-        const float k_CentreZ = 70f;
 
-        /// <summary>True when a piece of this radius at (x, z) overlaps neither the town, the river channel nor the road in.</summary>
+        /// <summary>True when a piece of this radius at (x, z) overlaps neither the island, any water nor the road in.</summary>
         public static bool IsClear(float x, float z, float radius)
         {
             var m = TownMargin + radius;
-            if (x > BrailaTownLayout.MinX - m && x < BrailaTownLayout.MaxX + m && z > BrailaTownLayout.MinZ - m && z < BrailaTownLayout.MaxZ + m)
+            if (x > BrailaWater.LandMinX - m && x < BrailaWater.LandMaxX + m && z > BrailaWater.LandMinZ - m && z < BrailaWater.LandMaxZ + m)
             {
                 return false;
             }
 
-            if (x - radius < FarBankX && x + radius > BrailaTownLayout.QuayEdgeX)
+            foreach (var body in BrailaWater.Bodies)
             {
-                return false;
+                if (body.Rect.Inflated(radius).Contains(x, z))
+                {
+                    return false;
+                }
             }
 
-            return !(z < BrailaTownLayout.MinZ && Math.Abs(x - RoadX) < RoadCorridor + radius);
+            return !(z < BrailaWater.LandMinZ && Math.Abs(x - RoadX) < RoadCorridor + radius);
         }
 
-        /// <summary>Low hills in two rings round the town; the far ring is taller so it shows over the near one.</summary>
+        /// <summary>Tall hills in two loops round the area, beyond the water: the near loop is low, the far loop taller so it shows over the near one.</summary>
         public static List<FarSite> Hills()
         {
             var random = new Random(k_Seed);
             var sites = new List<FarSite>();
-            Ring(sites, random, 18, 300f, 360f, 90f, 150f, 16f, 34f);
-            Ring(sites, random, 18, 430f, 540f, 140f, 220f, 40f, 70f);
+            Loop(sites, random, 70, 30f, 90f, 70f, 120f, 35f, 70f);
+            Loop(sites, random, 60, 150f, 300f, 120f, 200f, 80f, 130f);
             return sites;
         }
 
-        static void Ring(List<FarSite> sites, Random random, int count, float minRing, float maxRing, float minRadius, float maxRadius,
+        /// <summary>Low hills on the far bank of the Danube, east of the water (scenery; nobody can get there).</summary>
+        public static List<FarSite> FarBankHills()
+        {
+            var random = new Random(k_Seed + 3);
+            var sites = new List<FarSite>();
+            for (var z = -600f; z < 1300f; z += 110f)
+            {
+                var x = Lerp(380f, 460f, random.NextDouble());
+                var radius = Lerp(50f, 80f, random.NextDouble());
+                var height = Lerp(18f, 35f, random.NextDouble());
+                if (IsClear(x, z, radius))
+                {
+                    sites.Add(new FarSite(x, z, radius, height, 0f));
+                }
+            }
+
+            return sites;
+        }
+
+        // Points spread along the rectangle round the play area, pushed out by a random offset.
+        static void Loop(List<FarSite> sites, Random random, int count, float minOffset, float maxOffset, float minRadius, float maxRadius,
             float minHeight, float maxHeight)
         {
+            var width = BrailaTownLayout.AreaMaxX - BrailaTownLayout.AreaMinX;
+            var depth = BrailaTownLayout.AreaMaxZ - BrailaTownLayout.AreaMinZ;
             for (var i = 0; i < count; i++)
             {
-                var angle = (i + (float)random.NextDouble() * 0.6f) / count * 2f * Math.PI;
-                var ring = Lerp(minRing, maxRing, random.NextDouble());
+                var along = (i + (float)random.NextDouble() * 0.6f) / count * 2f * (width + depth);
+                var offset = Lerp(minOffset, maxOffset, random.NextDouble());
+                float x, z;
+                if (along < width)
+                {
+                    x = BrailaTownLayout.AreaMinX + along;
+                    z = BrailaTownLayout.AreaMinZ - offset;
+                }
+                else if (along < width + depth)
+                {
+                    x = BrailaTownLayout.AreaMaxX + offset;
+                    z = BrailaTownLayout.AreaMinZ + (along - width);
+                }
+                else if (along < 2f * width + depth)
+                {
+                    x = BrailaTownLayout.AreaMaxX - (along - width - depth);
+                    z = BrailaTownLayout.AreaMaxZ + offset;
+                }
+                else
+                {
+                    x = BrailaTownLayout.AreaMinX - offset;
+                    z = BrailaTownLayout.AreaMaxZ - (along - 2f * width - depth);
+                }
+
                 var radius = Lerp(minRadius, maxRadius, random.NextDouble());
-                var x = k_CentreX + (float)Math.Cos(angle) * ring;
-                var z = k_CentreZ + (float)Math.Sin(angle) * ring;
                 var height = Lerp(minHeight, maxHeight, random.NextDouble());
                 if (IsClear(x, z, radius))
                 {
@@ -88,16 +131,13 @@ namespace CircusGame.World
             }
         }
 
-        /// <summary>Poplars in lines: along the far bank, along two field edges beside the road in, west and north of the town.</summary>
+        /// <summary>Poplars in lines along the two field edges beside the road in, on the mainland south of the causeway.</summary>
         public static List<FarSite> Poplars()
         {
             var random = new Random(k_Seed + 1);
             var sites = new List<FarSite>();
-            Row(sites, random, FarBankX + 6f, -250f, FarBankX + 6f, 520f, 16f);
-            Row(sites, random, -90f, -700f, -90f, -60f, 22f);
-            Row(sites, random, 50f, -700f, 50f, -60f, 22f);
-            Row(sites, random, -100f, -10f, -100f, 190f, 20f);
-            Row(sites, random, -20f, 215f, 200f, 215f, 18f);
+            Row(sites, random, -90f, -900f, -90f, -655f, 22f);
+            Row(sites, random, 50f, -900f, 50f, -655f, 22f);
             return sites;
         }
 
@@ -117,14 +157,14 @@ namespace CircusGame.World
             }
         }
 
-        /// <summary>Small clusters of house boxes: two villages on the far bank and a fringe north of the town. Radius is the half width.</summary>
+        /// <summary>Small clusters of house boxes on the far banks: east of the Danube, north of the north channel and west of the salt lake. Radius is the half width.</summary>
         public static List<FarSite> Rooftops()
         {
             var random = new Random(k_Seed + 2);
             var sites = new List<FarSite>();
-            Cluster(sites, random, 14, FarBankX + 25f, 110f, FarBankX + 90f, 200f);
-            Cluster(sites, random, 12, FarBankX + 25f, -210f, FarBankX + 90f, -120f);
-            Cluster(sites, random, 18, 30f, 235f, 200f, 285f);
+            Cluster(sites, random, 16, 330f, -200f, 480f, 900f);
+            Cluster(sites, random, 12, -200f, 1330f, 160f, 1450f);
+            Cluster(sites, random, 10, -1700f, 0f, -1560f, 800f);
             return sites;
         }
 

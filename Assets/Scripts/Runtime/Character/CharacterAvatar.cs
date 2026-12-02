@@ -21,6 +21,8 @@ namespace CircusGame.Character
         bool m_ShadowsOnly;
         float m_Melt;
         bool m_BodyHidden;
+        Color m_Shirt;
+        bool m_HasShirt;
 
         /// <summary>True while the local player looks at themselves in the wardrobe, so their own body is drawn.</summary>
         public bool Preview { get; set; }
@@ -41,6 +43,21 @@ namespace CircusGame.Character
         {
             m_Melt = melt;
             m_BodyHidden = bodyHidden;
+        }
+
+        /// <summary>A fixed shirt colour for NPCs (#443) instead of the player's slot colour.</summary>
+        public void SetShirt(Color color)
+        {
+            m_Shirt = color;
+            m_HasShirt = true;
+            m_Rig?.SetShirtColor(color);
+        }
+
+        /// <summary>Holds the arms at these angles (see <see cref="CharacterRig.SetArmAngles"/>), for Stefan's show poses.</summary>
+        public void SetArms(float leftDegrees, float rightDegrees)
+        {
+            EnsureRig();
+            m_Rig.SetArmAngles(leftDegrees, rightDegrees);
         }
 
         /// <summary>Shows a look. Does nothing when it hasn't changed.</summary>
@@ -69,7 +86,7 @@ namespace CircusGame.Character
             }
 
             var slot = m_Player != null ? m_Player.Slot : -1;
-            if (slot != m_ShirtSlot)
+            if (!m_HasShirt && slot != m_ShirtSlot)
             {
                 m_ShirtSlot = slot;
                 m_Rig.SetShirtColor(PlayerAppearance.ColorForSlot(slot));
@@ -112,6 +129,11 @@ namespace CircusGame.Character
             if (m_HasLook)
             {
                 m_Rig.Apply(CharacterLook.Resolve(m_Appearance, m_Sickness));
+            }
+
+            if (m_HasShirt)
+            {
+                m_Rig.SetShirtColor(m_Shirt);
             }
         }
     }

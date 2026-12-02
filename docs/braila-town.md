@@ -5,8 +5,8 @@ This file is the layout every town issue (#405 to #412) builds against. Change a
 
 World metres, +Z north, +X east. The lot's centre is the origin, exactly where today's 60 x 60 m yard is, so the
 existing lot code (`ShowArena`, `BackRoomLevel`, `HireSpots`, `LotSpots`) keeps its numbers. The playable town is the
-200 x 200 m square x -30..170, z -30..170, with the lot in its south-west corner. Fields lie south and west of it, the
-Danube east of x = 170, hills north of z = 170.
+200 x 200 m square x -30..170, z -30..170, with the lot in its south-west corner. Round it lies the open world (see "Open
+world" below): an island of about 1.3 x 1.6 km inside a 2 x 2 km play area (x -1500..500, z -700..1300), ringed by water, with the Danube east of x = 168.
 
 ## Districts (CH-4e)
 
@@ -83,7 +83,7 @@ f fortune teller, k kiosk, t tavern, W warehouses.
 | Poster board 3 | (-20.5, 22.5) | (36, 20), outside the east gate | #408 |
 | Poster board 4 | (20.5, 25) | (50, 38), kiosk corner of Lane B | #408 |
 | Poster board 5 | (14, 27) | (84, 98), market square | #408 |
-| Drop-off 1, nervous baker, behind the bakery on the main road | (-26.5, -26.5) | (96, 6) | #408 |
+| Drop-off 1, nervous baker, on the bakery street in front of the bakery | (-26.5, -26.5) | (59, 103) | #408, moved from (96, 6) |
 | Drop-off 2, old lady by the church | (26.5, -26.5) | (46, 120) | #408 |
 | Drop-off 3, dock worker under the bridge | (26.5, 6) | (150, 90) | #408 |
 | Vasile the fisherman (`TownsfolkCatalog`) | (10, -22) | (166, 52), on the quay | #408 |
@@ -99,12 +99,14 @@ f fortune teller, k kiosk, t tavern, W warehouses.
 | Clock tower (`BrailaLandmarks.ClockTowerPosition`) | (-8, 60) | (100, 128) | #406 |
 | Church building | none | (46, 138) | #406 |
 | Bakery building | none | (66, 100) | #406 |
+| Church square marker (phone map) | none | (53, 125), open square in front of the church | #411 |
 | Bridge deck | none | z 88..96 across the quay road at x = 150 | #406 |
 | Warehouses | none | x 128..145, z 24..80 | #406 |
 
 Bear's beat (a loop starting at the station): (90, 18), the east gate (36, 14), Lane B corner (45, 14), up Lane B to
-(45, 90), back to (45, 14), east to the crossroads (100, 14), (96, 6), and back to the station. The port and the bridge
-are not on it, the bakery drop-off is, and the church end of Lane B is only sometimes in sight.
+(45, 104), east along the bakery street to (58, 104) and back, down to (45, 14), east to the crossroads (100, 14),
+(96, 14), and back to the station. The port and the bridge are not on it, the bakery drop-off is, and the church
+drop-off (46, 120) is only sometimes in sight. Poster boards outside the lot face the nearest street.
 
 ## Movement (CH-4f)
 
@@ -117,7 +119,7 @@ shortcuts: A1 from the end of Lane A (45, 44) east to (60, 44) and north to (60,
 
 | Drop-off | Place | Distance on foot from the back room | Risk | Pay (suggested, set in #384) |
 |---|---|---|---|---|
-| 1, nervous baker | main road, opposite the police station | 124 m + 50 m | close, on the bear's beat | highest (x1.5) |
+| 1, nervous baker | bakery street, in front of the bakery | 124 m + 50 m | close, on the bear's beat | highest (x1.5) |
 | 2, old lady by the church | church square, up Lane B | 171 m + 50 m | in between, the beat reaches Lane B | middle (x1.25) |
 | 3, dock worker | under the bridge on the quay | 246 m + 50 m | safe, off the beat, but far | base (x1.0), the truck makes it quick |
 
@@ -129,7 +131,7 @@ The 50 m is the walk from the caravan to the east gate. Round trip = 2 x path / 
 | Run | Path one way | Walking | Sprinting | By truck |
 |---|---|---|---|---|
 | Back room to the east gate | 50 m | 13 s | 8 s | - |
-| Drop-off 1 (bakery) | 174 m | 1 min 57 s | 1 min 24 s | not worth it |
+| Drop-off 1 (bakery) | about 170 m | 1 min 57 s | 1 min 24 s | not worth it |
 | Drop-off 2 (church) | 221 m | 2 min 20 s | 1 min 38 s | about 1 min 20 s |
 | Drop-off 3 (bridge) | 296 m | 2 min 58 s | 2 min 01 s | about 1 min 36 s |
 
@@ -159,4 +161,34 @@ foot. Everything hangs on the east gate, 19 m from the night parking.
 (the backdrop houses, the street ring and the clock tower) stands ahead the whole way. The arrival's drive phase ends
 about 15 m before the field fence; when the trip finishes the truck stays where it stopped and the crew drives through
 the gate to the parking field (`HireSpots.ParkZone`). A fenced lane (corrugated iron, like the lot's fence) joins the
-road to the gate, and invisible walls round the fields keep players from walking off the edge of the world.
+road to the gate. The fields beside the road are open ground now (the open world below): the drive passes the road block
+at z = -570 on the causeway over the south water, whose gate swings up for the arrival.
+
+## Open world (2 x 2 km, #442)
+
+Braila is an open island, not a walled town. Everything in the tables above stays exactly where it is.
+
+- **Play area:** x -1500..500, z -700..1300 (`BrailaTownLayout.Area*`). The island (`BrailaWater.LandMinX..LandMaxX`, `LandMinZ..LandMaxZ`)
+  is x -1300..168, z -500..1130. `BrailaTownLayout.IsWalkable` = `BrailaWater.IsLand`.
+- **Water border (data in `BrailaWater.Bodies`):** the Danube east of the quay (x 168..300 and on to the far bank), a north channel, a
+  salt lake west (x -1500..-1300) and a south channel (z -640..-500). The water is drawn at y = -1.2 with no collider; 8 m high invisible
+  shore walls stand 0.5 m outside the land on the west, north and south edges, the quay rail and the bank collider hold the east, and the
+  safety net (floor at y = -30) catches the rest. The ring is closed except one gap.
+- **Causeway:** the road in crosses the south channel on a 16 m wide causeway (x -28..-12, z -640..-500) with concrete piers, a rail and
+  invisible 4 m parapets. It is the road-in asphalt of `RoadTripLevel`, so the arrival drive is unchanged. The road block (boom gate, police
+  car, cones) stands on it at z = -570 (`BrailaCountryside.RoadBlockZ`).
+- **Old centre (x 26..146, z 145..534):** the Boulevard (x = 100, 20 m, tree rows and painted paving in six colours with cream cross
+  bands), a west street (x = 30) and five cross streets, lined with 3 to 4 storey neoclassical facades (arcade, pilasters, cornice,
+  pediment, pastel walls, grey metal hip roofs).
+- **Danube promenade:** the quay road x = 150 runs north to z = 900; trees at x = 158, lamps at x = 165, from z = 140 to 895.
+- **Mill and port (x 92..146, z 534..912):** the old mill (three brick blocks and a 46 m chimney at (136, 572) that smokes), six grain silos
+  (x 116/127/138, z 690/701), a grain elevator, four port cranes (x = 162, z 660/735/820/880), pontoons at x = 171.5 and moored boats
+  (static) at x 176..182, and a suspension bridge silhouette far north at (234, 1450). `BrailaExpansion` holds the places, `PortMeshes` the meshes.
+- **Suburb and country:** the suburb ring west of the lot stays; a far suburb with three lanes at x -346..-154, z 214..316; country roads
+  (Suburb link, Far west track, West bridle road, Salt lake road, North ring road, Field road north, North track); 14 farms; fields and
+  groves in a grid that skips roads, farms, the centre, the port and the shore band; shore trees along the water.
+- **The map:** the phone map shows the whole area with every water body; new districts OLD CENTRE, BOULEVARD, MILL, PORT NORTH,
+  FAR SUBURB and SALT LAKE. The bear's beat stays in town.
+- **Performance:** one combined mesh per grove or avenue patch, fields combined per material and 400 m cell, houses and props in
+  `BrailaHouses`' static batch, each with a one-level LODGroup (`DistanceCull`: sheds 350 m, houses and props 950 m, lamps 400 m);
+  fog ends at 900 m (camera far clip 1000 m).

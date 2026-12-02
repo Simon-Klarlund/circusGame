@@ -116,8 +116,39 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   four bytes are the old format). New enum values always go at the end. `CharacterPresets` holds the six ready-made looks.
   `CharacterRig` builds hats, accessories and the newer hair, beard, paint and costume shapes lazily through `Piece`, and
   hides what the current look doesn't use.
-  Soft faces and idle life (GFX-30): `CharacterRig.Life.cs` adds neck, jaw, cheeks, shoulder caps, blinking lids, breathing/head bob and a sprint lean (`m_Run` from `TickLimbs`).
-  First-person hands (#69, HD-1): `FirstPersonHands` (added by the same installer) builds two grey-box hands with sleeves under the
+  Soft faces and idle life (GFX-30): `CharacterRig.Life.cs` adds the neck, shoulder caps, breathing/head bob and a sprint lean (`m_Run` from `TickLimbs`).
+  Detailed low-poly bodies (GFX-31, #435): characters are no longer primitives. The engine-free generators are in `Assets/Scripts/Logic/Character/Mesh/`
+  (`MeshData` = positions, smooth normals, a grey vertex shade and triangles; `RingLoft` lofts elliptical `LoftRing`s along Y into a closed
+  mesh; `PrimitiveMeshes` = soft stand-ins for Unity's sphere/capsule/cylinder/cube with the same sizes; `BodyMeshes` = torso, pelvis, belt and
+  buckle, neck, upper arm, forearm, cuff, thigh, flared shin, boot, sole, toe cap, hand with thumb, head with jaw, chin and brow ridge, nose,
+  pointy ears, eyebrow, beard and moustache). `BodyBuild` (Lanky, Average, Broad, Heavy) is picked from `CharacterLook.Fatness`
+  (`BodyBuilds.Pick`) and gives each build its own torso, limb thickness, shoulder and hip spots and arm length (`BodyDims`), so silhouettes
+  differ and not only the scale; `CharacterLook.BodyWidth / BodyBuilds.NominalWidth` fine-tunes. `CharacterMeshCache` (Runtime) turns each
+  `MeshData` into a Unity `Mesh` once per key (reset in `SubsystemRegistration`) and also swaps Unity's primitives in `CharacterRig.Part`
+  and `FirstPersonHands` for the soft ones. `CharacterMeshBudget` and `CharacterMeshTests` keep the always-visible parts between 1.5k and 4k
+  triangles (about 3.7k with hair excluded) and check every part is closed, outward wound and symmetric where it should be. The arms use a
+  two-bone solve in `CharacterRig.Limbs.cs` (`UpdateArms`: elbow from shoulder, hand and the bone lengths), the legs bend at the knee
+  (`KneeBend`), and boots have their own sole and toe cap parts. Vertex shade (creases, highlights) shows through URP's `Particles/Lit` shader
+  when it is in the build (`CharacterRig.VertexShadeShader`; `-flatcharacters` turns it off); otherwise the same meshes are lit flat.
+  Costumes are a thin shell (`TorsoShell`) over the torso; `TorsoFront`/`TorsoBack` place trim on any build.
+  Faces and expressions (GFX-31, `CharacterRig.Face.cs`): eyes with whites, irises (`CharacterLook.Iris`, from the skin and hair choices),
+  pupils and upper lids (blinking), heavy brows and a mouth that is one fixed mesh whose 18 vertices move every time the pose changes
+  (`MouthShape`, every point on `BodyMeshes.HeadSurfaceZ`). `FaceExpression` (Neutral, Smile, Laugh, Frown, Shock, Sick, Cough, Smoking) and
+  its numbers `FacePoses.For` are engine-free; `ExpressionRules.Pick` chooses by priority cough, smoking (inhaling), a timed reaction, sickness
+  (`CharacterLook.FaceSickness`), then a quiet idle with a short smile; `ExpressionMood` holds the timed reaction. The rig reads only state
+  that is already synced: sickness from the look, `ShowParticipant.InhaleProgress`, its own cough timer and `ShowDirector.ReactionPlayed`
+  (`ExpressionRules.TryFromReaction`: cheers smile, laughs laugh, boos frown, gasps shock), so there is no new network message. The pose
+  blends with `FacePose.Approach` (no allocations). Tests: `FaceExpressionTests`, `CharacterMeshTests`.
+  Crew, customers, audience and Stefan on the new look (#443): the fixed looks are engine-free data in `Logic/Character/` (`NpcLook`, `CrewLooks.For(CrewId)`,
+  `CustomerLooks.For(index)`, `AudienceLooks.For(seed, seat)` with `AudienceLook`; dotnet-tested in `NpcLookTests`). `NpcFigure.Spawn` turns a look into a
+  `CharacterAvatar` (full rig, `NpcFigure.ToAppearance`, `CharacterAvatar.SetShirt` for a fixed shirt colour, scaled by `NpcLook.Height`, so the dwarf is short).
+  `CrewView` builds each human's figure the first time they are hired (the body is only an invisible capsule with the `FactoryTargetMarker`, same size as before) and
+  adds the freakshow props the look has no slot for in `DecorateHuman`; the bear, tiger and smallest horse stay primitives, softened by `NpcParts.Soften` (soft shared
+  meshes, vertex-shaded shared materials). `StefanView` uses Stefan's crew look and poses her arms through `CharacterAvatar.SetArms` (`CharacterRig.SetArmAngles`,
+  two-bone solve) next to the beard rope. `DropOffLevel` puts a customer figure at each spot. `AudienceCrowd` builds a simplified seated figure per seat (torso, hips,
+  arms, head, nose, eyes, mouth, hair, hat) from the same cached meshes and `NpcParts` shared materials; only the root moves per frame, and the mouth opens from the
+  shared mood and reaction (`AudienceCrowd.MouthOpen`). `NpcFace` is gone.
+  First-person hands (#69, HD-1, GFX-31): `FirstPersonHands` (added by the same installer) builds two big low-poly hands (`BodyMeshes.Hand`, the avatar's mesh) with sleeves under the
   local player's camera, coloured from `CharacterLook.Resolve(LocalAppearance, sickness)` (skin, sickness tint, costume colour), with a
   walk sway. Local only, no colliders or shadows; hidden when the camera leaves the player's head or when `Hidden` is set.
   Yellow fingers (#44, GF-1–GF-6): `SicknessModel` also keeps a slow, almost permanent nicotine stain per smoker (`NicotineStainTuning`,
@@ -322,7 +353,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   (`PoliceRules.SightRange`). `CrewTalents` (on `BackRoomFactory.Talents`) unlocks one talent each for the fat man (top-quality blend smoked
   on stage, reported by `ShowDirector.CrewTalents.cs`, which also gives the show-start hype), the blind man (hand rolls) and the dwarf (jobs);
   its mask is one byte at the very end of the back room state message. The phone shop and the crew prompt show the talent line;
-  `CrewView` builds each new artist from primitives. Tests: `CrewArtistTests`.
+  `CrewView` builds the animals from primitives and the people as rigs (#443). Tests: `CrewArtistTests`.
 - The 14 approved freakshow artists (#67, FA-1–FA-7, `CircusGame.Night`/`CircusGame.Show`): the snake person is the existing
   `CrewId.SnakeMan`; the other 13 are `CrewId` 8–20 (`KnifeThrower` … `Clown`, `FactoryTarget.CrewKnifeThrower`–`CrewClown` = 30–42), more
   `CrewDefinition` rows with one night trait each (job time, roll range, `FatigueFactor`, `MachineJobFactor`, the new `BowlJobFactor`, `CanStaffPosts`,
@@ -330,7 +361,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   items, so they stay out of Braila's "buy everything" target, and `MaxCrew` stays 6. Their stage side is `FreakshowActs` (Logic/Show): opening hype,
   a crowd reaction and an announcer line (`Opening`, capped), and a ×1.1 boost on a favourite `TrickFamily` (`FamilyFactor`, capped, never on fixed
   steps). `ShowDirector.FreakshowArtists.cs` snapshots the roster at show start and multiplies it in `ApplyTrick`. The roster and paid masks' bits 8–23
-  ride as two `ushort`s at the very end of the back room state message. `CrewView` builds each look from primitives and fills the bunks in id order
+  ride as two `ushort`s at the very end of the back room state message. `CrewView` builds each artist (rig plus props, #443) and fills the bunks in id order
   of the hired crew. Tests: `FreakshowArtistTests`.
 - Back room expansions (#38, UD-1–UD-6, `CircusGame.Night`): three one-time phone shop items (`ShopItemKind.Expansion`, clean money, not in the
   "buy everything" target). `FactoryExpansions` (flag enum `Expansion`) lives on `BackRoomFactory.Expansions`; the shop's `SetEffect` calls
@@ -437,7 +468,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   lines with width and `StreetKind`), the squares, the east gate and the plan's spots; houses, police beat and map should read the streets from
   there. `BrailaTown` (Runtime/World, built by `GreyboxLevel.Build`) draws one flat ground slab (`Ground`, y = 0, so the truck never slides), street
   and kerb strips without colliders (`YardDressing` textures `Street cobble`/`Street dirt`), the Danube plane east of the quay, the east gate posts,
-  the truck's night parking patch and invisible edge walls. The lot's east fence now has the 8 m gate at (30, 14). `BrailaBackdrop` now only draws
+  the truck's night parking patch and the quay rail (the old town's other three edge walls are gone, see the open world below). The lot's east fence now has the 8 m gate at (30, 14). `BrailaBackdrop` now only draws
   its ring outside the town (fields). No slopes yet.
 - The town's houses (#406, CH-4b, CH-4f): the engine-free `BrailaTownBlocks.Generate` (`Logic/World/`, seeded, dotnet-tested in
   `BrailaTownBlocksTests`) places the plan's unique pieces first (kiosk, tavern, bakery, church with tower, clock tower collider, three
@@ -447,7 +478,20 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   quay) or another building, so streets and alleys stay open. `BrailaHouses` (Runtime/Art, built by `ArtDressing`) draws it as primitives and
   two generated roof meshes, tinted with `CityPalette` and static-batched; houses and walls have box colliders, nobody can enter. `TownWindows`
   and `TownSmoke` read `BrailaHouses.Placed` for night windows and chimneys. The clock tower moved to (100, 128). No street lamps yet.
-- The far backdrop (#407, CH-4, `CircusGame.Art`/`CircusGame.World`): `BrailaBackdrop` builds what lies beyond the 200 m town: flat fields in two pieces (the Danube channel x 168..`BrailaFarBackdrop.FarBankX` 300 stays open for the water that `BrailaTown` lays 2400 m long), two rings of low hills, poplar lines and a few distant house boxes (meshes in `FarBackdropMeshes`, one static batch, shared materials, no colliders). Where things stand is engine-free in `Logic/World/BrailaFarBackdrop` (`IsClear` keeps every piece out of the town, the river and the road in; dotnet-tested in `BrailaFarBackdropTests`). Braila's fog now ends at 340 m (was 190) so the hills and far bank read as hazy layers.
+- Detailed low-poly environment (#437, `CircusGame.World`/`CircusGame.Art`): houses, farms, landmarks, fences and garden walls are generated
+  faceted meshes in the characters' look (vertex shade painted into creases and highlights, drawn with `CharacterRig.VertexShadeShader`, falling back
+  to the flat grey-box material). The engine-free parts are in `Assets/Scripts/Logic/World/Mesh/` (dotnet-tested in `BuildingMeshTests`):
+  `SolidShapes` (chamfer box, ring frame, pane, arch, disc, pyramid, stripes; faces are flat and wound from a reference point, so callers never
+  think about winding), `RoofMeshes` (gable with sag and tilt, hip and spire, lean-to, parapet), `BuildingMeshes.Build` (walls, roof with chimney,
+  trim = plinth/door/window frames/sills/shutters/landmark details, striped awning; `Key` is the cache key), `StreetMeshes` (fence, garden wall) and
+  `LandmarkMeshes.ClockTower`. `BuildingFacade` (`Logic/World/`) is the one place that says where windows, door and chimney are, so the meshes,
+  `TownWindows` (lit windows) and `TownSmoke` agree. `BrailaHouses` builds one mesh per quantised size (0.5 m wide and deep, 0.1 m high, style mod 4) via
+  `CharacterMeshCache.Get`, stretches it to the exact size on the house object, which also carries the exact `BoxCollider`; four tinted parts per
+  house (Walls, Roof, Trim, Awning) share a handful of materials and are static-batched. Budget: a house is a few hundred triangles (limit
+  `BuildingMeshes.HouseTriangles` 1200, landmarks 2000), fences about 17 triangles per metre. Not done yet: police station, ticket booth, big top,
+  poster boards and the asset-pack props (barrels, crates, benches) keep their old look.
+- The far backdrop (#407, CH-4, `CircusGame.Art`/`CircusGame.World`): `BrailaBackdrop` builds what lies beyond the 200 m town: flat fields in two pieces (the Danube channel x 168..`BrailaFarBackdrop.FarBankX` 300 stays open for the water that `BrailaTown` lays 2400 m long), two rings of low hills, poplar lines and a few distant house boxes (meshes in `FarBackdropMeshes`, one static batch, shared materials, no colliders). Where things stand is engine-free in `Logic/World/BrailaFarBackdrop` (`IsClear` keeps every piece out of the town, the river and the road in; dotnet-tested in `BrailaFarBackdropTests`). Braila's fog now ends at 900 m. Since #442 the backdrop lies beyond the water that rings the 2 km island (see the open world below); `IsClear` measures from the island and the water.
+- The open world (Braila, `docs/braila-town.md` "Open world", #442): the play area is 2 x 2 km, `BrailaTownLayout.AreaMinX..AreaMaxX` x `AreaMinZ..AreaMaxZ` (-1500..500, -700..1300), and the island inside it is `BrailaWater.Land*` (x -1300..168, z -500..1130; `IsWalkable` = `BrailaWater.IsLand`). The border is water, not ridges: `BrailaWater.Bodies` (Danube east, north channel, salt lake west, south channel) are drawn by `BrailaWaterLevel` at y = -1.2 with invisible 8 m shore walls 0.5 m outside the land, plus the safety net; the only gap is the 16 m causeway (`BrailaWater.OnCauseway`, z -640..-500) that carries `RoadTripLevel`'s road in, with piers and parapets. `RoadBlockGate` stands on it at `BrailaCountryside.RoadBlockZ` (-570). `BrailaTownLayout.AllStreets` = old `Streets` + `OuterStreets` + `CentreStreets` (Boulevard x = 100, west street, five cross streets) + `PortStreets` + `FarSuburbStreets` + `CountryRoads`. `BrailaTownBlocks.Generate` adds, after the old town and suburb ring and each with its own random stream, `PlaceCentre` (`BuildingKind.Neoclassical`, `TownDistrict.Centre`), `PlacePort` (`BrailaExpansion.UniqueBuildings`: `Mill`, `MillChimney`, `Silo`) and `PlaceFarSuburb`, so the old town generates exactly as before. `BrailaExpansion` (Logic/World, `BrailaExpansionTests`) holds the boxes, `Props()` (cranes, pontoons, boats, lamps, the far suspension bridge; meshes in `PortMeshes`), `TreeLines()` and `BoulevardPaving()`; `BrailaHouses.BuildProps` draws the props and `BrailaExpansionLevel` the paving and avenue trees. `BrailaCountryside` has 14 farms, fields, groves and `ShoreTrees()`; `CountrysideLevel` makes the ground slabs, fields combined per material and 400 m cell, groves and trunks. Everything far away gets a one-level LODGroup through `DistanceCull`. Fog ends at 900 m. The far backdrop (`BrailaFarBackdrop.IsClear`) now keeps clear of the island, every water body and the road in; `BrailaBackdrop` draws ground only outside the water (`BrailaWater.GroundPieces`). The phone map shows the whole area and every water body (`PhoneMapPage.DrawRiver`). Tests: `BrailaWaterTests`, `BrailaCountrysideTests`, `BrailaExpansionTests`.
 - The tour route and city looks (K8 draft, RU-1–RU-6, `docs/cities.md`): `TourRoute`/`TourCity` (`Assets/Scripts/Logic/World/`,
   dotnet-tested in `TourRouteTests`) hold the 12 stops from Braila to Aarhus with NPC ideas, road kilometres and the demo rule (only
   `InDemo` cities are playable, so only Braila). `CityPalette.For(id)` has a first palette per city (AD2); `BrailaLandmarks` builds

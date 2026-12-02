@@ -8,6 +8,9 @@ namespace CircusGame.World
         Suburb,
         OldTown,
         Port,
+
+        /// <summary>The neoclassical old centre north of the market (#442).</summary>
+        Centre,
     }
 
     public enum BuildingKind
@@ -23,6 +26,18 @@ namespace CircusGame.World
         Tower,
         ClockTower,
         Pier,
+
+        /// <summary>A 3 to 4 storey neoclassical block of the old centre: arcade, cornice, hipped grey metal roof (#442).</summary>
+        Neoclassical,
+
+        /// <summary>A big multi-storey brick mill or grain elevator with a rusty roof (#442).</summary>
+        Mill,
+
+        /// <summary>The mill's tall brick chimney (#442).</summary>
+        MillChimney,
+
+        /// <summary>A round concrete grain silo (#442).</summary>
+        Silo,
     }
 
     public enum RoofKind
@@ -187,6 +202,12 @@ namespace CircusGame.World
         public const float BridgeMaxX = 168f;
         public const float BridgeDeckBottom = 4.4f;
 
+        /// <summary>The new suburb lanes west of the lot (the town's extra edge): plots stay inside this box (x min, z min, x max, z max).</summary>
+        public static readonly TownRect SuburbRing = new TownRect(-106f, -24f, -31.5f, 124f);
+
+        /// <summary>How many of <see cref="BrailaTownLayout.OuterStreets"/> are suburb lanes with plots (the rest are countryside roads).</summary>
+        public const int SuburbLaneCount = 3;
+
         const float k_FenceThickness = 0.15f;
         const float k_FrontFenceOffset = 0.6f;
         const float k_BackYard = 3f;
@@ -202,7 +223,7 @@ namespace CircusGame.World
             new TownRect(48f, 36f, 52f, 40f),
             new TownRect(-24f, 48f, -8f, 64f),
             new TownRect(64f, -22f, 80f, -7f),
-            new TownRect(50f, 88f, 57f, 99f),
+            new TownRect(53.5f, 83f, 62.5f, 93f), // the fortune teller's house, x 55.5..60.5, z 85..91
             new TownRect(BridgeMinX - 2f, BridgeMinZ - 2f, BridgeMaxX, BridgeMaxZ + 2f),
             new TownRect(160f, 44f, 168f, 60f),
         };
@@ -212,7 +233,12 @@ namespace CircusGame.World
 
         public static TownDistrict DistrictAt(float x, float z)
         {
-            if (x >= 126f)
+            if (z >= 160f && z < BrailaExpansion.CentreBox.MaxZ && x >= 25f && x <= 152f)
+            {
+                return TownDistrict.Centre;
+            }
+
+            if (x >= 126f || (z >= BrailaExpansion.PortBox.MinZ && x >= 60f))
             {
                 return TownDistrict.Port;
             }
@@ -234,6 +260,13 @@ namespace CircusGame.World
             var builder = new Builder(seed);
             builder.PlaceUniquePieces();
             builder.PlaceFrontages();
+
+            // Everything below comes after the old town and uses its own random stream, so the old town stays as it was.
+            builder.PlaceSuburbRing(seed + 1);
+            builder.PlaceCentre(seed + 2);
+            builder.PlacePort(seed + 3);
+            builder.PlaceFarSuburb(seed + 4);
+            builder.Result.Buildings.AddRange(BrailaCountryside.FarmBuildings());
             return builder.Result;
         }
 
@@ -277,16 +310,97 @@ namespace CircusGame.World
 
         sealed class Builder
         {
-            readonly Random m_Random;
-            readonly TownRect[] m_Streets;
+            Random m_Random;
+            readonly List<TownRect> m_Streets = new List<TownRect>();
+            TownRect m_Bounds = new TownRect(BrailaTownLayout.MinX + EdgeInset, BrailaTownLayout.MinZ + EdgeInset, PortMaxX, BrailaTownLayout.MaxZ - EdgeInset);
 
             public Builder(int seed)
             {
                 m_Random = new Random(seed);
-                m_Streets = new TownRect[BrailaTownLayout.Streets.Length];
-                for (var i = 0; i < m_Streets.Length; i++)
+                foreach (var street in BrailaTownLayout.Streets)
                 {
-                    m_Streets[i] = StreetRect(BrailaTownLayout.Streets[i]);
+                    m_Streets.Add(StreetRect(street));
+                }
+            }
+
+            /// <summary>Plots along the suburb lanes of the extra edge, with the same district rules as the old suburb.</summary>
+            public void PlaceSuburbRing(int seed)
+            {
+                m_Random = new Random(seed);
+                m_Bounds = SuburbRing;
+                foreach (var street in BrailaTownLayout.OuterStreets)
+                {
+                    m_Streets.Add(StreetRect(street));
+                }
+
+                for (var i = 0; i < SuburbLaneCount; i++)
+                {
+                    var street = BrailaTownLayout.OuterStreets[i];
+                    var horizontal = street.Z0 == street.Z1;
+                    var fixedCoord = horizontal ? street.Z0 : street.X0;
+                    var from = horizontal ? Math.Min(street.X0, street.X1) : Math.Min(street.Z0, street.Z1);
+                    var to = horizontal ? Math.Max(street.X0, street.X1) : Math.Max(street.Z0, street.Z1);
+                    foreach (var sign in new[] { -1, 1 })
+                    {
+                        LayPlots(new Frontage(horizontal, fixedCoord, from, to, sign, street.Width * 0.5f, 0f));
+                    }
+                }
+            }
+
+            /// <summary>Plots along every new centre street: neoclassical blocks in the grid north of the market, and old-town rows on the boulevard's first stretch.</summary>
+            public void PlaceCentre(int seed)
+            {
+                StartPhase(seed, BrailaExpansion.CentreBox);
+                foreach (var street in BrailaTownLayout.CentreStreets)
+                {
+                    LayStreet(street, -1, 1);
+                }
+
+                // The promenade's west side from the old town up to the mill.
+                LayStreet(BrailaTownLayout.PortStreets[0], -1);
+            }
+
+            /// <summary>The mill, the silos and the grain elevator first, then port blocks along the quay road and the port streets.</summary>
+            public void PlacePort(int seed)
+            {
+                StartPhase(seed, BrailaExpansion.PortBox);
+                Result.Buildings.AddRange(BrailaExpansion.UniqueBuildings());
+                for (var i = 0; i < BrailaTownLayout.PortStreets.Length; i++)
+                {
+                    LayStreet(BrailaTownLayout.PortStreets[i], i == 0 ? new[] { -1 } : new[] { -1, 1 });
+                }
+            }
+
+            /// <summary>Plots on the far suburb's three lanes, like the suburb ring (low houses with fenced gardens).</summary>
+            public void PlaceFarSuburb(int seed)
+            {
+                StartPhase(seed, BrailaExpansion.FarSuburbBox);
+                foreach (var street in BrailaTownLayout.FarSuburbStreets)
+                {
+                    LayStreet(street, -1, 1);
+                }
+            }
+
+            void StartPhase(int seed, TownRect bounds)
+            {
+                m_Random = new Random(seed);
+                m_Bounds = bounds;
+                m_Streets.Clear();
+                foreach (var street in BrailaTownLayout.AllStreets)
+                {
+                    m_Streets.Add(StreetRect(street));
+                }
+            }
+
+            void LayStreet(StreetSegment street, params int[] signs)
+            {
+                var horizontal = street.Z0 == street.Z1;
+                var fixedCoord = horizontal ? street.Z0 : street.X0;
+                var from = horizontal ? Math.Min(street.X0, street.X1) : Math.Min(street.Z0, street.Z1);
+                var to = horizontal ? Math.Max(street.X0, street.X1) : Math.Max(street.Z0, street.Z1);
+                foreach (var sign in signs)
+                {
+                    LayPlots(new Frontage(horizontal, fixedCoord, from, to, sign, street.Width * 0.5f, 0f));
                 }
             }
 
@@ -358,9 +472,9 @@ namespace CircusGame.World
                     var probeX = f.Horizontal ? t + 4f : f.Fixed + f.Sign * 6f;
                     var probeZ = f.Horizontal ? f.Fixed + f.Sign * 6f : t + 4f;
                     var district = DistrictAt(probeX, probeZ);
-                    var width = district == TownDistrict.Port ? Range(9f, 13f) : district == TownDistrict.OldTown ? Range(6f, 9f) : Range(8f, 11f);
-                    var depth = district == TownDistrict.Port ? Range(8f, 10f) : district == TownDistrict.OldTown ? Range(7f, 9f) : Range(6f, 7.5f);
-                    var gap = district == TownDistrict.OldTown ? 0.15f : district == TownDistrict.Port ? 1f : 1.5f;
+                    var width = district == TownDistrict.Centre ? Range(14f, 22f) : district == TownDistrict.Port ? Range(9f, 13f) : district == TownDistrict.OldTown ? Range(6f, 9f) : Range(8f, 11f);
+                    var depth = district == TownDistrict.Centre ? Range(13f, 16f) : district == TownDistrict.Port ? Range(8f, 10f) : district == TownDistrict.OldTown ? Range(7f, 9f) : Range(6f, 7.5f);
+                    var gap = district == TownDistrict.Centre ? 0.2f : district == TownDistrict.OldTown ? 0.15f : district == TownDistrict.Port ? 1f : 1.5f;
                     var setback = f.Setback > 0f ? f.Setback : district == TownDistrict.Suburb ? 3f : 1f;
                     var plotEnd = Math.Min(t + width, f.To);
 
@@ -392,6 +506,12 @@ namespace CircusGame.World
                 var awning = false;
                 switch (district)
                 {
+                    case TownDistrict.Centre:
+                        floors = m_Random.NextDouble() < 0.6 ? 3 : 4;
+                        height = floors * 3.6f;
+                        roof = RoofKind.Pitched;
+                        kind = BuildingKind.Neoclassical;
+                        break;
                     case TownDistrict.OldTown:
                         floors = m_Random.NextDouble() < 0.6 ? 2 : 3;
                         height = floors * 3.2f;
@@ -472,8 +592,7 @@ namespace CircusGame.World
                 }
             }
 
-            static bool InBounds(TownRect r) =>
-                r.MinX >= BrailaTownLayout.MinX + EdgeInset && r.MaxX <= PortMaxX && r.MinZ >= BrailaTownLayout.MinZ + EdgeInset && r.MaxZ <= BrailaTownLayout.MaxZ - EdgeInset;
+            bool InBounds(TownRect r) => r.MinX >= m_Bounds.MinX && r.MaxX <= m_Bounds.MaxX && r.MinZ >= m_Bounds.MinZ && r.MaxZ <= m_Bounds.MaxZ;
 
             bool HitsStreet(TownRect r)
             {

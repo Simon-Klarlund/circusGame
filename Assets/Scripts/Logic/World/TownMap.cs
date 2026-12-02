@@ -66,7 +66,7 @@ namespace CircusGame.World
     public static class TownMap
     {
         /// <summary>How close a tap must land to a marker, as a share of the map's width.</summary>
-        public const float PickRadius = 0.04f;
+        public const float PickRadius = 0.025f;
 
         /// <summary>How near the player must get for the waypoint to count as reached, in metres.</summary>
         public const float ReachMetres = 6f;
@@ -81,7 +81,7 @@ namespace CircusGame.World
             new MapPlace("Police", "Police station door", MapPlaceKind.Police),
             new MapPlace("Kiosk", "Kiosk", MapPlaceKind.Landmark),
             new MapPlace("Tavern", "Tavern", MapPlaceKind.Landmark),
-            new MapPlace("Church sq.", "Church", MapPlaceKind.Landmark),
+            new MapPlace("Church sq.", "Church square", MapPlaceKind.Landmark),
             new MapPlace("Clock tower", "Clock tower", MapPlaceKind.Landmark),
             new MapPlace("Vasile", "Vasile", MapPlaceKind.Folk),
             new MapPlace("Rodica", "Rodica", MapPlaceKind.Folk),
@@ -93,6 +93,15 @@ namespace CircusGame.World
             new MapDistrict("SUBURB", 0f, 100f),
             new MapDistrict("OLD TOWN", 75f, 158f),
             new MapDistrict("PORT", 146f, 158f),
+            new MapDistrict("WEST SUBURB", -70f, 140f),
+            new MapDistrict("FARMLAND", -300f, 200f),
+            new MapDistrict("ROAD BLOCK", -20f, -540f),
+            new MapDistrict("OLD CENTRE", 60f, 330f),
+            new MapDistrict("BOULEVARD", 100f, 470f),
+            new MapDistrict("MILL", 118f, 580f),
+            new MapDistrict("PORT NORTH", 110f, 800f),
+            new MapDistrict("FAR SUBURB", -250f, 265f),
+            new MapDistrict("SALT LAKE", -1400f, 300f),
         };
 
         /// <summary>Index of the place whose marker is nearest the tap (u, v in 0..1 on the map), or -1. Night hides the townsfolk.</summary>
@@ -133,6 +142,18 @@ namespace CircusGame.World
         public void Tap(int place) => Selected = place == Selected ? -1 : place;
 
         public void Clear() => Selected = -1;
+
+        /// <summary>Townsfolk go home at night, so a waypoint to one is dropped then. True when it just cleared.</summary>
+        public bool ClearIfGoneHome(bool isNight)
+        {
+            if (!isNight || Selected < 0 || !TownMap.Places[Selected].DayOnly)
+            {
+                return false;
+            }
+
+            Selected = -1;
+            return true;
+        }
 
         /// <summary>Clears the selection once the player stands within <see cref="TownMap.ReachMetres"/> of it. True when it just cleared.</summary>
         public bool UpdateReached(float x, float z)

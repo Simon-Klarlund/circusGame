@@ -1,3 +1,5 @@
+using CircusGame.Character;
+using CircusGame.World;
 using UnityEngine;
 
 namespace CircusGame.Art
@@ -32,28 +34,38 @@ namespace CircusGame.Art
             var rust = Pick(facades, 2, new Color(0.64f, 0.31f, 0.16f));
             var patina = Pick(facades, 3, new Color(0.37f, 0.50f, 0.42f));
 
-            // Base, shaft, the clock storey with a face on each side, a gallery and a green spire.
-            Part(tower, "Base", new Vector3(0f, 2f, 0f), new Vector3(6f, 4f, 6f), rust * palette.Dust);
-            Part(tower, "Shaft", new Vector3(0f, 12f, 0f), new Vector3(4.4f, 16f, 4.4f), cream * palette.Dust);
-            Part(tower, "Clock storey", new Vector3(0f, 22.5f, 0f), new Vector3(5f, 5f, 5f), yellow * palette.Dust);
-            for (var side = 0; side < 4; side++)
-            {
-                var face = Part(tower, $"Clock face {side}", Vector3.zero, new Vector3(3f, 3f, 0.1f), new Color(0.96f, 0.94f, 0.88f));
-                face.transform.localRotation = Quaternion.Euler(0f, side * 90f, 0f);
-                face.transform.localPosition = new Vector3(0f, 22.5f, 0f) + face.transform.localRotation * new Vector3(0f, 0f, 2.56f);
-                var hand = Part(tower, $"Clock hand {side}", Vector3.zero, new Vector3(0.18f, 1.3f, 0.06f), new Color(0.12f, 0.11f, 0.10f));
-                hand.transform.localRotation = face.transform.localRotation * Quaternion.Euler(0f, 0f, 35f);
-                hand.transform.localPosition = face.transform.localPosition + face.transform.localRotation * new Vector3(0.2f, 0.3f, 0.08f);
-            }
-
-            Part(tower, "Gallery", new Vector3(0f, 25.3f, 0f), new Vector3(5.8f, 0.6f, 5.8f), rust * palette.Dust);
-            Part(tower, "Lantern", new Vector3(0f, 27f, 0f), new Vector3(3.2f, 2.8f, 3.2f), cream * palette.Dust);
-            var spire = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Place(spire, tower, "Spire", new Vector3(0f, 31f, 0f), new Vector3(2.6f, 2.6f, 2.6f), patina);
-            var tip = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Place(tip, tower, "Spire tip", new Vector3(0f, 35f, 0f), new Vector3(0.5f, 1.6f, 0.5f), patina);
+            // Generated low-poly tower (#437, LandmarkMeshes.ClockTower): bevelled base and shaft, round clock faces, gallery with
+            // pinnacles and a green spire. One mesh per tint, drawn with the same vertex-shade material as the characters.
+            var parts = LandmarkMeshes.ClockTower();
+            MeshPart("Stone", "clock-stone", parts.Stone, tower, rust * palette.Dust);
+            MeshPart("Shaft", "clock-cream", parts.Cream, tower, cream * palette.Dust);
+            MeshPart("Clock storey", "clock-yellow", parts.Yellow, tower, yellow * palette.Dust);
+            MeshPart("Spire", "clock-patina", parts.Patina, tower, patina);
+            MeshPart("Clock faces", "clock-face", parts.Face, tower, new Color(0.96f, 0.94f, 0.88f));
 
             return root;
+        }
+
+        static void MeshPart(string name, string key, MeshData data, GameObject parent, Color colour)
+        {
+            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(parent.transform, false);
+            go.GetComponent<MeshFilter>().sharedMesh = CharacterMeshCache.Get(key, () => data);
+            // Same shader switch as the houses: the vertex shade (creases, glass, clock hands) multiplies into the tint.
+            if (s_Base != null)
+            {
+                var material = new Material(s_Base) { name = "Landmark vertex shade" };
+                var shader = CharacterRig.VertexShadeShader;
+                if (shader != null)
+                {
+                    material.shader = shader;
+                    material.SetColor("_BaseColor", Color.white);
+                }
+
+                go.GetComponent<Renderer>().sharedMaterial = material;
+            }
+
+            ModelPlacer.Tint(go, colour);
         }
 
         static Material FindGreyboxMaterial()
