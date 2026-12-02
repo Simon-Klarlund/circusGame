@@ -15,7 +15,7 @@ namespace CircusGame.Lot
 
         LotSetupInteractor m_Interactor;
         LotSetupNetwork m_Network;
-        LotStep m_AnnouncedStep = (LotStep)(-1);
+        LotStep? m_AnnouncedStep;
 
         void Awake()
         {
