@@ -36,7 +36,7 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
 - [ ] **POL-7** Cigaret-markør i menuerne (ST-5) med en lille røgpuf ved hover. Almindelig markør tilbage i spillet. *polish*
 - [x] **POL-8** Credits-knap og en simpel credits-side (holdet, CC0-kilder fra `CREDITS`). Quit også i editoren
   skjult. *polish*
-- [ ] **POL-9** Logoet får en plakat-behandling (tykke bogstaver, rød forskudt skygge, lille stjerne/røg-ornament)
+- [x] **POL-9** Logoet får en plakat-behandling (tykke bogstaver, rød forskudt skygge, lille stjerne/røg-ornament)
   og en lille "ind-animation" når menuen kommer frem. *polish*
 - [ ] **POL-10** Menuen fader ind fra sort, og kort/sider glider ind i stedet for at poppe. *polish*
 
