@@ -1,3 +1,4 @@
+using CircusGame.Show;
 using UnityEngine;
 
 namespace CircusGame.Art
@@ -93,12 +94,15 @@ namespace CircusGame.Art
 
             // Room centre (-11.5, 12), 6 x 6 m. Ladder rack on the west wall, cigarette table on the north wall,
             // door in the east wall, spawns at (-11, 11) and (-11, 13), Stefan waits at (-10.5, 10).
-            Put(art, PropNames.Mirror, root, new Vector3(-12.6f, 1.1f, 9.15f), 0f, 0.9f, Color.white);
-            Put(art, PropNames.CoatRack, root, new Vector3(-14f, 0f, 9.5f), 30f, 1.8f, dust);
-            Put(art, PropNames.Chair, root, new Vector3(-12.6f, 0f, 9.8f), 180f, 0.95f, dust);
-            Put(art, PropNames.FloorLamp, root, new Vector3(-9.2f, 0f, 14.4f), 0f, 1.6f, Color.white);
-            Put(art, PropNames.CardboardBox, root, new Vector3(-14f, 0f, 14.3f), 10f, 0.5f, dust);
-            Put(art, PropNames.CardboardBoxOpen, root, new Vector3(-13.9f, 0.5f, 14.25f), 35f, 0.4f, dust);
+            // Children of the prep room, named like the models, so LotSetupView keeps them on the truck until the gear is set down (#354).
+            var room = arena.transform.Find("Prep room");
+            var o = -ShowArena.PrepRoomCenter;
+            Put(art, PropNames.Mirror, room, o + new Vector3(-12.6f, 1.1f, 9.15f), 0f, 0.9f, Color.white);
+            Put(art, PropNames.CoatRack, room, o + new Vector3(-14f, 0f, 9.5f), 30f, 1.8f, dust);
+            Put(art, PropNames.Chair, room, o + new Vector3(-12.6f, 0f, 9.8f), 180f, 0.95f, dust);
+            Put(art, PropNames.FloorLamp, room, o + new Vector3(-9.2f, 0f, 14.4f), 0f, 1.6f, Color.white);
+            Put(art, PropNames.CardboardBox, room, o + new Vector3(-14f, 0f, 14.3f), 10f, 0.5f, dust);
+            Put(art, PropNames.CardboardBoxOpen, room, o + new Vector3(-13.9f, 0.5f, 14.25f), 35f, 0.4f, dust);
         }
 
         /// <summary>Swaps the cylinder beers and sphere tomatoes for bottles and tomato models.</summary>

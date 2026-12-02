@@ -21,6 +21,12 @@ namespace CircusGame.Hire
         /// <summary>The field's turn about Y in degrees, the same as the truck's rest rotation.</summary>
         public const float ParkZoneYaw = 20f;
 
+        /// <summary>
+        /// Where the arrival drive ends (#347): 9 m behind the marked field on its axis, facing it, so the first view is the
+        /// lot and the PARK HERE field. The truck's old pose could be against the back of a building.
+        /// </summary>
+        public static readonly Vector3 ArrivalEnd = ParkZone - 9f * new Vector3(Mathf.Sin(ParkZoneYaw * Mathf.Deg2Rad), 0f, Mathf.Cos(ParkZoneYaw * Mathf.Deg2Rad));
+
         /// <summary>Far off the lot, where she waits before she turns up (the crew view still needs a spot for her).</summary>
         public static readonly Vector3 Hidden = new Vector3(-60f, -5f, -60f);
 

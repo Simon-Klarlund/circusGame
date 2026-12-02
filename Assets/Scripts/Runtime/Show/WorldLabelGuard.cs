@@ -1,0 +1,55 @@
+using CircusGame.UI;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace CircusGame.Show
+{
+    /// <summary>
+    /// Keeps a world <see cref="TextMesh"/> label honest (#342): the font shader ignores depth, so the label is hidden
+    /// when walls are in the way, when seen from behind (mirrored text), when far away, and behind the menus.
+    /// </summary>
+    sealed class WorldLabelGuard : MonoBehaviour
+    {
+        const float k_MaxDistance = 60f;
+        const float k_ProbeInset = 0.3f;
+        const int k_CheckEvery = 5;
+
+        Renderer m_Renderer;
+
+        void Awake()
+        {
+            m_Renderer = GetComponent<Renderer>();
+        }
+
+        void LateUpdate()
+        {
+            // Spread the raycasts over a few frames; the label keeps its last state in between.
+            if ((Time.frameCount + GetInstanceID()) % k_CheckEvery != 0)
+            {
+                return;
+            }
+
+            m_Renderer.enabled = IsVisible();
+        }
+
+        bool IsVisible()
+        {
+            var manager = NetworkManager.Singleton;
+            var camera = Camera.main;
+            if (camera == null || manager == null || !manager.IsListening || UiMenus.LobbyOpen)
+            {
+                return false;
+            }
+
+            var toCamera = camera.transform.position - transform.position;
+            // TextMesh reads from its -z side.
+            if (toCamera.sqrMagnitude > k_MaxDistance * k_MaxDistance || Vector3.Dot(toCamera, -transform.forward) <= 0f)
+            {
+                return false;
+            }
+
+            var probe = transform.position + toCamera.normalized * k_ProbeInset;
+            return !Physics.Linecast(camera.transform.position, probe, ~0, QueryTriggerInteraction.Ignore);
+        }
+    }
+}

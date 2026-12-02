@@ -283,7 +283,7 @@ namespace CircusGame.Show
             // Ladder rack against the west wall; the ladder itself is drawn by LadderView.
             var rackLocal = LadderRack - PrepRoomCenter;
             GreyboxLevel.Box(room, "Ladder rack", rackLocal + new Vector3(0.3f, 0.1f, 0f), new Vector3(0.4f, 0.2f, 1.4f), palette.Get(k_Table));
-            Label(room, "LADDER (E)", rackLocal + new Vector3(0.25f, 2.6f, 0f), 0.07f, Quaternion.Euler(0f, -90f, 0f));
+            Label(room, "LADDER", rackLocal + new Vector3(0.25f, 2.6f, 0f), 0.07f, Quaternion.Euler(0f, -90f, 0f));
 
             // Cigarette table against the north wall.
             var cigLocal = CigaretteRack - PrepRoomCenter;
@@ -294,24 +294,23 @@ namespace CircusGame.Show
                     new Vector3(0.12f, 0.14f, 0.06f), palette.Get(k_Pack));
             }
 
-            Label(room, "CIGARETTES (E)", cigLocal + new Vector3(0f, 1.7f, 0.15f), 0.07f, Quaternion.identity);
+            Label(room, "CIGARETTES", cigLocal + new Vector3(0f, 1.7f, 0.15f), 0.07f, Quaternion.identity);
 
             // Changing room corner (Q29): a rug, a mirror on the south wall and a sign.
             var mirrorLocal = ChangingMirror - PrepRoomCenter;
             GreyboxLevel.Box(room, "Changing rug", mirrorLocal + new Vector3(0f, 0.02f, 0.8f), new Vector3(1.6f, 0.04f, 1.2f), palette.Get(k_Curb));
             GreyboxLevel.Box(room, "Mirror frame", mirrorLocal + new Vector3(0f, 1.3f, -0.17f), new Vector3(1.1f, 1.7f, 0.04f), palette.Get(k_Table));
             GreyboxLevel.Box(room, "Mirror glass", mirrorLocal + new Vector3(0f, 1.3f, -0.14f), new Vector3(0.9f, 1.5f, 0.02f), palette.Get(k_MirrorGlass));
-            Label(room, "CHANGING (E)", mirrorLocal + new Vector3(0f, 2.35f, -0.17f), 0.06f, Quaternion.Euler(0f, 180f, 0f));
+            Label(room, "CHANGING", mirrorLocal + new Vector3(0f, 2.35f, -0.17f), 0.06f, Quaternion.Euler(0f, 180f, 0f));
         }
 
         static void BuildLobbyProps(GameObject root, GreyboxLevel.Palette palette)
         {
             GreyboxLevel.Cylinder(root, "Start pedestal", StartButton + new Vector3(0f, 0.5f, 0f), new Vector3(0.6f, 0.5f, 0.6f), palette.Get(k_Pole));
             GreyboxLevel.Cylinder(root, "Start button", StartButton + new Vector3(0f, 1.05f, 0f), new Vector3(0.45f, 0.06f, 0.45f), palette.Get(k_Button));
-            Label(root, "START SHOW (E, host)", StartButton + new Vector3(0f, 1.8f, 0f), 0.08f, Quaternion.identity);
 
-            Pad(root, palette, "Performer sign", PerformerSign, k_PerformerPad, "PERFORMER (E)");
-            Pad(root, palette, "Judge sign", JudgeSign, k_JudgePad, "JUDGE (E)");
+            Pad(root, palette, "Performer sign", PerformerSign, k_PerformerPad, "PERFORMER");
+            Pad(root, palette, "Judge sign", JudgeSign, k_JudgePad, "JUDGE");
         }
 
         static void Pad(GameObject root, GreyboxLevel.Palette palette, string name, Vector3 position, Color color, string text)
@@ -344,6 +343,8 @@ namespace CircusGame.Show
                 mesh.font = font;
                 go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
             }
+
+            go.AddComponent<WorldLabelGuard>(); // after the MeshRenderer exists
 
             return mesh;
         }
