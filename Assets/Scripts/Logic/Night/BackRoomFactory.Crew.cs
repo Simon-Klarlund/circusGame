@@ -243,6 +243,11 @@ namespace CircusGame.Night
         /// <summary>False for the stations that only exist after a purchase (#38) until the crew has bought them.</summary>
         bool IsStationAvailable(FactoryTarget target)
         {
+            if (CaravanStages.NeedsBigTopRoom(target) && !Expansions.Has(Expansion.BigTopRoom))
+            {
+                return false;
+            }
+
             switch (target)
             {
                 case FactoryTarget.RollingMachine:

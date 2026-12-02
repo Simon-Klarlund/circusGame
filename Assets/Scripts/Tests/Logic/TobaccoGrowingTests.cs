@@ -9,7 +9,12 @@ namespace CircusGame.Tests
         const ulong k_Host = 0;
         const ulong k_Client = 1;
 
-        static BackRoomFactory Open() => new BackRoomFactory();
+        static BackRoomFactory Open()
+        {
+            var factory = new BackRoomFactory();
+            factory.UnlockExpansion(Expansion.BigTopRoom);
+            return factory;
+        }
 
         static void PlantAndGrow(BackRoomFactory factory, FactoryTarget box, bool water, float seconds)
         {
