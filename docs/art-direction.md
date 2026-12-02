@@ -162,7 +162,7 @@ de samme som før. Hvis `ArtLibrary` mangler, ser spillet ud som før.
 - **Hvor:** `Assets/Resources/ArtLibrary.asset` peger på teksturer, himle og modeller.
   `Assets/Scripts/Runtime/Art/` lægger dem på: `ArtDressing` installerer sig selv, når scenen er
   loadet, `YardDressing` sætter teksturer på pladsen og manegen ud fra objekternes navne,
-  `BrailaBackdrop` bygger husene uden for hegnet, `SkyAtmosphere` skifter himmel og tåge mellem dag
+  `BrailaBackdrop` bygger den fjerne kulisse uden for byen (marker, Donau-bredden, bakker, popler, fjerne tage), `SkyAtmosphere` skifter himmel og tåge mellem dag
   og nat, og `TruckSkin` klæder lastbilen på, når den spawner.
 - **Palet per by (AD2):** `CityPalette.Braila` har facadefarverne, støvtonen og tågen. En ny by får sin
   egen `CityPalette`.
