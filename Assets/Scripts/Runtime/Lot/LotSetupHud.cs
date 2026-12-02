@@ -132,7 +132,7 @@ namespace CircusGame.Lot
 
             if (network.IsHost && Debug.isDebugBuild)
             {
-                UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 48f, 360f, 20f), LotSetupTexts.DebugFinish, UiTheme.Hint, 1f);
+                DevHints.Add(LotSetupTexts.DebugFinish);
             }
         }
 

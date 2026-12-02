@@ -52,8 +52,8 @@ namespace CircusGame.UI
         /// <param name="secondsIn">Seconds since the call started, for the pop-in.</param>
         public static void Draw(string portrait, string caller, string line, float lineProgress, bool ringing, float secondsIn)
         {
-            s_Name ??= new GUIStyle(UiTheme.Heading) { alignment = TextAnchor.MiddleRight, wordWrap = false };
-            s_Line ??= new GUIStyle(UiTheme.Body) { alignment = TextAnchor.UpperRight, wordWrap = true, fontSize = 16, richText = false };
+            s_Name ??= new GUIStyle(UiTheme.Heading) { alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip };
+            s_Line ??= new GUIStyle(UiTheme.Body) { alignment = TextAnchor.UpperLeft, wordWrap = true, fontSize = 16, richText = false };
 
             var pop = Mathf.Clamp01(secondsIn / k_PopSeconds);
             var scale = 1f + Mathf.Sin(pop * Mathf.PI) * 0.12f;
@@ -81,19 +81,20 @@ namespace CircusGame.UI
                 return;
             }
 
-            var textX = UiTheme.Width - k_Margin - k_TextWidth;
-            var y = k_Top + k_Size + 8f;
-            if (ringing || texture == null)
+            // One poster box, clamped to the screen, so the text wraps at any width. The status line changes once the lines start.
+            var boxWidth = Mathf.Min(k_TextWidth + 24f, UiTheme.Width - 2f * k_Margin);
+            var boxX = UiTheme.Width - k_Margin - boxWidth;
+            var inner = boxWidth - 24f;
+            var status = ringing ? $"{caller} is calling…" : string.IsNullOrEmpty(line) ? caller : $"{caller} says:";
+            var shown = string.IsNullOrEmpty(line) ? 0 : Mathf.Clamp(Mathf.CeilToInt(line.Length * Mathf.Clamp01(lineProgress * 2.5f)), 0, line.Length);
+            // Height from the full line so the box does not grow while the text types out.
+            var lineHeight = string.IsNullOrEmpty(line) ? 0f : s_Line.CalcHeight(new GUIContent(line), inner);
+            var boxY = k_Top + k_Size + 8f;
+            UiTheme.Panel(new Rect(boxX, boxY, boxWidth, 34f + lineHeight + 8f));
+            GUI.Label(new Rect(boxX + 12f, boxY + 6f, inner, 24f), status, s_Name);
+            if (shown > 0)
             {
-                // The poster already carries the name; say it in text only while it rings or without a portrait.
-                UiTheme.Shadowed(new Rect(textX, y, k_TextWidth, 24f), ringing ? $"{caller} is calling…" : caller, s_Name, 1f);
-                y += 26f;
-            }
-
-            if (!string.IsNullOrEmpty(line))
-            {
-                var shown = Mathf.Clamp(Mathf.CeilToInt(line.Length * Mathf.Clamp01(lineProgress * 2.5f)), 0, line.Length);
-                UiTheme.Shadowed(new Rect(textX, y, k_TextWidth, 90f), line.Substring(0, shown), s_Line, 1f);
+                GUI.Label(new Rect(boxX + 12f, boxY + 34f, inner, lineHeight), line.Substring(0, shown), s_Line);
             }
         }
     }
