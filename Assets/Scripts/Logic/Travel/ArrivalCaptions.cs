@@ -1,3 +1,5 @@
+using CircusGame.Economy;
+
 namespace CircusGame.Travel
 {
     /// <summary>
@@ -25,7 +27,7 @@ namespace CircusGame.Travel
         static readonly string[] k_Cards =
         {
             ChapterTitle,
-            "You owe Uncle Viorel 50,000 lei.",
+            $"You owe Uncle Viorel {BrailaEconomy.TotalDebtLei:N0} lei.",
             "By day, you run a circus.",
             "By night, you roll cigarettes.",
             "Pay him back. Then take the show on the road\u2026 and become the greatest circus on Earth.",

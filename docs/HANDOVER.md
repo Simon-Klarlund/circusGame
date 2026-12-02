@@ -89,7 +89,7 @@ Useful keys (placeholder UI, see AGENTS.md for the full list): E interact (hold 
 Tab phone, **hold X** ability menu (V is the truck horn), Y truck cargo, Z sleep at night,
 O wardrobe, N morning board, L day board, J pay wages (host), **K** pay police bail, 1–6 bag
 slots, Esc pause menu. Debug keys in dev builds: F1/F2 hints, F4 finish lot setup,
-F5–F8 grant abilities and pranks, F10 skip intro, **F11** bear patrols by day, **F12** jail the host.
+F5–F7 grant abilities, PageUp the pranks, F10 skip intro, **F11** bear patrols by day, **F12** jail the host.
 
 ## 5. Where things stand (1 Dec 2026)
 

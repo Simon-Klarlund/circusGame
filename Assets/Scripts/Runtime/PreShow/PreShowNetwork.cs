@@ -62,6 +62,7 @@ namespace CircusGame.PreShow
         public bool IsActive { get; private set; }
 
         bool m_AdmittedTaken;
+        bool m_WasInShow;
 
         /// <summary>
         /// Server only. The people the finished pre-show let in, once, for the show they gathered for (#351); -1 when
@@ -207,13 +208,29 @@ namespace CircusGame.PreShow
                 return;
             }
 
-            // The first show's crowd goes home when night falls, so the stands stop showing them (#351).
+            // The crowd goes home when night falls, so the stands stop showing them (#351). Also when no show was played (#379).
             var cycle = DayNightCycle.Current;
-            if (IsFinished && m_Crowd.Inside > 0 && cycle != null && cycle.IsRunning && cycle.State.IsNight)
+            var isNight = cycle != null && cycle.IsRunning && cycle.State.IsNight;
+            if (isNight && (m_Crowd.Inside > 0 || m_Crowd.Queue > 0) && (director == null || !director.InShow))
             {
                 m_Crowd.Reset();
                 Commit();
             }
+
+            // A stopped show that played no act gives the pre-show back, with its crowd, for a restart (#402).
+            var inShow = director != null && director.InShow;
+            if (m_WasInShow && !inShow && IsFinished && !m_AdmittedTaken)
+            {
+                var run = CircusGame.Coupling.RunDirector.Current;
+                if (run != null && run.IsReady && !run.State.ShowPlayedToday)
+                {
+                    IsFinished = false;
+                    IsActive = true;
+                    Commit();
+                }
+            }
+
+            m_WasInShow = inShow;
 
             if (director != null && director.InShow)
             {
@@ -228,9 +245,14 @@ namespace CircusGame.PreShow
                 return;
             }
 
+            if (IsActive && isNight)
+            {
+                return; // nobody queues at night
+            }
+
             if (!IsActive)
             {
-                if (gathering && !IsFinished)
+                if (gathering && !IsFinished && !isNight)
                 {
                     IsActive = true;
                     m_BonusSpent = false;

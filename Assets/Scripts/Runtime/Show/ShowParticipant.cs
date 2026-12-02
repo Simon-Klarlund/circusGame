@@ -130,6 +130,9 @@ namespace CircusGame.Show
         /// <summary>Owner: what pressing E does right now (English), or null.</summary>
         public string Prompt { get; private set; }
 
+        const float k_StopConfirmSeconds = 4f;
+        float m_StopConfirmUntil;
+
         /// <summary>Owner: the number on the judge's card that the scroll wheel has picked.</summary>
         public int PendingCard { get; private set; } = 6;
 
@@ -490,7 +493,17 @@ namespace CircusGame.Show
             var isHost = OwnerClientId == NetworkManager.ServerClientId;
             if (isHost && m_Input.StopShowPressed && director.InShow)
             {
-                InteractRpc(ShowInteraction.StopShow);
+                // Two presses within a few seconds stop the show (#402), so a stray key doesn't end it for everyone.
+                if (Time.unscaledTime <= m_StopConfirmUntil)
+                {
+                    m_StopConfirmUntil = 0f;
+                    InteractRpc(ShowInteraction.StopShow);
+                }
+                else
+                {
+                    m_StopConfirmUntil = Time.unscaledTime + k_StopConfirmSeconds;
+                    ShowDirector.AnnounceLocal("Stop the show for everyone? Press Backspace again.");
+                }
             }
 
             UpdatePrompt(director, isHost);

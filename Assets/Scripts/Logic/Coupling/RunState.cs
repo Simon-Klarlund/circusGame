@@ -110,6 +110,12 @@ namespace CircusGame.Coupling
             LaunderCap = 0;
         }
 
+        /// <summary>
+        /// Whether the day clock must wait for the first show (#379, Peter 2 Dec 2026): day 1, no show played yet and the
+        /// pre-show or the show is running. Night never starts before the first show has been played.
+        /// </summary>
+        public bool HoldsDayForFirstShow(bool firstShowRunning) => firstShowRunning && DayNumber == 1 && !ShowPlayedToday;
+
         /// <summary>Whether "Start show" may be pressed now (M4-8).</summary>
         public ShowStartLock StartLock(bool isDay, double secondsLeftInDay)
         {
