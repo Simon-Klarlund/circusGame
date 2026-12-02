@@ -394,6 +394,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   The arrival in Braila (CH-3, CH-16): `RoadTrip.BeginArrival` starts straight in the cutscene with `IsArrival` set (sent at the end of the
   state message); `RoadTripNetwork.TryBeginArrival` force-seats everyone (host at the wheel), plays the city flyover and English `ArrivalCaptions`
   in `RoadTripHud`, and ends with the truck back at the lot. `ArrivalDirector` starts it on the host when `LobbyNetwork.Started` fires.
+  Opening mood (AR-1): the engine-free `OpeningMood` (Logic/Travel) says when it is on (arrival trip running or the hire scene still locking the phones) and fades it; `OpeningMoodDirector` (added by `SoundEffectsInstaller`, local only) sets `ScreenGrade.DuskBlend` (golden light in the sky fog and colour grade) and plays the code-made `RadioSounds` Romanian pop loop quietly under it.
   Uncle Viorel's call (AR-5, AR-8): the engine-free `ArrivalCall` runs on every machine from the synced trip progress; `RoadTripHud` draws it
   with the reusable `CallCard` (poster portrait from `Resources/Portraits`, pop-in, shake while ringing, typed subtitle) and plays it through
   `CallVoice` (code-made car-phone ring and phone-filtered gibberish per line). Later calls can reuse both.
