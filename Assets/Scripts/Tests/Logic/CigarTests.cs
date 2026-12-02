@@ -178,7 +178,7 @@ namespace CircusGame.Tests
             var cigar = new NightItem(NightItemKind.Cigar, Additive.None, 50);
             foreach (var customer in CustomerDefinition.All)
             {
-                Assert.AreEqual((int)Math.Round(customer.BasePrice * CigarTuning.PriceFactor), SalePricing.CigarPrice(customer, cigar));
+                Assert.AreEqual((int)Math.Round(customer.BasePrice * customer.RiskFactor * CigarTuning.PriceFactor), SalePricing.CigarPrice(customer, cigar));
             }
 
             Assert.AreEqual(0, SalePricing.CigarPrice(CustomerDefinition.All[0], new NightItem(NightItemKind.Pack, Additive.None, 50, 10)));

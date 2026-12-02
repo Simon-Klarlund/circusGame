@@ -451,6 +451,11 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   Braila's grey-box clock tower behind the north street. The route shows on the phone's "Debt & departure" page, and `DemoEndScreen`
   names the next city. `RoadTripCaptions` could later name `TourRoute.Next` instead of "the next town".
 
+- Town placement and risk pay (#408, #384, CH-4g/CH-4i): townsfolk, easter-egg houses, drop-offs and three poster boards stand at the coordinates of
+  `docs/braila-town.md` (`TownsfolkCatalog`, `EasterEggLocations`, `DropOffLevel.Spots`, `LotSpots.PosterSpots`; a test ties townsfolk to `BrailaTownLayout.Spots`).
+  Drop-off pay is `BasePrice` x `CustomerDefinition.RiskFactor` (`SalePricing.BakerRiskFactor` 1.5, `ChurchRiskFactor` 1.25, `BridgeRiskFactor` 1.0); the bear's beat
+  (`PoliceTuning.PatrolRoute`) covers the bakery and never the bridge. The phone map (`MapTuning`) still shows only the yard until #411.
+
 ## Design decisions
 
 `docs/decision-tree.md` lists every design decision (decided, open or waiting; demo or later).
