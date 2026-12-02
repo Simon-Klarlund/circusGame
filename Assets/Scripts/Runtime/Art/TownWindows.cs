@@ -138,22 +138,17 @@ namespace CircusGame.Art
             var right = new Vector3(fz, 0f, -fx);
             var facade = new Vector3(b.X, 0f, b.Z) + forward * (b.Depth * 0.5f + 0.03f);
             var rotation = Quaternion.LookRotation(-forward, Vector3.up);
-            var columns = b.Width > 7f ? 3 : 2;
-            for (var floor = 0; floor < b.Floors; floor++)
+            // The same slots the house meshes frame (BuildingFacade), so a lit window never sits on a door.
+            foreach (var (x, y) in BuildingFacade.Windows(b))
             {
-                var y = 1.6f + 3f * floor;
-                for (var column = 0; column < columns; column++)
+                if (random.NextDouble() > k_LitShare)
                 {
-                    if (random.NextDouble() > k_LitShare)
-                    {
-                        continue;
-                    }
-
-                    var t = (column + 0.5f) / columns - 0.5f;
-                    var position = facade + right * (t * b.Width * 0.8f);
-                    position.y = y;
-                    AddQuad(root, position, rotation, random, materials);
+                    continue;
                 }
+
+                var position = facade + right * x;
+                position.y = y;
+                AddQuad(root, position, rotation, random, materials);
             }
         }
 
