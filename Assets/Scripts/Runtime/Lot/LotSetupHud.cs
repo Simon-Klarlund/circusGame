@@ -128,45 +128,12 @@ namespace CircusGame.Lot
                 var progress = m_Interactor.PromptIsRaise ? setup.TentProgress : -1f;
                 var title = m_Interactor.PromptIsRaise && network.Workers > 0 ? $"{network.Workers} raising" : null;
                 InteractPrompt.Draw(m_Interactor.Prompt, title, progress);
-                if (m_Interactor.PromptIsRaise)
-                {
-                    DrawPegBeat(network);
-                }
             }
 
             if (network.IsHost && Debug.isDebugBuild)
             {
                 UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 48f, 360f, 20f), LotSetupTexts.DebugFinish, UiTheme.Hint, 1f);
             }
-        }
-
-        /// <summary>The peg minigame's beat (#260): a square closes in on a fixed one, click when they meet.</summary>
-        void DrawPegBeat(LotSetupNetwork network)
-        {
-            var phase = PegHammering.BeatPhase(network.BeatClock);
-            // Closes in during the second half of the beat, snaps open right after it.
-            var closing = phase < 0.5f ? 1f : Mathf.InverseLerp(1f, 0.5f, phase);
-            var size = Mathf.Lerp(34f, 96f, closing);
-            var centre = new Vector2(UiTheme.Width * 0.5f, UiTheme.Height * 0.5f + 96f);
-            var flash = Time.unscaledTime - m_Interactor.LastHammerTime < 0.3f;
-            var colour = flash ? (m_Interactor.LastHammerGood ? new Color(0.45f, 0.9f, 0.4f) : new Color(0.9f, 0.35f, 0.3f)) : new Color(1f, 0.92f, 0.7f);
-            DrawFrame(centre, 34f, new Color(1f, 1f, 1f, 0.8f));
-            DrawFrame(centre, size, colour);
-            UiTheme.Shadowed(new Rect(centre.x - 160f, centre.y + 62f, 320f, 20f), LotSetupTexts.HammerHint, UiTheme.Hint, 1f);
-        }
-
-        static void DrawFrame(Vector2 centre, float size, Color colour)
-        {
-            const float line = 3f;
-            var left = centre.x - size * 0.5f;
-            var top = centre.y - size * 0.5f;
-            var previous = GUI.color;
-            GUI.color = colour;
-            GUI.DrawTexture(new Rect(left, top, size, line), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(left, top + size - line, size, line), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(left, top, line, size), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(left + size - line, top, line, size), Texture2D.whiteTexture);
-            GUI.color = previous;
         }
 
         void DrawPosters(LotSetupNetwork network)

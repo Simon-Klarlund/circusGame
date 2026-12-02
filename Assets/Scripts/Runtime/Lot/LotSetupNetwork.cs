@@ -254,12 +254,12 @@ namespace CircusGame.Lot
                 m_Workers.Remove(clientId);
             }
 
-            // Hammerers who hit the beat lately count as workers with the same share as someone holding E (#260),
-            // but only while at least one player holds the mast.
+            // Anyone who hit the beat lately counts as one more worker with the same share as someone holding E (#260),
+            // but only while at least one player holds the mast; Setup.RaiseRate caps the total at MaxWorkers.
             var effective = m_Workers.Count;
             if (effective > 0)
             {
-                m_Pegs.ActiveClients(Time.timeAsDouble, m_Workers, m_Hammerers);
+                m_Pegs.ActiveClients(BeatClock, m_Hammerers);
                 foreach (var hammerer in m_Hammerers)
                 {
                     if (CanWork(hammerer))
@@ -390,7 +390,7 @@ namespace CircusGame.Lot
                 case RequestKind.Hammer:
                     if (m_Setup.Step == LotStep.RaiseTent && CanWork(clientId))
                     {
-                        m_Pegs.Hit(clientId, value / 255f, Time.timeAsDouble);
+                        m_Pegs.Hit(clientId, value / 255f, BeatClock);
                     }
 
                     return;

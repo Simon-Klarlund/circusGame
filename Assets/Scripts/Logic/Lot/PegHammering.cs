@@ -4,10 +4,11 @@ using System.Collections.Generic;
 namespace CircusGame.Lot
 {
     /// <summary>
-    /// The optional peg-hammering minigame on top of raising the tent (LOT-5, #260). One player holds the mast with E; the
-    /// others hammer pegs in time with a shared beat. A hammerer who hit on the beat lately counts as one more worker with
-    /// the same helper share as a player holding E, so this adds no new speed numbers (CH-18): it is only the rhythm window.
-    /// The client sends where in the beat it clicked (0 to 1) and the host judges it, so network lag doesn't ruin the timing.
+    /// The peg-hammering beat on top of raising the tent (LOT-5, #260). Players hold E to raise and click in time with a
+    /// shared beat. Anyone who hit on the beat lately (holders too) counts as one more worker with the same helper share
+    /// as a player holding E, so this adds no new speed numbers (CH-18): it is only the rhythm window, and
+    /// <c>LotSetupTuning.MaxWorkers</c> still caps the total. The client sends where in the beat it clicked (0 to 1); the
+    /// host checks that against its own beat clock and judges it (LOT-5b).
     /// </summary>
     public sealed class PegHammering
     {
@@ -19,6 +20,9 @@ namespace CircusGame.Lot
 
         /// <summary>A hammerer keeps counting as a worker this long after a good hit (a bit over one beat, so steady hitting never gaps).</summary>
         public const float ActiveSeconds = 1.4f;
+
+        /// <summary>A client's claimed phase may differ from the host's own beat phase by this many seconds (network lag) and no more.</summary>
+        public const float MaxLagSeconds = 0.3f;
 
         /// <summary>Two good hits closer than this many seconds count once, so mashing the button doesn't help.</summary>
         public const float MinGapSeconds = 0.45f;
@@ -40,10 +44,13 @@ namespace CircusGame.Lot
             return distance <= GoodWindowSeconds;
         }
 
-        /// <summary>A hammer swing by <paramref name="client"/> at beat phase <paramref name="phase"/> at host time <paramref name="now"/>. True for a good hit.</summary>
+        /// <summary>
+        /// A hammer swing by <paramref name="client"/> that claims beat phase <paramref name="phase"/>, at host time <paramref name="now"/>
+        /// (the host's own beat clock). True for a good hit; a claim far from the host's own phase is a miss.
+        /// </summary>
         public bool Hit(ulong client, float phase, double now)
         {
-            if (!OnBeat(phase))
+            if (!OnBeat(phase) || PhaseDistanceSeconds(phase, BeatPhase(now)) > MaxLagSeconds)
             {
                 return false;
             }
@@ -57,13 +64,19 @@ namespace CircusGame.Lot
             return true;
         }
 
-        /// <summary>Fills <paramref name="result"/> with the clients whose last good hit is recent enough to count as workers.</summary>
-        public void ActiveClients(double now, ISet<ulong> exclude, List<ulong> result)
+        static float PhaseDistanceSeconds(float a, float b)
+        {
+            var d = Math.Abs(a - b);
+            return Math.Min(d, 1f - d) * BeatSeconds;
+        }
+
+        /// <summary>Fills <paramref name="result"/> with the clients whose last good hit is recent enough to count as one extra worker each.</summary>
+        public void ActiveClients(double now, List<ulong> result)
         {
             result.Clear();
             foreach (var pair in m_LastGood)
             {
-                if (now - pair.Value <= ActiveSeconds && (exclude == null || !exclude.Contains(pair.Key)))
+                if (now - pair.Value <= ActiveSeconds)
                 {
                     result.Add(pair.Key);
                 }

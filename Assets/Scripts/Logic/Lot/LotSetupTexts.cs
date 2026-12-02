@@ -44,8 +44,8 @@ namespace CircusGame.Lot
         public static string PutBackPrompt(LotItem item) => $"E: Put the {ItemName(item)} back on the truck";
         public const string PlaceTentPrompt = "E: Put the tent down here";
         public static string UnpackPrompt(LotItem item) => $"E: Unpack the {ItemName(item)}";
-        /// <summary>The peg minigame's hint (#260): the one holding the mast keeps E down, the others hammer on the beat.</summary>
-        public const string HammerHint = "Click on the beat to hammer pegs: counts as another pair of hands";
+        /// <summary>The peg minigame's hint (#260): a click on the beat counts as one more worker.</summary>
+        public const string HammerHint = "Click on the beat: counts as another pair of hands";
 
         public const string RaisePrompt = "Hold E: Raise the tent (more hands are faster)";
         public const string GearNeedsTent = "Raise the tent before you unpack the rest.";

@@ -45,14 +45,37 @@ namespace CircusGame.Tests.Logic
         }
 
         [Test]
-        public void HoldersAreNotCountedTwice()
+        public void AClaimFarFromTheHostsBeatIsAMiss()
+        {
+            var pegs = new PegHammering();
+            // Host clock is half a beat off the claimed phase: a client can't just send 0.
+            Assert.IsFalse(pegs.Hit(1UL, 0f, PegHammering.BeatSeconds * 4.5));
+            // Small lag is fine.
+            Assert.IsTrue(pegs.Hit(1UL, 0f, PegHammering.BeatSeconds * 4 + 0.1));
+        }
+
+        [Test]
+        public void EachClientCountsOnceHoweverOftenItHits()
         {
             var pegs = new PegHammering();
             var active = new List<ulong>();
-            pegs.Hit(1UL, 0f, 5.0);
-            pegs.Hit(2UL, 0f, 5.0);
-            pegs.ActiveClients(5.2, new HashSet<ulong> { 1UL }, active);
-            Assert.AreEqual(new[] { 2UL }, active);
+            for (var client = 1UL; client <= 4UL; client++)
+            {
+                pegs.Hit(client, 0f, 9.0 * PegHammering.BeatSeconds);
+                pegs.Hit(client, 0f, 10.0 * PegHammering.BeatSeconds);
+            }
+
+            pegs.ActiveClients(10.0 * PegHammering.BeatSeconds + 0.1, active);
+            Assert.AreEqual(4, active.Count);
+        }
+
+        [Test]
+        public void FourHoldersAndFourHammerersRaiseNoFasterThanTheWorkerCap()
+        {
+            var lot = new LotSetup();
+            Assert.AreEqual(lot.RaiseRate(lot.Tuning.MaxWorkers), lot.RaiseRate(4 + 4), 1e-6f);
+            // Solo: one hit on the beat is worth exactly one helper share, nothing new.
+            Assert.AreEqual((1f + lot.Tuning.HelperShare) / lot.Tuning.TentRaiseSeconds, lot.RaiseRate(1 + 1), 1e-6f);
         }
     }
 }
