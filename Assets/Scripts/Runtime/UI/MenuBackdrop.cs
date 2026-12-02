@@ -12,7 +12,11 @@ namespace CircusGame.UI
         static Texture2D s_SideShade;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => s_SideShade = s_Vignette = null;
+        static void ResetStatics()
+        {
+            s_SideShade = s_Vignette = null;
+            s_LastLogoDraw = -10f;
+        }
 
         /// <summary>Draws the backdrop over the whole virtual screen. <paramref name="cover"/> 0..1 darkens it more (lobby).</summary>
         public static void Draw(float width, float height, float cover)
@@ -139,16 +143,49 @@ namespace CircusGame.UI
         /// <summary>The logo with a red offset print shadow, and the tagline under it, left aligned at x.</summary>
         public static float DrawLogo(float x, float y, float width, string tagline)
         {
+            // POL-9: the logo stamps in (drops a little and its red shadow slides out) whenever a menu opens, and a
+            // yellow star ornament sways at its end.
+            var now = Time.unscaledTime;
+            if (now - s_LastLogoDraw > 0.3f)
+            {
+                s_LogoIntroStart = now;
+            }
+
+            s_LastLogoDraw = now;
+            var t = Mathf.Clamp01((now - s_LogoIntroStart) / k_LogoIntroSeconds);
+            var eased = 1f - (1f - t) * (1f - t) * (1f - t);
+            const string title = "Circus & Cigarettes";
+
             var previous = GUI.color;
             var style = LogoStyle;
-            var logo = new Rect(x, y, width, 70f);
-            GUI.color = UiTheme.PosterRed;
-            GUI.Label(new Rect(logo.x + 4f, logo.y + 4f, logo.width, logo.height), "Circus & Cigarettes", style);
+            var logo = new Rect(x, y - (1f - eased) * 24f, width, 70f);
+            var shadow = 4f * eased;
+            GUI.color = new Color(UiTheme.PosterRed.r, UiTheme.PosterRed.g, UiTheme.PosterRed.b, previous.a * t);
+            GUI.Label(new Rect(logo.x + shadow, logo.y + shadow, logo.width, logo.height), title, style);
+            GUI.color = new Color(previous.r, previous.g, previous.b, previous.a * t);
+            GUI.Label(logo, title, style);
+
+            var star = UiTheme.Assets != null ? UiTheme.Assets.Star : null;
+            var textWidth = style.CalcSize(new GUIContent(title)).x;
+            if (star != null && textWidth + 44f < width)
+            {
+                var size = 30f * eased;
+                var centre = new Vector2(logo.x + textWidth + 26f, logo.center.y - 14f);
+                var matrix = GUI.matrix;
+                GUIUtility.RotateAroundPivot(Mathf.Sin(now * 1.3f) * 12f, centre);
+                GUI.color = new Color(UiTheme.PrintYellow.r, UiTheme.PrintYellow.g, UiTheme.PrintYellow.b, previous.a * t);
+                GUI.DrawTexture(new Rect(centre.x - size * 0.5f, centre.y - size * 0.5f, size, size), star, ScaleMode.ScaleToFit);
+                GUI.matrix = matrix;
+            }
+
             GUI.color = previous;
-            GUI.Label(logo, "Circus & Cigarettes", style);
-            UiTheme.Shadowed(new Rect(x + 2f, logo.yMax - 4f, width, 24f), tagline, TaglineStyle, 1f);
-            return logo.yMax + 24f;
+            UiTheme.Shadowed(new Rect(x + 2f, y + 66f, width, 24f), tagline, TaglineStyle, 1f);
+            return y + 70f + 24f;
         }
+
+        const float k_LogoIntroSeconds = 0.5f;
+        static float s_LastLogoDraw = -10f;
+        static float s_LogoIntroStart;
 
         static GUIStyle s_LogoStyle;
         static GUIStyle s_TaglineStyle;

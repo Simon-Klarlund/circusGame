@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CircusGame.Character
 {
-    // Softer faces and a body that lives (GFX-27, Peter: "gør spillerfigurerne flotte"): a neck, rounded jaw and cheeks so the
+    // Softer faces and a body that lives (GFX-30, Peter: "gør spillerfigurerne flotte"): a neck, rounded jaw and cheeks so the
     // head stops being one bare ball, shoulder caps, blinking eyelids, breathing and a head that bobs and leans with the stride.
     // Split out of CharacterRig.cs like the limbs; looks only, nothing is networked.
     sealed partial class CharacterRig

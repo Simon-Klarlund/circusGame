@@ -13,6 +13,8 @@ namespace CircusGame.Townsfolk
     public sealed class TownsfolkView : MonoBehaviour
     {
         Dictionary<Townsperson, GameObject> m_Figures;
+        readonly Dictionary<Townsperson, float> m_Base = new Dictionary<Townsperson, float>();
+        readonly Dictionary<Townsperson, float> m_Greet = new Dictionary<Townsperson, float>();
 
         /// <summary>True when the townsfolk are out (by day, or before the day/night cycle runs).</summary>
         public static bool AreOut
@@ -56,6 +58,33 @@ namespace CircusGame.Townsfolk
                 {
                     continue;
                 }
+
+                // Life: a slow breath, and a little hop of greeting the moment the player walks up (GFX-27).
+                var breath = 1f + Mathf.Sin(Time.time * 1.6f + (int)pair.Key * 1.9f) * 0.012f;
+                var near = local != null && (local.transform.position - figure.transform.position).magnitude <= TownsfolkTuning.FacePlayerRadius;
+                m_Greet.TryGetValue(pair.Key, out var greet);
+                if (near && greet <= 0f && !m_Greet.ContainsKey(pair.Key))
+                {
+                    greet = 1f;
+                }
+
+                greet = Mathf.MoveTowards(greet, 0f, Time.deltaTime * 2.5f);
+                m_Greet[pair.Key] = greet; // the key stays while the player is near, so it greets once per visit
+                if (!near)
+                {
+                    m_Greet.Remove(pair.Key);
+                }
+
+                figure.transform.localScale = new Vector3(1f, breath, 1f);
+                var hop = Mathf.Abs(Mathf.Sin(greet * Mathf.PI * 2f)) * 0.12f * greet;
+                var position = figure.transform.position;
+                if (!m_Base.TryGetValue(pair.Key, out var baseY))
+                {
+                    baseY = position.y;
+                    m_Base[pair.Key] = baseY;
+                }
+
+                figure.transform.position = new Vector3(position.x, baseY + hop, position.z);
 
                 var home = Quaternion.Euler(0f, TownsfolkCatalog.Yaw(pair.Key), 0f);
                 var target = home;
