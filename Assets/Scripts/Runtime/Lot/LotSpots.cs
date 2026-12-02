@@ -45,6 +45,22 @@ namespace CircusGame.Lot
         /// <summary>Inside the big top, where the ring and benches go (LOT-6).</summary>
         public static bool IsInBigTop(Vector3 position, LotSetupTuning tuning) => FlatDistance(position, TentSpot) <= tuning.BigTopReach;
 
+        /// <summary>
+        /// The poster spots around town (LOT-8): boards by the yard's houses and paths, each clear of the other E spots.
+        /// Index order is the <see cref="TownPosters"/> bit order, so new spots only go at the end.
+        /// </summary>
+        public static readonly Vector3[] PosterSpots =
+        {
+            new Vector3(-20.5f, 0f, 22.5f),
+            new Vector3(20.5f, 0f, 25f),
+            new Vector3(-20.5f, 0f, -16f),
+            new Vector3(12f, 0f, -22f),
+            new Vector3(14f, 0f, 27f),
+        };
+
+        public static bool IsNearPosterSpot(Vector3 position, int spot, LotSetupTuning tuning) =>
+            spot >= 0 && spot < PosterSpots.Length && FlatDistance(position, PosterSpots[spot]) <= tuning.PosterReach;
+
         /// <summary>True when a player standing at <paramref name="position"/> is at <paramref name="place"/>.</summary>
         public static bool IsAt(LotPlace place, Vector3 position, LotSetupTuning tuning)
         {

@@ -16,6 +16,7 @@ namespace CircusGame.Lot
         LotSetupInteractor m_Interactor;
         LotSetupNetwork m_Network;
         LotStep? m_AnnouncedStep;
+        bool m_AnnouncedPosters;
 
         void Awake()
         {
@@ -80,7 +81,9 @@ namespace CircusGame.Lot
             }
 
             var setup = network.Setup;
-            if (!setup.IsActive)
+            var posters = network.Posters;
+            var postersDue = !setup.IsActive && posters.Left > 0;
+            if (!setup.IsActive && !postersDue)
             {
                 return;
             }
@@ -94,6 +97,12 @@ namespace CircusGame.Lot
 
             UiTheme.Apply();
             UiTheme.BeginScaled();
+
+            if (postersDue)
+            {
+                DrawPosters(network);
+                return;
+            }
 
             if (!CircusGame.Hire.HireNetwork.LotOpen)
             {
@@ -124,6 +133,30 @@ namespace CircusGame.Lot
             if (network.IsHost && Debug.isDebugBuild)
             {
                 UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 48f, 360f, 20f), LotSetupTexts.DebugFinish, UiTheme.Hint, 1f);
+            }
+        }
+
+        void DrawPosters(LotSetupNetwork network)
+        {
+            var posters = network.Posters;
+            MissionHud.Objective("lot", LotSetupTexts.PostersObjective(posters.Hung, posters.Hung + posters.Left), false);
+            if (!m_AnnouncedPosters)
+            {
+                m_AnnouncedPosters = true;
+                MissionHud.Announce(LotSetupTexts.PostersObjective(0, posters.Hung + posters.Left));
+            }
+
+            for (var spot = 0; spot < TownPosters.SpotCount; spot++)
+            {
+                if (posters.CanHang(spot))
+                {
+                    MissionHud.Waypoint("poster" + spot, LotSpots.PosterSpots[spot] + Vector3.up * k_MarkerHeight);
+                }
+            }
+
+            if (m_Interactor != null && !string.IsNullOrEmpty(m_Interactor.Prompt))
+            {
+                InteractPrompt.Draw(m_Interactor.Prompt, null, -1f);
             }
         }
 
