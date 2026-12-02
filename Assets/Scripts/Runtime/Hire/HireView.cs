@@ -15,11 +15,13 @@ namespace CircusGame.Hire
     {
         Transform m_Root;
         Transform m_Landlord;
+        Transform m_RentSign;
         Material m_Material;
 
         void Update()
         {
             UpdateLandlord();
+            UpdateRentSign();
             var network = HireNetwork.Current;
             if (network == null || !network.TryGetStefanSpot(out var position, out var yaw) || !network.Hire.StefanVisible)
             {
@@ -91,6 +93,33 @@ namespace CircusGame.Hire
             Piece(m_Landlord, PrimitiveType.Cylinder, "Hat band", new Vector3(0f, 2.34f, 0f), new Vector3(0.41f, 0.06f, 0.41f), new Color(0.45f, 0.1f, 0.1f));
         }
 
+        /// <summary>The "LOT FOR RENT" board at the lot's edge (AR-7): up for a new game until the phones unlock.</summary>
+        void UpdateRentSign()
+        {
+            var network = HireNetwork.Current;
+            var show = network != null && network.IsOnline && network.Hire.Phase != HirePhase.Off && !network.Hire.PhonesUnlocked;
+            if (m_RentSign == null)
+            {
+                if (!show)
+                {
+                    return;
+                }
+
+                EnsureMaterial();
+                m_RentSign = new GameObject("Lot for rent sign").transform;
+                m_RentSign.position = HireSpots.Entrance + new Vector3(-3f, 0f, 3f);
+                m_RentSign.rotation = Quaternion.Euler(0f, 225f, 0f);
+                var wood = new Color(0.35f, 0.25f, 0.15f);
+                Piece(m_RentSign, PrimitiveType.Cube, "Post", new Vector3(-0.9f, 1.2f, 0f), new Vector3(0.12f, 2.4f, 0.12f), wood);
+                Piece(m_RentSign, PrimitiveType.Cube, "Post", new Vector3(0.9f, 1.2f, 0f), new Vector3(0.12f, 2.4f, 0.12f), wood);
+                Piece(m_RentSign, PrimitiveType.Cube, "Board", new Vector3(0f, 2f, 0f), new Vector3(2.4f, 0.9f, 0.08f), new Color(0.85f, 0.8f, 0.6f));
+                var label = CircusGame.Show.ShowArena.Label(m_RentSign.gameObject, "LOT FOR RENT", new Vector3(0f, 2f, -0.06f), 0.05f, Quaternion.identity);
+                label.color = new Color(0.55f, 0.1f, 0.08f);
+            }
+
+            m_RentSign.gameObject.SetActive(show);
+        }
+
         void EnsureMaterial()
         {
             if (m_Material == null)
@@ -102,6 +131,11 @@ namespace CircusGame.Hire
 
         void OnDestroy()
         {
+            if (m_RentSign != null)
+            {
+                Destroy(m_RentSign.gameObject);
+            }
+
             if (m_Landlord != null)
             {
                 Destroy(m_Landlord.gameObject);
