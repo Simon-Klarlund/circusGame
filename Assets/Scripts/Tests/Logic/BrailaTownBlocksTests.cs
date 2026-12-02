@@ -119,10 +119,10 @@ namespace CircusGame.Tests
             var rects = blocks.Buildings.Select(b => b.Rect).Concat(blocks.Walls.Select(w => w.Rect));
             foreach (var rect in rects)
             {
-                Assert.GreaterOrEqual(rect.MinX, BrailaTownLayout.AreaMinX);
+                Assert.GreaterOrEqual(rect.MinX, BrailaWater.LandMinX);
                 Assert.LessOrEqual(rect.MaxX, BrailaTownLayout.QuayEdgeX);
-                Assert.GreaterOrEqual(rect.MinZ, BrailaTownLayout.AreaMinZ);
-                Assert.LessOrEqual(rect.MaxZ, BrailaTownLayout.AreaMaxZ);
+                Assert.GreaterOrEqual(rect.MinZ, BrailaWater.LandMinZ);
+                Assert.LessOrEqual(rect.MaxZ, BrailaWater.LandMaxZ);
                 Assert.IsFalse(rect.Overlaps(new TownRect(-30f, -30f, 30f, 30f)), "inside the lot");
             }
         }
@@ -174,6 +174,31 @@ namespace CircusGame.Tests
             AssertNear(buildings, BuildingKind.Bakery, 66f, 100f);
             AssertNear(buildings, BuildingKind.Church, 46f, 138f);
             AssertNear(buildings, BuildingKind.ClockTower, 100f, 128f);
+        }
+
+        [Test]
+        public void TheOldCentreMillAndPortStandWhereThePlanPutsThem()
+        {
+            var buildings = BrailaTownBlocks.Generate().Buildings;
+            Assert.GreaterOrEqual(buildings.Count(b => b.Kind == BuildingKind.Neoclassical), 20);
+            Assert.IsTrue(buildings.Where(b => b.Kind == BuildingKind.Neoclassical).All(b => b.District == TownDistrict.Centre && b.Floors >= 3));
+            Assert.AreEqual(1, buildings.Count(b => b.Kind == BuildingKind.MillChimney));
+            AssertNear(buildings, BuildingKind.MillChimney, BrailaExpansion.ChimneyX, BrailaExpansion.ChimneyZ);
+            Assert.AreEqual(BrailaExpansion.ChimneyHeight, buildings.First(b => b.Kind == BuildingKind.MillChimney).Height);
+            Assert.AreEqual(6, buildings.Count(b => b.Kind == BuildingKind.Silo));
+            Assert.GreaterOrEqual(buildings.Count(b => b.Kind == BuildingKind.Mill), 4);
+        }
+
+        [Test]
+        public void EveryBuildingStandsOnLandAndNeverInTheWater()
+        {
+            foreach (var building in BrailaTownBlocks.Generate().Buildings)
+            {
+                foreach (var body in BrailaWater.Bodies)
+                {
+                    Assert.IsFalse(building.Rect.Overlaps(body.Rect), $"{building.Kind} at {building.X},{building.Z} is in {body.Name}");
+                }
+            }
         }
 
         static void AssertNear(System.Collections.Generic.IReadOnlyList<TownBuilding> buildings, BuildingKind kind, float x, float z)

@@ -27,6 +27,19 @@ namespace CircusGame.Art
         static Material s_Shaded;
         static readonly Dictionary<string, BuildingParts> s_Parts = new Dictionary<string, BuildingParts>();
         static readonly int k_BaseColor = Shader.PropertyToID("_BaseColor");
+        static readonly Color k_Brick = new Color(0.60f, 0.34f, 0.26f);
+        static readonly Color k_Concrete = new Color(0.74f, 0.72f, 0.68f);
+        static readonly Color k_Rust = new Color(0.55f, 0.30f, 0.20f);
+        static readonly Color k_MetalRoof = new Color(0.46f, 0.49f, 0.52f);
+        static readonly Color[] k_Pastels =
+        {
+            new Color(0.93f, 0.88f, 0.74f), new Color(0.93f, 0.85f, 0.58f), new Color(0.90f, 0.74f, 0.68f),
+            new Color(0.74f, 0.82f, 0.70f), new Color(0.72f, 0.80f, 0.86f), new Color(0.86f, 0.74f, 0.55f),
+        };
+
+        const float k_ShedCullDistance = 350f;
+        const float k_HouseCullDistance = 950f; // past the fog's end (900 m)
+
         static readonly Color[] k_Trims =
         {
             new Color(0.86f, 0.80f, 0.68f), new Color(0.34f, 0.45f, 0.36f), new Color(0.50f, 0.36f, 0.25f), new Color(0.42f, 0.50f, 0.58f),
@@ -65,6 +78,7 @@ namespace CircusGame.Art
             }
 
             BuildBridge(root.transform, palette);
+            BuildProps(root.transform, palette);
 
             s_Parts.Clear(); // the Unity meshes stay in the cache; the engine-free data is not needed any more
 
@@ -119,11 +133,62 @@ namespace CircusGame.Art
                 s_Parts[key] = parts;
             }
 
-            var trim = k_Trims[b.Style % k_Trims.Length] * palette.Dust;
+            var trim = k_Trims[b.Kind == BuildingKind.Neoclassical ? 0 : b.Style % k_Trims.Length] * palette.Dust;
             MeshPart(pivot, "Walls", $"{key}|walls", parts.Walls, BodyColour(b, palette));
             MeshPart(pivot, "Roof", $"{key}|roof", parts.Roof, RoofColour(b, palette));
             MeshPart(pivot, "Trim", $"{key}|trim", parts.Trim, trim);
             MeshPart(pivot, "Awning", $"{key}|awning", parts.Awning, Face(palette, b.Style + 3) * palette.Dust);
+            DistanceCull.Apply(pivot.gameObject, pivot.GetComponentsInChildren<MeshRenderer>(), b.Kind == BuildingKind.Shed ? k_ShedCullDistance : k_HouseCullDistance);
+        }
+
+        // Cranes, pontoons, boats, street lamps and the far suspension bridge (#442): one cached mesh per kind and part, tinted, with the cranes' legs solid.
+        static void BuildProps(Transform parent, CityPalette palette)
+        {
+            var props = BrailaExpansion.Props();
+            var group = new GameObject("Port and street props").transform;
+            group.SetParent(parent, false);
+            var built = new Dictionary<PortPropKind, PortPropParts>();
+            for (var i = 0; i < props.Count; i++)
+            {
+                var prop = props[i];
+                if (!built.TryGetValue(prop.Kind, out var parts))
+                {
+                    parts = PortMeshes.Build(prop.Kind);
+                    built[prop.Kind] = parts;
+                }
+
+                var go = new GameObject($"{prop.Kind} {i}");
+                go.transform.SetParent(group, false);
+                var y = prop.Kind == PortPropKind.Boat || prop.Kind == PortPropKind.Pontoon ? -1.1f : 0f; // water level is -1.15
+                go.transform.localPosition = new Vector3(prop.X, y, prop.Z);
+                go.transform.localRotation = Quaternion.Euler(0f, prop.Yaw, 0f);
+                go.transform.localScale = Vector3.one * prop.Scale;
+                MeshPart(go.transform, "Main", $"prop|{prop.Kind}|main", parts.Main, PropColour(prop.Kind, false) * palette.Dust);
+                MeshPart(go.transform, "Accent", $"prop|{prop.Kind}|accent", parts.Accent, PropColour(prop.Kind, true) * palette.Dust);
+                if (prop.Kind == PortPropKind.Crane)
+                {
+                    foreach (var leg in PortMeshes.CraneLegs)
+                    {
+                        var box = go.AddComponent<BoxCollider>();
+                        box.center = new Vector3(leg[0], PortMeshes.CraneLegHeight * 0.5f, leg[1]);
+                        box.size = new Vector3(PortMeshes.CraneLegSize, PortMeshes.CraneLegHeight, PortMeshes.CraneLegSize);
+                    }
+                }
+
+                DistanceCull.Apply(go, go.GetComponentsInChildren<MeshRenderer>(), prop.Kind == PortPropKind.SuspensionBridge ? 2000f : prop.Kind == PortPropKind.Lamp ? 400f : k_HouseCullDistance);
+            }
+        }
+
+        static Color PropColour(PortPropKind kind, bool accent)
+        {
+            switch (kind)
+            {
+                case PortPropKind.Crane: return accent ? new Color(0.45f, 0.5f, 0.55f) : new Color(0.80f, 0.62f, 0.18f);
+                case PortPropKind.Boat: return accent ? new Color(0.9f, 0.86f, 0.74f) : new Color(0.45f, 0.18f, 0.15f);
+                case PortPropKind.Pontoon: return accent ? new Color(0.25f, 0.24f, 0.24f) : new Color(0.50f, 0.42f, 0.33f);
+                case PortPropKind.Lamp: return accent ? new Color(0.95f, 0.85f, 0.60f) : new Color(0.20f, 0.24f, 0.22f);
+                default: return accent ? new Color(0.45f, 0.50f, 0.55f) : new Color(0.62f, 0.66f, 0.70f);
+            }
         }
 
         static void BuildWall(Transform parent, TownWall wall, CityPalette palette)
@@ -186,6 +251,10 @@ namespace CircusGame.Art
             {
                 case BuildingKind.Pier: return k_Steel * palette.Dust;
                 case BuildingKind.Shed: return k_Wood * palette.Dust;
+                case BuildingKind.Neoclassical: return k_Pastels[Mathf.Abs(b.Style) % k_Pastels.Length] * palette.Dust;
+                case BuildingKind.Mill: return k_Brick * palette.Dust;
+                case BuildingKind.MillChimney: return k_Brick * 0.9f * palette.Dust;
+                case BuildingKind.Silo: return k_Concrete * palette.Dust;
                 case BuildingKind.Church:
                 case BuildingKind.Tower: return Face(palette, 0) * palette.Dust;
                 case BuildingKind.Bakery: return Face(palette, 1) * palette.Dust;
@@ -201,6 +270,10 @@ namespace CircusGame.Art
             {
                 case BuildingKind.Tower: return Face(palette, 3) * 0.8f * palette.Dust;
                 case BuildingKind.Shed: return k_Steel * palette.Dust;
+                case BuildingKind.Neoclassical: return k_MetalRoof * palette.Dust;
+                case BuildingKind.Mill: return k_Rust * palette.Dust;
+                case BuildingKind.MillChimney: return k_Steel * 0.7f * palette.Dust;
+                case BuildingKind.Silo: return k_Steel * palette.Dust;
                 default: return Face(palette, b.Style + 2) * 0.7f * palette.Dust;
             }
         }

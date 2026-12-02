@@ -6,19 +6,18 @@ using UnityEngine.Rendering;
 namespace CircusGame.World
 {
     /// <summary>
-    /// Builds the open world round the town (the countryside): ground you can walk on out to the edges, farm yards, fields with
-    /// furrows, groves and the Danube bank's willows, the ring of steep wooded ridges that closes the area (MeshColliders no
-    /// player can climb), the reed bank along the river, the road block where the road in leaves the area, and a safety net far
-    /// below and behind it all. Placement is decided in <see cref="BrailaCountryside"/> (engine-free, tested). Every piece of
-    /// scenery is static; trees are combined into one mesh per grove or ridge chunk, so the whole forest costs a handful of
-    /// draw calls, and a grove drops out of view past <see cref="k_CullDistance"/> through a one-level LODGroup.
+    /// Builds the open world round the town (the countryside): ground you can walk on across the whole island, farm yards, fields with
+    /// furrows (one combined mesh per material and 400 m cell), groves and the willows along every shore, the reed bank along the
+    /// Danube, the safety net far below, and calls the water (<see cref="BrailaWaterLevel"/>), the new centre's boulevard and avenue
+    /// trees (<see cref="BrailaExpansionLevel"/>) and the road block on the causeway. Placement is decided in <see cref="BrailaCountryside"/>
+    /// (engine-free, tested). Every piece of scenery is static; trees are combined into one mesh per grove or shore strip, so the forest
+    /// costs a handful of draw calls, and a grove or field chunk drops out of view past <see cref="k_CullDistance"/> through a one-level LODGroup.
     /// </summary>
     static class CountrysideLevel
     {
         const float k_Thickness = 3f;
-        const float k_CullDistance = 700f; // past the fog's end, so culling never shows
-        const int k_RidgesPerChunk = 14;
-        const int k_TreesPerRidge = 14;
+        const float k_CullDistance = 1000f; // past the fog's end (900 m), so culling never shows
+        const float k_FieldCell = 400f;
 
         static readonly Color k_Meadow = new Color(0.42f, 0.52f, 0.28f);
         static readonly Color[] k_FieldColours =
@@ -30,8 +29,6 @@ namespace CircusGame.World
         };
 
         static readonly Color k_Furrow = new Color(0.34f, 0.26f, 0.18f);
-        static readonly Color k_RidgeGreen = new Color(0.34f, 0.44f, 0.26f);
-        static readonly Color k_RidgeDry = new Color(0.52f, 0.47f, 0.30f);
         static readonly Color[] k_Leaves =
         {
             new Color(0.26f, 0.38f, 0.22f),
@@ -48,7 +45,6 @@ namespace CircusGame.World
             var content = BrailaCountryside.Generate();
             BuildFarmYards(root, palette);
             BuildFields(root, palette, content);
-            BuildRidges(root, palette);
 
             var leaves = new Material[k_Leaves.Length];
             for (var i = 0; i < leaves.Length; i++)
@@ -64,13 +60,15 @@ namespace CircusGame.World
             }
 
             var willows = palette.Get(k_Willow);
-            var bank = BrailaCountryside.BankTrees();
+            var bank = BrailaCountryside.ShoreTrees();
             for (var i = 0; i < bank.Count; i++)
             {
-                BuildPatch(groves, bank[i], $"Bank willows {i}", willows, false);
+                BuildPatch(groves, bank[i], $"Shore willows {i}", willows, false);
             }
 
             BuildBank(root);
+            BrailaWaterLevel.Build(root, palette);
+            BrailaExpansionLevel.Build(root, palette);
             RoadBlockGate.Build(root, palette);
             BuildSafetyNet(root);
         }
@@ -80,9 +78,9 @@ namespace CircusGame.World
         static void BuildGround(GameObject root, GreyboxLevel.Palette palette)
         {
             var material = palette.Get(GreyboxLevel.k_Ground);
-            Slab(root, "Ground west", BrailaTownLayout.AreaMinX, BrailaTownLayout.MinX, BrailaTownLayout.AreaMinZ, BrailaTownLayout.AreaMaxZ, material);
-            Slab(root, "Ground south", BrailaTownLayout.MinX, BrailaTownLayout.QuayEdgeX, BrailaTownLayout.AreaMinZ, BrailaTownLayout.MinZ, material);
-            Slab(root, "Ground north", BrailaTownLayout.MinX, BrailaTownLayout.QuayEdgeX, BrailaTownLayout.MaxZ, BrailaTownLayout.AreaMaxZ, material);
+            Slab(root, "Ground west", BrailaWater.LandMinX, BrailaTownLayout.MinX, BrailaWater.LandMinZ, BrailaWater.LandMaxZ, material);
+            Slab(root, "Ground south", BrailaTownLayout.MinX, BrailaTownLayout.QuayEdgeX, BrailaWater.LandMinZ, BrailaTownLayout.MinZ, material);
+            Slab(root, "Ground north", BrailaTownLayout.MinX, BrailaTownLayout.QuayEdgeX, BrailaTownLayout.MaxZ, BrailaWater.LandMaxZ, material);
         }
 
         static void Slab(GameObject root, string name, float minX, float maxX, float minZ, float maxZ, Material material) =>
@@ -101,10 +99,75 @@ namespace CircusGame.World
             }
         }
 
-        // Flat coloured slabs, no colliders. Wheat and ploughed fields get furrow stripes every 5 m for a little detail.
+        static Mesh s_Cube;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => s_Cube = null;
+
+        // A readable unit cube (centred, side 1) to combine; Unity's built-in one may not be readable in a player.
+        static Mesh UnitCube()
+        {
+            if (s_Cube != null)
+            {
+                return s_Cube;
+            }
+
+            var vertices = new List<Vector3>();
+            var triangles = new List<int>();
+            var axes = new[] { Vector3.right, Vector3.up, Vector3.forward };
+            foreach (var sign in new[] { -1f, 1f })
+            {
+                for (var a = 0; a < 3; a++)
+                {
+                    var n = axes[a] * sign;
+                    var u = axes[(a + 1) % 3];
+                    var v = axes[(a + 2) % 3];
+                    var start = vertices.Count;
+                    vertices.Add((n + -u + -v) * 0.5f);
+                    vertices.Add((n + u + -v) * 0.5f);
+                    vertices.Add((n + u + v) * 0.5f);
+                    vertices.Add((n + -u + v) * 0.5f);
+                    // Outward winding: u x v = axis a, so the side with sign +1 is counter-clockwise seen from outside as listed.
+                    if (sign > 0f)
+                    {
+                        triangles.AddRange(new[] { start, start + 2, start + 1, start, start + 3, start + 2 });
+                    }
+                    else
+                    {
+                        triangles.AddRange(new[] { start, start + 1, start + 2, start, start + 2, start + 3 });
+                    }
+                }
+            }
+
+            s_Cube = new Mesh { name = "Unit cube" };
+            s_Cube.SetVertices(vertices);
+            s_Cube.SetTriangles(triangles, 0);
+            s_Cube.RecalculateNormals();
+            s_Cube.RecalculateBounds();
+            return s_Cube;
+        }
+
+        // Flat coloured slabs, no colliders, combined into one mesh per material and 400 m cell (a few hundred fields would otherwise be
+        // thousands of objects). Wheat and ploughed fields get furrow stripes every 5 m for a little detail.
         static void BuildFields(GameObject root, GreyboxLevel.Palette palette, CountrysideContent content)
         {
-            var furrow = palette.Get(k_Furrow);
+            var parent = new GameObject("Fields").transform;
+            parent.SetParent(root.transform, false);
+            var groups = new Dictionary<(int, int, int), List<CombineInstance>>();
+            var cube = UnitCube();
+
+            void Add(float cx, float y, float cz, float w, float h, float d, int material)
+            {
+                var key = (Mathf.FloorToInt(cx / k_FieldCell), Mathf.FloorToInt(cz / k_FieldCell), material);
+                if (!groups.TryGetValue(key, out var list))
+                {
+                    list = new List<CombineInstance>();
+                    groups[key] = list;
+                }
+
+                list.Add(new CombineInstance { mesh = cube, transform = Matrix4x4.TRS(new Vector3(cx, y, cz), Quaternion.identity, new Vector3(w, h, d)) });
+            }
+
             for (var i = 0; i < content.Fields.Count; i++)
             {
                 var field = content.Fields[i];
@@ -113,7 +176,7 @@ namespace CircusGame.World
                 var d = r.MaxZ - r.MinZ;
                 var cx = (r.MinX + r.MaxX) * 0.5f;
                 var cz = (r.MinZ + r.MaxZ) * 0.5f;
-                Flat(root, $"Field {i}", new Vector3(cx, 0.025f, cz), new Vector3(w, 0.05f, d), palette.Get(k_FieldColours[field.Kind % k_FieldColours.Length]));
+                Add(cx, 0.025f, cz, w, 0.05f, d, field.Kind % k_FieldColours.Length);
                 if (field.Kind > 1)
                 {
                     continue;
@@ -121,70 +184,19 @@ namespace CircusGame.World
 
                 for (var z = r.MinZ + 2.5f; z < r.MaxZ - 1f; z += 5f)
                 {
-                    Flat(root, "Furrow", new Vector3(cx, 0.055f, z), new Vector3(w - 2f, 0.02f, 0.7f), furrow);
+                    Add(cx, 0.055f, z, w - 2f, 0.02f, 0.7f, k_FieldColours.Length);
                 }
             }
-        }
 
-        // Ridges: a MeshCollider each (the steep foot stops the 50 degree controller), and the visible mounds and their trees
-        // combined per chunk of 14 ridges, so frustum culling works along the long edges.
-        static void BuildRidges(GameObject root, GreyboxLevel.Palette palette)
-        {
-            var ridges = BrailaCountryside.Ridges();
-            var parent = new GameObject("Edge ridges").transform;
-            parent.SetParent(root.transform, false);
-            var mesh = FarBackdropMeshes.Ridge;
-            var random = new System.Random(BrailaCountryside.Seed + 9);
-            var green = palette.Get(k_RidgeGreen);
-            var dry = palette.Get(k_RidgeDry);
-            var leaves = palette.Get(k_Leaves[0]);
-            var greenMounds = new List<CombineInstance>();
-            var dryMounds = new List<CombineInstance>();
-            var trees = new List<CombineInstance>();
-
-            for (var i = 0; i < ridges.Count; i++)
+            foreach (var pair in groups)
             {
-                var ridge = ridges[i];
-                var matrix = Matrix4x4.TRS(new Vector3(ridge.X, 0f, ridge.Z), Quaternion.Euler(0f, ridge.Yaw, 0f), new Vector3(ridge.Radius, ridge.Height, ridge.Radius));
-                var collider = new GameObject("Ridge collider");
-                collider.isStatic = true;
-                collider.transform.SetParent(parent, false);
-                collider.transform.SetPositionAndRotation(new Vector3(ridge.X, 0f, ridge.Z), Quaternion.Euler(0f, ridge.Yaw, 0f));
-                collider.transform.localScale = new Vector3(ridge.Radius, ridge.Height, ridge.Radius);
-                collider.AddComponent<MeshCollider>().sharedMesh = mesh;
-
-                (i % 2 == 0 ? greenMounds : dryMounds).Add(new CombineInstance { mesh = mesh, transform = matrix });
-                for (var t = 0; t < k_TreesPerRidge; t++)
-                {
-                    var angle = (float)random.NextDouble() * Mathf.PI * 2f;
-                    var share = 0.1f + 0.85f * (float)random.NextDouble();
-                    var distance = ridge.Radius * share;
-                    var height = 8f + 6f * (float)random.NextDouble();
-                    var x = ridge.X + Mathf.Cos(angle) * distance;
-                    var z = ridge.Z + Mathf.Sin(angle) * distance;
-                    var y = BrailaCountryside.RidgeHeightAt(ridge, distance) - 0.4f;
-                    trees.Add(new CombineInstance
-                    {
-                        mesh = TreeMesh(x, z),
-                        transform = Matrix4x4.TRS(new Vector3(x, y, z), Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f), new Vector3(height * 0.3f, height, height * 0.3f)),
-                    });
-                }
-
-                if ((i + 1) % k_RidgesPerChunk == 0 || i == ridges.Count - 1)
-                {
-                    var chunk = i / k_RidgesPerChunk;
-                    Combined(parent, $"Ridge mounds green {chunk}", greenMounds, green, false);
-                    Combined(parent, $"Ridge mounds dry {chunk}", dryMounds, dry, false);
-                    Combined(parent, $"Ridge trees {chunk}", trees, leaves, false);
-                    greenMounds.Clear();
-                    dryMounds.Clear();
-                    trees.Clear();
-                }
+                var material = pair.Key.Item3 < k_FieldColours.Length ? palette.Get(k_FieldColours[pair.Key.Item3]) : palette.Get(k_Furrow);
+                Combined(parent, $"Fields {pair.Key.Item1},{pair.Key.Item2},{pair.Key.Item3}", pair.Value, material, true);
             }
         }
 
         // One mesh and one renderer per grove; trunks collide as capsules on one shared object (a compound static collider).
-        static void BuildPatch(Transform parent, ForestPatch patch, string name, Material material, bool trunks)
+        internal static void BuildPatch(Transform parent, ForestPatch patch, string name, Material material, bool trunks)
         {
             if (patch.Trees.Count == 0)
             {
@@ -256,19 +268,19 @@ namespace CircusGame.World
             return go;
         }
 
-        // The Danube's bank outside the town: a thick strip of willows (BankTrees) hides this collider, which keeps walkers out of
+        // The Danube's bank outside the town: a thick strip of willows (ShoreTrees) hides this collider, which keeps walkers out of
         // the water. The quay inside the town has its own rail (BrailaTown).
         static void BuildBank(GameObject root)
         {
-            var centreZ = (BrailaTownLayout.AreaMinZ + BrailaTownLayout.AreaMaxZ) * 0.5f;
-            var length = BrailaTownLayout.AreaMaxZ - BrailaTownLayout.AreaMinZ + 20f;
+            var centreZ = (BrailaWater.LandMinZ + BrailaWater.LandMaxZ) * 0.5f;
+            var length = BrailaWater.LandMaxZ - BrailaWater.LandMinZ + 20f;
             var bank = new GameObject("Reed bank (blocker)", typeof(BoxCollider)).transform;
             bank.SetParent(root.transform, false);
             bank.localPosition = new Vector3(BrailaCountryside.BankBlockMinX + BrailaCountryside.BankBlockWidth * 0.5f, 3f, centreZ);
             bank.GetComponent<BoxCollider>().size = new Vector3(BrailaCountryside.BankBlockWidth, 6f, length);
         }
 
-        // Far below the ground and well behind every ridge: catches anything that falls out of the world. No wall on the south,
+        // Far below the ground and well beyond the water: catches anything that falls out of the world. No wall on the south,
         // where the road in runs on to its start far outside the area.
         static void BuildSafetyNet(GameObject root)
         {

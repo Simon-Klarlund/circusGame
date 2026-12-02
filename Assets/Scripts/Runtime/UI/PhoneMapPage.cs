@@ -12,7 +12,7 @@ using UnityEngine;
 namespace CircusGame.UI
 {
     /// <summary>
-    /// The "Kort" page of the phone (#85, TM-1, TM-2): a top-down map of the whole 1 x 1 km play area in IMGUI (#411): streets and roads, squares, fields, groves, farms, the edge ridges and road block, the Danube, district names, the lot, the drop-offs
+    /// The "Kort" page of the phone (#85, TM-1, TM-2): a top-down map of the whole 2 x 2 km area in IMGUI (#411): streets and roads, squares, fields, groves, farms, the road block on the causeway, the water ring (Danube, salt lake), district names, the lot, the drop-offs
     /// (and whether they still want packs tonight), townsfolk by day, the landmarks and every player as a coloured dot. Tapping a place sets a
     /// local <see cref="MissionHud.Waypoint"/> to it; tapping it again, or getting there, clears it.
     /// The police bear is only drawn while a player is close enough to see it. Reads the world locally on every machine; it
@@ -48,7 +48,6 @@ namespace CircusGame.UI
 
         static readonly Color k_Field = new Color(0.42f, 0.38f, 0.22f, 1f);
         static readonly Color k_Grove = new Color(0.22f, 0.34f, 0.20f, 0.9f);
-        static readonly Color k_Ridge = new Color(0.18f, 0.26f, 0.16f, 1f);
         static readonly Color k_Yard = new Color(0.44f, 0.36f, 0.27f, 1f);
         static readonly Color k_RoadBlock = new Color(0.85f, 0.25f, 0.20f, 1f);
 
@@ -239,19 +238,23 @@ namespace CircusGame.UI
             Fill(new Rect(area.x + middle.X * area.width - w * 0.5f, area.y + middle.Y * area.height - h * 0.5f, w, h), color);
         }
 
-        // The Danube between the quay edge and the far bank.
+        // The water ring: the Danube, the north channel, the salt lake and the south channel, cut to the map.
         static void DrawRiver(Rect area)
         {
-            var west = s_Map.Project(BrailaTownLayout.QuayEdgeX, BrailaTownLayout.AreaMaxZ);
-            var east = s_Map.Project(BrailaFarBackdrop.FarBankX, BrailaTownLayout.AreaMaxZ);
-            var left = area.x + west.X * area.width;
-            var width = (east.X - west.X) * area.width;
-            Fill(new Rect(left, area.y, width, area.height), k_Water);
+            foreach (var body in BrailaWater.Bodies)
+            {
+                var r = body.Rect;
+                float minX = Mathf.Max(r.MinX, MapTuning.MinX), maxX = Mathf.Min(r.MaxX, MapTuning.MaxX);
+                float minZ = Mathf.Max(r.MinZ, MapTuning.MinZ), maxZ = Mathf.Min(r.MaxZ, MapTuning.MaxZ);
+                DrawRect(area, (minX + maxX) * 0.5f, (minZ + maxZ) * 0.5f, maxX - minX, maxZ - minZ, k_Water);
+            }
+
+            var label = s_Map.Project(234f, 100f);
             GUI.color = Color.white;
-            GUI.Label(new Rect(left + width * 0.5f - 36f, area.y + area.height * 0.5f - 9f, 72f, 18f), "Danube", Centered);
+            GUI.Label(new Rect(area.x + label.X * area.width - 36f, area.y + label.Y * area.height - 9f, 72f, 18f), "Danube", Centered);
         }
 
-        // Fields, groves, farm yards, the road in, the wooded edge bands (open at the road block) and the road block itself.
+        // Fields, groves, farm yards, the road in (with the causeway over the south channel) and the road block on it.
         static void DrawCountryside(Rect area)
         {
             s_Country ??= BrailaCountryside.Generate();
@@ -275,16 +278,6 @@ namespace CircusGame.UI
             var roadLength = BrailaTownLayout.MinZ - BrailaTownLayout.AreaMinZ;
             DrawRect(area, BrailaTownLayout.RoadInX, BrailaTownLayout.AreaMinZ + roadLength * 0.5f, BrailaTownLayout.RoadInHalfWidth * 2f, roadLength, k_Street);
 
-            const float band = 55f;
-            var width = BrailaTownLayout.AreaMaxX - BrailaTownLayout.AreaMinX;
-            var depth = BrailaTownLayout.AreaMaxZ - BrailaTownLayout.AreaMinZ;
-            DrawRect(area, BrailaTownLayout.AreaMinX + band * 0.5f, BrailaTownLayout.AreaMinZ + depth * 0.5f, band, depth, k_Ridge);
-            DrawRect(area, BrailaTownLayout.AreaMinX + width * 0.5f, BrailaTownLayout.AreaMaxZ - band * 0.5f, width, band, k_Ridge);
-            DrawRect(area, BrailaTownLayout.AreaMaxX - band * 0.5f, BrailaTownLayout.AreaMinZ + depth * 0.5f, band, depth, k_Ridge);
-            var west = BrailaCountryside.RoadGapMinX - BrailaTownLayout.AreaMinX;
-            var east = BrailaTownLayout.QuayEdgeX - BrailaCountryside.RoadGapMaxX;
-            DrawRect(area, BrailaTownLayout.AreaMinX + west * 0.5f, BrailaTownLayout.AreaMinZ + band * 0.5f, west, band, k_Ridge);
-            DrawRect(area, BrailaCountryside.RoadGapMaxX + east * 0.5f, BrailaTownLayout.AreaMinZ + band * 0.5f, east, band, k_Ridge);
             DrawRect(area, BrailaTownLayout.RoadInX, BrailaCountryside.RoadBlockZ, BrailaCountryside.RoadGapMaxX - BrailaCountryside.RoadGapMinX, 6f, k_RoadBlock);
         }
 

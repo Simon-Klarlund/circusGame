@@ -1,0 +1,75 @@
+using System.Linq;
+using CircusGame.World;
+using NUnit.Framework;
+
+namespace CircusGame.Tests
+{
+    public sealed class BrailaExpansionTests
+    {
+        [Test]
+        public void TheNewBoxesStayOnLandAndAwayFromTheOldTownAndTheLot()
+        {
+            var oldTown = new TownRect(-30f, -30f, 170f, 145f);
+            foreach (var box in new[] { BrailaExpansion.CentreBox, BrailaExpansion.PortBox, BrailaExpansion.FarSuburbBox })
+            {
+                Assert.IsTrue(BrailaWater.IsLand(box.MinX, box.MinZ) && BrailaWater.IsLand(box.MaxX, box.MaxZ));
+                Assert.IsFalse(box.Overlaps(oldTown));
+            }
+        }
+
+        [Test]
+        public void PropsStandOnLandOrBobInTheDanubeAndNeverOnARoad()
+        {
+            foreach (var prop in BrailaExpansion.Props())
+            {
+                var afloat = prop.Kind == PortPropKind.Boat || prop.Kind == PortPropKind.Pontoon;
+                var bridge = prop.Kind == PortPropKind.SuspensionBridge;
+                Assert.Greater(prop.Scale, 0f);
+                if (bridge)
+                {
+                    Assert.IsTrue(BrailaWater.IsOpenWater(prop.X, prop.Z), "the bridge crosses the water");
+                }
+                else if (afloat)
+                {
+                    Assert.IsTrue(BrailaWater.IsOpenWater(prop.X, prop.Z), $"{prop.Kind} at {prop.X},{prop.Z} is not in the water");
+                }
+                else
+                {
+                    Assert.IsTrue(BrailaWater.IsLand(prop.X, prop.Z), $"{prop.Kind} at {prop.X},{prop.Z}");
+                    // The boulevard's lamps stand on its kerb, which the street margin counts as road.
+                    Assert.IsTrue(prop.X < 130f || !BrailaTownLayout.IsOnStreet(prop.X, prop.Z), $"{prop.Kind} at {prop.X},{prop.Z} is on a road");
+                }
+            }
+
+            Assert.AreEqual(BrailaExpansion.CraneZ.Length, BrailaExpansion.Props().Count(p => p.Kind == PortPropKind.Crane));
+        }
+
+        [Test]
+        public void AvenueTreesStandOnLandOffTheRoads()
+        {
+            var lines = BrailaExpansion.TreeLines();
+            Assert.GreaterOrEqual(lines.Sum(l => l.Trees.Count), 80);
+            foreach (var tree in lines.SelectMany(l => l.Trees))
+            {
+                Assert.IsTrue(BrailaWater.IsLand(tree.X, tree.Z));
+                // The boulevard's rows grow on its verge by design; the promenade's must keep off every road.
+                Assert.IsTrue(tree.X < 130f || !BrailaTownLayout.IsOnStreet(tree.X, tree.Z), $"tree on a road at {tree.X},{tree.Z}");
+            }
+        }
+
+        [Test]
+        public void PavingStaysInsideTheBoulevard()
+        {
+            var strips = BrailaExpansion.BoulevardPaving();
+            Assert.Greater(strips.Count, 6);
+            foreach (var strip in strips)
+            {
+                Assert.That(strip.Colour, Is.InRange(0, BrailaExpansion.PavingColours - 1));
+                Assert.GreaterOrEqual(strip.Rect.MinX, BrailaExpansion.BoulevardX - 10f);
+                Assert.LessOrEqual(strip.Rect.MaxX, BrailaExpansion.BoulevardX + 10f);
+                Assert.GreaterOrEqual(strip.Rect.MinZ, BrailaExpansion.CentreBox.MinZ);
+                Assert.LessOrEqual(strip.Rect.MaxZ, BrailaExpansion.CentreBox.MaxZ);
+            }
+        }
+    }
+}

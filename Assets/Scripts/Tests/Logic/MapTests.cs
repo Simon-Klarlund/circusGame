@@ -10,18 +10,18 @@ namespace CircusGame.Tests
         public void CenterIsInTheMiddleAndNorthIsUp()
         {
             var map = MapProjector.Braila();
-            var center = map.Project(-100f, 100f);
+            var center = map.Project(-500f, 300f);
             Assert.AreEqual(0.5f, center.X, 1e-6f);
             Assert.AreEqual(0.5f, center.Y, 1e-6f);
 
-            Assert.AreEqual(0f, map.Project(-100f, 600f).Y, 1e-6f);
-            Assert.AreEqual(1f, map.Project(400f, 100f).X, 1e-6f);
+            Assert.AreEqual(0f, map.Project(-500f, 1300f).Y, 1e-6f);
+            Assert.AreEqual(1f, map.Project(500f, 300f).X, 1e-6f);
         }
 
         [Test]
         public void PositionsOutsideArePinnedToTheEdge()
         {
-            var p = MapProjector.Braila().Project(-1000f, -1000f);
+            var p = MapProjector.Braila().Project(-5000f, -5000f);
             Assert.AreEqual(0f, p.X);
             Assert.AreEqual(1f, p.Y);
         }

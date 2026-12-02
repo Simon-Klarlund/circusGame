@@ -90,14 +90,24 @@ namespace CircusGame.Travel
             // in runs on to the lot's fence (the lane walls take over from the kerbs); its fields stop at the field fence.
             var fieldEnd = intoBraila ? GreyboxLevel.LaneEndZ - start.z : length + 40f;
             var kerbEnd = intoBraila ? fieldEnd : length;
-            Span(root, "Verge", 0f, -0.6f, k_FieldBackZ, fieldEnd, 2f * k_FieldHalfWidth, 1f, grass);
+            if (intoBraila)
+            {
+                // The ground stops at the south channel's far shore and starts again at the island: the causeway between them has only its deck (BrailaWaterLevel).
+                Span(root, "Verge (mainland)", 0f, -0.6f, k_FieldBackZ, BrailaWater.CausewayMinZ - start.z, 2f * k_FieldHalfWidth, 1f, grass);
+                Span(root, "Verge (island)", 0f, -0.6f, BrailaWater.CausewayMaxZ - start.z, fieldEnd, 2f * k_FieldHalfWidth, 1f, grass);
+            }
+            else
+            {
+                Span(root, "Verge", 0f, -0.6f, k_FieldBackZ, fieldEnd, 2f * k_FieldHalfWidth, 1f, grass);
+            }
+
             Span(root, "Asphalt", 0f, -0.21f, -80f, length, k_RoadWidth, 0.5f, asphalt); // top 4 cm above the countryside ground, no z-fighting
 
             var side = k_RoadWidth * 0.5f + 0.4f;
 
-            // Tall kerbs keep the truck on the road until the play area starts (the road block's ridges); inside the open world
+            // Tall kerbs keep the truck on the road until the causeway ends (the island starts); inside the open world
             // they are low and without colliders, so players cross the road and the truck may leave it.
-            var tallEnd = intoBraila ? Mathf.Min(kerbEnd, BrailaTownLayout.AreaMinZ - 40f - start.z) : kerbEnd;
+            var tallEnd = intoBraila ? Mathf.Min(kerbEnd, BrailaWater.CausewayMaxZ - start.z) : kerbEnd;
             Span(root, "Kerb left", -side, k_KerbHeight * 0.5f, -80f, tallEnd, 0.8f, k_KerbHeight, kerb);
             Span(root, "Kerb right", side, k_KerbHeight * 0.5f, -80f, tallEnd, 0.8f, k_KerbHeight, kerb);
             if (intoBraila)
@@ -122,6 +132,11 @@ namespace CircusGame.Travel
             // Posts along both sides so speed can be felt on an otherwise empty strip.
             for (var z = k_PostSpacing; z < kerbEnd; z += k_PostSpacing)
             {
+                if (intoBraila && BrailaWater.InBridgeBand(start.z + z))
+                {
+                    continue; // the causeway has its own rail
+                }
+
                 GreyboxShapes.Part(PrimitiveType.Cube, "Post", root, new Vector3(-side - 3f, 1.2f, z), new Vector3(0.3f, 2.4f, 0.3f), post);
                 GreyboxShapes.Part(PrimitiveType.Cube, "Post", root, new Vector3(side + 3f, 1.2f, z), new Vector3(0.3f, 2.4f, 0.3f), post);
             }
@@ -130,6 +145,10 @@ namespace CircusGame.Travel
             // in they stop short of the field fence; the real town (BrailaBackdrop) takes over from there.
             var sceneryLength = intoBraila ? fieldEnd - 10f : length - k_Overrun;
             RoadsideScenery.Build(root, sceneryLength, baseMaterial, intoBraila, intoBraila ? 7 : 3);
+            if (intoBraila)
+            {
+                HideOverWater(root);
+            }
 
             // Oncoming cars, a tractor, a horse cart and people by the road, so the drive has life (POL-24).
             RoadTraffic.Build(root, sceneryLength, baseMaterial, intoBraila ? 7 : 3);
@@ -137,6 +156,28 @@ namespace CircusGame.Travel
             if (intoBraila)
             {
                 BuildTownEdge(root, fieldEnd - 2f, baseMaterial);
+            }
+        }
+
+        // The scenery is scattered beside the road all the way; what would stand in the south channel is switched off (it has no colliders).
+        static void HideOverWater(Transform root)
+        {
+            var scenery = root.Find("Roadside scenery");
+            if (scenery == null)
+            {
+                return;
+            }
+
+            foreach (var renderer in scenery.GetComponentsInChildren<Renderer>(true))
+            {
+                var p = renderer.transform.position;
+                if (BrailaWater.InBridgeBand(p.z) || (p.z > BrailaWater.CausewayMinZ - 12f && p.z < BrailaWater.CausewayMaxZ + 12f))
+                {
+                    if (Mathf.Abs(p.x - BrailaTownLayout.RoadInX) > 9f)
+                    {
+                        renderer.enabled = false;
+                    }
+                }
             }
         }
 
