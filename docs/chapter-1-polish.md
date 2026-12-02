@@ -52,7 +52,7 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
 - [ ] **POL-15** Ankomsten starter i sort med motorlyd og radio og fader ind i lastbilen (AR-1). *polish*
 - [ ] **POL-16** Skumrings-look under ankomsten: lav sol, varm himmel, Donau til venstre, lange skygger. Første
   billede skal kunne bruges som screenshot. *polish (grafik)*
-- [ ] **POL-17** Cutscene-kort med plakat-typografi (AR-3-teksterne), letterbox der glider ind/ud, kort der
+- [x] **POL-17** Cutscene-kort med plakat-typografi (AR-3-teksterne), letterbox der glider ind/ud, kort der
   fader/skubber ind med en lille lyd, ingen tekst der klipper i små vinduer. *polish*
 - [ ] **POL-18** Cutscene-kameraet bevæger sig blødt (easing, ingen ryk ved start/slut), og overgangen tilbage til
   førstepersonskameraet er en kort fade, ikke et hop. *polish*
@@ -62,7 +62,7 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
   når målet er bag én. *polish*
 - [ ] **POL-21** Lastbilen føles god at køre: blød acceleration, kameraryst ved hul i vejen, motorlyd der følger
   farten, horn. *polish*
-- [ ] **POL-22** Køre-guides (AR-4) som små tast-chips, der forsvinder, når man har prøvet dem. *polish*
+- [x] **POL-22** Køre-guides (AR-4) som små tast-chips, der forsvinder, når man har prøvet dem. *polish*
 - [ ] **POL-23** Uncle Viorels opkald (AR-5): portræt glider ind øverst til højre med ringelyd og en lille rystelse,
   undertekster i plakat-boks. *flow + polish*
 - [x] **POL-24** Vejen ind har noget at se på: vejkant, lygtepæle, træer, skilte, et par huse og biler, så det

@@ -173,7 +173,8 @@ namespace CircusGame.Travel
         {
             var seconds = trip.PhaseSeconds;
             var fade = Mathf.Clamp01(Mathf.Min(seconds, RoadTripTuning.CutsceneSeconds - seconds) / k_BarFadeSeconds);
-            var barHeight = UiTheme.Height * k_BarFraction * fade;
+            // Eased, so the letterbox glides in and out instead of moving at a constant speed (POL-17).
+            var barHeight = UiTheme.Height * k_BarFraction * (fade * fade * (3f - 2f * fade));
 
             var previous = GUI.color;
             GUI.color = Color.black;
@@ -196,7 +197,14 @@ namespace CircusGame.Travel
                 }
                 else
                 {
-                    var area = new Rect((UiTheme.Width - 760f) * 0.5f, UiTheme.Height - barHeight - 90f, 760f, 80f);
+                    // The card sits on a dark poster plate and slides up a little as it fades in.
+                    var slide = (1f - alpha) * 16f;
+                    var area = new Rect((UiTheme.Width - 760f) * 0.5f, UiTheme.Height - barHeight - 90f + slide, 760f, 80f);
+                    GUI.color = new Color(0.08f, 0.07f, 0.06f, 0.55f * alpha);
+                    GUI.DrawTexture(new Rect(area.x - 16f, area.y - 4f, area.width + 32f, area.height + 8f), Texture2D.whiteTexture);
+                    GUI.color = new Color(UiTheme.PrintYellow.r, UiTheme.PrintYellow.g, UiTheme.PrintYellow.b, alpha);
+                    GUI.DrawTexture(new Rect(area.x - 16f, area.y - 4f, 4f, area.height + 8f), Texture2D.whiteTexture);
+                    GUI.color = new Color(1f, 1f, 1f, alpha);
                     UiTheme.Shadowed(area, arrival ? ArrivalCaptions.Card(index) : RoadTripCaptions.Card(index), m_CardStyle);
                 }
 
