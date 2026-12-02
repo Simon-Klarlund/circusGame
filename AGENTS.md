@@ -435,8 +435,16 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   lines with width and `StreetKind`), the squares, the east gate and the plan's spots; houses, police beat and map should read the streets from
   there. `BrailaTown` (Runtime/World, built by `GreyboxLevel.Build`) draws one flat ground slab (`Ground`, y = 0, so the truck never slides), street
   and kerb strips without colliders (`YardDressing` textures `Street cobble`/`Street dirt`), the Danube plane east of the quay, the east gate posts,
-  the truck's night parking patch and invisible edge walls. The lot's east fence now has the 8 m gate at (30, 14). `BrailaBackdrop` skips
-  houses inside the walkable town until #406 replaces them. No slopes yet.
+  the truck's night parking patch and invisible edge walls. The lot's east fence now has the 8 m gate at (30, 14). `BrailaBackdrop` now only draws
+  its ring outside the town (fields). No slopes yet.
+- The town's houses (#406, CH-4b, CH-4f): the engine-free `BrailaTownBlocks.Generate` (`Logic/World/`, seeded, dotnet-tested in
+  `BrailaTownBlocksTests`) places the plan's unique pieces first (kiosk, tavern, bakery, church with tower, clock tower collider, three
+  warehouses, bridge piers) and then plots along both sides of every street and around both squares, per district (`DistrictAt`: suburb
+  lanes = low houses with fenced gardens, sheds and trees; old town = dense 2 to 3 storey `Row`s with awnings; port = big blocks). A plot is
+  skipped when it would touch a street, square, the lot, a plan spot, a reserved ground (police station, easter-egg houses, poster boards, the
+  quay) or another building, so streets and alleys stay open. `BrailaHouses` (Runtime/Art, built by `ArtDressing`) draws it as primitives and
+  two generated roof meshes, tinted with `CityPalette` and static-batched; houses and walls have box colliders, nobody can enter. `TownWindows`
+  and `TownSmoke` read `BrailaHouses.Placed` for night windows and chimneys. The clock tower moved to (100, 128). No street lamps yet.
 - The tour route and city looks (K8 draft, RU-1–RU-6, `docs/cities.md`): `TourRoute`/`TourCity` (`Assets/Scripts/Logic/World/`,
   dotnet-tested in `TourRouteTests`) hold the 12 stops from Braila to Aarhus with NPC ideas, road kilometres and the demo rule (only
   `InDemo` cities are playable, so only Braila). `CityPalette.For(id)` has a first palette per city (AD2); `BrailaLandmarks` builds

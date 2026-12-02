@@ -55,6 +55,7 @@ namespace CircusGame.Art
             BigTopEntrance.Build(art);
             BigTopInterior.Build(art);
             var backdrop = BrailaBackdrop.Build(art, palette);
+            BrailaHouses.Build(art, palette);
             BrailaLandmarks.Build(palette);
             LotDressing.Build();
             PropDressing.Apply(art, palette);
@@ -65,8 +66,8 @@ namespace CircusGame.Art
             gameObject.AddComponent<ShowEffects>().Initialize(art, palette);
             gameObject.AddComponent<NightLights>().Initialize(art);
             gameObject.AddComponent<BrailaStreetLife>().Initialize();
-            gameObject.AddComponent<TownWindows>().Initialize(backdrop);
-            gameObject.AddComponent<TownSmoke>().Initialize(art, backdrop);
+            gameObject.AddComponent<TownWindows>().Initialize(backdrop, BrailaHouses.Placed);
+            gameObject.AddComponent<TownSmoke>().Initialize(art, backdrop, BrailaHouses.Placed);
             gameObject.AddComponent<ShowSpotlight>().Initialize();
             gameObject.AddComponent<FlagWind>().Initialize();
             gameObject.AddComponent<CrowFlock>();

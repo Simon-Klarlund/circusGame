@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CircusGame.World;
 using UnityEngine;
 
 namespace CircusGame.Art
@@ -32,10 +33,10 @@ namespace CircusGame.Art
         float m_NextUpdate;
         float m_Night;
 
-        public void Initialize(GameObject backdrop)
+        public void Initialize(GameObject backdrop, IReadOnlyList<TownBuilding> town)
         {
             var baseMaterial = ParticleFx.MaterialFor(Texture2D.whiteTexture);
-            if (backdrop == null || baseMaterial == null)
+            if ((backdrop == null && (town == null || town.Count == 0)) || baseMaterial == null)
             {
                 enabled = false;
                 return;
@@ -51,11 +52,22 @@ namespace CircusGame.Art
             var root = new GameObject("Town windows").transform;
             root.SetParent(transform, false);
             var random = new System.Random(k_Seed);
-            foreach (Transform house in backdrop.transform)
+            if (backdrop != null)
             {
-                if (house.name.StartsWith("House"))
+                foreach (Transform house in backdrop.transform)
                 {
-                    AddWindows(house, root, random, materials);
+                    if (house.name.StartsWith("House"))
+                    {
+                        AddWindows(house, root, random, materials);
+                    }
+                }
+            }
+
+            if (town != null)
+            {
+                foreach (var building in town)
+                {
+                    AddTownWindows(building, root, random, materials);
                 }
             }
 
@@ -111,6 +123,54 @@ namespace CircusGame.Art
                     m_Windows.Add((renderer, 0.05f + 0.75f * (float)random.NextDouble()));
                 }
             }
+        }
+
+        /// <summary>Windows on the front of a town house (#406), placed from its data because the houses are static-batched.</summary>
+        void AddTownWindows(TownBuilding b, Transform root, System.Random random, Material[] materials)
+        {
+            if (b.Kind != BuildingKind.House && b.Kind != BuildingKind.Row && b.Kind != BuildingKind.Tavern && b.Kind != BuildingKind.Bakery)
+            {
+                return;
+            }
+
+            var (fx, fz) = b.Forward;
+            var forward = new Vector3(fx, 0f, fz);
+            var right = new Vector3(fz, 0f, -fx);
+            var facade = new Vector3(b.X, 0f, b.Z) + forward * (b.Depth * 0.5f + 0.03f);
+            var rotation = Quaternion.LookRotation(-forward, Vector3.up);
+            var columns = b.Width > 7f ? 3 : 2;
+            for (var floor = 0; floor < b.Floors; floor++)
+            {
+                var y = 1.6f + 3f * floor;
+                for (var column = 0; column < columns; column++)
+                {
+                    if (random.NextDouble() > k_LitShare)
+                    {
+                        continue;
+                    }
+
+                    var t = (column + 0.5f) / columns - 0.5f;
+                    var position = facade + right * (t * b.Width * 0.8f);
+                    position.y = y;
+                    AddQuad(root, position, rotation, random, materials);
+                }
+            }
+        }
+
+        void AddQuad(Transform root, Vector3 position, Quaternion rotation, System.Random random, Material[] materials)
+        {
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.name = "Window";
+            Destroy(quad.GetComponent<Collider>());
+            quad.transform.SetParent(root, false);
+            quad.transform.SetPositionAndRotation(position, rotation);
+            quad.transform.localScale = new Vector3(k_WindowWidth, k_WindowHeight, 1f);
+
+            var renderer = quad.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = materials[random.Next(materials.Length)];
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            m_Windows.Add((renderer, 0.05f + 0.75f * (float)random.NextDouble()));
         }
 
         static bool TryGetBounds(Transform house, out Bounds bounds)

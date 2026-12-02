@@ -1,0 +1,147 @@
+using System;
+using System.Linq;
+using CircusGame.World;
+using NUnit.Framework;
+
+namespace CircusGame.Tests
+{
+    public sealed class BrailaTownBlocksTests
+    {
+        static bool IsSquareStander(BuildingKind kind) => kind == BuildingKind.Church || kind == BuildingKind.Tower || kind == BuildingKind.ClockTower;
+
+        [Test]
+        public void GenerationIsDeterministicForASeed()
+        {
+            var a = BrailaTownBlocks.Generate(7);
+            var b = BrailaTownBlocks.Generate(7);
+            Assert.AreEqual(a.Buildings.Count, b.Buildings.Count);
+            Assert.AreEqual(a.Walls.Count, b.Walls.Count);
+            Assert.AreEqual(a.Trees.Count, b.Trees.Count);
+            Assert.AreEqual(a.Buildings[a.Buildings.Count - 1].X, b.Buildings[b.Buildings.Count - 1].X, 0.0001f);
+        }
+
+        [Test]
+        public void EveryDistrictGetsHouses()
+        {
+            var blocks = BrailaTownBlocks.Generate();
+            Assert.GreaterOrEqual(blocks.Buildings.Count, 30);
+            Assert.GreaterOrEqual(blocks.Buildings.Count(b => b.Kind == BuildingKind.House), 5);
+            Assert.GreaterOrEqual(blocks.Buildings.Count(b => b.Kind == BuildingKind.Row), 3);
+            Assert.GreaterOrEqual(blocks.Buildings.Count(b => b.Kind == BuildingKind.Warehouse), 3);
+            Assert.GreaterOrEqual(blocks.Walls.Count, 5);
+        }
+
+        [Test]
+        public void NoBuildingOverlapsAStreet()
+        {
+            foreach (var building in BrailaTownBlocks.Generate().Buildings)
+            {
+                foreach (var street in BrailaTownLayout.Streets)
+                {
+                    Assert.IsFalse(building.Rect.Overlaps(BrailaTownBlocks.StreetRect(street)), $"{building.Kind} at {building.X},{building.Z} on {street.Name}");
+                }
+            }
+        }
+
+        [Test]
+        public void NoBuildingOverlapsASquareExceptTheOnesThePlanPutsThere()
+        {
+            foreach (var building in BrailaTownBlocks.Generate().Buildings.Where(b => !IsSquareStander(b.Kind)))
+            {
+                foreach (var square in BrailaTownLayout.Squares)
+                {
+                    Assert.IsFalse(building.Rect.Overlaps(new TownRect(square[0], square[1], square[2], square[3])), $"{building.Kind} at {building.X},{building.Z}");
+                }
+            }
+        }
+
+        [Test]
+        public void NoBuildingsOverlapEachOther()
+        {
+            var buildings = BrailaTownBlocks.Generate().Buildings;
+            for (var i = 0; i < buildings.Count; i++)
+            {
+                for (var j = i + 1; j < buildings.Count; j++)
+                {
+                    Assert.IsFalse(buildings[i].Rect.Overlaps(buildings[j].Rect), $"{buildings[i].Kind} {i} and {buildings[j].Kind} {j}");
+                }
+            }
+        }
+
+        [Test]
+        public void NoSpotIsInsideABuildingOrWall()
+        {
+            var blocks = BrailaTownBlocks.Generate();
+            foreach (var spot in BrailaTownLayout.Spots.Where(s => !BrailaTownBlocks.IsBuildingSpot(s.Name)))
+            {
+                foreach (var building in blocks.Buildings)
+                {
+                    Assert.IsFalse(building.Rect.Inflated(1f).Contains(spot.X, spot.Z), $"{spot.Name} is next to a {building.Kind}");
+                }
+
+                foreach (var wall in blocks.Walls)
+                {
+                    Assert.IsFalse(wall.Rect.Inflated(1f).Contains(spot.X, spot.Z), $"{spot.Name} is next to a wall");
+                }
+            }
+        }
+
+        [Test]
+        public void StreetsAndAlleysStayOpenAlongTheirCentreLines()
+        {
+            var blocks = BrailaTownBlocks.Generate();
+            foreach (var street in BrailaTownLayout.Streets)
+            {
+                var length = Math.Abs(street.X1 - street.X0) + Math.Abs(street.Z1 - street.Z0);
+                for (var d = 0f; d <= length; d += 1f)
+                {
+                    var t = length <= 0f ? 0f : d / length;
+                    var x = street.X0 + (street.X1 - street.X0) * t;
+                    var z = street.Z0 + (street.Z1 - street.Z0) * t;
+                    foreach (var building in blocks.Buildings)
+                    {
+                        Assert.IsFalse(building.Rect.Inflated(0.5f).Contains(x, z), $"{street.Name} blocked by {building.Kind} at {x},{z}");
+                    }
+
+                    foreach (var wall in blocks.Walls)
+                    {
+                        Assert.IsFalse(wall.Rect.Inflated(0.2f).Contains(x, z), $"{street.Name} blocked by a wall at {x},{z}");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void EverythingStaysInsideTheTownAndOutsideTheLot()
+        {
+            var blocks = BrailaTownBlocks.Generate();
+            var rects = blocks.Buildings.Select(b => b.Rect).Concat(blocks.Walls.Select(w => w.Rect));
+            foreach (var rect in rects)
+            {
+                Assert.GreaterOrEqual(rect.MinX, BrailaTownLayout.MinX);
+                Assert.LessOrEqual(rect.MaxX, BrailaTownLayout.QuayEdgeX);
+                Assert.GreaterOrEqual(rect.MinZ, BrailaTownLayout.MinZ);
+                Assert.LessOrEqual(rect.MaxZ, BrailaTownLayout.MaxZ);
+                Assert.IsFalse(rect.Overlaps(new TownRect(-30f, -30f, 30f, 30f)), "inside the lot");
+            }
+        }
+
+        [Test]
+        public void TheUniquePiecesStandAtTheirPlanSpots()
+        {
+            var buildings = BrailaTownBlocks.Generate().Buildings;
+            AssertNear(buildings, BuildingKind.Kiosk, 50f, 8f);
+            AssertNear(buildings, BuildingKind.Tavern, 110f, -10f);
+            AssertNear(buildings, BuildingKind.Bakery, 66f, 100f);
+            AssertNear(buildings, BuildingKind.Church, 46f, 138f);
+            AssertNear(buildings, BuildingKind.ClockTower, 100f, 128f);
+        }
+
+        static void AssertNear(System.Collections.Generic.IReadOnlyList<TownBuilding> buildings, BuildingKind kind, float x, float z)
+        {
+            var found = buildings.First(b => b.Kind == kind);
+            Assert.LessOrEqual(Math.Abs(found.X - x), 3f, kind.ToString());
+            Assert.LessOrEqual(Math.Abs(found.Z - z), 3f, kind.ToString());
+        }
+    }
+}
