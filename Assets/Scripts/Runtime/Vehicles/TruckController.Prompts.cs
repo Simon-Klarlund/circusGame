@@ -41,7 +41,7 @@ namespace CircusGame.Vehicles
             if (seated)
             {
                 var width = CircusGame.UI.UiTheme.Width;
-                CircusGame.UI.UiTheme.KeyHints(width * 0.5f, CircusGame.UI.UiTheme.Height - 20f, Mathf.Min(760f, width - 40f), prompt);
+                CircusGame.UI.UiTheme.KeyHints(width * 0.5f, CircusGame.UI.UiTheme.Height - 20f, Mathf.Min(760f, width - 40f), prompt + " · " + TruckRideNetwork.RideHint);
             }
             else
             {
