@@ -44,6 +44,7 @@ namespace CircusGame.UI
         GUIStyle m_Kicker;
         GUIStyle m_Link;
         GUIStyle m_Credits;
+        Vector2 m_SettingsScroll;
         string m_HoveredButton;
         float m_Delta;
         readonly System.Collections.Generic.Dictionary<string, float> m_Hover = new System.Collections.Generic.Dictionary<string, float>();
@@ -165,9 +166,21 @@ namespace CircusGame.UI
         float CardHeight => m_Page switch
         {
             Page.Settings => 270f + GraphicsOptions.ControlsHeight + GameSettings.HintControlsHeight,
-            Page.Credits => 330f,
+            Page.Credits => CreditsHeight(),
             _ => 250f,
         };
+
+        // Measured, because a fixed height cut off the last credit lines once they wrapped.
+        float CreditsHeight()
+        {
+            var height = 28f + UiTheme.Heading.CalcHeight(new GUIContent(MainMenuTexts.Credits), k_CardWidth - 36f) + 6f;
+            foreach (var line in MainMenuTexts.CreditLines)
+            {
+                height += m_Credits.CalcHeight(new GUIContent(line), k_CardWidth - 36f) + m_Credits.margin.vertical;
+            }
+
+            return height + 8f;
+        }
 
         void Toggle(Page page)
         {
@@ -250,8 +263,10 @@ namespace CircusGame.UI
                     break;
                 case Page.Settings:
                     GUILayout.Label(MainMenuTexts.Settings, UiTheme.Heading);
+                    m_SettingsScroll = GUILayout.BeginScrollView(m_SettingsScroll);
                     DrawNameField();
                     GameSettings.DrawControls();
+                    GUILayout.EndScrollView();
                     break;
             }
 

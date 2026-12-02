@@ -53,7 +53,14 @@ namespace CircusGame.Character
         /// them). For testing only: the AD3 triggers exist now (SicknessDirector), so it is on in the Editor and
         /// development builds and off in release builds, where a client could otherwise make itself sick at will.
         /// </summary>
-        public static bool AllowSicknessTesting { get; set; } = Debug.isDebugBuild;
+        // Lazy: Unity forbids Debug.isDebugBuild in a static initializer, which runs mid-deserialization after a reload in play mode.
+        public static bool AllowSicknessTesting
+        {
+            get => s_AllowSicknessTesting ??= Debug.isDebugBuild;
+            set => s_AllowSicknessTesting = value;
+        }
+
+        static bool? s_AllowSicknessTesting;
 
         /// <summary>The look the local player picked in the wardrobe.</summary>
         public CharacterAppearance LocalAppearance { get; private set; } = CharacterAppearance.Default;
@@ -62,7 +69,7 @@ namespace CircusGame.Character
         static void ResetStatics()
         {
             Current = null;
-            AllowSicknessTesting = Debug.isDebugBuild;
+            s_AllowSicknessTesting = null;
         }
 
         void Awake()

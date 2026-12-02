@@ -84,9 +84,10 @@ namespace CircusGame.Police
                 }
             }
 
-            if (Debug.isDebugBuild && network.IsAuthority)
+            if (Debug.isDebugBuild && network.IsAuthority && !HudContext.Cinematic)
             {
-                GUI.Label(new Rect(12f, UiTheme.Height - 40f, 520f, 24f),
+                // Above IntroHud's "F10: skip intro" line, which sits at the very bottom.
+                GUI.Label(new Rect(12f, UiTheme.Height - 54f, 520f, 24f),
                     $"Dev: F11 bear also patrols by day ({(network.ForceActive ? "on" : "off")}), F12 jail/release the host");
             }
         }

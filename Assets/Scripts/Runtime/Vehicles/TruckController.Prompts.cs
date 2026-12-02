@@ -62,12 +62,13 @@ namespace CircusGame.Vehicles
             if (seat == TruckSeats.DriverSeat)
             {
                 var hints = (s_TriedDriving ? "" : "WASD: drive · ") + (s_TriedHandbrake ? "" : "Space: handbrake · ");
-                return $"{hints}Hold E: get out · {CrateText()}";
+                return $"{hints}V: horn · Hold E: get out · {CrateText()}";
             }
 
             if (seat > 0 && seat < TruckLayout.CabSeats)
             {
-                return "Riding up front · Hold E: get out";
+                // The cab keys live in this one chip row; TruckCabNetwork used to draw a second line on top of it.
+                return TruckCab.CanControl(seat) ? "R: radio · T: windows · Hold E: get out" : "Riding up front · Hold E: get out";
             }
 
             if (seat > 0)

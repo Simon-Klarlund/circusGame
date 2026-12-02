@@ -125,12 +125,8 @@ namespace CircusGame.Vehicles
             UiTheme.BeginScaled();
             m_HintStyle ??= new GUIStyle(UiTheme.Hint) { alignment = TextAnchor.MiddleCenter };
             var y = UiTheme.Height - HotbarHud.ReservedHeight - 34f;
-            var hint = seat == TruckSeats.DriverSeat ? TruckCabTexts.DriverHint : TruckCab.CanControl(seat) ? TruckCabTexts.PassengerHint : null;
-            if (hint != null)
-            {
-                UiTheme.Shadowed(new Rect(0f, y, UiTheme.Width, 24f), hint, m_HintStyle, 1f);
-            }
 
+            // The seat's keys are in the truck's chip row (TruckController.Prompts); only the radio/window notice is drawn here.
             if (!string.IsNullOrEmpty(m_Notice) && Time.unscaledTime < m_NoticeUntil)
             {
                 UiTheme.Shadowed(new Rect(0f, y - 28f, UiTheme.Width, 24f), m_Notice, m_HintStyle, 1f);
