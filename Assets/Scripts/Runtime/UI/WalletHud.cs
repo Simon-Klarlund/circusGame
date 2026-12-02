@@ -64,7 +64,7 @@ namespace CircusGame.UI
             // A compact card (UI-14): the total big, dirty and clean below with a coloured dot each. Every size is set
             // here, so the rows are never cut off at the bottom of the screen.
             var showTestButtons = network.IsAuthority && Debug.isDebugBuild && !HudContext.Busy;
-            var height = showTestButtons ? 112f : 82f;
+            var height = showTestButtons ? 118f : 82f;
             var area = new Rect(UiTheme.Width - k_Width - 16f, UiTheme.Height - height - 16f, k_Width, height);
 
             UiTheme.Panel(area);
@@ -97,12 +97,12 @@ namespace CircusGame.UI
             {
                 var wallet = network.Wallet;
                 var half = (width - 6f) * 0.5f;
-                if (GUI.Button(new Rect(left, area.y + 80f, half, 24f), $"+{k_TestAmount} dirty"))
+                if (GUI.Button(new Rect(left, area.y + 80f, half, 30f), $"+{k_TestAmount} dirty"))
                 {
                     wallet.AddDirty(k_TestAmount);
                 }
 
-                if (GUI.Button(new Rect(left + half + 6f, area.y + 80f, half, 24f), "Launder") && wallet.Dirty > 0)
+                if (GUI.Button(new Rect(left + half + 6f, area.y + 80f, half, 30f), "Launder") && wallet.Dirty > 0)
                 {
                     wallet.TryLaunder(System.Math.Min(k_TestAmount, wallet.Dirty));
                 }

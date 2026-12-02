@@ -57,20 +57,11 @@ namespace CircusGame.PreShow
                 MissionHud.Announce("People are coming!");
             }
 
-            if (crowd.ReadyToStart)
+            if (crowd.ReadyToStart && !m_AnnouncedReady)
             {
-                if (!m_AnnouncedReady)
-                {
-                    m_AnnouncedReady = true;
-                    MissionHud.Complete("The tent is filling up!");
-                    UiTheme.Play(CircusGame.Audio.LotSounds.Fanfare, 0.8f);
-                }
-
-                MissionHud.Objective("preshow", "Start the show at the ring", false);
-            }
-            else
-            {
-                MissionHud.Objective("preshow", PreShowTexts.Objective(crowd.Inside, crowd.Tuning.MinInsideToStart), false);
+                m_AnnouncedReady = true;
+                MissionHud.Complete("The tent is filling up!");
+                UiTheme.Play(CircusGame.Audio.LotSounds.Fanfare, 0.8f);
             }
         }
 
@@ -98,6 +89,10 @@ namespace CircusGame.PreShow
 
             UiTheme.Apply();
             UiTheme.BeginScaled();
+            // MissionHud.Objective only draws during a repaint, so it must be called here and not from Update.
+            var crowd = network.Crowd;
+            MissionHud.Objective("preshow", crowd.ReadyToStart ? "Start the show at the ring"
+                : PreShowTexts.Objective(crowd.Inside, crowd.Tuning.MinInsideToStart), false);
             DrawCounter(network);
             DrawLabels(network);
             DrawShout();
