@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CircusGame.Audio;
 using CircusGame.Player;
 using CircusGame.Show;
 using CircusGame.Vehicles;
@@ -74,11 +75,16 @@ namespace CircusGame.Lot
         readonly List<Transform>[] m_Gear = new List<Transform>[LotSetup.ItemCount];
         readonly List<Transform> m_Rest = new List<Transform>();
         readonly GameObject[] m_Items = new GameObject[LotSetup.ItemCount];
+        readonly Bounds[] m_GearBounds = new Bounds[LotSetup.ItemCount];
+        readonly LotItemState[] m_LastStates = new LotItemState[LotSetup.ItemCount];
+        readonly ulong[] m_LastCarriers = new ulong[LotSetup.ItemCount];
 
         Material m_BaseMaterial;
         GameObject m_Arena;
         GameObject m_Marker;
         GameObject m_TentBundle;
+        GameObject m_Footprint;
+        bool m_HasLastStates;
         GameObject[] m_PosterBoards;
         GameObject[] m_Posters;
         bool m_WasShowingEverything = true;
@@ -103,6 +109,11 @@ namespace CircusGame.Lot
             var setup = network != null && network.IsOnline ? network.Setup : null;
             var active = setup != null && setup.IsActive;
             UpdatePosters(network);
+            if (setup != null)
+            {
+                // Before the early return: the last item put down also ends the setup in the same update.
+                PlayPutDownSounds(setup);
+            }
 
             if (!active)
             {
@@ -122,7 +133,9 @@ namespace CircusGame.Lot
             if (m_WasShowingEverything)
             {
                 CollectParts();
+                CacheGearBounds();
                 m_WasShowingEverything = false;
+                m_HasLastStates = false;
             }
 
             var progress = setup.TentProgress;
@@ -154,6 +167,79 @@ namespace CircusGame.Lot
             m_Marker.SetActive(!setup.TentUp);
             m_TentBundle.SetActive(tentPlaced && !setup.TentUp);
             PlaceItems(setup);
+            UpdateFootprint(setup);
+        }
+
+        /// <summary>
+        /// POL-32: while the local player carries a piece of gear, a pulsing yellow outline on the ground shows where it
+        /// will stand (the footprint of the arena parts it becomes).
+        /// </summary>
+        void UpdateFootprint(LotSetup setup)
+        {
+            var network = LotSetupNetwork.Current;
+            var carried = network != null ? setup.CarriedBy(network.LocalClientId) : null;
+            var show = carried.HasValue && carried.Value != LotItem.Tent && m_GearBounds[(int)carried.Value].size != Vector3.zero;
+            if (m_Footprint == null)
+            {
+                if (!show)
+                {
+                    return;
+                }
+
+                m_Footprint = new GameObject("Gear footprint");
+                m_Footprint.transform.SetParent(transform, false);
+                var yellow = new Color(0.95f, 0.8f, 0.2f);
+                for (var i = 0; i < 4; i++)
+                {
+                    var side = Piece($"Side {i}", Vector3.one, yellow);
+                    side.transform.SetParent(m_Footprint.transform, false);
+                    side.SetActive(true);
+                }
+            }
+
+            m_Footprint.SetActive(show);
+            if (!show)
+            {
+                return;
+            }
+
+            var bounds = m_GearBounds[(int)carried.Value];
+            var pulse = 1f + Mathf.Sin(Time.time * 5f) * 0.03f;
+            var x = bounds.size.x * 0.5f * pulse + 0.2f;
+            var z = bounds.size.z * 0.5f * pulse + 0.2f;
+            const float line = 0.12f;
+            m_Footprint.transform.position = new Vector3(bounds.center.x, 0.04f, bounds.center.z);
+            SetSide(0, new Vector3(0f, 0f, z), new Vector3(x * 2f, 0.02f, line));
+            SetSide(1, new Vector3(0f, 0f, -z), new Vector3(x * 2f, 0.02f, line));
+            SetSide(2, new Vector3(x, 0f, 0f), new Vector3(line, 0.02f, z * 2f));
+            SetSide(3, new Vector3(-x, 0f, 0f), new Vector3(line, 0.02f, z * 2f));
+        }
+
+        void SetSide(int index, Vector3 position, Vector3 scale)
+        {
+            var side = m_Footprint.transform.GetChild(index);
+            side.localPosition = position;
+            side.localScale = scale;
+        }
+
+        /// <summary>POL-32: a wooden clonk where an item leaves someone's arms, on the truck or at its place.</summary>
+        void PlayPutDownSounds(LotSetup setup)
+        {
+            for (var i = 0; i < LotSetup.ItemCount; i++)
+            {
+                var state = setup.StateOf((LotItem)i);
+                if (m_HasLastStates && m_LastStates[i] == LotItemState.Carried && state != LotItemState.Carried)
+                {
+                    var carrier = FirstPersonPlayer.ForClient(m_LastCarriers[i]);
+                    var at = carrier != null ? carrier.transform.TransformPoint(k_CarryLocal) : m_GearBounds[i].center;
+                    SpatialSound.PlayAt(FactorySounds.WorkbenchThud, at, 0.9f, 2f, 25f, Random.Range(0.8f, 0.95f));
+                }
+
+                m_LastStates[i] = state;
+                m_LastCarriers[i] = setup.CarrierOf((LotItem)i);
+            }
+
+            m_HasLastStates = true;
         }
 
         /// <summary>Poster boards at the town's poster spots (LOT-8), with a circus poster on each one the crew has hung.</summary>
@@ -247,6 +333,33 @@ namespace CircusGame.Lot
             }
         }
 
+        /// <summary>Where each gear item's arena parts stand. Called while they are still shown, so their renderers have bounds.</summary>
+        void CacheGearBounds()
+        {
+            for (var i = 1; i < LotSetup.ItemCount; i++)
+            {
+                var has = false;
+                var bounds = new Bounds();
+                foreach (var part in m_Gear[i])
+                {
+                    foreach (var renderer in part.GetComponentsInChildren<Renderer>())
+                    {
+                        if (has)
+                        {
+                            bounds.Encapsulate(renderer.bounds);
+                        }
+                        else
+                        {
+                            bounds = renderer.bounds;
+                            has = true;
+                        }
+                    }
+                }
+
+                m_GearBounds[i] = has ? bounds : new Bounds();
+            }
+        }
+
         void ShowEverything()
         {
             m_WasShowingEverything = true;
@@ -268,6 +381,11 @@ namespace CircusGame.Lot
 
             m_Marker.SetActive(false);
             m_TentBundle.SetActive(false);
+            if (m_Footprint != null)
+            {
+                m_Footprint.SetActive(false);
+            }
+
             for (var i = 0; i < m_Items.Length; i++)
             {
                 if (m_Items[i] != null)
