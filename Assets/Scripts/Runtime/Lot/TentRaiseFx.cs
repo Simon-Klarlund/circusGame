@@ -3,7 +3,6 @@ using CircusGame.Audio;
 using CircusGame.Player;
 using CircusGame.UI;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace CircusGame.Lot
 {
@@ -13,19 +12,18 @@ namespace CircusGame.Lot
     /// raising local player's camera jolts on every knock. When the tent stands there is a fanfare, confetti from the
     /// peak, a ring of dust round the poles, and the string of bulbs between the poles (built by NightLights) lights up
     /// span by span round the ring; while the tent isn't up the bulbs are hidden, so they don't hang in the air (POL-31).
-    /// Players holding E also get a beat ring: a click on the knock gives a bigger knock, dust and jolt. It is only for
-    /// the feel; the raise speed never changes (LOT-5b). When the tent stands, nearby players glance up at it for a
+    /// The knocks follow the one shared beat (<see cref="PegHammering"/> on <see cref="LotSetupNetwork.BeatClock"/>), and
+    /// near the tent a beat ring closes on a dot: a click on the beat gives a bigger knock, dust and jolt at once, while the
+    /// host judges the click and makes a good one count as one more worker (LOT-5b). When the tent stands, nearby players glance up at it for a
     /// second (POL-31). Local only, sends nothing.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class TentRaiseFx : MonoBehaviour
     {
-        const float k_Beat = 0.55f;
         const float k_StakeRadius = 14f;
         const int k_Stakes = 12;
         const float k_JoltDegrees = 1.2f;
         const float k_LightsSeconds = 1.5f;
-        const float k_BeatWindow = 0.1f;
         const float k_GlanceSeconds = 1f;
         const float k_GlanceRange = 35f;
 
@@ -34,12 +32,10 @@ namespace CircusGame.Lot
         LotSetupNetwork m_Network;
         LotSetupInteractor m_Interactor;
         ArtLibrary m_Art;
-        float m_NextHit;
+        float m_PrevPhase;
         Transform m_Festoon;
         float m_LightsStart = -10f;
-        float m_LastHit = -10f;
         float m_PerfectAt = -10f;
-        InputAction m_Swing;
         GUIStyle m_BeatStyle;
 
         void Start()
@@ -47,11 +43,14 @@ namespace CircusGame.Lot
             m_Network = GetComponent<LotSetupNetwork>();
             m_Interactor = GetComponent<LotSetupInteractor>();
             m_Art = ArtLibrary.Load();
-            var actions = InputSystem.actions;
-            m_Swing = actions != null ? actions.FindAction("Player/Attack") : null;
             if (m_Network != null)
             {
                 m_Network.Changed += OnChanged;
+            }
+
+            if (m_Interactor != null)
+            {
+                m_Interactor.Swung += OnSwung;
             }
         }
 
@@ -61,24 +60,24 @@ namespace CircusGame.Lot
             {
                 m_Network.Changed -= OnChanged;
             }
+
+            if (m_Interactor != null)
+            {
+                m_Interactor.Swung -= OnSwung;
+            }
         }
 
         void Update()
         {
             var raising = m_Network != null && m_Network.IsOnline && m_Network.Workers > 0 && m_Network.Setup.Step == LotStep.RaiseTent;
-            if (raising && Time.time >= m_NextHit)
+            // One knock per shared beat, on every machine.
+            var phase = m_Network != null ? PegHammering.BeatPhase(m_Network.BeatClock) : 0f;
+            if (raising && phase < m_PrevPhase)
             {
-                // More hands knock faster, like the raise itself.
-                m_NextHit = Time.time + k_Beat / Mathf.Max(1, m_Network.Workers);
                 Hit();
             }
 
-            if (raising && Working && m_Swing != null && m_Swing.WasPressedThisFrame()
-                && Mathf.Min(Time.time - m_LastHit, m_NextHit - Time.time) <= k_BeatWindow && Time.time - m_PerfectAt > k_Beat * 0.5f)
-            {
-                PerfectHit();
-            }
-
+            m_PrevPhase = phase;
             UpdateFestoon();
         }
 
@@ -109,12 +108,9 @@ namespace CircusGame.Lot
             }
         }
 
-        bool Working => m_Interactor != null && m_Interactor.IsWorking;
-
-        /// <summary>A swing right on the knock: louder, dustier and a harder jolt, at the local player's feet.</summary>
-        void PerfectHit()
+        /// <summary>The local click: instant feel only. A swing on the beat is louder, dustier and jolts harder; a miss is a dull thunk.</summary>
+        void OnSwung(bool onBeat)
         {
-            m_PerfectAt = Time.time;
             var local = FirstPersonPlayer.Local;
             if (local == null)
             {
@@ -122,6 +118,14 @@ namespace CircusGame.Lot
             }
 
             var feet = local.transform.position + local.transform.forward * 0.8f;
+            // Mashing gets the dull thunk, like the host's minimum gap between good hits.
+            if (!onBeat || Time.time - m_PerfectAt < PegHammering.MinGapSeconds)
+            {
+                SpatialSound.PlayAt(LotSounds.PegHit, feet, 0.4f, 2f, 30f, 0.6f);
+                return;
+            }
+
+            m_PerfectAt = Time.time;
             SpatialSound.PlayAt(LotSounds.PegHit, feet, 1f, 2f, 30f, 0.8f);
             Dust(feet, 14, 1f);
             local.ShakeRoll = Random.value < 0.5f ? k_JoltDegrees * 2f : -k_JoltDegrees * 2f;
@@ -129,15 +133,14 @@ namespace CircusGame.Lot
 
         void OnGUI()
         {
-            if (!Working || m_Swing == null || m_Network == null || m_Network.Setup.Step != LotStep.RaiseTent)
+            if (m_Network == null || m_Interactor == null || !m_Interactor.PromptIsRaise)
             {
                 return;
             }
 
             UiTheme.BeginScaled();
             var centre = new Vector2(UiTheme.Width * 0.5f, UiTheme.Height * 0.5f - 90f);
-            var span = Mathf.Max(0.01f, m_NextHit - m_LastHit);
-            var phase = Mathf.Clamp01((Time.time - m_LastHit) / span);
+            var phase = PegHammering.BeatPhase(m_Network.BeatClock);
             var previous = GUI.color;
             const float target = 26f;
 
@@ -152,12 +155,11 @@ namespace CircusGame.Lot
             GUI.color = previous;
 
             m_BeatStyle ??= UiTheme.HudStyle(13, UiTheme.Paper, TextAnchor.MiddleCenter);
-            UiTheme.Shadowed(new Rect(centre.x - 150f, centre.y + 26f, 300f, 20f), perfect ? "Bang on the beat!" : "Click on the knock", m_BeatStyle, 1f);
+            UiTheme.Shadowed(new Rect(centre.x - 180f, centre.y + 26f, 360f, 20f), perfect ? "Bang on the beat!" : LotSetupTexts.HammerHint, m_BeatStyle, 1f);
         }
 
         void Hit()
         {
-            m_LastHit = Time.time;
             var angle = Random.Range(0, k_Stakes) * Mathf.PI * 2f / k_Stakes;
             var stake = LotSpots.TentSpot + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * k_StakeRadius;
             SpatialSound.PlayAt(LotSounds.PegHit, stake, 0.8f, 3f, 40f, Random.Range(0.9f, 1.1f));
