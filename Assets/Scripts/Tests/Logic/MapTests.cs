@@ -112,6 +112,22 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void NightDropsAWaypointToATownspersonButKeepsOtherPlaces()
+        {
+            var nav = new MapNavigation();
+            var petru = System.Array.FindIndex(TownMap.Places, p => p.Name == "Petru");
+            nav.Tap(petru);
+            Assert.IsFalse(nav.ClearIfGoneHome(false));
+            Assert.AreEqual(petru, nav.Selected);
+            Assert.IsTrue(nav.ClearIfGoneHome(true));
+            Assert.AreEqual(-1, nav.Selected);
+
+            nav.Tap(1); // the bakery drop-off stays open at night
+            Assert.IsFalse(nav.ClearIfGoneHome(true));
+            Assert.AreEqual(1, nav.Selected);
+        }
+
+        [Test]
         public void ScaleIsAShareOfTheMap()
         {
             Assert.AreEqual(0.03f, MapProjector.Braila().ScaleX(6f), 1e-6f);
