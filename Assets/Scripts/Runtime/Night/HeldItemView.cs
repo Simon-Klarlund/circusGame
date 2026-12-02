@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CircusGame.Art;
+using CircusGame.Character;
 using CircusGame.Player;
 using UnityEngine;
 
@@ -20,6 +21,7 @@ namespace CircusGame.Night
         {
             public GameObject Root;
             public NightItem Item;
+            public float PickedUpAt;
         }
 
         readonly Dictionary<ulong, View> m_Views = new Dictionary<ulong, View>();
@@ -109,10 +111,14 @@ namespace CircusGame.Night
 
                 ItemModels.Build(item, view.Root.transform, m_BaseMaterial);
                 view.Item = item;
+                view.PickedUpAt = Time.time;
             }
 
-            view.Root.transform.SetPositionAndRotation(body.TransformPoint(k_HoldOffset), body.rotation);
-            view.Root.transform.localScale = Vector3.one * k_ViewScale;
+            // A new item rises out of the hand's reach and pops to size (GFX-27); purely visual, on every machine.
+            var age = Time.time - view.PickedUpAt;
+            var offset = k_HoldOffset - Vector3.up * InteractionMotion.PickupOffset(age);
+            view.Root.transform.SetPositionAndRotation(body.TransformPoint(offset), body.rotation);
+            view.Root.transform.localScale = Vector3.one * (k_ViewScale * InteractionMotion.PickupScale(age));
         }
 
         /// <summary>Grey-box colours from the milestone 3 spec: green-brown tobacco, coloured tops by additive.</summary>

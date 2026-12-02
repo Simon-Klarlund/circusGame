@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CircusGame.Character;
 using CircusGame.DayNight;
 using CircusGame.Player;
 using UnityEngine;
@@ -13,6 +14,10 @@ namespace CircusGame.Townsfolk
     public sealed class TownsfolkView : MonoBehaviour
     {
         Dictionary<Townsperson, GameObject> m_Figures;
+        Townsperson? m_Reacting;
+        float m_ReactStart;
+        TownsfolkNetwork m_Network;
+        readonly Dictionary<Townsperson, float> m_FigureBaseY = new Dictionary<Townsperson, float>();
 
         /// <summary>True when the townsfolk are out (by day, or before the day/night cycle runs).</summary>
         public static bool AreOut
@@ -30,11 +35,52 @@ namespace CircusGame.Townsfolk
             m_Figures = figures;
         }
 
+        void OnDestroy()
+        {
+            if (m_Network != null)
+            {
+                m_Network.Message -= OnMessage;
+            }
+        }
+
+        /// <summary>Whoever the local player is closest to nods and hops when an answer comes in (GFX-27).</summary>
+        void OnMessage(string text)
+        {
+            var local = FirstPersonPlayer.Local;
+            if (local == null || m_Figures == null)
+            {
+                return;
+            }
+
+            var best = float.MaxValue;
+            foreach (var pair in m_Figures)
+            {
+                if (pair.Value == null)
+                {
+                    continue;
+                }
+
+                var distance = (pair.Value.transform.position - local.transform.position).sqrMagnitude;
+                if (distance < best)
+                {
+                    best = distance;
+                    m_Reacting = pair.Key;
+                    m_ReactStart = Time.time;
+                }
+            }
+        }
+
         void Update()
         {
             if (m_Figures == null)
             {
                 return;
+            }
+
+            if (m_Network == null && TownsfolkNetwork.Current != null)
+            {
+                m_Network = TownsfolkNetwork.Current;
+                m_Network.Message += OnMessage;
             }
 
             var visible = AreOut;
@@ -69,7 +115,16 @@ namespace CircusGame.Townsfolk
                     }
                 }
 
-                figure.transform.rotation = Quaternion.RotateTowards(figure.transform.rotation, target, TownsfolkTuning.TurnDegreesPerSecond * Time.deltaTime);
+                // Yaw turns toward the target; the nod is applied on top as pitch and a small hop, so it never feeds back.
+                var yaw = Quaternion.RotateTowards(Quaternion.Euler(0f, figure.transform.eulerAngles.y, 0f), target, TownsfolkTuning.TurnDegreesPerSecond * Time.deltaTime);
+                var age = Time.time - m_ReactStart;
+                var reacting = m_Reacting == pair.Key && age < InteractionMotion.NodSeconds;
+                figure.transform.rotation = yaw * Quaternion.Euler(reacting ? InteractionMotion.NodPitch(age) : 0f, 0f, 0f);
+                var position = figure.transform.position;
+                position.y = m_FigureBaseY.TryGetValue(pair.Key, out var baseY) ? baseY : position.y;
+                m_FigureBaseY[pair.Key] = position.y;
+                position.y += reacting ? InteractionMotion.NodHop(age) : 0f;
+                figure.transform.position = position;
             }
         }
     }
