@@ -331,10 +331,7 @@ namespace CircusGame.Lot
 
                 case RequestKind.PutDown:
                     var place = (LotPlace)value;
-                    var there = place == LotPlace.TruckBed ? LotSpots.IsNearTruckBed(position, tuning)
-                        : place == LotPlace.TentSpot ? LotSpots.IsNearTentSpot(position, tuning)
-                        : place == LotPlace.PrepRoom && LotSpots.IsInPrepRoom(position);
-                    if (there && !player.IsSeated)
+                    if (LotSpots.IsAt(place, position, tuning) && !player.IsSeated)
                     {
                         result = m_Setup.TryPutDown(clientId, place);
                     }

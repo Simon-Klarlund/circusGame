@@ -148,7 +148,10 @@ namespace CircusGame.Lot
             var carried = setup.CarriedBy(network.LocalClientId);
             if (carried.HasValue)
             {
-                target = carried.Value == LotItem.Tent ? LotSpots.TentSpot : CircusGame.Show.ShowArena.PrepRoomCenter;
+                var home = LotSetup.PlaceFor(carried.Value);
+                target = home == LotPlace.PrepRoom ? CircusGame.Show.ShowArena.PrepRoomCenter
+                    : home == LotPlace.Entrance ? CircusGame.Show.ShowArena.TicketBoothSpot
+                    : LotSpots.TentSpot;
                 return true;
             }
 

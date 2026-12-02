@@ -72,13 +72,11 @@ namespace CircusGame.Lot
             {
                 StopWorking(network);
                 var item = carried.Value;
-                if (item == LotItem.Tent && LotSpots.IsNearTentSpot(position, tuning))
+                var home = LotSetup.PlaceFor(item);
+                if (LotSpots.IsAt(home, position, tuning))
                 {
-                    Act(LotSetupTexts.PlaceTentPrompt, pressed, () => network.RequestPutDown(LotPlace.TentSpot));
-                }
-                else if (item != LotItem.Tent && LotSpots.IsInPrepRoom(position))
-                {
-                    Act(LotSetupTexts.UnpackPrompt(item), pressed, () => network.RequestPutDown(LotPlace.PrepRoom));
+                    Act(item == LotItem.Tent ? LotSetupTexts.PlaceTentPrompt : LotSetupTexts.UnpackPrompt(item), pressed,
+                        () => network.RequestPutDown(home));
                 }
                 else if (LotSpots.IsNearTruckBed(position, tuning))
                 {

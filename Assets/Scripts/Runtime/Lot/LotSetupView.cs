@@ -8,7 +8,7 @@ namespace CircusGame.Lot
 {
     /// <summary>
     /// Draws the lot setup (CH-6) on every machine from the synced <see cref="LotSetup"/>: while the lot is empty the
-    /// big top, ring, benches and prep room gear built by <see cref="ShowArena"/> are hidden, the packed tent and gear
+    /// big top, ring, benches, ticket booth and prep room gear built by <see cref="ShowArena"/> are hidden, the packed tent and gear
     /// ride on the truck bed, a carried item sits in the carrier's arms, stakes and a sign mark the tent spot, and the
     /// tent poles rise out of the ground while the crew raises it. It finds the arena's parts by the names
     /// <see cref="ShowArena"/> gives them, like the art dressing does, so the arena needs no change. Local only.
@@ -20,13 +20,15 @@ namespace CircusGame.Lot
         const float k_PoleRadius = 14f;
 
         static readonly string[] k_TentParts = { "Tent pole", "Tent flag", "Tent rope", "Centre crown" };
-        static readonly string[] k_RingParts = { "Ring floor", "Curb" };
         static readonly string[][] k_GearParts =
         {
             null,
             new[] { "Ladder rack" },
             new[] { "Cigarette table", "Cigarette pack" },
             new[] { "Changing rug", "Mirror frame", "Mirror glass" },
+            new[] { "Ring floor", "Curb" },
+            new[] { "Bench" },
+            new[] { "Ticket booth" },
         };
 
         static readonly Color k_Canvas = new Color(0.78f, 0.30f, 0.26f);
@@ -41,6 +43,9 @@ namespace CircusGame.Lot
             new Vector3(-0.55f, 1.1f, -2.7f),
             new Vector3(0.55f, 1.2f, -2.6f),
             new Vector3(0f, 1.3f, -3.3f),
+            new Vector3(-0.55f, 1.15f, -1.7f),
+            new Vector3(0.55f, 1.15f, -1.7f),
+            new Vector3(0f, 1.75f, -2.2f),
         };
 
         static readonly Vector3[] k_ItemSizes =
@@ -49,15 +54,17 @@ namespace CircusGame.Lot
             new Vector3(0.5f, 0.3f, 1.6f),
             new Vector3(0.7f, 0.6f, 0.7f),
             new Vector3(0.9f, 0.9f, 0.15f),
+            new Vector3(0.8f, 0.5f, 0.8f),
+            new Vector3(0.6f, 0.5f, 1.2f),
+            new Vector3(0.9f, 0.6f, 0.9f),
         };
 
-        static readonly Color[] k_ItemColors = { k_Canvas, k_Ladder, k_Crate, k_Mirror };
+        static readonly Color[] k_ItemColors = { k_Canvas, k_Ladder, k_Crate, k_Mirror, k_Crate, k_Crate, k_Crate };
 
         static readonly Vector3 k_CarryLocal = new Vector3(0f, 1.1f, 0.6f);
 
         readonly Dictionary<Transform, Vector3> m_RestPositions = new Dictionary<Transform, Vector3>();
         readonly List<Transform> m_Tent = new List<Transform>();
-        readonly List<Transform> m_Ring = new List<Transform>();
         readonly List<Transform>[] m_Gear = new List<Transform>[LotSetup.ItemCount];
         readonly List<Transform> m_Rest = new List<Transform>();
         readonly GameObject[] m_Items = new GameObject[LotSetup.ItemCount];
@@ -123,7 +130,6 @@ namespace CircusGame.Lot
                 part.localPosition = m_RestPositions[part] + sink;
             }
 
-            SetActive(m_Ring, progress >= 0.5f);
             SetActive(m_Rest, setup.TentUp);
             for (var i = 1; i < LotSetup.ItemCount; i++)
             {
@@ -149,7 +155,6 @@ namespace CircusGame.Lot
         void CollectParts()
         {
             m_Tent.Clear();
-            m_Ring.Clear();
             m_Rest.Clear();
             foreach (var list in m_Gear)
             {
@@ -166,9 +171,10 @@ namespace CircusGame.Lot
                         m_RestPositions[child] = child.localPosition;
                     }
                 }
-                else if (StartsWithAny(child.name, k_RingParts))
+                else if (GearOf(child.name) > 0)
                 {
-                    m_Ring.Add(child);
+                    // The ring, benches and ticket booth come off the truck like the prep room gear (LOT-6).
+                    m_Gear[GearOf(child.name)].Add(child);
                 }
                 else if (child.name == "Prep room")
                 {
@@ -203,7 +209,6 @@ namespace CircusGame.Lot
                 }
             }
 
-            SetActive(m_Ring, true);
             SetActive(m_Rest, true);
             foreach (var list in m_Gear)
             {

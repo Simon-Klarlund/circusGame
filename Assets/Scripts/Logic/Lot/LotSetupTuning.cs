@@ -18,6 +18,12 @@ namespace CircusGame.Lot
         /// <summary>How far from the middle of the truck bed a player may stand to take or return an item.</summary>
         public float TruckBedReach = 3.6f;
 
+        /// <summary>How far from the ring's centre the ring and benches may be put down: inside the tent poles, short of the parked truck.</summary>
+        public float BigTopReach = 12.5f;
+
+        /// <summary>How far from its spot outside the entrance the ticket booth may be put down.</summary>
+        public float BoothReach = 3.5f;
+
         public static LotSetupTuning Default => new LotSetupTuning();
     }
 }
