@@ -42,6 +42,7 @@ namespace CircusGame.Lot
             host.AddComponent<LotSetupView>().Initialize(material);
             host.AddComponent<LotSetupInteractor>();
             host.AddComponent<LotSetupHud>();
+            host.AddComponent<CaravanView>();
         }
     }
 }
