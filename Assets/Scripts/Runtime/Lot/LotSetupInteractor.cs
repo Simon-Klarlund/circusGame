@@ -24,6 +24,9 @@ namespace CircusGame.Lot
         /// <summary>True while the prompt is the tent raise, so the HUD draws the progress bar.</summary>
         public bool PromptIsRaise { get; private set; }
 
+        /// <summary>True while the local player holds E to raise the tent.</summary>
+        public bool IsWorking => m_Working;
+
         void Awake()
         {
             var asset = InputSystem.actions;

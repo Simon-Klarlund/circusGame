@@ -7,7 +7,7 @@ namespace CircusGame.Hire
     /// <summary>
     /// Draws what Stefan carries into town (LOT-1): a cardboard sign on a stick and a battered suitcase that follow her
     /// while she is on the lot. Stefan herself is the crew view's figure, placed by <see cref="HireNetwork.TryGetStefanSpot"/>.
-    /// Also draws the landlord (LOT-4): a thin man in a black suit with a ridiculously tall top hat, by the lot's entrance
+    /// Also draws the landlord (LOT-4): a thin man in a black coat with a ridiculously tall top hat (the players' own rig), by the lot's entrance
     /// from Stefan's hiring until the rent is paid. Grey-box primitives with no colliders.
     /// </summary>
     [DisallowMultipleComponent]
@@ -75,24 +75,25 @@ namespace CircusGame.Hire
         {
             EnsureMaterial();
             m_Landlord = new GameObject("Landlord").transform;
-            var suit = new Color(0.08f, 0.07f, 0.08f);
-            Piece(m_Landlord, PrimitiveType.Capsule, "Body", new Vector3(0f, 0.95f, 0f), new Vector3(0.42f, 0.95f, 0.36f), suit);
-            Piece(m_Landlord, PrimitiveType.Cube, "Shirt", new Vector3(0f, 1.45f, 0.16f), new Vector3(0.14f, 0.3f, 0.05f), new Color(0.85f, 0.82f, 0.7f));
-            NpcFace.Build(m_Landlord, new Vector3(0f, 2.05f, 0f), 0.2f, m_Material, new NpcFaceStyle
-            {
-                Skin = new Color(0.86f, 0.78f, 0.62f),
-                Hair = new Color(0.2f, 0.16f, 0.12f),
-                HasHair = false,
-                Hat = NpcHat.None,
-                Moustache = true,
-                Mouth = new Color(0.4f, 0.18f, 0.16f),
-                BrowTilt = -12f,
-            }, true);
+            // The same rig as the players and cellmates (POL-28): thin, black ringmaster's coat, moustache, scowl.
+            var figure = new GameObject("Figure");
+            figure.transform.SetParent(m_Landlord, false);
+            var avatar = figure.AddComponent<CharacterAvatar>();
+            avatar.Show(CharacterAppearance.Default
+                .With(AppearanceSlider.Weight, 0.1f)
+                .With(AppearanceSlider.HeadWidth, 0.3f)
+                .With(AppearanceSlider.NoseSize, 0.75f)
+                .With(AppearanceSlider.BrowAngle, 0.85f)
+                .With(AppearanceChoice.HairStyle, (int)HairStyle.Short)
+                .With(AppearanceChoice.FacialHair, (int)FacialHair.Moustache)
+                .With(AppearanceExtras.None.WithCostume(Costume.RingmasterCoat).WithCostumeColor(2)), SicknessState.Healthy);
 
             // The point of him: a top hat far too tall for anyone.
-            Piece(m_Landlord, PrimitiveType.Cylinder, "Hat brim", new Vector3(0f, 2.24f, 0f), new Vector3(0.62f, 0.02f, 0.62f), suit);
-            Piece(m_Landlord, PrimitiveType.Cylinder, "Hat", new Vector3(0f, 2.94f, 0f), new Vector3(0.4f, 0.7f, 0.4f), suit);
-            Piece(m_Landlord, PrimitiveType.Cylinder, "Hat band", new Vector3(0f, 2.34f, 0f), new Vector3(0.41f, 0.06f, 0.41f), new Color(0.45f, 0.1f, 0.1f));
+            var head = m_Landlord.InverseTransformPoint(avatar.HeadPosition).y;
+            var suit = new Color(0.08f, 0.07f, 0.08f);
+            Piece(m_Landlord, PrimitiveType.Cylinder, "Hat brim", new Vector3(0f, head + 0.17f, 0f), new Vector3(0.5f, 0.02f, 0.5f), suit);
+            Piece(m_Landlord, PrimitiveType.Cylinder, "Hat", new Vector3(0f, head + 0.87f, 0f), new Vector3(0.32f, 0.7f, 0.32f), suit);
+            Piece(m_Landlord, PrimitiveType.Cylinder, "Hat band", new Vector3(0f, head + 0.27f, 0f), new Vector3(0.33f, 0.06f, 0.33f), new Color(0.45f, 0.1f, 0.1f));
         }
 
         /// <summary>The "LOT FOR RENT" board at the lot's edge (AR-7): up for a new game until the phones unlock.</summary>

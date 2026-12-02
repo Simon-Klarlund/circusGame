@@ -10,7 +10,8 @@ namespace CircusGame.Lot
     /// Draws the lot setup (CH-6) on every machine from the synced <see cref="LotSetup"/>: while the lot is empty the
     /// big top, ring, benches, ticket booth and prep room gear built by <see cref="ShowArena"/> are hidden, the packed tent and gear
     /// ride on the truck bed, a carried item sits in the carrier's arms, stakes and a sign mark the tent spot, and the
-    /// tent poles rise out of the ground while the crew raises it. It finds the arena's parts by the names
+    /// tent goes up in stages while the crew raises it (POL-29): the poles and ropes rise out of the ground, the canvas
+    /// spreads out over them like an opening umbrella, and the flags pop up last. It finds the arena's parts by the names
     /// <see cref="ShowArena"/> gives them, like the art dressing does, so the arena needs no change. Local only.
     /// </summary>
     [DisallowMultipleComponent]
@@ -19,7 +20,10 @@ namespace CircusGame.Lot
         const float k_SinkDepth = 10f;
         const float k_PoleRadius = 14f;
 
-        static readonly string[] k_TentParts = { "Tent pole", "Tent flag", "Tent rope", "Centre crown" };
+        static readonly string[] k_TentParts = { "Tent pole", "Tent flag", "Tent rope", "Centre crown", "Tent canvas" };
+
+        // Share of the raise each stage uses (poles, canvas, flags); they overlap so the tent never stands still.
+        static readonly Vector2[] k_StageWindows = { new Vector2(0f, 0.55f), new Vector2(0.35f, 0.9f), new Vector2(0.85f, 1f) };
         static readonly string[][] k_GearParts =
         {
             null,
@@ -36,6 +40,7 @@ namespace CircusGame.Lot
         static readonly Color k_Ladder = new Color(0.70f, 0.70f, 0.68f);
         static readonly Color k_Mirror = new Color(0.72f, 0.85f, 0.90f);
         static readonly Color k_Stake = new Color(0.45f, 0.32f, 0.22f);
+        static readonly Color k_Cream = new Color(0.93f, 0.86f, 0.72f);
 
         static readonly Vector3[] k_BedLocal =
         {
@@ -64,6 +69,7 @@ namespace CircusGame.Lot
         static readonly Vector3 k_CarryLocal = new Vector3(0f, 1.1f, 0.6f);
 
         readonly Dictionary<Transform, Vector3> m_RestPositions = new Dictionary<Transform, Vector3>();
+        readonly Dictionary<Transform, Vector3> m_RestScales = new Dictionary<Transform, Vector3>();
         readonly List<Transform> m_Tent = new List<Transform>();
         readonly List<Transform>[] m_Gear = new List<Transform>[LotSetup.ItemCount];
         readonly List<Transform> m_Rest = new List<Transform>();
@@ -121,7 +127,6 @@ namespace CircusGame.Lot
 
             var progress = setup.TentProgress;
             var tentPlaced = setup.StateOf(LotItem.Tent) == LotItemState.Placed;
-            var sink = Vector3.down * ((1f - Mathf.SmoothStep(0f, 1f, progress)) * k_SinkDepth);
             foreach (var part in m_Tent)
             {
                 if (part == null)
@@ -129,8 +134,15 @@ namespace CircusGame.Lot
                     continue;
                 }
 
-                SetActive(part, progress > 0f);
-                part.localPosition = m_RestPositions[part] + sink;
+                var stage = StageOf(part.name);
+                var window = k_StageWindows[stage];
+                var t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(window.x, window.y, progress));
+                SetActive(part, t > 0f);
+                var rest = m_RestScales[part];
+                part.localPosition = m_RestPositions[part] + (stage == 0 ? Vector3.down * ((1f - t) * k_SinkDepth) : Vector3.zero);
+                part.localScale = stage == 1 ? new Vector3(rest.x * Mathf.Lerp(0.15f, 1f, t), rest.y, rest.z * Mathf.Lerp(0.15f, 1f, t))
+                    : stage == 2 ? new Vector3(rest.x, rest.y * t, rest.z)
+                    : rest;
             }
 
             SetActive(m_Rest, setup.TentUp);
@@ -206,6 +218,7 @@ namespace CircusGame.Lot
                     if (!m_RestPositions.ContainsKey(child))
                     {
                         m_RestPositions[child] = child.localPosition;
+                        m_RestScales[child] = child.localScale;
                     }
                 }
                 else if (GearOf(child.name) > 0)
@@ -243,6 +256,7 @@ namespace CircusGame.Lot
                 {
                     part.gameObject.SetActive(true);
                     part.localPosition = m_RestPositions[part];
+                    part.localScale = m_RestScales[part];
                 }
             }
 
@@ -336,6 +350,25 @@ namespace CircusGame.Lot
                 stake.transform.localPosition = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * k_PoleRadius + Vector3.up * 0.3f;
             }
 
+            // Circus paint on the ground (POL-33): a red and cream dashed ring where the canvas will stand, a star in the middle.
+            const int dashes = 48;
+            for (var i = 0; i < dashes; i++)
+            {
+                var angle = (i + 0.5f) * Mathf.PI * 2f / dashes;
+                var dash = Piece($"Paint dash {i}", new Vector3(0.35f, 0.02f, 1.3f), i % 2 == 0 ? k_Canvas : k_Cream);
+                dash.transform.SetParent(m_Marker.transform, false);
+                dash.transform.localPosition = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * k_PoleRadius + Vector3.up * 0.03f;
+                dash.transform.localRotation = Quaternion.LookRotation(new Vector3(-Mathf.Sin(angle), 0f, Mathf.Cos(angle)));
+            }
+
+            for (var i = 0; i < 3; i++)
+            {
+                var ray = Piece($"Paint star {i}", new Vector3(0.3f, 0.02f, 3f), k_Cream);
+                ray.transform.SetParent(m_Marker.transform, false);
+                ray.transform.localPosition = Vector3.up * 0.03f;
+                ray.transform.localRotation = Quaternion.Euler(0f, i * 60f, 0f);
+            }
+
             var post = Piece("Sign post", new Vector3(0.1f, 1.6f, 0.1f), k_Stake);
             post.transform.SetParent(m_Marker.transform, false);
             post.transform.localPosition = new Vector3(0f, 0.8f, -2f);
@@ -344,6 +377,13 @@ namespace CircusGame.Lot
             board.transform.localPosition = new Vector3(0f, 1.5f, -2f);
             // Faces south, towards the yard and the truck.
             ShowArena.Label(m_Marker, LotSetupTexts.TentSpotSign, new Vector3(0f, 1.5f, -2.05f), 0.06f, Quaternion.identity);
+
+            // Piece() builds hidden; the marker itself is what gets shown and hidden.
+            foreach (Transform child in m_Marker.transform)
+            {
+                child.gameObject.SetActive(true);
+            }
+
             m_Marker.SetActive(false);
         }
 
@@ -362,6 +402,12 @@ namespace CircusGame.Lot
             piece.SetActive(false);
             return piece;
         }
+
+        /// <summary>0 for the poles, ropes and crown, 1 for the canvas, 2 for the flags.</summary>
+        static int StageOf(string name) =>
+            name.StartsWith("Tent flag", System.StringComparison.Ordinal) ? 2
+            : name.StartsWith("Tent canvas", System.StringComparison.Ordinal) ? 1
+            : 0;
 
         static int GearOf(string name)
         {
