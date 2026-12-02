@@ -14,7 +14,7 @@ namespace CircusGame.World
         const float k_Thickness = 3f;
         const float k_WallHeight = 6f;
         const float k_WaterDepth = 1.2f;
-        const float k_WaterLength = 600f;
+        const float k_WaterLengthZ = 2400f; // runs on north and south to the horizon (#407)
 
         static readonly Color k_Asphalt = new Color(0.30f, 0.30f, 0.31f);
         static readonly Color k_Cobble = new Color(0.55f, 0.52f, 0.48f);
@@ -33,9 +33,11 @@ namespace CircusGame.World
             GreyboxLevel.Box(root, "Ground", new Vector3((minX + maxX) * 0.5f, -k_Thickness * 0.5f, (minZ + maxZ) * 0.5f),
                 new Vector3(maxX - minX, k_Thickness, maxZ - minZ), palette.Get(GreyboxLevel.k_Ground));
 
-            // The Danube: a plane below the quay edge, no collider (the wall below keeps people dry).
-            Visual(root, "Danube water", new Vector3(maxX + k_WaterLength * 0.5f, -k_WaterDepth, (minZ + maxZ) * 0.5f),
-                new Vector3(k_WaterLength, 0.1f, maxZ - minZ + 400f), palette.Get(k_Water));
+            // The Danube: a plane below the quay edge out to the far bank, no collider (the wall below keeps people dry).
+            // It runs far beyond the town in z; the far bank and the fields are in BrailaBackdrop (#407).
+            var riverWidth = BrailaFarBackdrop.FarBankX - maxX;
+            Visual(root, "Danube water", new Vector3(maxX + riverWidth * 0.5f, -k_WaterDepth, (minZ + maxZ) * 0.5f),
+                new Vector3(riverWidth, 0.1f, k_WaterLengthZ), palette.Get(k_Water));
 
             // Streets, a lighter kerb strip down each long side, and the squares.
             var index = 0;
