@@ -11,7 +11,7 @@ namespace CircusGame.Travel
     /// truck drives *into* Braila. Pure decoration with no colliders, same on every machine (fixed seeds). The road trip
     /// builds it from <see cref="RoadTripLevel"/>; towns stay "empty houses for now" (LOT-8).
     /// </summary>
-    static class RoadsideScenery
+    static partial class RoadsideScenery
     {
         const float k_NearEdge = 15f;
 
@@ -82,6 +82,7 @@ namespace CircusGame.Travel
             // Typical Romanian roadside: poplars in rows, sunflower fields, wells, wayside crosses, utility poles with
             // stork nests, a bus shelter and parked cars; plus concrete blocks (blocuri) where the town thickens.
             Extras(parts, random, length, townStart, withTown);
+            Details(parts, random, length, townStart, withTown);
 
             // Lamp posts down both sides, a little closer together in town (they are lit: the drive is at dusk).
             var lampSpacing = 48f;
@@ -176,8 +177,8 @@ namespace CircusGame.Travel
             pole.localPosition = new Vector3(x, 0f, z);
             parts.Shape(PrimitiveType.Cylinder, pole, "Pole", new Vector3(0f, 4.2f, 0f), new Vector3(0.22f, 4.2f, 0.22f), k_Trunk);
             parts.Box(pole, "Crossbar", new Vector3(0f, 7.6f, 0f), new Vector3(0.14f, 0.14f, 2.4f), k_Trunk);
-            parts.Box(pole, "Wire", new Vector3(0f, 7.45f, 20f), new Vector3(0.03f, 0.03f, 40f), k_Metal);
-            parts.Box(pole, "Wire", new Vector3(0.9f, 7.45f, 20f), new Vector3(0.03f, 0.03f, 40f), k_Metal);
+            SaggingWire(parts, pole, 0f, 40f);
+            SaggingWire(parts, pole, 0.9f, 40f);
             if (nest)
             {
                 parts.Shape(PrimitiveType.Cylinder, pole, "Stork nest", new Vector3(0f, 8f, 0f), new Vector3(1.6f, 0.25f, 1.6f), k_Hay * 0.7f);
