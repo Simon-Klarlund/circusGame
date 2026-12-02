@@ -104,6 +104,12 @@ namespace CircusGame.Character
                 Piece(PrimitiveType.Cube, "Moustache", pivot, new Vector3(0f, -0.3f * r, 0.94f * r), new Vector3(0.6f * r, 0.13f * r, 0.1f * r), hair, false);
             }
 
+            if (style.Beard)
+            {
+                // Around the mouth and well below the chin, so it reads as a beard from across the lot.
+                Piece(PrimitiveType.Sphere, "Beard", pivot, new Vector3(0f, -0.95f * r, 0.6f * r), new Vector3(1.55f * r, 1.9f * r, 0.85f * r), hair, false);
+            }
+
             if (style.HasHair && style.Hat != NpcHat.Headscarf)
             {
                 Piece(PrimitiveType.Sphere, "Hair", pivot, new Vector3(0f, 0.36f * r, -0.14f * r), new Vector3(2.1f * r, 1.5f * r, 2.05f * r), hair, true);

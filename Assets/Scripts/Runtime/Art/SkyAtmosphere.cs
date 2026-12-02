@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 namespace CircusGame.Art
 {
     /// <summary>
-    /// The sky and the air: a Poly Haven sunset HDRI by day and a night sky by night as the skybox, with the city's dusty
+    /// The sky and the air: a warm procedural sky by day (the old sunset HDRI had Venice and a lagoon in it, #346) and a night sky by night as the skybox, with the city's dusty
     /// haze as fog. It follows <see cref="DayNightCycle"/> (which still moves the sun and dims the ambient light) and
     /// only switches the skybox when the phase changes, because refreshing the ambient light from the sky is not free.
     /// The fog blends with the time of day (GFX-1): it turns into a warm orange haze at dawn and dusk and slides into the

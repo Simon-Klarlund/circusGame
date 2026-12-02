@@ -116,7 +116,7 @@ namespace CircusGame.Vehicles
             {
                 m_CrateTextCount = count;
                 m_CrateTextCapacity = capacity;
-                m_CrateText = $"Hidden crate: {count}/{capacity} packs";
+                m_CrateText = $"hidden crate {count}/{capacity} packs"; // no ": ", or the chip row reads "Hidden crate" as a key
             }
 
             return m_CrateText;

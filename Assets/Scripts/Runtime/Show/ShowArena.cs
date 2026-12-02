@@ -186,7 +186,11 @@ namespace CircusGame.Show
             GreyboxLevel.Box(root, "Ticket booth", spot + Vector3.up * 1.1f, new Vector3(1.6f, 2.2f, 1.4f), wood);
             GreyboxLevel.Box(root, "Ticket booth roof", spot + Vector3.up * 2.35f, new Vector3(2f, 0.2f, 1.8f), palette.Get(k_Curb));
             GreyboxLevel.Box(root, "Ticket booth sign", spot + new Vector3(0f, 2.75f, -0.75f), new Vector3(1.5f, 0.5f, 0.08f), palette.Get(k_CurbAlt));
-            GreyboxLevel.Box(root, "Ticket booth window", spot + new Vector3(0f, 1.35f, -0.71f), new Vector3(0.9f, 0.6f, 0.04f), palette.Get(k_Wall));
+            // A dark opening toward the queue, and the word on the sign (#353); the label's name keeps it hidden with the booth.
+            GreyboxLevel.Box(root, "Ticket booth window", spot + new Vector3(0f, 1.35f, -0.71f), new Vector3(0.9f, 0.6f, 0.04f), palette.Get(new Color(0.12f, 0.09f, 0.07f)));
+            var sign = Label(root, "TICKETS", spot + new Vector3(0f, 2.75f, -0.8f), 0.045f, Quaternion.identity);
+            sign.color = new Color(0.55f, 0.1f, 0.08f);
+            sign.gameObject.name = "Ticket booth label";
         }
 
         static void BuildBenches(GameObject root, GreyboxLevel.Palette palette)

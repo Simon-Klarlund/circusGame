@@ -61,6 +61,23 @@ namespace CircusGame.PreShow
         /// <summary>True while the audience gathers for the first show.</summary>
         public bool IsActive { get; private set; }
 
+        bool m_AdmittedTaken;
+
+        /// <summary>
+        /// Server only. The people the finished pre-show let in, once, for the show they gathered for (#351); -1 when
+        /// there was no pre-show or its crowd has already been counted.
+        /// </summary>
+        public int TakeAdmittedServer()
+        {
+            if (!IsFinished || m_AdmittedTaken)
+            {
+                return -1;
+            }
+
+            m_AdmittedTaken = true;
+            return m_Crowd.Inside;
+        }
+
         /// <summary>True once the first show has started, so the gathering is over until a new game.</summary>
         public bool IsFinished { get; private set; }
 
@@ -181,12 +198,21 @@ namespace CircusGame.PreShow
                     IsFinished = false;
                     IsActive = false;
                     m_BonusSpent = false;
+                    m_AdmittedTaken = false;
                     m_Crowd.Reset();
                     m_Roles.Clear();
                     Commit();
                 }
 
                 return;
+            }
+
+            // The first show's crowd goes home when night falls, so the stands stop showing them (#351).
+            var cycle = DayNightCycle.Current;
+            if (IsFinished && m_Crowd.Inside > 0 && cycle != null && cycle.IsRunning && cycle.State.IsNight)
+            {
+                m_Crowd.Reset();
+                Commit();
             }
 
             if (director != null && director.InShow)
@@ -566,6 +592,7 @@ namespace CircusGame.PreShow
             IsActive = false;
             IsFinished = false;
             m_BonusSpent = false;
+            m_AdmittedTaken = false;
             m_Crowd.Reset();
             m_Roles.Clear();
             m_Ledger.Clear();

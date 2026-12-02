@@ -144,7 +144,7 @@ namespace CircusGame.Night
                     return new NpcFaceStyle
                     {
                         Skin = CharacterPalette.SkinTone(1), Hair = CharacterPalette.HairColor(1), HasHair = true,
-                        Hat = NpcHat.None, Mouth = new Color(0.75f, 0.12f, 0.16f), Moustache = true, BrowTilt = -8f,
+                        Hat = NpcHat.None, Mouth = new Color(0.75f, 0.12f, 0.16f), Moustache = true, Beard = true, BrowTilt = -8f,
                     };
                 case 1: // the mouse
                     return new NpcFaceStyle
