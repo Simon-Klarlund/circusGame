@@ -8,6 +8,9 @@ namespace CircusGame.World
         Suburb,
         OldTown,
         Port,
+
+        /// <summary>The neoclassical old centre north of the market (#442).</summary>
+        Centre,
     }
 
     public enum BuildingKind
@@ -23,6 +26,18 @@ namespace CircusGame.World
         Tower,
         ClockTower,
         Pier,
+
+        /// <summary>A 3 to 4 storey neoclassical block of the old centre: arcade, cornice, hipped grey metal roof (#442).</summary>
+        Neoclassical,
+
+        /// <summary>A big multi-storey brick mill or grain elevator with a rusty roof (#442).</summary>
+        Mill,
+
+        /// <summary>The mill's tall brick chimney (#442).</summary>
+        MillChimney,
+
+        /// <summary>A round concrete grain silo (#442).</summary>
+        Silo,
     }
 
     public enum RoofKind
@@ -218,7 +233,12 @@ namespace CircusGame.World
 
         public static TownDistrict DistrictAt(float x, float z)
         {
-            if (x >= 126f)
+            if (z >= 160f && z < BrailaExpansion.CentreBox.MaxZ && x >= 25f && x <= 152f)
+            {
+                return TownDistrict.Centre;
+            }
+
+            if (x >= 126f || (z >= BrailaExpansion.PortBox.MinZ && x >= 60f))
             {
                 return TownDistrict.Port;
             }
@@ -243,6 +263,9 @@ namespace CircusGame.World
 
             // Everything below comes after the old town and uses its own random stream, so the old town stays as it was.
             builder.PlaceSuburbRing(seed + 1);
+            builder.PlaceCentre(seed + 2);
+            builder.PlacePort(seed + 3);
+            builder.PlaceFarSuburb(seed + 4);
             builder.Result.Buildings.AddRange(BrailaCountryside.FarmBuildings());
             return builder.Result;
         }
@@ -324,6 +347,63 @@ namespace CircusGame.World
                 }
             }
 
+            /// <summary>Plots along every new centre street: neoclassical blocks in the grid north of the market, and old-town rows on the boulevard's first stretch.</summary>
+            public void PlaceCentre(int seed)
+            {
+                StartPhase(seed, BrailaExpansion.CentreBox);
+                foreach (var street in BrailaTownLayout.CentreStreets)
+                {
+                    LayStreet(street, -1, 1);
+                }
+
+                // The promenade's west side from the old town up to the mill.
+                LayStreet(BrailaTownLayout.PortStreets[0], -1);
+            }
+
+            /// <summary>The mill, the silos and the grain elevator first, then port blocks along the quay road and the port streets.</summary>
+            public void PlacePort(int seed)
+            {
+                StartPhase(seed, BrailaExpansion.PortBox);
+                Result.Buildings.AddRange(BrailaExpansion.UniqueBuildings());
+                for (var i = 0; i < BrailaTownLayout.PortStreets.Length; i++)
+                {
+                    LayStreet(BrailaTownLayout.PortStreets[i], i == 0 ? new[] { -1 } : new[] { -1, 1 });
+                }
+            }
+
+            /// <summary>Plots on the far suburb's three lanes, like the suburb ring (low houses with fenced gardens).</summary>
+            public void PlaceFarSuburb(int seed)
+            {
+                StartPhase(seed, BrailaExpansion.FarSuburbBox);
+                foreach (var street in BrailaTownLayout.FarSuburbStreets)
+                {
+                    LayStreet(street, -1, 1);
+                }
+            }
+
+            void StartPhase(int seed, TownRect bounds)
+            {
+                m_Random = new Random(seed);
+                m_Bounds = bounds;
+                m_Streets.Clear();
+                foreach (var street in BrailaTownLayout.AllStreets)
+                {
+                    m_Streets.Add(StreetRect(street));
+                }
+            }
+
+            void LayStreet(StreetSegment street, params int[] signs)
+            {
+                var horizontal = street.Z0 == street.Z1;
+                var fixedCoord = horizontal ? street.Z0 : street.X0;
+                var from = horizontal ? Math.Min(street.X0, street.X1) : Math.Min(street.Z0, street.Z1);
+                var to = horizontal ? Math.Max(street.X0, street.X1) : Math.Max(street.Z0, street.Z1);
+                foreach (var sign in signs)
+                {
+                    LayPlots(new Frontage(horizontal, fixedCoord, from, to, sign, street.Width * 0.5f, 0f));
+                }
+            }
+
             public TownBlocks Result { get; } = new TownBlocks();
 
             float Range(float low, float high) => low + (float)m_Random.NextDouble() * (high - low);
@@ -392,9 +472,9 @@ namespace CircusGame.World
                     var probeX = f.Horizontal ? t + 4f : f.Fixed + f.Sign * 6f;
                     var probeZ = f.Horizontal ? f.Fixed + f.Sign * 6f : t + 4f;
                     var district = DistrictAt(probeX, probeZ);
-                    var width = district == TownDistrict.Port ? Range(9f, 13f) : district == TownDistrict.OldTown ? Range(6f, 9f) : Range(8f, 11f);
-                    var depth = district == TownDistrict.Port ? Range(8f, 10f) : district == TownDistrict.OldTown ? Range(7f, 9f) : Range(6f, 7.5f);
-                    var gap = district == TownDistrict.OldTown ? 0.15f : district == TownDistrict.Port ? 1f : 1.5f;
+                    var width = district == TownDistrict.Centre ? Range(14f, 22f) : district == TownDistrict.Port ? Range(9f, 13f) : district == TownDistrict.OldTown ? Range(6f, 9f) : Range(8f, 11f);
+                    var depth = district == TownDistrict.Centre ? Range(13f, 16f) : district == TownDistrict.Port ? Range(8f, 10f) : district == TownDistrict.OldTown ? Range(7f, 9f) : Range(6f, 7.5f);
+                    var gap = district == TownDistrict.Centre ? 0.2f : district == TownDistrict.OldTown ? 0.15f : district == TownDistrict.Port ? 1f : 1.5f;
                     var setback = f.Setback > 0f ? f.Setback : district == TownDistrict.Suburb ? 3f : 1f;
                     var plotEnd = Math.Min(t + width, f.To);
 
@@ -426,6 +506,12 @@ namespace CircusGame.World
                 var awning = false;
                 switch (district)
                 {
+                    case TownDistrict.Centre:
+                        floors = m_Random.NextDouble() < 0.6 ? 3 : 4;
+                        height = floors * 3.6f;
+                        roof = RoofKind.Pitched;
+                        kind = BuildingKind.Neoclassical;
+                        break;
                     case TownDistrict.OldTown:
                         floors = m_Random.NextDouble() < 0.6 ? 2 : 3;
                         height = floors * 3.2f;

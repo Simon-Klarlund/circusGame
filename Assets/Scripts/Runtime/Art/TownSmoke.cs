@@ -63,6 +63,11 @@ namespace CircusGame.Art
                 var count = 0;
                 foreach (var building in town)
                 {
+                    if (building.Kind == BuildingKind.MillChimney)
+                    {
+                        AddPlume(art, plumes, new Vector3(building.X, building.Height + 0.9f, building.Z)); // the old mill's tall brick chimney (#442)
+                    }
+
                     if ((building.Kind == BuildingKind.House || building.Kind == BuildingKind.Row) && building.Roof == RoofKind.Pitched && count++ % k_EveryNth == 1)
                     {
                         // Out of the generated chimney's top (#437), turned with the house.

@@ -40,35 +40,28 @@ namespace CircusGame.World
     }
 
     /// <summary>
-    /// Braila's open world beyond the town (K-open-world, docs/braila-town.md): about 1 x 1 km of countryside with farms, fields,
-    /// groves, dirt roads and the Danube bank, closed by a ring of steep wooded ridges (the edge blockers) with one gap, where the
-    /// road in leaves the area and a road block stands. Engine-free so tests can check that everything is inside the area, off the
-    /// roads and out of the river, and that the ridges leave no hole. Everything is deterministic; the same on every client.
+    /// Braila's open world beyond the town (K-open-world, docs/braila-town.md): the countryside of the 2 x 2 km island with farms, fields,
+    /// groves, dirt roads and willows along every shore. The island is bounded by water (<see cref="BrailaWater"/>), not by hills.
+    /// Engine-free so tests can check that everything is inside the land, off the roads and out of the water. Everything is
+    /// deterministic; the same on every client.
     /// </summary>
     public static class BrailaCountryside
     {
         public const int Seed = 1859;
 
-        /// <summary>The road in leaves the area through this gap in the south ridges (x range), 24 m wide round the road.</summary>
-        public const float RoadGapMinX = BrailaTownLayout.RoadInX - 12f;
-        public const float RoadGapMaxX = BrailaTownLayout.RoadInX + 12f;
+        /// <summary>The road in crosses the south channel on the causeway; this is the causeway's clear width (parapet to parapet).</summary>
+        public const float RoadGapMinX = BrailaTownLayout.RoadInX - BrailaWater.CausewayHalfWidth;
+        public const float RoadGapMaxX = BrailaTownLayout.RoadInX + BrailaWater.CausewayHalfWidth;
 
-        /// <summary>The road block stands across the gap here.</summary>
-        public const float RoadBlockZ = BrailaTownLayout.AreaMinZ + 8f;
+        /// <summary>The road block stands across the causeway, in the middle of the water.</summary>
+        public const float RoadBlockZ = (BrailaWater.CausewayMinZ + BrailaWater.CausewayMaxZ) * 0.5f;
 
-        /// <summary>Ridge centres run along a line this far inside the area's edge.</summary>
-        public const float RidgeInset = 8f;
-
-        /// <summary>Fields and groves keep out of this band along the edges, which the ridges fill (a ridge reaches at most 58 m in).</summary>
-        public const float EdgeBand = 75f;
+        /// <summary>Fields and groves keep out of this band along the shores, where the willows stand.</summary>
+        public const float ShoreBand = 30f;
 
         /// <summary>The Danube's bank: an unclimbable reed bank (collider) stands from here eastwards, 4 m wide.</summary>
         public const float BankBlockMinX = BrailaTownLayout.QuayEdgeX;
         public const float BankBlockWidth = 4f;
-
-        /// <summary>A ridge's slope never climbs above 50 degrees until its top: the profile as (share of the radius, share of the height).</summary>
-        public static readonly float[] RidgeRadii = { 1f, 0.93f, 0.78f, 0.5f, 0f };
-        public static readonly float[] RidgeHeights = { 0f, 0.4f, 0.72f, 0.93f, 1f };
 
         const float k_CellSize = 80f;
 
@@ -80,14 +73,20 @@ namespace CircusGame.World
             new[] { -368f, -120f, 270f },
             new[] { -200f, -238f, 180f },
             new[] { -58f, 250f, 270f },
-            new[] { 138f, 300f, 90f },
-            new[] { 30f, 432f, 180f },
             new[] { 138f, -150f, 90f },
+            new[] { -988f, 150f, 270f },
+            new[] { -1012f, 400f, 90f },
+            new[] { -988f, 650f, 270f },
+            new[] { -700f, 788f, 0f },
+            new[] { -300f, 812f, 180f },
+            new[] { -488f, 950f, 270f },
+            new[] { -700f, -238f, 180f },
+            new[] { -58f, 650f, 270f },
         };
 
-        /// <summary>The playable ground fields and groves may use: the area less the ridge band and the bank.</summary>
-        public static readonly TownRect Inner = new TownRect(BrailaTownLayout.AreaMinX + EdgeBand, BrailaTownLayout.AreaMinZ + EdgeBand,
-            BrailaTownLayout.QuayEdgeX - 16f, BrailaTownLayout.AreaMaxZ - EdgeBand);
+        /// <summary>The playable ground fields and groves may use: the island less the shore band and the promenade side.</summary>
+        public static readonly TownRect Inner = new TownRect(BrailaWater.LandMinX + ShoreBand, BrailaWater.LandMinZ + ShoreBand,
+            BrailaTownLayout.QuayEdgeX - 16f, BrailaWater.LandMaxZ - ShoreBand);
 
         /// <summary>Farmhouse, barn and two sheds for every farm, as town buildings (BrailaHouses draws and collides them).</summary>
         public static List<TownBuilding> FarmBuildings()
@@ -140,13 +139,16 @@ namespace CircusGame.World
         /// <summary>The ground the road in covers (and a verge): fields, groves and farms keep off it.</summary>
         public static TownRect RoadInCorridor => new TownRect(BrailaTownLayout.RoadInX - 60f, BrailaTownLayout.AreaMinZ - 100f, BrailaTownLayout.RoadInX + 60f, BrailaTownLayout.MinZ);
 
-        /// <summary>Boxes that fields and groves must not touch: the town and its extra edge, every road, the road in and the farms.</summary>
+        /// <summary>Boxes that fields and groves must not touch: the town and its extra edge, the new centre, port and far suburb, every road, the road in and the farms.</summary>
         public static List<TownRect> Blockers()
         {
             var list = new List<TownRect>
             {
                 new TownRect(BrailaTownLayout.MinX, BrailaTownLayout.MinZ, BrailaTownLayout.MaxX, BrailaTownLayout.MaxZ).Inflated(12f),
                 BrailaTownBlocks.SuburbRing.Inflated(12f),
+                BrailaExpansion.CentreBox.Inflated(12f),
+                BrailaExpansion.PortBox.Inflated(12f),
+                BrailaExpansion.FarSuburbBox.Inflated(12f),
                 RoadInCorridor,
             };
             foreach (var street in BrailaTownLayout.AllStreets)
@@ -162,83 +164,47 @@ namespace CircusGame.World
             return list;
         }
 
-        /// <summary>Steep wooded ridges round the area: the edge blockers. Centre, radius and height; the profile is <see cref="RidgeRadii"/>.</summary>
-        public static List<FarSite> Ridges()
-        {
-            var random = new Random(Seed + 5);
-            var sites = new List<FarSite>();
-            var east = BrailaTownLayout.QuayEdgeX + 6f;
-            FillEdge(sites, random, false, BrailaTownLayout.AreaMinX + RidgeInset, BrailaTownLayout.AreaMinZ, BrailaTownLayout.AreaMaxZ);
-            FillEdge(sites, random, true, BrailaTownLayout.AreaMaxZ - RidgeInset, BrailaTownLayout.AreaMinX, east);
-            FillEdge(sites, random, true, BrailaTownLayout.AreaMinZ + RidgeInset, BrailaTownLayout.AreaMinX, RoadGapMinX);
-            FillEdge(sites, random, true, BrailaTownLayout.AreaMinZ + RidgeInset, RoadGapMaxX, east);
-
-            // The far bank's ridge, beyond the river: scenery for the eastern horizon, nobody can reach it.
-            FillEdge(sites, random, false, BrailaTownLayout.AreaMaxX - RidgeInset, BrailaTownLayout.AreaMinZ, BrailaTownLayout.AreaMaxZ);
-            return sites;
-        }
-
-        // Circles of radius 0.62 s with centres s apart cover [from, to] exactly, with 24 % overlap between neighbours.
-        static void FillEdge(List<FarSite> sites, Random random, bool alongX, float fixedCoord, float from, float to)
-        {
-            var count = (int)Math.Ceiling((to - from) / 80f);
-            var spacing = (to - from) / (count + 0.24f);
-            var radius = 0.62f * spacing;
-            for (var i = 0; i < count; i++)
-            {
-                var c = from + radius + i * spacing;
-                var height = radius * (0.8f + 0.2f * (float)random.NextDouble());
-                var yaw = (float)random.NextDouble() * 360f;
-                sites.Add(new FarSite(alongX ? c : fixedCoord, alongX ? fixedCoord : c, radius, height, yaw));
-            }
-        }
-
-        /// <summary>The ridge's height above the ground at a distance from its centre (the ridge's own profile).</summary>
-        public static float RidgeHeightAt(FarSite ridge, float distance)
-        {
-            var share = ridge.Radius <= 0f ? 1f : distance / ridge.Radius;
-            if (share >= 1f)
-            {
-                return 0f;
-            }
-
-            for (var k = 0; k < RidgeRadii.Length - 1; k++)
-            {
-                if (share <= RidgeRadii[k] && share >= RidgeRadii[k + 1])
-                {
-                    var t = (RidgeRadii[k] - share) / (RidgeRadii[k] - RidgeRadii[k + 1]);
-                    return (RidgeHeights[k] + (RidgeHeights[k + 1] - RidgeHeights[k]) * t) * ridge.Height;
-                }
-            }
-
-            return ridge.Height;
-        }
-
-        /// <summary>Willows and reeds along the Danube bank, outside the town's stretch (the quay has its own look): a few long strips.</summary>
-        public static List<ForestPatch> BankTrees()
+        /// <summary>
+        /// Willows along every shore of the island: the west lake, the north channel, the south channel (leaving the causeway's approach open) and
+        /// the Danube bank outside the quay stretch (which has its own promenade). A few long strips, combined into one mesh each.
+        /// </summary>
+        public static List<ForestPatch> ShoreTrees()
         {
             var random = new Random(Seed + 6);
             var patches = new List<ForestPatch>();
+            ShoreLine(patches, random, true, BrailaWater.LandMinX + 6f, BrailaWater.LandMinZ + 10f, BrailaWater.LandMaxZ - 10f);
+            ShoreLine(patches, random, false, BrailaWater.LandMaxZ - 6f, BrailaWater.LandMinX + 10f, BrailaTownLayout.QuayEdgeX - 12f);
+            ShoreLine(patches, random, false, BrailaWater.LandMinZ + 6f, BrailaWater.LandMinX + 10f, BrailaTownLayout.QuayEdgeX - 12f);
+            ShoreLine(patches, random, true, 158f, BrailaWater.LandMinZ + 10f, BrailaWater.LandMaxZ - 10f);
+            return patches;
+        }
+
+        // Trees every 9 m along a shore, in chunks of 250 m. alongZ: the line runs along z at x = fixedCoord; otherwise along x at z = fixedCoord.
+        static void ShoreLine(List<ForestPatch> patches, Random random, bool alongZ, float fixedCoord, float from, float to)
+        {
             const float chunk = 250f;
-            for (var z0 = BrailaTownLayout.AreaMinZ + 10f; z0 < BrailaTownLayout.AreaMaxZ - 10f; z0 += chunk)
+            for (var a0 = from; a0 < to; a0 += chunk)
             {
-                var z1 = Math.Min(z0 + chunk, BrailaTownLayout.AreaMaxZ - 10f);
-                var patch = new ForestPatch(162f, (z0 + z1) * 0.5f, (z1 - z0) * 0.5f);
-                for (var z = z0; z < z1; z += 7f)
+                var a1 = Math.Min(a0 + chunk, to);
+                var patch = alongZ ? new ForestPatch(fixedCoord, (a0 + a1) * 0.5f, (a1 - a0) * 0.5f) : new ForestPatch((a0 + a1) * 0.5f, fixedCoord, (a1 - a0) * 0.5f);
+                for (var a = a0; a < a1; a += 9f)
                 {
-                    var tz = z + (float)random.NextDouble() * 3f;
-                    if (tz > BrailaTownLayout.MinZ - 5f && tz < BrailaTownLayout.MaxZ + 5f)
+                    var along = a + (float)random.NextDouble() * 3f;
+                    var across = fixedCoord + (float)random.NextDouble() * 4f;
+                    var tx = alongZ ? across : along;
+                    var tz = alongZ ? along : across;
+                    var inTown = alongZ && across > 150f && tz > BrailaTownLayout.MinZ - 5f && tz < BrailaExpansion.PromenadeMaxZ + 25f;
+                    var atCauseway = !alongZ && Math.Abs(tx - BrailaTownLayout.RoadInX) < 22f && tz < BrailaWater.LandMinZ + 20f;
+                    if (inTown || atCauseway)
                     {
                         continue;
                     }
 
-                    patch.Trees.Add(new TownTree(158f + (float)random.NextDouble() * 6f, tz, 6f + (float)random.NextDouble() * 4f));
+                    patch.Trees.Add(new TownTree(tx, tz, 6f + (float)random.NextDouble() * 4f));
                 }
 
                 patches.Add(patch);
             }
-
-            return patches;
         }
 
         /// <summary>Fields and groves, one candidate per grid cell, skipped where a cell meets a road, a farm, the town or the edge band.</summary>
@@ -247,16 +213,16 @@ namespace CircusGame.World
             var random = new Random(Seed + 3);
             var content = new CountrysideContent();
             var blockers = Blockers();
-            for (var x0 = BrailaTownLayout.AreaMinX + EdgeBandCell; x0 < Inner.MaxX; x0 += k_CellSize)
+            for (var x0 = BrailaWater.LandMinX + ShoreBand; x0 < Inner.MaxX; x0 += k_CellSize)
             {
-                for (var z0 = BrailaTownLayout.AreaMinZ + EdgeBandCell; z0 < Inner.MaxZ; z0 += k_CellSize)
+                for (var z0 = BrailaWater.LandMinZ + ShoreBand; z0 < Inner.MaxZ; z0 += k_CellSize)
                 {
                     var roll = random.NextDouble();
                     var u1 = (float)random.NextDouble();
                     var u2 = (float)random.NextDouble();
                     var u3 = (float)random.NextDouble();
                     var cell = new TownRect(x0 + 4f, z0 + 4f, x0 + k_CellSize - 4f, z0 + k_CellSize - 4f);
-                    if (roll >= 0.65 || !Inside(Inner, cell) || Hits(blockers, cell))
+                    if (roll >= 0.60 || !Inside(Inner, cell) || Hits(blockers, cell))
                     {
                         continue;
                     }
@@ -273,9 +239,9 @@ namespace CircusGame.World
                     {
                         var radius = 26f + 8f * u1;
                         var patch = new ForestPatch(cx, cz, radius);
-                        for (var gx = -radius; gx <= radius; gx += 5f)
+                        for (var gx = -radius; gx <= radius; gx += 6.5f)
                         {
-                            for (var gz = -radius; gz <= radius; gz += 5f)
+                            for (var gz = -radius; gz <= radius; gz += 6.5f)
                             {
                                 var tx = cx + gx + ((float)random.NextDouble() - 0.5f) * 3f;
                                 var tz = cz + gz + ((float)random.NextDouble() - 0.5f) * 3f;
@@ -294,9 +260,6 @@ namespace CircusGame.World
 
             return content;
         }
-
-        // The grid starts at the edge band so cells line up the same everywhere.
-        const float EdgeBandCell = EdgeBand;
 
         static bool Inside(TownRect outer, TownRect inner) =>
             inner.MinX >= outer.MinX && inner.MaxX <= outer.MaxX && inner.MinZ >= outer.MinZ && inner.MaxZ <= outer.MaxZ;

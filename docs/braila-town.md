@@ -6,7 +6,7 @@ This file is the layout every town issue (#405 to #412) builds against. Change a
 World metres, +Z north, +X east. The lot's centre is the origin, exactly where today's 60 x 60 m yard is, so the
 existing lot code (`ShowArena`, `BackRoomLevel`, `HireSpots`, `LotSpots`) keeps its numbers. The playable town is the
 200 x 200 m square x -30..170, z -30..170, with the lot in its south-west corner. Round it lies the open world (see "Open
-world" below): about 1 x 1 km of countryside, x -600..400, z -400..600, with the Danube east of x = 168.
+world" below): an island of about 1.3 x 1.6 km inside a 2 x 2 km play area (x -1500..500, z -700..1300), ringed by water, with the Danube east of x = 168.
 
 ## Districts (CH-4e)
 
@@ -162,26 +162,33 @@ foot. Everything hangs on the east gate, 19 m from the night parking.
 about 15 m before the field fence; when the trip finishes the truck stays where it stopped and the crew drives through
 the gate to the parking field (`HireSpots.ParkZone`). A fenced lane (corrugated iron, like the lot's fence) joins the
 road to the gate. The fields beside the road are open ground now (the open world below): the drive passes the road block
-at z = -392, whose gate swings up for the arrival, and the kerbs inside the play area are low.
+at z = -570 on the causeway over the south water, whose gate swings up for the arrival.
 
-## Open world (1 x 1 km)
+## Open world (2 x 2 km, #442)
 
-Decided by Peter: Braila is an open world, not a walled town. Everything in the tables above stays exactly where it is.
+Braila is an open island, not a walled town. Everything in the tables above stays exactly where it is.
 
-- **Play area:** x -600..400, z -400..600 (`BrailaTownLayout.Area*`). The town (x -30..170, z -30..170) keeps its place; the Danube
-  runs east of x = 168 to the far bank at x = 300, the far bank's ridge stands at x 342..442 and cannot be reached.
-- **Town grows:** an extra edge of suburb lanes west of the lot: West lane (x = -70, z -20..120), Lane A west (z = 44, x -70..-30),
-  Lane E (z = 100, x -70..-30), houses and fenced gardens in the box x -106..-31.5, z -24..124.
-- **Countryside:** dirt roads (5 m): Field road (x = -70, z 120..420), Ridge road (z = 420, x -70..150), Danube track north
-  (x = 150, z 130..420), West track (z = 44, x -380..-70), Mill road (x = -380, z -250..44), Bridle road west and east (z = -250,
-  crossing the road in), Danube track south (x = 150, z -250..-34). Eight farms (house, barn, two sheds, dirt yard) beside them,
-  fields (wheat, ploughed, sunflowers, meadow) and groves in a grid of 80 m cells that skip roads, farms and the town, and willows
-  along the bank.
-- **Edges (no walls):** a ring of steep wooded ridges 8 m inside the area's edge (west, north, south, and east of the far bank).
-  Their foot is steeper than the 50 degree slope limit, so nobody walks up them. East: the river, with a reed bank (hidden collider
-  under the willows) along the bank and the quay's low rail in town. South: the same ridges, with one 24 m gap (x -32..-8) where the
-  road in leaves; a boom gate, a police car and cones stand across it at z = -392. The gate opens only during the arrival drive. Far
-  behind everything a safety net (floor at y = -30, far walls west, east and north) catches anything that falls out.
-- **The map:** the phone map shows the whole area; the bear's beat stays in town.
-- **Performance:** trees are one combined mesh per grove or per 14 ridges, shared materials, no shadows on trees; groves are culled
-  past 700 m by a LODGroup; fog ends at 650 m. Houses and farms share `BrailaHouses`' static batch.
+- **Play area:** x -1500..500, z -700..1300 (`BrailaTownLayout.Area*`). The island (`BrailaWater.LandMinX..LandMaxX`, `LandMinZ..LandMaxZ`)
+  is x -1300..168, z -500..1130. `BrailaTownLayout.IsWalkable` = `BrailaWater.IsLand`.
+- **Water border (data in `BrailaWater.Bodies`):** the Danube east of the quay (x 168..300 and on to the far bank), a north channel, a
+  salt lake west (x -1500..-1300) and a south channel (z -640..-500). The water is drawn at y = -1.2 with no collider; 8 m high invisible
+  shore walls stand 0.5 m outside the land on the west, north and south edges, the quay rail and the bank collider hold the east, and the
+  safety net (floor at y = -30) catches the rest. The ring is closed except one gap.
+- **Causeway:** the road in crosses the south channel on a 16 m wide causeway (x -28..-12, z -640..-500) with concrete piers, a rail and
+  invisible 4 m parapets. It is the road-in asphalt of `RoadTripLevel`, so the arrival drive is unchanged. The road block (boom gate, police
+  car, cones) stands on it at z = -570 (`BrailaCountryside.RoadBlockZ`).
+- **Old centre (x 26..146, z 145..534):** the Boulevard (x = 100, 20 m, tree rows and painted paving in six colours with cream cross
+  bands), a west street (x = 30) and five cross streets, lined with 3 to 4 storey neoclassical facades (arcade, pilasters, cornice,
+  pediment, pastel walls, grey metal hip roofs).
+- **Danube promenade:** the quay road x = 150 runs north to z = 900; trees at x = 158, lamps at x = 165, from z = 140 to 895.
+- **Mill and port (x 92..146, z 534..912):** the old mill (three brick blocks and a 46 m chimney at (136, 572) that smokes), six grain silos
+  (x 116/127/138, z 690/701), a grain elevator, four port cranes (x = 162, z 660/735/820/880), pontoons at x = 171.5 and moored boats
+  (static) at x 176..182, and a suspension bridge silhouette far north at (234, 1450). `BrailaExpansion` holds the places, `PortMeshes` the meshes.
+- **Suburb and country:** the suburb ring west of the lot stays; a far suburb with three lanes at x -346..-154, z 214..316; country roads
+  (Suburb link, Far west track, West bridle road, Salt lake road, North ring road, Field road north, North track); 14 farms; fields and
+  groves in a grid that skips roads, farms, the centre, the port and the shore band; shore trees along the water.
+- **The map:** the phone map shows the whole area with every water body; new districts OLD CENTRE, BOULEVARD, MILL, PORT NORTH,
+  FAR SUBURB and SALT LAKE. The bear's beat stays in town.
+- **Performance:** one combined mesh per grove or avenue patch, fields combined per material and 400 m cell, houses and props in
+  `BrailaHouses`' static batch, each with a one-level LODGroup (`DistanceCull`: sheds 350 m, houses and props 950 m, lamps 400 m);
+  fog ends at 900 m (camera far clip 1000 m).

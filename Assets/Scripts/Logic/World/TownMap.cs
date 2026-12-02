@@ -95,7 +95,13 @@ namespace CircusGame.World
             new MapDistrict("PORT", 146f, 158f),
             new MapDistrict("WEST SUBURB", -70f, 140f),
             new MapDistrict("FARMLAND", -300f, 200f),
-            new MapDistrict("ROAD BLOCK", -20f, -360f),
+            new MapDistrict("ROAD BLOCK", -20f, -540f),
+            new MapDistrict("OLD CENTRE", 60f, 330f),
+            new MapDistrict("BOULEVARD", 100f, 470f),
+            new MapDistrict("MILL", 118f, 580f),
+            new MapDistrict("PORT NORTH", 110f, 800f),
+            new MapDistrict("FAR SUBURB", -250f, 265f),
+            new MapDistrict("SALT LAKE", -1400f, 300f),
         };
 
         /// <summary>Index of the place whose marker is nearest the tap (u, v in 0..1 on the map), or -1. Night hides the townsfolk.</summary>

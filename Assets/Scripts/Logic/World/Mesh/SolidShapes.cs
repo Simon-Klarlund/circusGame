@@ -235,6 +235,84 @@ namespace CircusGame.World
             Face(m, inside, true, shade * 0.5f, a, b, c, e);
         }
 
+        /// <summary>A round column (a silo, a chimney shaft) standing on y0: <c>segments</c> side faces, a top and a bottom.</summary>
+        public static void Cylinder(MeshData m, float cx, float y0, float cz, float radius, float height, int segments, float shade)
+        {
+            var inside = new Pt(cx, y0 + height * 0.5f, cz);
+            var lo = new Pt[segments];
+            var hi = new Pt[segments];
+            for (var i = 0; i < segments; i++)
+            {
+                var a = i * 2f * (float)Math.PI / segments;
+                float x = cx + (float)Math.Cos(a) * radius, z = cz + (float)Math.Sin(a) * radius;
+                lo[i] = new Pt(x, y0, z);
+                hi[i] = new Pt(x, y0 + height, z);
+            }
+
+            for (var i = 0; i < segments; i++)
+            {
+                var j = (i + 1) % segments;
+                var mid = (i + 0.5f) * 2f * (float)Math.PI / segments;
+                Face(m, inside, true, shade * (0.82f + 0.18f * (float)Math.Cos(mid)), lo[i], lo[j], hi[j], hi[i]);
+            }
+
+            Face(m, inside, true, Math.Min(1f, shade + 0.12f), hi);
+            Face(m, inside, true, shade * 0.6f, lo);
+        }
+
+        /// <summary>A round cone standing on y0 with a base: <c>2 x segments - 2</c> triangles plus <c>segments</c>.</summary>
+        public static void Cone(MeshData m, float cx, float y0, float cz, float radius, float rise, int segments, float shade)
+        {
+            var inside = new Pt(cx, y0 + rise * 0.2f, cz);
+            var apex = new Pt(cx, y0 + rise, cz);
+            var lo = new Pt[segments];
+            for (var i = 0; i < segments; i++)
+            {
+                var a = i * 2f * (float)Math.PI / segments;
+                lo[i] = new Pt(cx + (float)Math.Cos(a) * radius, y0, cz + (float)Math.Sin(a) * radius);
+            }
+
+            for (var i = 0; i < segments; i++)
+            {
+                var mid = (i + 0.5f) * 2f * (float)Math.PI / segments;
+                Face(m, inside, true, shade * (0.8f + 0.2f * (float)Math.Cos(mid)), lo[i], lo[(i + 1) % segments], apex);
+            }
+
+            Face(m, inside, true, shade * 0.5f, lo);
+        }
+
+        /// <summary>A slanted bar of square section between two points (a crane boom, a cable, a hanger). A closed convex solid.</summary>
+        public static void Beam(MeshData m, Pt a, Pt b, float thickness, float shade)
+        {
+            var d = b - a;
+            var len = (float)Math.Sqrt(d.X * d.X + d.Y * d.Y + d.Z * d.Z);
+            if (len < 0.0001f)
+            {
+                return;
+            }
+
+            d = d * (1f / len);
+            // Any vector not parallel to the beam gives the two side axes.
+            var helper = Math.Abs(d.Y) > 0.9f ? new Pt(1f, 0f, 0f) : new Pt(0f, 1f, 0f);
+            var u = Cross(d, helper);
+            var ul = (float)Math.Sqrt(u.X * u.X + u.Y * u.Y + u.Z * u.Z);
+            u = u * (thickness * 0.5f / ul);
+            var v = Cross(d, u);
+            var vl = (float)Math.Sqrt(v.X * v.X + v.Y * v.Y + v.Z * v.Z);
+            v = v * (thickness * 0.5f / vl);
+            var c = (a + b) * 0.5f;
+            Pt A(float su, float sv) => a + u * su + v * sv;
+            Pt B(float su, float sv) => b + u * su + v * sv;
+            Face(m, c, true, shade, A(-1, -1), A(1, -1), A(1, 1), A(-1, 1));
+            Face(m, c, true, shade, B(-1, -1), B(1, -1), B(1, 1), B(-1, 1));
+            Face(m, c, true, shade, A(-1, -1), A(1, -1), B(1, -1), B(-1, -1));
+            Face(m, c, true, shade * 1.1f, A(-1, 1), A(1, 1), B(1, 1), B(-1, 1));
+            Face(m, c, true, shade * 0.9f, A(-1, -1), A(-1, 1), B(-1, 1), B(-1, -1));
+            Face(m, c, true, shade * 0.9f, A(1, -1), A(1, 1), B(1, 1), B(1, -1));
+        }
+
+        static Pt Cross(Pt p, Pt q) => new Pt(p.Y * q.Z - p.Z * q.Y, p.Z * q.X - p.X * q.Z, p.X * q.Y - p.Y * q.X);
+
         /// <summary>Flat stripes across a wall, as the cheap corrugated or board look.</summary>
         public static void Stripes(MeshData m, WallFrame f, float u0, float u1, float v0, float v1, float w, float stripe, float shadeA, float shadeB)
         {

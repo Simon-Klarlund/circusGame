@@ -9,13 +9,15 @@ namespace CircusGame.Tests
 {
     public sealed class BrailaCountrysideTests
     {
-        static readonly TownRect s_Area = new TownRect(BrailaTownLayout.AreaMinX, BrailaTownLayout.AreaMinZ, BrailaTownLayout.QuayEdgeX, BrailaTownLayout.AreaMaxZ);
+        static readonly TownRect s_Area = new TownRect(BrailaWater.LandMinX, BrailaWater.LandMinZ, BrailaWater.LandMaxX, BrailaWater.LandMaxZ);
 
         [Test]
-        public void TheAreaIsAboutOneKilometreSquare()
+        public void TheAreaIsAboutTwoKilometresSquare()
         {
-            Assert.AreEqual(1000f, BrailaTownLayout.AreaMaxX - BrailaTownLayout.AreaMinX, 1f);
-            Assert.AreEqual(1000f, BrailaTownLayout.AreaMaxZ - BrailaTownLayout.AreaMinZ, 1f);
+            Assert.AreEqual(2000f, BrailaTownLayout.AreaMaxX - BrailaTownLayout.AreaMinX, 1f);
+            Assert.AreEqual(2000f, BrailaTownLayout.AreaMaxZ - BrailaTownLayout.AreaMinZ, 1f);
+            Assert.AreEqual(1000f, BrailaWater.LandMaxX - BrailaWater.LandMinX, 700f);
+            Assert.GreaterOrEqual(BrailaWater.LandMaxZ - BrailaWater.LandMinZ, 1500f);
         }
 
         [Test]
@@ -32,7 +34,7 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void EveryRoadStaysInsideTheAreaAndOutOfTheRiver()
+        public void EveryRoadStaysOnTheIslandAndOutOfTheRiver()
         {
             foreach (var street in BrailaTownLayout.AllStreets)
             {
@@ -43,17 +45,13 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void RoadsKeepClearOfTheRoadInAndTheRidges()
+        public void OuterRoadsKeepClearOfTheCauseway()
         {
-            var roadIn = new TownRect(BrailaTownLayout.RoadInX - BrailaTownLayout.RoadInHalfWidth, BrailaTownLayout.AreaMinZ - 100f,
-                BrailaTownLayout.RoadInX + BrailaTownLayout.RoadInHalfWidth, BrailaTownLayout.MinZ);
-            foreach (var street in BrailaTownLayout.OuterStreets)
+            var causeway = new TownRect(BrailaTownLayout.RoadInX - BrailaWater.CausewayHalfWidth, BrailaWater.CausewayMinZ,
+                BrailaTownLayout.RoadInX + BrailaWater.CausewayHalfWidth, BrailaWater.CausewayMaxZ + 30f);
+            foreach (var street in BrailaTownLayout.AllStreets)
             {
-                Assert.IsFalse(BrailaTownBlocks.StreetRect(street).Overlaps(roadIn), street.Name);
-                foreach (var ridge in BrailaCountryside.Ridges())
-                {
-                    Assert.Greater(street.DistanceTo(ridge.X, ridge.Z), ridge.Radius + 2f, $"{street.Name} runs into a ridge at {ridge.X},{ridge.Z}");
-                }
+                Assert.IsFalse(BrailaTownBlocks.StreetRect(street).Overlaps(causeway), street.Name);
             }
         }
 
@@ -61,7 +59,8 @@ namespace CircusGame.Tests
         public void FarmsStandInsideTheAreaOffTheRoadsAndApart()
         {
             var farms = BrailaCountryside.FarmBuildings();
-            Assert.AreEqual(32, farms.Count);
+            Assert.GreaterOrEqual(farms.Count, 48);
+            Assert.AreEqual(0, farms.Count % 4);
             var roads = BrailaTownLayout.AllStreets.Select(BrailaTownBlocks.StreetRect).ToList();
             for (var i = 0; i < farms.Count; i++)
             {
@@ -105,76 +104,23 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void BankTreesStayOnTheBankOutsideTheTownStretch()
+        public void ShoreTreesStayOnLandOffRoadsAndOutOfTheTownStretch()
         {
-            var patches = BrailaCountryside.BankTrees();
-            Assert.GreaterOrEqual(patches.Sum(p => p.Trees.Count), 50);
+            var patches = BrailaCountryside.ShoreTrees();
+            Assert.GreaterOrEqual(patches.Sum(p => p.Trees.Count), 200);
             foreach (var tree in patches.SelectMany(p => p.Trees))
             {
-                Assert.Less(tree.X, BrailaTownLayout.QuayEdgeX);
-                Assert.Greater(tree.X, 150f + 3f);
-                Assert.IsFalse(tree.Z > BrailaTownLayout.MinZ - 5f && tree.Z < BrailaTownLayout.MaxZ + 5f);
+                Assert.IsTrue(BrailaWater.IsLand(tree.X, tree.Z), $"tree in the water at {tree.X},{tree.Z}");
+                Assert.IsFalse(BrailaTownLayout.IsOnStreet(tree.X, tree.Z), $"tree on a road at {tree.X},{tree.Z}");
             }
         }
 
         [Test]
-        public void TheRidgesFormAClosedRingExceptTheRoadGap()
+        public void TheRoadBlockSitsOnTheMiddleOfTheCausewayAndTheGapIsAsWideAsIt()
         {
-            var ridges = BrailaCountryside.Ridges();
-            var west = BrailaTownLayout.AreaMinX + BrailaCountryside.RidgeInset;
-            var south = BrailaTownLayout.AreaMinZ + BrailaCountryside.RidgeInset;
-            var north = BrailaTownLayout.AreaMaxZ - BrailaCountryside.RidgeInset;
-            var east = BrailaTownLayout.QuayEdgeX;
-            for (var t = 0f; t <= north - south; t += 1f)
-            {
-                Assert.IsTrue(Covered(ridges, west, south + t), $"hole in the west edge at z {south + t}");
-            }
-
-            for (var x = west; x <= east; x += 1f)
-            {
-                Assert.IsTrue(Covered(ridges, x, north), $"hole in the north edge at x {x}");
-                if (x < BrailaCountryside.RoadGapMinX || x > BrailaCountryside.RoadGapMaxX)
-                {
-                    Assert.IsTrue(Covered(ridges, x, south), $"hole in the south edge at x {x}");
-                }
-            }
-
-            // The bank (the east side) is a collider along the whole river side, ending in the corner ridges.
-            Assert.IsTrue(Covered(ridges, east, north));
-            Assert.IsTrue(Covered(ridges, east, south));
-        }
-
-        [Test]
-        public void TheRoadInPassesThroughTheGapAndTheGapIsAsWideAsTheBarrier()
-        {
-            var ridges = BrailaCountryside.Ridges();
-            for (var z = BrailaTownLayout.AreaMinZ - 60f; z <= BrailaTownLayout.AreaMinZ + 60f; z += 2f)
-            {
-                for (var x = BrailaTownLayout.RoadInX - BrailaTownLayout.RoadInHalfWidth; x <= BrailaTownLayout.RoadInX + BrailaTownLayout.RoadInHalfWidth; x += 1f)
-                {
-                    Assert.IsFalse(Covered(ridges, x, z), $"a ridge blocks the road in at {x},{z}");
-                }
-            }
-
-            Assert.AreEqual(24f, BrailaCountryside.RoadGapMaxX - BrailaCountryside.RoadGapMinX, 0.001f);
-            Assert.AreEqual(BrailaTownLayout.AreaMinZ + BrailaCountryside.RidgeInset, BrailaCountryside.RoadBlockZ, 0.001f);
-        }
-
-        [Test]
-        public void RidgesAreSteepEnoughNotToBeWalkedUp()
-        {
-            // The player's controller climbs 50 degrees; every ridge's foot (up to 40 % of its height) must be steeper.
-            foreach (var ridge in BrailaCountryside.Ridges())
-            {
-                var dRadius = (BrailaCountryside.RidgeRadii[0] - BrailaCountryside.RidgeRadii[1]) * ridge.Radius;
-                var dHeight = (BrailaCountryside.RidgeHeights[1] - BrailaCountryside.RidgeHeights[0]) * ridge.Height;
-                Assert.Greater(Math.Atan2(dHeight, dRadius) * 180.0 / Math.PI, 60.0);
-                var dRadius2 = (BrailaCountryside.RidgeRadii[1] - BrailaCountryside.RidgeRadii[2]) * ridge.Radius;
-                var dHeight2 = (BrailaCountryside.RidgeHeights[2] - BrailaCountryside.RidgeHeights[1]) * ridge.Height;
-                Assert.Greater(Math.Atan2(dHeight2, dRadius2) * 180.0 / Math.PI, 50.0);
-                Assert.AreEqual(0f, BrailaCountryside.RidgeHeightAt(ridge, ridge.Radius), 0.001f);
-                Assert.AreEqual(ridge.Height, BrailaCountryside.RidgeHeightAt(ridge, 0f), 0.001f);
-            }
+            Assert.AreEqual(16f, BrailaCountryside.RoadGapMaxX - BrailaCountryside.RoadGapMinX, 0.001f);
+            Assert.IsTrue(BrailaWater.OnCauseway(BrailaTownLayout.RoadInX, BrailaCountryside.RoadBlockZ));
+            Assert.AreEqual((BrailaWater.CausewayMinZ + BrailaWater.CausewayMaxZ) * 0.5f, BrailaCountryside.RoadBlockZ, 0.001f);
         }
 
         [Test]
@@ -184,21 +130,6 @@ namespace CircusGame.Tests
             {
                 Assert.IsTrue(point.X >= BrailaTownLayout.MinX && point.X <= BrailaTownLayout.MaxX && point.Z >= BrailaTownLayout.MinZ && point.Z <= BrailaTownLayout.MaxZ);
             }
-        }
-
-        static bool Covered(List<FarSite> ridges, float x, float z)
-        {
-            foreach (var ridge in ridges)
-            {
-                var dx = x - ridge.X;
-                var dz = z - ridge.Z;
-                if (dx * dx + dz * dz <= ridge.Radius * ridge.Radius + 0.01f)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         static bool Inside(TownRect outer, TownRect inner) =>

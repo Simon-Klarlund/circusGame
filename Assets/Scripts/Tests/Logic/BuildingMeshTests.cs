@@ -114,10 +114,23 @@ namespace CircusGame.Tests
             yield return House(BuildingKind.Church, 10f, 18f, 9f, RoofKind.Pitched, 0);
             yield return House(BuildingKind.Tower, 5f, 5f, 15f, RoofKind.Pitched, 0);
             yield return House(BuildingKind.Pier, 1.5f, 8f, 4.4f, RoofKind.Flat, 0);
+            foreach (var style in new[] { 0, 1, 2 })
+            {
+                yield return House(BuildingKind.Neoclassical, 18f, 14f, 10.8f, RoofKind.Pitched, style);
+                yield return House(BuildingKind.Neoclassical, 14f, 13f, 14.4f, RoofKind.Pitched, style);
+            }
+
+            yield return House(BuildingKind.Mill, 40f, 18f, 17f, RoofKind.Pitched, 0);
+            yield return House(BuildingKind.Mill, 14f, 8f, 8f, RoofKind.Pitched, 2);
+            yield return House(BuildingKind.Silo, 9f, 9f, 26f, RoofKind.Flat, 0);
+            yield return House(BuildingKind.MillChimney, 3.4f, 3.4f, 46f, RoofKind.Flat, 0);
         }
 
+        static bool IsTallSolid(BuildingKind kind) => kind == BuildingKind.Silo || kind == BuildingKind.MillChimney;
+
         static bool IsLandmark(BuildingKind kind) =>
-            kind == BuildingKind.Church || kind == BuildingKind.Tower || kind == BuildingKind.Warehouse || kind == BuildingKind.Tavern || kind == BuildingKind.Bakery;
+            kind == BuildingKind.Church || kind == BuildingKind.Tower || kind == BuildingKind.Warehouse || kind == BuildingKind.Tavern || kind == BuildingKind.Bakery
+            || kind == BuildingKind.Neoclassical || kind == BuildingKind.Mill || IsTallSolid(kind);
 
         [Test]
         public void EveryBuildingKindStaysInItsTriangleBudget()
@@ -133,6 +146,25 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void PortPropsStayInTheirBudgetAndAreFinite()
+        {
+            foreach (PortPropKind kind in Enum.GetValues(typeof(PortPropKind)))
+            {
+                var parts = PortMeshes.Build(kind);
+                Assert.Greater(parts.Main.TriangleCount, 0, kind.ToString());
+                Assert.LessOrEqual(parts.Main.TriangleCount + parts.Accent.TriangleCount, PortMeshes.PropTriangles, kind.ToString());
+                foreach (var m in new[] { parts.Main, parts.Accent })
+                {
+                    for (var i = 0; i < m.VertexCount; i++)
+                    {
+                        Assert.IsFalse(float.IsNaN(m.X(i) + m.Y(i) + m.Z(i)) || float.IsInfinity(m.X(i) + m.Y(i) + m.Z(i)), kind.ToString());
+                        Assert.That(m.Shade(i), Is.InRange(0f, 1f), kind.ToString());
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void TypicalHousesAreAFewHundredTriangles()
         {
             var house = BuildingMeshes.Build(House(BuildingKind.House, 8.5f, 6.5f, 6f, RoofKind.Pitched, 1));
@@ -142,7 +174,7 @@ namespace CircusGame.Tests
         [Test]
         public void MeshesStayAroundTheFootprint()
         {
-            foreach (var b in Samples().Where(s => s.Kind != BuildingKind.Pier))
+            foreach (var b in Samples().Where(s => s.Kind != BuildingKind.Pier && !IsTallSolid(s.Kind)))
             {
                 var parts = BuildingMeshes.Build(b);
                 foreach (var m in new[] { parts.Walls, parts.Roof, parts.Trim, parts.Awning })

@@ -65,6 +65,7 @@ namespace CircusGame.World
                 case BuildingKind.Tower: return b.Width * 1.3f;
                 case BuildingKind.Church: return b.Width * 0.38f;
                 case BuildingKind.Warehouse: return 2.2f;
+                case BuildingKind.Mill: return 3.5f;
                 case BuildingKind.Kiosk: return 0.9f;
                 case BuildingKind.Shed: return 0.5f;
                 default: return b.Roof == RoofKind.Pitched ? Math.Max(1.2f, Math.Min(3f, b.Depth * 0.3f)) : 0.9f;
@@ -81,7 +82,7 @@ namespace CircusGame.World
 
         /// <summary>Hip roof rather than gable: bakeries and one house in four.</summary>
         public static bool IsHip(TownBuilding b) =>
-            b.Kind == BuildingKind.Bakery || (b.Kind == BuildingKind.House && b.Roof == RoofKind.Pitched && b.Style % 4 == 3);
+            b.Kind == BuildingKind.Bakery || b.Kind == BuildingKind.Neoclassical || (b.Kind == BuildingKind.House && b.Roof == RoofKind.Pitched && b.Style % 4 == 3);
 
         /// <summary>Shutters beside the windows of about half the houses.</summary>
         public static bool HasShutters(TownBuilding b) => (b.Kind == BuildingKind.House || b.Kind == BuildingKind.Row) && b.Style % 4 >= 1 && b.Style % 4 <= 2;

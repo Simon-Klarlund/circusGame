@@ -6,16 +6,16 @@ using UnityEngine.Rendering;
 namespace CircusGame.Art
 {
     /// <summary>
-    /// The far backdrop beyond Braila's 1 x 1 km play area (#407, CH-4; the area itself is <c>CountrysideLevel</c>): flat land
-    /// out to the horizon under it, the Danube running on north and south (its water is built with the town in
-    /// <c>BrailaTown</c>) to a far bank, tall hills in two loops behind the edge ridges, poplar lines along the road in and a few
-    /// distant rooftops. The city's haze fog (<c>SkyAtmosphere</c>) melts it into the sky, so
-    /// no edge of the world shows from the arrival road or from inside the town. No colliders, shared materials and one
-    /// static batch; the solid houses inside the town are <c>BrailaHouses</c>. Same on every client (fixed seed).
+    /// The far backdrop beyond Braila's 2 x 2 km island (#407, CH-4, #442; the island itself is <c>CountrysideLevel</c>, the water round it
+    /// <c>BrailaWaterLevel</c>): flat land out to the horizon on every side of the water (the mainland south of the causeway, the north bank,
+    /// the far bank of the Danube, the land west of the salt lake), tall hills in two loops beyond the water and low hills on the far bank,
+    /// poplar lines along the road in on the mainland, and a few distant rooftops. The city's haze fog (<c>SkyAtmosphere</c>) melts it into
+    /// the sky, so no edge of the world shows. No colliders, shared materials and one static batch; the solid houses inside the island are
+    /// <c>BrailaHouses</c>. Same on every client (fixed seed).
     /// </summary>
     public static class BrailaBackdrop
     {
-        const float k_GroundSize = 2000f;
+        const float k_GroundExtent = 2600f; // the backdrop's ground runs this far from the origin in every direction
         const float k_GroundY = -0.15f; // a little below the town's ground so the two never fight
         const float k_HazeShare = 0.25f; // far colours lean towards the fog colour before the fog does the rest
 
@@ -28,11 +28,13 @@ namespace CircusGame.Art
 
             var root = new GameObject("Braila backdrop");
 
-            // Flat land out to the far clip (from the arrival flyover the town floated on the sky photo's ground, #346), in
-            // two pieces: the Danube channel between the quay and the far bank stays open for the water.
-            var west = -k_GroundSize * 0.5f;
-            Ground(root, art, palette, "Outskirts ground west", west, BrailaTownLayout.QuayEdgeX);
-            Ground(root, art, palette, "Outskirts ground far bank", BrailaFarBackdrop.FarBankX, k_GroundSize);
+            // Flat land out to the far clip (from the arrival flyover the town floated on the sky photo's ground, #346), in pieces cut
+            // round the water so no ground lies under a lake or the river; the island has its own ground.
+            var pieces = BrailaWater.GroundPieces(k_GroundExtent);
+            for (var i = 0; i < pieces.Count; i++)
+            {
+                Ground(root, art, palette, "Outskirts ground " + i, pieces[i]);
+            }
 
             var greybox = GameObject.Find("Greybox");
             var renderer = greybox != null ? greybox.GetComponentInChildren<Renderer>() : null;
@@ -54,6 +56,7 @@ namespace CircusGame.Art
             }
 
             var hills = BrailaFarBackdrop.Hills();
+            hills.AddRange(BrailaFarBackdrop.FarBankHills());
             for (var i = 0; i < hills.Count; i++)
             {
                 var site = hills[i];
@@ -83,14 +86,14 @@ namespace CircusGame.Art
             return root;
         }
 
-        static void Ground(GameObject root, ArtLibrary art, CityPalette palette, string name, float minX, float maxX)
+        static void Ground(GameObject root, ArtLibrary art, CityPalette palette, string name, TownRect rect)
         {
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = name;
             Object.Destroy(ground.GetComponent<Collider>());
             ground.transform.SetParent(root.transform, false);
-            ground.transform.localPosition = new Vector3((minX + maxX) * 0.5f, k_GroundY, 0f);
-            ground.transform.localScale = new Vector3((maxX - minX) / 10f, 1f, k_GroundSize / 10f);
+            ground.transform.localPosition = new Vector3((rect.MinX + rect.MaxX) * 0.5f, k_GroundY, (rect.MinZ + rect.MaxZ) * 0.5f);
+            ground.transform.localScale = new Vector3((rect.MaxX - rect.MinX) / 10f, 1f, (rect.MaxZ - rect.MinZ) / 10f);
             SurfaceSkin.Apply(ground.GetComponent<MeshRenderer>(), art.DryMud, palette.Dust, 0.5f); // tiling reads the scale; a plane is 10 m, so 5 m tiles
         }
 

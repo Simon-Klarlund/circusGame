@@ -19,8 +19,10 @@ namespace CircusGame.Tests
         public void TheTownItselfIsNotClear()
         {
             Assert.IsFalse(BrailaFarBackdrop.IsClear(70f, 70f, 1f));
+            Assert.IsFalse(BrailaFarBackdrop.IsClear(-600f, 500f, 5f)); // the island
             Assert.IsFalse(BrailaFarBackdrop.IsClear(230f, 70f, 5f)); // the river
-            Assert.IsFalse(BrailaFarBackdrop.IsClear(-20f, -400f, 5f)); // the road in
+            Assert.IsFalse(BrailaFarBackdrop.IsClear(-1400f, 300f, 5f)); // the salt lake
+            Assert.IsFalse(BrailaFarBackdrop.IsClear(-20f, -570f, 5f)); // the road in
         }
 
         [Test]
@@ -29,6 +31,7 @@ namespace CircusGame.Tests
             Assert.That(BrailaFarBackdrop.Hills().Count, Is.GreaterThan(10));
             Assert.That(BrailaFarBackdrop.Poplars().Count, Is.GreaterThan(10));
             Assert.That(BrailaFarBackdrop.Rooftops().Count, Is.GreaterThan(10));
+            Assert.That(BrailaFarBackdrop.FarBankHills().Count, Is.GreaterThan(5));
         }
 
         static System.Collections.Generic.IEnumerable<FarSite> All()

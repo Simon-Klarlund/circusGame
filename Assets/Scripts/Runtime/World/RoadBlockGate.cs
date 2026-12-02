@@ -4,8 +4,8 @@ using UnityEngine;
 namespace CircusGame.World
 {
     /// <summary>
-    /// The road block where the road in leaves the play area (south edge, <see cref="BrailaCountryside.RoadBlockZ"/>): a boom gate
-    /// across the gap in the ridges, striped in red and white, with a parked police car and cones beside it. The gate is shut
+    /// The road block on the causeway over the south channel (<see cref="BrailaCountryside.RoadBlockZ"/>): a boom gate
+    /// across the causeway between its parapets, striped in red and white, with a parked police car and cones beside it. The gate is shut
     /// and solid all game, except while the arrival drive runs: then it swings up so the crew's truck can drive in through it
     /// (<see cref="RoadTripNetwork"/> is the same on every machine, so each one opens its own copy). Grey-box, no art needed.
     /// </summary>
@@ -64,11 +64,11 @@ namespace CircusGame.World
             blocker.localPosition = new Vector3(length * 0.5f, 1.2f, 0f);
             blocker.GetComponent<BoxCollider>().size = new Vector3(length, 2.4f, 0.4f);
 
-            BuildPoliceCar(parent, palette, new Vector3(BrailaCountryside.RoadGapMaxX - 1.8f, 0f, z - 5f), 25f);
+            BuildPoliceCar(parent, palette, new Vector3(BrailaTownLayout.RoadInX + 4.5f, 0f, z - 6f), 25f);
             var cone = palette.Get(k_Orange);
             for (var i = 0; i < 4; i++)
             {
-                GreyboxLevel.Box(parent, "Road block cone", new Vector3(hingeX + 3f + i * 1.6f, 0.35f, z - 3f - i * 0.4f), new Vector3(0.4f, 0.7f, 0.4f), cone);
+                GreyboxLevel.Box(parent, "Road block cone", new Vector3(hingeX + 0.8f + i * 1.6f, 0.35f, z - 3f - i * 0.4f), new Vector3(0.4f, 0.7f, 0.4f), cone);
             }
 
             var gate = parent.AddComponent<RoadBlockGate>();

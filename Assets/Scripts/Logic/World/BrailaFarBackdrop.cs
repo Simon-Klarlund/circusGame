@@ -23,48 +23,70 @@ namespace CircusGame.World
     }
 
     /// <summary>
-    /// Where Braila's far backdrop stands (#407, CH-4): hills round the town, poplar lines, and rooftops on the far bank of
-    /// the Danube and beyond the north edge. Engine-free so a test can keep every piece out of the walkable town, the
-    /// river channel and the road in. The same seed gives every client the same view.
+    /// Where Braila's far backdrop stands (#407, CH-4): hills beyond the water ring round the island, hills on the far bank of the Danube,
+    /// poplar lines on the mainland the road in comes from, and rooftops on the far banks. Engine-free so a test can keep every piece out of
+    /// the island, the water and the road in. The same seed gives every client the same view.
     /// </summary>
     public static class BrailaFarBackdrop
     {
         /// <summary>The Danube runs from the quay edge to here (about 130 m wide); the far bank starts at this x.</summary>
-        public const float FarBankX = 300f;
+        public const float FarBankX = BrailaWater.FarBankX;
 
-        /// <summary>Nothing of the backdrop may stand this close to the play area's edge (before its own radius); the edge ridges reach 40 m out.</summary>
+        /// <summary>Nothing of the backdrop may stand this close to the island (before its own radius).</summary>
         public const float TownMargin = 60f;
 
-        /// <summary>The arrival road runs along this x south of the town; its corridor stays free.</summary>
+        /// <summary>The arrival road runs along this x south of the island; its corridor stays free.</summary>
         public const float RoadX = -20f;
         public const float RoadCorridor = 60f;
 
         const int k_Seed = 1859;
 
-        /// <summary>True when a piece of this radius at (x, z) overlaps neither the town, the river channel nor the road in.</summary>
+        /// <summary>True when a piece of this radius at (x, z) overlaps neither the island, any water nor the road in.</summary>
         public static bool IsClear(float x, float z, float radius)
         {
             var m = TownMargin + radius;
-            if (x > BrailaTownLayout.AreaMinX - m && x < BrailaTownLayout.AreaMaxX + m && z > BrailaTownLayout.AreaMinZ - m && z < BrailaTownLayout.AreaMaxZ + m)
+            if (x > BrailaWater.LandMinX - m && x < BrailaWater.LandMaxX + m && z > BrailaWater.LandMinZ - m && z < BrailaWater.LandMaxZ + m)
             {
                 return false;
             }
 
-            if (x - radius < FarBankX && x + radius > BrailaTownLayout.QuayEdgeX)
+            foreach (var body in BrailaWater.Bodies)
             {
-                return false;
+                if (body.Rect.Inflated(radius).Contains(x, z))
+                {
+                    return false;
+                }
             }
 
-            return !(z < BrailaTownLayout.AreaMinZ && Math.Abs(x - RoadX) < RoadCorridor + radius);
+            return !(z < BrailaWater.LandMinZ && Math.Abs(x - RoadX) < RoadCorridor + radius);
         }
 
-        /// <summary>Tall hills in two loops just outside the play area, behind the edge ridges; the far loop is taller so it shows over the near one.</summary>
+        /// <summary>Tall hills in two loops round the area, beyond the water: the near loop is low, the far loop taller so it shows over the near one.</summary>
         public static List<FarSite> Hills()
         {
             var random = new Random(k_Seed);
             var sites = new List<FarSite>();
-            Loop(sites, random, 30, 250f, 330f, 90f, 150f, 50f, 90f);
-            Loop(sites, random, 30, 450f, 600f, 140f, 220f, 90f, 150f);
+            Loop(sites, random, 70, 30f, 90f, 70f, 120f, 35f, 70f);
+            Loop(sites, random, 60, 150f, 300f, 120f, 200f, 80f, 130f);
+            return sites;
+        }
+
+        /// <summary>Low hills on the far bank of the Danube, east of the water (scenery; nobody can get there).</summary>
+        public static List<FarSite> FarBankHills()
+        {
+            var random = new Random(k_Seed + 3);
+            var sites = new List<FarSite>();
+            for (var z = -600f; z < 1300f; z += 110f)
+            {
+                var x = Lerp(380f, 460f, random.NextDouble());
+                var radius = Lerp(50f, 80f, random.NextDouble());
+                var height = Lerp(18f, 35f, random.NextDouble());
+                if (IsClear(x, z, radius))
+                {
+                    sites.Add(new FarSite(x, z, radius, height, 0f));
+                }
+            }
+
             return sites;
         }
 
@@ -109,13 +131,13 @@ namespace CircusGame.World
             }
         }
 
-        /// <summary>Poplars in lines along the two field edges beside the road in, south of the area (the road block is the last sight of it).</summary>
+        /// <summary>Poplars in lines along the two field edges beside the road in, on the mainland south of the causeway.</summary>
         public static List<FarSite> Poplars()
         {
             var random = new Random(k_Seed + 1);
             var sites = new List<FarSite>();
-            Row(sites, random, -90f, -700f, -90f, -410f, 22f);
-            Row(sites, random, 50f, -700f, 50f, -410f, 22f);
+            Row(sites, random, -90f, -900f, -90f, -655f, 22f);
+            Row(sites, random, 50f, -900f, 50f, -655f, 22f);
             return sites;
         }
 
@@ -135,13 +157,14 @@ namespace CircusGame.World
             }
         }
 
-        /// <summary>Small clusters of house boxes: a village beyond the east edge and a fringe beyond the north edge. Radius is the half width.</summary>
+        /// <summary>Small clusters of house boxes on the far banks: east of the Danube, north of the north channel and west of the salt lake. Radius is the half width.</summary>
         public static List<FarSite> Rooftops()
         {
             var random = new Random(k_Seed + 2);
             var sites = new List<FarSite>();
-            Cluster(sites, random, 14, 480f, 100f, 560f, 260f);
-            Cluster(sites, random, 12, 30f, 690f, 300f, 760f);
+            Cluster(sites, random, 16, 330f, -200f, 480f, 900f);
+            Cluster(sites, random, 12, -200f, 1330f, 160f, 1450f);
+            Cluster(sites, random, 10, -1700f, 0f, -1560f, 800f);
             return sites;
         }
 

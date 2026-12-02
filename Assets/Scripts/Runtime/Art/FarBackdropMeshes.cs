@@ -9,7 +9,6 @@ namespace CircusGame.Art
         static Mesh s_Dome;
         static Mesh s_Poplar;
         static Mesh s_Roof;
-        static Mesh s_Ridge;
         static Mesh s_Pine;
         static Mesh s_Round;
 
@@ -19,16 +18,9 @@ namespace CircusGame.Art
             s_Dome = null;
             s_Poplar = null;
             s_Roof = null;
-            s_Ridge = null;
             s_Pine = null;
             s_Round = null;
         }
-
-        /// <summary>
-        /// Radius 1, height 1: a steep rounded mound, 14 sides. Its foot climbs well past the player's 50 degree slope limit
-        /// (see <c>BrailaCountryside.RidgeRadii</c>), so it works as an edge blocker with a MeshCollider.
-        /// </summary>
-        public static Mesh Ridge => s_Ridge != null ? s_Ridge : s_Ridge = Revolve(CircusGame.World.BrailaCountryside.RidgeRadii, CircusGame.World.BrailaCountryside.RidgeHeights, 14, "Ridge");
 
         /// <summary>Radius 1, height 1: a two-tier pine on a thin trunk, 7 sides.</summary>
         public static Mesh Pine => s_Pine != null ? s_Pine : s_Pine = Revolve(new[] { 0.08f, 0.08f, 1f, 0.6f, 0.8f, 0.3f, 0f }, new[] { 0f, 0.2f, 0.22f, 0.55f, 0.55f, 0.85f, 1f }, 7, "Pine");

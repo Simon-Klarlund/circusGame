@@ -4,7 +4,7 @@ namespace CircusGame.World
 {
     /// <summary>
     /// Builds the walkable town around the lot (#405, CH-4): one flat ground slab out to the Danube quay, street
-    /// surfaces and kerb strips from <see cref="BrailaTownLayout"/>, the water beyond the quay, the east gate posts, the
+    /// surfaces and kerb strips from <see cref="BrailaTownLayout"/>, the east gate posts, the
     /// truck's night parking and the quay rail. Everything is flat at y = 0 so the truck and the
     /// players never slide or launch. Streets and kerbs have no colliders, so nothing trips a walker; only the ground
     /// and the boundary do. <c>YardDressing</c> textures parts by their name prefix ("Ground", "Street ...").
@@ -13,14 +13,11 @@ namespace CircusGame.World
     {
         const float k_Thickness = 3f;
         const float k_WallHeight = 6f;
-        const float k_WaterDepth = 1.2f;
-        const float k_WaterLengthZ = 2400f; // runs on north and south to the horizon (#407)
 
         static readonly Color k_Asphalt = new Color(0.30f, 0.30f, 0.31f);
         static readonly Color k_Cobble = new Color(0.55f, 0.52f, 0.48f);
         static readonly Color k_Dirt = new Color(0.50f, 0.42f, 0.32f);
         static readonly Color k_Kerb = new Color(0.72f, 0.70f, 0.66f);
-        static readonly Color k_Water = new Color(0.22f, 0.36f, 0.44f);
         static readonly Color k_Marking = new Color(0.85f, 0.80f, 0.55f);
 
         public static void Build(GameObject root, GreyboxLevel.Palette palette)
@@ -33,11 +30,7 @@ namespace CircusGame.World
             GreyboxLevel.Box(root, "Ground", new Vector3((minX + maxX) * 0.5f, -k_Thickness * 0.5f, (minZ + maxZ) * 0.5f),
                 new Vector3(maxX - minX, k_Thickness, maxZ - minZ), palette.Get(GreyboxLevel.k_Ground));
 
-            // The Danube: a plane below the quay edge out to the far bank, no collider (the wall below keeps people dry).
-            // It runs far beyond the town in z; the far bank and the fields are in BrailaBackdrop (#407).
-            var riverWidth = BrailaFarBackdrop.FarBankX - maxX;
-            Visual(root, "Danube water", new Vector3(maxX + riverWidth * 0.5f, -k_WaterDepth, (minZ + maxZ) * 0.5f),
-                new Vector3(riverWidth, 0.1f, k_WaterLengthZ), palette.Get(k_Water));
+            // The water (the Danube, the north channel, the salt lake and the south channel) is built by BrailaWaterLevel.
 
             // Streets, a lighter kerb strip down each long side, and the squares.
             var index = 0;
@@ -106,6 +99,15 @@ namespace CircusGame.World
             }
 
             Visual(root, "Quay rail", new Vector3(maxX - 0.2f, 1f, (minZ + maxZ) * 0.5f), new Vector3(0.1f, 0.1f, maxZ - minZ), rail);
+
+            // The promenade and the port carry the rail on north to the end of the quay (#442); the reed bank collider already stops walkers.
+            var railEnd = BrailaExpansion.PromenadeMaxZ + 15f;
+            for (var z = maxZ + 4f; z < railEnd; z += 8f)
+            {
+                Visual(root, "Quay post", new Vector3(maxX - 0.2f, 0.5f, z), new Vector3(0.15f, 1f, 0.15f), rail);
+            }
+
+            Visual(root, "Quay rail", new Vector3(maxX - 0.2f, 1f, (maxZ + railEnd) * 0.5f), new Vector3(0.1f, 0.1f, railEnd - maxZ), rail);
         }
 
         static void Blocker(GameObject root, string name, Vector3 position, Vector3 size)
@@ -127,6 +129,7 @@ namespace CircusGame.World
         {
             StreetKind.Asphalt => "asphalt",
             StreetKind.Cobble => "cobble",
+            StreetKind.Boulevard => "cobble",
             _ => "dirt",
         };
 
@@ -134,6 +137,7 @@ namespace CircusGame.World
         {
             StreetKind.Asphalt => k_Asphalt,
             StreetKind.Cobble => k_Cobble,
+            StreetKind.Boulevard => k_Cobble,
             _ => k_Dirt,
         };
     }
