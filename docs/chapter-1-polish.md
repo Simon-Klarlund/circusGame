@@ -29,28 +29,28 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
 
 - [x] **POL-4** Baggrunden er en aften-scene (ST-2): menu-kameraet viser teltet i skumringen med lyskæder, røg og
   lastbilen, uanset hvad klokken er i spillet. Kameraet glider langsomt og blødt (ingen ryk ved loop). *polish*
-- [ ] **POL-5** Menumusik (ST-3): støvet grammofon-vals med knas, fader ind efter splash og ud når man trykker
+- [x] **POL-5** Menumusik (ST-3): støvet grammofon-vals med knas, fader ind efter splash og ud når man trykker
   Play/Join. *polish*
 - [x] **POL-6** Knapper med "juice": hover flytter knappen lidt og giver en lille lyd, klik lyder som et askebæger
   (ST-5), valgt knap har en tydelig gul markering. *polish*
-- [ ] **POL-7** Cigaret-markør i menuerne (ST-5) med en lille røgpuf ved hover. Almindelig markør tilbage i spillet. *polish*
+- [x] **POL-7** Cigaret-markør i menuerne (ST-5) med en lille røgpuf ved hover. Almindelig markør tilbage i spillet. *polish*
 - [x] **POL-8** Credits-knap og en simpel credits-side (holdet, CC0-kilder fra `CREDITS`). Quit også i editoren
   skjult. *polish*
 - [x] **POL-9** Logoet får en plakat-behandling (tykke bogstaver, rød forskudt skygge, lille stjerne/røg-ornament)
   og en lille "ind-animation" når menuen kommer frem. *polish*
-- [ ] **POL-10** Menuen fader ind fra sort, og kort/sider glider ind i stedet for at poppe. *polish*
+- [x] **POL-10** Menuen fader ind fra sort, og kort/sider glider ind i stedet for at poppe. *polish*
 
 ## 3. Lobby
 
-- [ ] **POL-11** Lobbyen har samme backdrop og musik som menuen, uden hårdt skift. *polish*
-- [ ] **POL-12** Spillerkort med navn, farve og en lille figur/portræt, "READY"-stempel der slår i med lyd. *polish*
-- [ ] **POL-13** Invite-adressen er stor og tydelig med Copy-knap og "Copied!"-feedback. *flow (CH-15, findes) / polish*
-- [ ] **POL-14** Play: kort nedtælling eller "stempel"-animation, så fade til sort med motorlyd (AR-1). *polish*
+- [x] **POL-11** Lobbyen har samme backdrop og musik som menuen, uden hårdt skift. *polish*
+- [x] **POL-12** Spillerkort med navn, farve og en lille figur/portræt, "READY"-stempel der slår i med lyd. *polish*
+- [x] **POL-13** Invite-adressen er stor og tydelig med Copy-knap og "Copied!"-feedback. *flow (CH-15, findes) / polish*
+- [x] **POL-14** Play: kort nedtælling eller "stempel"-animation, så fade til sort med motorlyd (AR-1). *polish*
 
 ## 4. Køreturen ind i Braila
 
-- [ ] **POL-15** Ankomsten starter i sort med motorlyd og radio og fader ind i lastbilen (AR-1). *polish*
-- [ ] **POL-16** Skumrings-look under ankomsten: lav sol, varm himmel, Donau til venstre, lange skygger. Første
+- [x] **POL-15** Ankomsten starter i sort med motorlyd og radio og fader ind i lastbilen (AR-1). *polish*
+- [x] **POL-16** Skumrings-look under ankomsten: lav sol, varm himmel, Donau til venstre, lange skygger. Første
   billede skal kunne bruges som screenshot. *polish (grafik)*
 - [x] **POL-17** Cutscene-kort med plakat-typografi (AR-3-teksterne), letterbox der glider ind/ud, kort der
   fader/skubber ind med en lille lyd, ingen tekst der klipper i små vinduer. *polish*
@@ -63,7 +63,7 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
 - [x] **POL-21** Lastbilen føles god at køre: blød acceleration, kameraryst ved hul i vejen, motorlyd der følger
   farten, horn. *polish*
 - [x] **POL-22** Køre-guides (AR-4) som små tast-chips, der forsvinder, når man har prøvet dem. *polish*
-- [ ] **POL-23** Uncle Viorels opkald (AR-5): portræt glider ind øverst til højre med ringelyd og en lille rystelse,
+- [x] **POL-23** Uncle Viorels opkald (AR-5): portræt glider ind øverst til højre med ringelyd og en lille rystelse,
   undertekster i plakat-boks. *flow + polish*
 - [x] **POL-24** Vejen ind har noget at se på: vejkant, lygtepæle, træer, skilte, et par huse og biler, så det
   ikke er en grå boks-vej i ingenting. *polish (grafik)*
