@@ -146,12 +146,12 @@ namespace CircusGame.Travel
         {
             if (trip.IsArrival)
             {
-                UiTheme.Shadowed(new Rect(0f, 14f, UiTheme.Width, 30f), ArrivalCaptions.Objective, m_ObjectiveStyle);
+                MissionHud.Objective("trip", ArrivalCaptions.Objective);
                 UiTheme.Shadowed(new Rect(0f, 62f, UiTheme.Width, 20f), ArrivalCaptions.ObjectiveHint, m_HintCenter ??= new GUIStyle(UiTheme.Hint) { alignment = TextAnchor.MiddleCenter }, 1f);
             }
             else
             {
-                UiTheme.Shadowed(new Rect(0f, 14f, UiTheme.Width, 30f), RoadTripCaptions.Objective(trip.Phase), m_ObjectiveStyle);
+                MissionHud.Objective("trip", RoadTripCaptions.Objective(trip.Phase));
             }
 
             var bar = new Rect((UiTheme.Width - 320f) * 0.5f, 48f, 320f, 10f);

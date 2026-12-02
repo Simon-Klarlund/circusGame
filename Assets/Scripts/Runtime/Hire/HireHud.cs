@@ -14,16 +14,12 @@ namespace CircusGame.Hire
     [DisallowMultipleComponent]
     public sealed class HireHud : MonoBehaviour
     {
-        const float k_BannerSeconds = 3.5f;
 
         InputAction m_Interact;
         bool m_OwnsInteract;
-        GUIStyle m_ObjectiveStyle;
         GUIStyle m_SignStyle;
         GUIStyle m_LineStyle;
         HireNetwork m_Network;
-        string m_Banner;
-        float m_BannerUntil;
         bool m_CanHire;
         bool m_CanPay;
 
@@ -65,15 +61,13 @@ namespace CircusGame.Hire
         {
             if (phase == HirePhase.Handout)
             {
-                m_Banner = HireTexts.Hired;
-                m_BannerUntil = Time.unscaledTime + k_BannerSeconds;
+                MissionHud.Complete(HireTexts.Hired);
             }
         }
 
         void OnRentPaid()
         {
-            m_Banner = HireTexts.RentPaid;
-            m_BannerUntil = Time.unscaledTime + k_BannerSeconds;
+            MissionHud.Complete(HireTexts.RentPaid);
         }
 
         void Update()
@@ -114,9 +108,8 @@ namespace CircusGame.Hire
             }
 
             var hire = network.Hire;
-            var showBanner = !string.IsNullOrEmpty(m_Banner) && Time.unscaledTime < m_BannerUntil;
             var rentDue = network.Rent.CanPay(hire);
-            if (!hire.IsActive && !rentDue && !showBanner)
+            if (!hire.IsActive && !rentDue)
             {
                 return;
             }
@@ -130,20 +123,11 @@ namespace CircusGame.Hire
 
             UiTheme.Apply();
             UiTheme.BeginScaled();
-            m_ObjectiveStyle ??= new GUIStyle(UiTheme.Heading) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
             m_SignStyle ??= new GUIStyle(UiTheme.Heading) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
             m_LineStyle ??= new GUIStyle(UiTheme.Body) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
 
-            if (showBanner)
-            {
-                UiTheme.Shadowed(new Rect(0f, UiTheme.Height * 0.28f, UiTheme.Width, 40f), m_Banner, UiTheme.Title);
-            }
-
             var objective = hire.Phase == HirePhase.Done && rentDue ? HireTexts.RentObjective : HireTexts.Objective(hire.Phase);
-            if (!string.IsNullOrEmpty(objective))
-            {
-                UiTheme.Shadowed(new Rect(0f, 46f, UiTheme.Width, 30f), objective, m_ObjectiveStyle);
-            }
+            MissionHud.Objective("hire", objective);
 
             DrawStefan(network);
             if (rentDue)
