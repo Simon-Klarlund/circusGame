@@ -223,7 +223,7 @@ namespace CircusGame.Tests
             Assert.AreEqual(1f, CrewDefinition.Get(CrewId.Stefan).MachineJobFactor);
 
             var factory = WithBlendOnRollingTable(CrewId.Dwarf);
-            factory.UnlockExpansion(Expansion.RollingMachine);
+            ExpansionTestHelper.Extra(factory, Expansion.RollingMachine);
             PutOn(factory, CrewId.Dwarf, FactoryTarget.RollingMachine);
 
             var machineSeconds = dwarf.JobSeconds * ExpansionTuning.MachineCrewJobFactor * ArtistTuning.DwarfMachineJobFactor;

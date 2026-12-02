@@ -36,5 +36,8 @@ namespace CircusGame.Night
         public const long MachinePrice = 450;
         public const long BiggerRackPrice = 220;
         public const long SecretRoomPrice = 350;
+
+        /// <summary>The real back room behind the tent (LOT-7): the caravan is the back room until the crew buys it.</summary>
+        public const long BigTopRoomPrice = 600;
     }
 }

@@ -15,6 +15,12 @@ namespace CircusGame.Night
                 return FactoryAction.None;
             }
 
+            // The caravan has no growing, drying or expansion stations (LOT-7).
+            if (!IsStationAvailable(target))
+            {
+                return FactoryAction.None;
+            }
+
             var crewTarget = CrewFor(m_Crew, target);
             if (crewTarget != null)
             {

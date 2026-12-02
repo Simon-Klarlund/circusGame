@@ -20,7 +20,7 @@ namespace CircusGame.Tests
         static BackRoomFactory WithBenchAndLeaf(ulong player, int quality = k_LeafQuality)
         {
             var factory = new BackRoomFactory();
-            Assert.IsTrue(factory.UnlockExpansion(Expansion.CigarBench));
+            Assert.IsTrue(ExpansionTestHelper.Extra(factory, Expansion.CigarBench));
             Assert.IsTrue(factory.TryGiveToHands(player, HomeGrownLeaf(quality)));
             return factory;
         }
@@ -55,8 +55,8 @@ namespace CircusGame.Tests
             factory.TryGiveToHands(k_Host, HomeGrownLeaf());
 
             Assert.AreEqual(FactoryAction.None, factory.Plan(k_Host, FactoryTarget.CigarBench));
-            Assert.IsTrue(factory.UnlockExpansion(Expansion.CigarBench));
-            Assert.IsFalse(factory.UnlockExpansion(Expansion.CigarBench));
+            Assert.IsTrue(ExpansionTestHelper.Extra(factory, Expansion.CigarBench));
+            Assert.IsFalse(ExpansionTestHelper.Extra(factory, Expansion.CigarBench));
             Assert.AreEqual(FactoryAction.PutLeafOnCigarBench, factory.Plan(k_Host, FactoryTarget.CigarBench));
         }
 
@@ -64,7 +64,7 @@ namespace CircusGame.Tests
         public void OnlyHomeGrownLeavesCanBeWrapped()
         {
             var factory = new BackRoomFactory();
-            factory.UnlockExpansion(Expansion.CigarBench);
+            ExpansionTestHelper.Extra(factory, Expansion.CigarBench);
             factory.Interact(k_Host, FactoryTarget.TobaccoShelf);
 
             Assert.AreEqual(NightItemKind.DriedTobacco, factory.GetHeld(k_Host).Kind);
@@ -204,7 +204,7 @@ namespace CircusGame.Tests
         public void ACigarIsIllegalAndOnlyFitsInYourHandsOrOnTheWorkbench()
         {
             var factory = WithCigarInHands(k_Host);
-            factory.UnlockExpansion(Expansion.SecretRoom);
+            ExpansionTestHelper.Extra(factory, Expansion.SecretRoom);
             var cigar = factory.GetHeld(k_Host);
 
             Assert.IsTrue(PoliceRules.IsIllegal(cigar));

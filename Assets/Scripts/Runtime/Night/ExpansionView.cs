@@ -17,6 +17,8 @@ namespace CircusGame.Night
         GameObject m_Hatch;
         GameObject m_CigarBench;
         Transform m_Rack;
+        GameObject m_RackObject;
+        readonly GameObject[] m_Growing = new GameObject[6];
         float m_RackBaseWidth;
 
         void LateUpdate()
@@ -28,6 +30,7 @@ namespace CircusGame.Night
             if (m_Rack == null && FactoryTargetMarker.TryGet(FactoryTarget.DryingRack, out var rack))
             {
                 m_Rack = rack.transform;
+                m_RackObject = rack.gameObject;
                 m_RackBaseWidth = m_Rack.localScale.x;
             }
 
@@ -35,9 +38,24 @@ namespace CircusGame.Night
             var factory = network != null ? network.Factory : null;
             var owned = factory != null ? factory.Expansions : null;
 
-            SetActive(m_Machine, owned != null && owned.Has(Expansion.RollingMachine));
-            SetActive(m_Hatch, owned != null && owned.Has(Expansion.SecretRoom));
-            SetActive(m_CigarBench, owned != null && owned.Has(Expansion.CigarBench));
+            // In the caravan (LOT-7) there is no growing or drying; those stations come with the big top's back room.
+            var bigTop = owned != null && owned.Has(Expansion.BigTopRoom);
+            Cache(ref m_Growing[0], FactoryTarget.SeedTray);
+            for (var i = 0; i < GrowTuning.PlantBoxCount; i++)
+            {
+                Cache(ref m_Growing[1 + i], (FactoryTarget)((int)FactoryTarget.PlantBox1 + i));
+            }
+
+            foreach (var station in m_Growing)
+            {
+                SetActive(station, bigTop);
+            }
+
+            SetActive(m_RackObject, bigTop);
+
+            SetActive(m_Machine, bigTop && owned.Has(Expansion.RollingMachine));
+            SetActive(m_Hatch, bigTop && owned.Has(Expansion.SecretRoom));
+            SetActive(m_CigarBench, bigTop && owned.Has(Expansion.CigarBench));
 
             if (m_Rack != null)
             {

@@ -27,8 +27,8 @@ namespace CircusGame.Tests
         {
             var factory = new BackRoomFactory();
 
-            Assert.IsTrue(factory.UnlockExpansion(Expansion.SecretRoom));
-            Assert.IsFalse(factory.UnlockExpansion(Expansion.SecretRoom));
+            Assert.IsTrue(ExpansionTestHelper.Extra(factory, Expansion.SecretRoom));
+            Assert.IsFalse(ExpansionTestHelper.Extra(factory, Expansion.SecretRoom));
             Assert.IsTrue(factory.Expansions.Has(Expansion.SecretRoom));
             Assert.IsFalse(factory.Expansions.Has(Expansion.RollingMachine));
         }
@@ -39,7 +39,7 @@ namespace CircusGame.Tests
             var factory = WithBlendOnRollingTable();
 
             Assert.AreEqual(FactoryAction.None, factory.Plan(k_Host, FactoryTarget.RollingMachine));
-            factory.UnlockExpansion(Expansion.RollingMachine);
+            ExpansionTestHelper.Extra(factory, Expansion.RollingMachine);
             Assert.AreEqual(FactoryAction.MachineRoll, factory.Plan(k_Host, FactoryTarget.RollingMachine));
         }
 
@@ -47,7 +47,7 @@ namespace CircusGame.Tests
         public void TheMachineRollsSteadyQualityInsideTheCap()
         {
             var factory = WithBlendOnRollingTable();
-            factory.UnlockExpansion(Expansion.RollingMachine);
+            ExpansionTestHelper.Extra(factory, Expansion.RollingMachine);
 
             Assert.AreEqual(FactoryAction.MachineRoll, factory.Interact(k_Host, FactoryTarget.RollingMachine));
 
@@ -67,7 +67,7 @@ namespace CircusGame.Tests
         public void ThePlayerMustWaitForTheMachineCooldown()
         {
             var factory = WithBlendOnRollingTable();
-            factory.UnlockExpansion(Expansion.RollingMachine);
+            ExpansionTestHelper.Extra(factory, Expansion.RollingMachine);
             factory.Interact(k_Host, FactoryTarget.RollingMachine);
 
             Assert.AreEqual(FactoryAction.None, factory.Interact(k_Host, FactoryTarget.RollingMachine));
@@ -79,7 +79,7 @@ namespace CircusGame.Tests
         public void CrewAtTheMachineRollFasterAndNeverFallApart()
         {
             var factory = WithBlendOnRollingTable();
-            factory.UnlockExpansion(Expansion.RollingMachine);
+            ExpansionTestHelper.Extra(factory, Expansion.RollingMachine);
             factory.HireCrew(CrewId.Mouse);
             Assert.AreEqual(FactoryAction.CallCrew, factory.Interact(k_Host, FactoryTarget.CrewMouse));
             Assert.AreEqual(FactoryAction.AssignCrew, factory.Interact(k_Host, FactoryTarget.RollingMachine));
@@ -161,7 +161,7 @@ namespace CircusGame.Tests
             Assert.IsTrue(factory.TryGiveToHands(k_Host, pack));
             Assert.AreEqual(FactoryAction.None, factory.Plan(k_Host, FactoryTarget.SecretRoom));
 
-            factory.UnlockExpansion(Expansion.SecretRoom);
+            ExpansionTestHelper.Extra(factory, Expansion.SecretRoom);
             Assert.AreEqual(FactoryAction.StashPack, factory.Interact(k_Host, FactoryTarget.SecretRoom));
             Assert.IsTrue(factory.GetHeld(k_Host).IsEmpty);
             Assert.AreEqual(1, factory.Secret.Count);

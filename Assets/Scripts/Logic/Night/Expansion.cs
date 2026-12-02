@@ -13,5 +13,11 @@ namespace CircusGame.Night
 
         /// <summary>The cigar bench (#46). Same kind of one-time shop item as the three from #38.</summary>
         CigarBench = 8,
+
+        /// <summary>
+        /// The real back room behind the tent (LOT-7). Until it is bought the crew works in the caravan, which has only the
+        /// blending and rolling stations; growing, drying and every other expansion need this room.
+        /// </summary>
+        BigTopRoom = 16,
     }
 }

@@ -92,6 +92,7 @@ namespace CircusGame.Economy
             new ShopItem(CrewRoster.ShopItemId(CrewId.Clown), "Hire the Clown Who Hates Children", "Quick, sloppy and sulky (tires fast). The grown-ups find him hilarious.", CrewRoster.Price(CrewId.Clown), ShopItemKind.Crew, 1),
             new ShopItem(TruckLevelTwoId, "Truck level 2", "Bigger hidden crate (12 packs, 16 expanded), faster, and fresh paint. Required to leave Braila.", 1200, ShopItemKind.Upgrade, 1),
             // Back room expansions (#38, UD-1 to UD-3): clean money like everything in the shop (UD-4), bought once.
+            new ShopItem(BigTopRoomId, "Back room in the big top", "Moves the factory out of the caravan into a real back room: room to grow and dry tobacco and for every expansion below.", ExpansionTuning.BigTopRoomPrice, ShopItemKind.Expansion, 1),
             new ShopItem(RollingMachineId, "Rolling machine", "A new station at the rolling table: rolls fast and evenly (quality 50 to 75), for the crew too.", ExpansionTuning.MachinePrice, ShopItemKind.Expansion, 1),
             new ShopItem(BiggerRackId, "Bigger drying rack", "4 more hooks (10 in total), and leaves dry 25% faster.", ExpansionTuning.BiggerRackPrice, ShopItemKind.Expansion, 1),
             new ShopItem(SecretRoomId, "Secret room", "A hidden shelf in the back room for 4 packs the police bear never takes. The fine gets smaller.", ExpansionTuning.SecretRoomPrice, ShopItemKind.Expansion, 1),
@@ -117,6 +118,7 @@ namespace CircusGame.Economy
         public const string RollingMachineId = "rolling_machine";
         public const string BiggerRackId = "bigger_rack";
         public const string SecretRoomId = "secret_room";
+        public const string BigTopRoomId = "big_top_room";
         public const string CigarBenchId = "cigar_bench";
         public const string PaintBlueId = "truck_paint_blue";
         public const string PaintGreenId = "truck_paint_green";
