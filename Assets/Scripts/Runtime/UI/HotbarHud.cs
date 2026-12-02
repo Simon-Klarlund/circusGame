@@ -23,15 +23,18 @@ namespace CircusGame.UI
         const float k_Slot = 52f;
         const float k_Gap = 6f;
         const float k_GroupGap = 16f;
-        const float k_AbilitySlot = 34f;
+        const float k_AbilitySlot = 64f;
         const float k_AbilityGap = 4f;
         const float k_Bottom = 14f;
+        const int k_MaxNameChars = 11;
 
         static HotbarHud s_Instance;
         static bool s_Visible;
 
         GUIStyle m_Number;
         GUIStyle m_Label;
+        GUIStyle m_AbilityName;
+        GUIStyle m_WideSlot;
         GUIStyle m_Count;
         Texture2D m_SlotTexture;
         Texture2D m_SlotSelected;
@@ -157,7 +160,7 @@ namespace CircusGame.UI
             {
                 var height = (k_Slot - k_AbilityGap) * 0.5f;
                 var rect = new Rect(x + (i % 3) * (k_AbilitySlot + k_AbilityGap), y + (i / 3) * (height + k_AbilityGap), k_AbilitySlot, height);
-                GUI.DrawTexture(rect, m_SlotTexture);
+                m_WideSlot.Draw(rect, false, false, false, false);
                 var ability = inventory != null ? inventory.Get(i) : null;
                 if (ability == null)
                 {
@@ -166,7 +169,7 @@ namespace CircusGame.UI
 
                 var previous = GUI.contentColor;
                 GUI.contentColor = RarityColor(ability.Rarity);
-                GUI.Label(rect, Initials(ability.Name), m_Label);
+                GUI.Label(rect, ShortName(ability.Name), m_AbilityName);
                 GUI.contentColor = previous;
 
                 var cooldown = inventory.CooldownLeft(i, now);
@@ -241,19 +244,9 @@ namespace CircusGame.UI
             GUI.color = previous;
         }
 
-        /// <summary>Two-letter tag for an ability slot until abilities get icons.</summary>
-        public static string Initials(string name)
-        {
-            if (string.IsNullOrEmpty(name))
-            {
-                return string.Empty;
-            }
-
-            var words = name.Split(' ');
-            return words.Length >= 2 && words[1].Length > 0
-                ? $"{char.ToUpperInvariant(words[0][0])}{char.ToUpperInvariant(words[1][0])}"
-                : name.Length > 4 ? name.Substring(0, 4) : name;
-        }
+        /// <summary>The ability's name cut to fit a strip slot, with ".." when shortened.</summary>
+        public static string ShortName(string name) =>
+            string.IsNullOrEmpty(name) || name.Length <= k_MaxNameChars ? name : name.Substring(0, k_MaxNameChars - 2).TrimEnd() + "..";
 
         /// <summary>The colour the hotbar and inventory use for a rarity.</summary>
         public static Color RarityColor(AbilityRarity rarity)
@@ -278,6 +271,11 @@ namespace CircusGame.UI
             {
                 m_SlotTexture = UiTheme.SlotTexture(false);
                 m_SlotSelected = UiTheme.SlotTexture(true);
+                // 9-slice so the wide ability slots keep crisp corners (same fix as the inventory, #415).
+                m_WideSlot = new GUIStyle { border = new RectOffset(10, 10, 10, 10), normal = { background = m_SlotTexture } };
+                m_AbilityName = UiTheme.HudStyle(10, UiTheme.Paper, TextAnchor.MiddleCenter);
+                m_AbilityName.clipping = TextClipping.Clip;
+                m_AbilityName.wordWrap = false;
             }
         }
     }
