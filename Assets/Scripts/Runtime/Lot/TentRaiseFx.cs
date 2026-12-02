@@ -9,7 +9,9 @@ namespace CircusGame.Lot
     /// The feel of raising the big top, on every machine from the synced <see cref="LotSetupNetwork.Workers"/>: while
     /// the crew raises it, mallets knock pegs in at the stakes in a steady beat with a dust puff each (POL-30), and a
     /// raising local player's camera jolts on every knock. When the tent stands there is a fanfare, confetti from the
-    /// peak and a ring of dust round the poles (POL-31). Local only, sends nothing.
+    /// peak, a ring of dust round the poles, and the string of bulbs between the poles (built by NightLights) lights up
+    /// span by span round the ring; while the tent isn't up the bulbs are hidden, so they don't hang in the air (POL-31).
+    /// Local only, sends nothing.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class TentRaiseFx : MonoBehaviour
@@ -18,6 +20,7 @@ namespace CircusGame.Lot
         const float k_StakeRadius = 14f;
         const int k_Stakes = 12;
         const float k_JoltDegrees = 1.2f;
+        const float k_LightsSeconds = 1.5f;
 
         static readonly Color k_Dust = new Color(0.72f, 0.60f, 0.44f, 0.6f);
 
@@ -26,6 +29,8 @@ namespace CircusGame.Lot
         ArtLibrary m_Art;
         float m_NextHit;
         float m_Jolt;
+        Transform m_Festoon;
+        float m_LightsStart = -10f;
 
         void Start()
         {
@@ -56,11 +61,40 @@ namespace CircusGame.Lot
                 Hit();
             }
 
+            UpdateFestoon();
+
             var local = FirstPersonPlayer.Local;
             if (local != null)
             {
                 m_Jolt = Mathf.MoveTowards(m_Jolt, 0f, Time.deltaTime * 12f);
                 local.ShakeRoll = m_Jolt;
+            }
+        }
+
+        void UpdateFestoon()
+        {
+            if (m_Festoon == null)
+            {
+                var found = GameObject.Find("Festoon lights");
+                m_Festoon = found != null ? found.transform : null;
+                if (m_Festoon == null)
+                {
+                    return;
+                }
+            }
+
+            var setup = m_Network != null && m_Network.IsOnline ? m_Network.Setup : null;
+            var tentDown = setup != null && setup.IsActive && !setup.TentUp;
+            var lit = tentDown ? 0f : Mathf.Clamp01((Time.time - m_LightsStart) / k_LightsSeconds);
+            var count = m_Festoon.childCount;
+            for (var i = 0; i < count; i++)
+            {
+                var child = m_Festoon.GetChild(i).gameObject;
+                var on = i < lit * count + 0.5f;
+                if (child.activeSelf != on)
+                {
+                    child.SetActive(on);
+                }
             }
         }
 
@@ -83,6 +117,7 @@ namespace CircusGame.Lot
                 return;
             }
 
+            m_LightsStart = Time.time;
             SpatialSound.PlayAt(LotSounds.Fanfare, LotSpots.TentSpot + Vector3.up * 6f, 1f, 15f, 120f);
             for (var i = 0; i < k_Stakes; i++)
             {
