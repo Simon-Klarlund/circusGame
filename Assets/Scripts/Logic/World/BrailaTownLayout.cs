@@ -167,7 +167,7 @@ namespace CircusGame.World
             new TownSpot("Kiosk", 50f, 8f, false),
             new TownSpot("Tavern", 110f, -10f, false),
             new TownSpot("Police station door", 90f, 18f, true),
-            new TownSpot("Drop-off 1", 96f, 6f, true),
+            new TownSpot("Drop-off 1", 59f, 103f, true),
             new TownSpot("Drop-off 2", 46f, 120f, true),
             new TownSpot("Drop-off 3", 150f, 90f, true),
             new TownSpot("Vasile", 166f, 52f, false),
@@ -176,10 +176,42 @@ namespace CircusGame.World
             new TownSpot("Fortune teller", 58f, 88f, true),
             new TownSpot("Clock tower", 100f, 128f, false),
             new TownSpot("Church", 46f, 138f, false),
+            new TownSpot("Church square", 53f, 125f, true),
         };
 
         /// <summary>True inside the walkable ground: the whole play area, cut at the Danube's bank (the quay edge).</summary>
         public static bool IsWalkable(float x, float z) => x >= AreaMinX && x <= QuayEdgeX && z >= AreaMinZ && z <= AreaMaxZ;
+
+        /// <summary>
+        /// Direction (unit, in x/z) from a point towards the nearest street centre line, if one is within <paramref name="maxDistance"/>.
+        /// A poster board that faces this way reads from the street. False when no street is near (boards on the lot).
+        /// </summary>
+        public static bool TryFaceNearestStreet(float x, float z, float maxDistance, out float dirX, out float dirZ)
+        {
+            dirX = 0f;
+            dirZ = 0f;
+            var best = maxDistance;
+            var found = false;
+            foreach (var street in AllStreets)
+            {
+                var d = street.DistanceTo(x, z);
+                if (d <= 0f || d > best)
+                {
+                    continue;
+                }
+
+                var dx = street.X1 - street.X0;
+                var dz = street.Z1 - street.Z0;
+                var lengthSquared = dx * dx + dz * dz;
+                var t = lengthSquared <= 0f ? 0f : Math.Max(0f, Math.Min(1f, ((x - street.X0) * dx + (z - street.Z0) * dz) / lengthSquared));
+                dirX = (street.X0 + t * dx - x) / d;
+                dirZ = (street.Z0 + t * dz - z) / d;
+                best = d;
+                found = true;
+            }
+
+            return found;
+        }
 
         /// <summary>True when the point is on a street (within its half width plus <see cref="StreetMargin"/>) or in a square.</summary>
         public static bool IsOnStreet(float x, float z)

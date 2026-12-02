@@ -167,7 +167,7 @@ namespace CircusGame.Tests
             ("Stefan by the truck", -8.5f, -1.5f),
             ("Truck", -12f, -4f),
             ("Spawn", 0f, -6f),
-            ("Drop-off bakery", 96f, 6f),
+            ("Drop-off bakery", 59f, 103f),
             ("Drop-off church", 46f, 120f),
             ("Drop-off bridge", 150f, 90f),
             ("Start button", 0f, 4.5f),
