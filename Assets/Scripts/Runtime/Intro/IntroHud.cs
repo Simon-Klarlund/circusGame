@@ -43,7 +43,7 @@ namespace CircusGame.Intro
 
             DrawDialogue(network);
 
-            if (network.IsAuthority)
+            if (network.IsAuthority && Debug.isDebugBuild)
             {
                 UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 28f, 360f, 20f), "F10: skip intro (host)", UiTheme.Hint, 1f);
             }

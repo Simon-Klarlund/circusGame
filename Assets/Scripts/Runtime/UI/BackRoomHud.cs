@@ -49,7 +49,7 @@ namespace CircusGame.UI
                 var canAct = factory.PlanAnySlot(network.LocalClientId, target, out _) != FactoryAction.None;
                 m_Prompt = canAct && !InteractPrompt.HasKey(prompt) ? $"E: {prompt}" : prompt;
                 m_Title = BackRoomFactory.TargetName(target);
-                if (factory.ForcedOpen && !factory.IsNight)
+                if (factory.ForcedOpen && !factory.IsNight && Debug.isDebugBuild)
                 {
                     m_Title = $"{m_Title} (dev: open by day, F9 on the host)";
                 }
