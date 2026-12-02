@@ -70,6 +70,11 @@ namespace CircusGame.Night
             Box(root, "Door lintel", new Vector3(k_HalfWidth, k_WallHeight - 0.4f, (k_DoorSouthZ + k_DoorNorthZ) * 0.5f),
                 new Vector3(k_WallThickness, 0.8f, k_DoorNorthZ - k_DoorSouthZ), wall);
 
+            // The caravan's wall (LOT-7): until the big top room is bought the factory works in the narrow strip east of it.
+            // CaravanLayout shows it and moves the blending and rolling stations in; it hides it again with the upgrade.
+            Box(root, "Caravan wall", new Vector3(CaravanLayout.WallX, k_WallHeight * 0.5f, midZ),
+                new Vector3(k_WallThickness, k_WallHeight, length), wall);
+
             // Stations. Later stations (blending, rolling, packing) go along the south wall.
             Station(root, FactoryTarget.TobaccoShelf, "Tobacco shelf", new Vector3(-6.4f, 0.75f, 28.6f),
                 new Vector3(2.4f, 1.5f, 1f), Get(k_Shelf));
