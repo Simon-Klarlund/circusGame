@@ -23,6 +23,8 @@ namespace CircusGame.Lobby
         string m_OtherAddresses;
         float m_CopiedUntil;
         float m_StartPressedAt = -1f;
+        float m_ShownAt = -10f;
+        float m_LastDrawAt = -10f;
         readonly Dictionary<ulong, float> m_ReadySince = new Dictionary<ulong, float>();
 
         const float k_StampSeconds = 0.55f;
@@ -78,6 +80,21 @@ namespace CircusGame.Lobby
             var buttonsY = Mathf.Min(Mathf.Max(crew.yMax, invite.yMax) + 24f, height - 70f);
             DrawButtons(lobby, new Rect(left, buttonsY, width - left - 16f, 46f));
             DrawStartStamp(lobby, width, height);
+
+            // POL-11/38: the lobby comes up out of black, not with a hard cut from the menu.
+            if (Time.unscaledTime - m_LastDrawAt > 0.5f)
+            {
+                m_ShownAt = Time.unscaledTime;
+            }
+
+            m_LastDrawAt = Time.unscaledTime;
+            var fade = 1f - Mathf.Clamp01((Time.unscaledTime - m_ShownAt) / 0.5f);
+            if (fade > 0.001f)
+            {
+                GUI.color = new Color(0f, 0f, 0f, fade);
+                GUI.DrawTexture(new Rect(0f, 0f, width, height), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+            }
         }
 
         /// <summary>
