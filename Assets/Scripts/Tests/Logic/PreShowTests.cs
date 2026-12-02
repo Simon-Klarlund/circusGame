@@ -100,12 +100,43 @@ namespace CircusGame.Tests
         public void TheBarkerPullsPeopleIntoTheLineWithACooldown()
         {
             var crowd = new PreShowCrowd();
-            Assert.IsTrue(crowd.TryShout());
+            Assert.IsTrue(crowd.TryShout(ShoutHit.Ok));
             Assert.AreEqual(crowd.Tuning.ShoutPullsIn, crowd.Queue);
-            Assert.IsFalse(crowd.TryShout(), "the voice is tired");
+            Assert.IsFalse(crowd.TryShout(ShoutHit.Ok), "the voice is tired");
 
             crowd.Tick(crowd.Tuning.ShoutCooldownSeconds + 0.1f, 0, true);
-            Assert.IsTrue(crowd.TryShout());
+            Assert.IsTrue(crowd.TryShout(ShoutHit.Ok));
+        }
+
+        [Test]
+        public void ABetterShoutPullsInMorePeople()
+        {
+            var tuning = PreShowTuning.Default;
+            var perfect = new PreShowCrowd();
+            var miss = new PreShowCrowd();
+            perfect.TryShout(ShoutHit.Perfect);
+            miss.TryShout(ShoutHit.Miss);
+            Assert.AreEqual(tuning.ShoutPerfectPullsIn, perfect.Queue);
+            Assert.AreEqual(tuning.ShoutMissPullsIn, miss.Queue);
+            Assert.Greater(perfect.Queue, miss.Queue);
+
+            miss.Tick(tuning.ShoutMissCooldownSeconds + 0.1f, 0, true);
+            Assert.IsTrue(miss.TryShout(ShoutHit.Miss), "a miss has the shorter cooldown");
+        }
+
+        [Test]
+        public void TheHostJudgesTheShoutAgainstItsOwnClock()
+        {
+            // The host is exactly on the target: the target phase is perfect, a bit off is ok, far off is a miss.
+            var now = BarkerShout.TargetPhase * BarkerShout.CycleSeconds + 10 * BarkerShout.CycleSeconds;
+            Assert.AreEqual(ShoutHit.Perfect, BarkerShout.Judge(BarkerShout.TargetPhase, now));
+            var okPhase = BarkerShout.TargetPhase + 0.2f / BarkerShout.CycleSeconds;
+            Assert.AreEqual(ShoutHit.Ok, BarkerShout.Judge(okPhase, now));
+            Assert.AreEqual(ShoutHit.Miss, BarkerShout.Judge(0.9f, now));
+            Assert.AreEqual(ShoutHit.Miss, BarkerShout.Judge(0.0f, now));
+
+            // A client claiming a perfect phase while the host's clock is far from it is lying (or lagging too much).
+            Assert.AreEqual(ShoutHit.Miss, BarkerShout.Judge(BarkerShout.TargetPhase, now + BarkerShout.CycleSeconds * 0.5));
         }
 
         [Test]

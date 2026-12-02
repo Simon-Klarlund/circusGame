@@ -102,6 +102,7 @@ namespace CircusGame.PreShow
             DrawLabels(network);
             DrawShout();
             DrawMessage(network);
+            DrawShoutBar(network);
             if (m_Interactor != null && !string.IsNullOrEmpty(m_Interactor.Prompt))
             {
                 InteractPrompt.Draw(m_Interactor.Prompt, null, m_Interactor.LeaveProgress);
@@ -159,6 +160,29 @@ namespace CircusGame.PreShow
             }
 
             GUI.Label(new Rect(UiTheme.Width * 0.5f - 320f, 160f, 640f, 48f), network.LastMessage,
+                UiTheme.HudStyle(16, UiTheme.Paper, TextAnchor.MiddleCenter, true));
+        }
+
+        void DrawShoutBar(PreShowNetwork network)
+        {
+            if (m_Interactor == null || !m_Interactor.ShowShoutBar)
+            {
+                return;
+            }
+
+            var rect = new Rect(UiTheme.Width * 0.5f - 160f, UiTheme.Height * 0.62f, 320f, 18f);
+            GUI.color = new Color(0f, 0f, 0f, 0.6f);
+            GUI.DrawTexture(rect, Texture2D.whiteTexture);
+            GUI.color = new Color(0.9f, 0.75f, 0.2f, 0.9f);
+            var ok = BarkerShout.OkWindowSeconds / BarkerShout.CycleSeconds * rect.width;
+            GUI.DrawTexture(new Rect(rect.center.x - ok, rect.y, ok * 2f, rect.height), Texture2D.whiteTexture);
+            GUI.color = new Color(0.3f, 0.85f, 0.35f, 0.95f);
+            var perfect = BarkerShout.PerfectWindowSeconds / BarkerShout.CycleSeconds * rect.width;
+            GUI.DrawTexture(new Rect(rect.center.x - perfect, rect.y, perfect * 2f, rect.height), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            var x = rect.x + BarkerShout.Phase(network.BeatClock) * rect.width;
+            GUI.DrawTexture(new Rect(x - 2f, rect.y - 4f, 4f, rect.height + 8f), Texture2D.whiteTexture);
+            GUI.Label(new Rect(rect.x - 80f, rect.yMax + 4f, rect.width + 160f, 24f), $"< {PreShowTexts.Shouts(m_Interactor.ShoutIndex)} >",
                 UiTheme.HudStyle(16, UiTheme.Paper, TextAnchor.MiddleCenter, true));
         }
 
