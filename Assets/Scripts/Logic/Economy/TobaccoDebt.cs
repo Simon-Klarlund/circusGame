@@ -54,6 +54,9 @@ namespace CircusGame.Economy
         public long NextPaymentLei => Math.Min(InstallmentLei, RemainingLei);
 
         /// <summary>How much of the debt is paid, 0 to 1.</summary>
+        /// <summary>How many more clean lei the crew needs before the next instalment can be paid (0 when it can).</summary>
+        public long ShortfallLei(long cleanLei) => Math.Max(0L, NextPaymentLei - cleanLei);
+
         public float PaidFraction => (float)((double)m_Paid / TotalLei);
 
         /// <summary>Pays the next instalment with clean money from the wallet. Changes nothing unless it returns <see cref="DebtPaymentResult.Paid"/>.</summary>

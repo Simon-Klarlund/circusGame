@@ -11,6 +11,7 @@ namespace CircusGame.PreShow
     public sealed class PreShowHud : MonoBehaviour
     {
         const float k_ShoutSeconds = 3.5f;
+        const float k_LabelRange = 18f;
 
         PreShowInteractor m_Interactor;
         PreShowNetwork m_Network;
@@ -122,18 +123,22 @@ namespace CircusGame.PreShow
         static void DrawLabels(PreShowNetwork network)
         {
             var cam = Camera.main;
-            if (cam == null)
+            // Labels are drawn on top of everything, so they stay away from panels (#381) and only repaint once per frame.
+            if (cam == null || UiMenus.AnyOpen || HudContext.Busy || Event.current.type != EventType.Repaint)
             {
                 return;
             }
 
             var scale = UiTheme.ScaleFactor;
+            var placed = new System.Collections.Generic.List<Rect>(PreShowRoles.JobCount);
             for (var i = 1; i <= PreShowRoles.JobCount; i++)
             {
                 var role = (PreShowRole)i;
                 var world = PreShowSpots.Of(role) + Vector3.up * 2.6f;
                 var screen = cam.WorldToScreenPoint(world);
-                if (screen.z <= 0f || screen.z > 40f)
+                // Short range, and not through the tent canvas or the back room walls.
+                if (screen.z <= 0f || screen.z > k_LabelRange
+                    || Physics.Linecast(cam.transform.position, world, ~0, QueryTriggerInteraction.Ignore))
                 {
                     continue;
                 }
@@ -142,8 +147,22 @@ namespace CircusGame.PreShow
                 var text = taken ? PreShowTexts.RoleName(role) + " (taken)" : PreShowTexts.RoleName(role);
                 var x = screen.x / scale;
                 var y = (Screen.height - screen.y) / scale;
+                var rect = new Rect(x - 90f, y - 12f, 180f, 24f);
+                // Nudge down until it no longer overlaps a label that is already placed.
+                for (var guard = 0; guard < placed.Count + 1; guard++)
+                {
+                    var hit = placed.FindIndex(other => other.Overlaps(rect));
+                    if (hit < 0)
+                    {
+                        break;
+                    }
+
+                    rect.y = placed[hit].yMax + 2f;
+                }
+
+                placed.Add(rect);
                 GUI.color = taken ? new Color(1f, 1f, 1f, 0.55f) : Color.white;
-                UiTheme.Backed(new Rect(x - 90f, y - 12f, 180f, 24f), text, UiTheme.HudStyle(14, UiTheme.PrintYellow, TextAnchor.MiddleCenter, true));
+                UiTheme.Backed(rect, text, UiTheme.HudStyle(14, UiTheme.PrintYellow, TextAnchor.MiddleCenter, true));
                 GUI.color = Color.white;
             }
         }

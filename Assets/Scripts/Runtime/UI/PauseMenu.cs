@@ -31,14 +31,27 @@ namespace CircusGame.UI
         const float k_CardWidth = 440f;
 
         // Keys as they are bound in the code (the input actions asset and the small per-system actions).
+        // A row with one entry is a group heading.
         static readonly string[][] s_Controls =
         {
+            new[] { "On foot" },
             new[] { "Move", "W A S D" }, new[] { "Look", "Mouse" }, new[] { "Jump", "Space" }, new[] { "Sprint", "Left Shift" },
             new[] { "Interact", "E (hold for some)" }, new[] { "Pick a bag slot", "1-6 or scroll" }, new[] { "Drop what you hold", "G" },
             new[] { "Inventory", "I" }, new[] { "Abilities wheel", "Hold X" }, new[] { "Phone (shop, map)", "Tab" },
-            new[] { "Wardrobe", "O" }, new[] { "Sleep at night", "Z" }, new[] { "Pay wages (host)", "J" },
-            new[] { "Truck: drive", "W A S D, Space brakes" }, new[] { "Truck: horn", "V" }, new[] { "Get out of the truck", "Hold E" },
-            new[] { "Show: hype meter", "H" }, new[] { "Show: smoke ring", "Left click" }, new[] { "Morning board", "N" },
+            new[] { "Wardrobe", "O" }, new[] { "Viorel's manual (once found)", "M" }, new[] { "Day board", "L" }, new[] { "Morning board", "N" },
+            new[] { "Tips: dismiss / turn off", "F1 / F2" }, new[] { "FPS counter", "F3 or `" },
+            new[] { "Truck" },
+            new[] { "Drive", "W A S D, Space brakes" }, new[] { "Horn", "V" }, new[] { "Get out", "Hold E" },
+            new[] { "Cab radio / windows (passenger)", "R / T" }, new[] { "Beer / smoke while riding", "B / C" },
+            new[] { "Cargo at the bed, hidden crate at the tailgate", "Y / E" },
+            new[] { "Show" },
+            new[] { "Hype meter", "H" }, new[] { "Smoke ring / use", "Left click" }, new[] { "Throw", "Right click" },
+            new[] { "Pose / bow", "Q" }, new[] { "Drink", "R" }, new[] { "Clap / boo (audience)", "C / B" },
+            new[] { "Card up / down", "= / - or scroll" }, new[] { "Stop the show", "Backspace" },
+            new[] { "Replay: next clip / skip", "Enter / P" },
+            new[] { "Night and town" },
+            new[] { "Sleep at night", "Z" }, new[] { "Pay wages (host)", "J" }, new[] { "Pay bail (jailed)", "K" },
+            new[] { "Menus" },
             new[] { "Pause menu", "Esc" }, new[] { "Fullscreen", "Alt + Enter" },
         };
 
@@ -198,6 +211,13 @@ namespace CircusGame.UI
             m_Scroll = GUILayout.BeginScrollView(m_Scroll);
             foreach (var row in s_Controls)
             {
+                if (row.Length == 1)
+                {
+                    GUILayout.Space(6f);
+                    GUILayout.Label(row[0], UiTheme.Heading);
+                    continue;
+                }
+
                 GUILayout.BeginHorizontal();
                 GUILayout.Label(row[0], UiTheme.Body, GUILayout.Width(190f));
                 GUILayout.Label(row[1], m_Key);

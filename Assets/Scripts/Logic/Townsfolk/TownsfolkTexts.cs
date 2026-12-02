@@ -69,14 +69,16 @@ namespace CircusGame.Townsfolk
         }
 
         /// <summary>The whole line shown to the player who talked, for a result on a given day.</summary>
-        public static string For(Townsperson npc, TownsfolkResult result, int dayNumber)
+        public static string For(Townsperson npc, TownsfolkResult result, int dayNumber, string abilityName = null)
         {
             var name = Name(npc);
             switch (result)
             {
                 case TownsfolkResult.CommonGranted:
                 case TownsfolkResult.TownGift:
-                    return $"{name}: {ChatLine(npc, dayNumber)} {GiftLine(npc)}";
+                    // Name what was given, so the line alone says it (#395).
+                    return $"{name}: {ChatLine(npc, dayNumber)} {GiftLine(npc)}" +
+                        (string.IsNullOrEmpty(abilityName) ? string.Empty : $" (New ability: {abilityName})");
                 case TownsfolkResult.AlreadyTalkedToday:
                     return $"{name}: {ChatLine(npc, dayNumber)} \"Come back tomorrow, I have nothing more to teach today.\"";
                 case TownsfolkResult.GiftAlreadyGiven:

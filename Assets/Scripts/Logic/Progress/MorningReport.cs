@@ -53,6 +53,21 @@ namespace CircusGame.Progress
                     : "No experience tonight: the crew sold nothing.");
             }
 
+            if (facts.HasNight && facts.ShowMissed)
+            {
+                night.Add("No show yesterday. A day without a show costs reputation.");
+            }
+
+            if (facts.Caught != null)
+            {
+                foreach (var caught in facts.Caught)
+                {
+                    night.Add(caught.FineLei > 0
+                        ? $"{caught.Name} was caught by the police bear: goods taken, {BrailaNextStep.Lei(caught.FineLei)} fine paid."
+                        : $"{caught.Name} was caught by the police bear: goods taken.");
+                }
+            }
+
             night.Add($"Wallet: {BrailaNextStep.Lei(facts.CleanLei)} clean, {BrailaNextStep.Lei(facts.DirtyLei)} dirty.");
 
             var warnings = new List<string>();

@@ -124,6 +124,9 @@ namespace CircusGame.Abilities
             return m_Server != null && Announce(clientId, m_Server.GrantSpecific(clientId, abilityId));
         }
 
+        /// <summary>Host only: the name of the ability the last successful grant gave, so a talk line can name it (#395).</summary>
+        public string LastGrantedName { get; private set; }
+
         /// <summary>Tells the player what they got. False, and nothing said, when nothing was granted.</summary>
         bool Announce(ulong clientId, AbilityGrantOutcome outcome)
         {
@@ -132,6 +135,7 @@ namespace CircusGame.Abilities
                 return false;
             }
 
+            LastGrantedName = outcome.Ability?.Name;
             var text = AbilityTexts.Granted(outcome.Ability, outcome.Result != AbilityAddResult.Added);
             if (clientId == NetworkManager.ServerClientId)
             {
