@@ -3,7 +3,7 @@ namespace CircusGame.Manual
     /// <summary>The drawing on a page of Viorel's manual. The manual is mostly drawings (LOT-2).</summary>
     public enum ManualDoodle : byte
     {
-        /// <summary>A huge "50,000" circled three times, and an angry moustache.</summary>
+        /// <summary>The huge debt figure circled three times, and an angry moustache.</summary>
         Debt = 0,
 
         /// <summary>A sun over a tent, a moon over a cigarette.</summary>

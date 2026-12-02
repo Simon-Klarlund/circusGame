@@ -53,11 +53,13 @@ namespace CircusGame.Tests
             Assert.AreEqual(1.25f, Church.RiskFactor);
             Assert.AreEqual(1f, bridge.RiskFactor);
 
+            // Additive.None is the wrong blend for church and bridge (half price each), and the baker takes anything,
+            // so the risk factor is the only difference between the three.
             var same = Pack(Additive.None, 50);
-            var wanted = Pack(Additive.Chili, 50);
-            Assert.Greater(SalePricing.Price(Baker, same), SalePricing.Price(Church, same));
+            Assert.Greater(SalePricing.Price(Baker, same), SalePricing.Price(Church, same) * 2, "bakery pays full, church only half for the wrong blend");
             Assert.Greater(SalePricing.Price(Church, same), SalePricing.Price(bridge, same));
-            Assert.Greater(SalePricing.Price(Church, same), SalePricing.Price(bridge, wanted) / bridge.WantedBonus);
+            Assert.AreEqual(Baker.BasePrice, bridge.BasePrice, "same base price, so only the factor differs");
+            Assert.AreEqual(Church.BasePrice, bridge.BasePrice);
         }
 
         [Test]
