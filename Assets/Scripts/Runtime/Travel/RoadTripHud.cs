@@ -62,7 +62,8 @@ namespace CircusGame.Travel
                 return;
             }
 
-            var angle = truck.transform.eulerAngles.y + Mathf.Lerp(k_OrbitStartDegrees, k_OrbitEndDegrees, Mathf.Clamp01(t));
+            var angle = truck.transform.eulerAngles.y + Mathf.Lerp(k_OrbitStartDegrees, k_OrbitEndDegrees, Mathf.SmoothStep(0f, 1f, t));
+            // Eased so the orbit starts and stops softly (POL-18); the cut in and out is LoadingScreen.Flash in RoadTripNetwork.
             var focus = truck.transform.position + Vector3.up * 1.6f;
             var offset = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * k_OrbitRadius + Vector3.up * k_OrbitHeight;
             m_CameraObject.transform.SetPositionAndRotation(focus + offset, Quaternion.LookRotation(-offset));

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using CircusGame.Night;
 using UnityEngine;
 
 namespace CircusGame.Night

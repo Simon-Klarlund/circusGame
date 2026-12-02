@@ -37,11 +37,11 @@ namespace CircusGame.Lobby
         public const string NotReady = "Not ready";
         public const string Play = "Play";
         public const string PlayWaiting = "Play (not everyone is ready)";
-        public const string WaitingForHost = "Waiting for the host to press Play...";
+        public const string WaitingForHost = "Waiting for the host to press Play…";
         public const string Wardrobe = "O: change your look";
         public const string Leave = "Leave";
         public const string StopHosting = "Close lobby";
-        public const string Connecting = "Connecting...";
+        public const string Connecting = "Connecting…";
         public const string Cancel = "Cancel";
         public const string Unknown = "unknown";
 

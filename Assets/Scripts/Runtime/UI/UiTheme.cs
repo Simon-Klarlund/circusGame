@@ -45,12 +45,14 @@ namespace CircusGame.UI
         static GUIStyle s_KeyStyle;
         static GUIStyle s_KeyActionStyle;
         static AudioSource s_Audio;
+        static Rect s_HoverRect;
         static readonly string[] k_HintSeparator = { " · " };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
             s_Assets = null;
+            s_HoverRect = default;
             s_AssetsLoaded = false;
             s_Skin = null;
             s_Logo = s_Title = s_Heading = s_Body = s_Small = s_Hint = s_Center = null;
@@ -349,7 +351,13 @@ namespace CircusGame.UI
         /// <summary>A themed button that also plays the click sound.</summary>
         public static bool Button(string text, params GUILayoutOption[] options)
         {
-            if (!GUILayout.Button(text, options))
+            var clicked = GUILayout.Button(text, options);
+            if (Event.current.type == EventType.Repaint)
+            {
+                PlayHoverTick(GUILayoutUtility.GetLastRect());
+            }
+
+            if (!clicked)
             {
                 return false;
             }
@@ -361,13 +369,42 @@ namespace CircusGame.UI
         /// <summary>A themed button at a fixed rect that also plays the click sound.</summary>
         public static bool Button(Rect rect, string text)
         {
-            if (!GUI.Button(rect, text))
+            var clicked = GUI.Button(rect, text);
+            if (Event.current.type == EventType.Repaint)
+            {
+                PlayHoverTick(rect);
+            }
+
+            if (!clicked)
             {
                 return false;
             }
 
             PlayClick();
             return true;
+        }
+
+        /// <summary>A soft tick the moment the mouse enters a button (POL-6). Remembers the last hovered rect so it only fires once per entry.</summary>
+        static void PlayHoverTick(Rect rect)
+        {
+            var inside = rect.Contains(Event.current.mousePosition);
+            if (!inside)
+            {
+                if (s_HoverRect == rect)
+                {
+                    s_HoverRect = default;
+                }
+
+                return;
+            }
+
+            if (s_HoverRect == rect)
+            {
+                return;
+            }
+
+            s_HoverRect = rect;
+            Play(Assets != null ? Assets.Tick : null, 0.25f);
         }
 
         public static void PlayClick() => Play(Assets != null ? Assets.Click : null, 0.6f);

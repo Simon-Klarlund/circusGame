@@ -115,5 +115,24 @@ namespace CircusGame.Audio
 
         /// <summary>Seconds the music takes to fade out when a show ends.</summary>
         public const float MusicFadeOutSeconds = 1.5f;
+
+        // Town ambience (LY-10).
+
+        /// <summary>Volume of the day and night ambience beds at full level, before the master volume. Kept under the music (0.28) and the engine.</summary>
+        public const float AmbienceVolume = 0.16f;
+
+        /// <summary>Volume of the occasional crow or owl.</summary>
+        public const float AmbienceOneShotVolume = 0.3f;
+
+        /// <summary>Shortest and longest gap in seconds between crows by day or owls by night.</summary>
+        public const float AmbienceOneShotMin = 12f;
+
+        public const float AmbienceOneShotMax = 35f;
+
+        /// <summary>Seconds the beds take to follow their target, so entering a session or the tent fades instead of cutting.</summary>
+        public const float AmbienceFadeSeconds = 2f;
+
+        /// <summary>Share of the ambience that is left while a show is on, because the music and crowd take over.</summary>
+        public const float AmbienceShowShare = 0.35f;
     }
 }
