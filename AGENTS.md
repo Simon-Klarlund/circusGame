@@ -174,7 +174,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   paper in hands <-> cargo with Y near the bed, the crew's ladders ride along) and syncs it as named messages; `TruckCargoView` draws the goods.
 - Blends on stage (#40, #42, M4-4/M4-5, SC-1–SC-5, `CircusGame.Show`): the engine-free `StageBlendEffects` turns a
   pack's blend and quality into `StageBlendModifiers` (ladder sway, speed, jump height and points, coughs, ring hype, bad
-  batch); numbers in `StageBlendTuning`, shelf rules in `ShowShelf`, Danish text in `StageBlendTexts` (all dotnet-tested).
+  batch); numbers in `StageBlendTuning`, shelf rules in `ShowShelf`, English text in `StageBlendTexts` (all dotnet-tested).
   `ShowParticipant` carries the pack's blend, quality and "has smoked" as NetworkVariables; the server-side hooks are in
   `ShowDirector.StageBlends.cs` (a partial of the director, so `ShowDirector.cs` only has one-line hooks). Each smoke ring
   reports the pack's quality to `SicknessDirector.ReportSmoked`. `ShowShelfNetwork` (added by `ShowShelfInstaller` after
@@ -233,7 +233,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   wardrobe can only remove it. `CharacterRig` draws it in ink on the face. Pranks (#73) are not wired; the hook is in `ServerTalk`.
 - Pickpocketing the audience (#51, LT-1–LT-4, `CircusGame.Pickpocket`): the engine-free rules are in `Assets/Scripts/Logic/Pickpocket/`
   (`PickpocketRules` reach, "is the audience member looking" and notice chance, `PickpocketLedger` tries per player and robbed
-  seats per day, numbers in `PickpocketTuning`, Danish lines in `PickpocketTexts`; dotnet-tested). `PickpocketNetwork` (added with
+  seats per day, numbers in `PickpocketTuning`, English lines in `PickpocketTexts`; dotnet-tested). `PickpocketNetwork` (added with
   `PickpocketHud` by `PickpocketInstaller` after the scene loads) measures the E hold on the local player near a
   `ShowArena.AudienceSeats` seat and sends the try as a named message; the server alone checks day, role, jail and reach, adds
   dirty lei to `SharedWalletNetwork.Current.Wallet`, and on a noticed try calls `ShowDirector.NotifyPickpocketNoticed` (hype
@@ -241,10 +241,10 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   lifts the tent yard's cover, `PoliceBear.SendAfter`).
 - Braila progress (#5, #6, #60, `CircusGame.Progress`/`CircusGame.Economy`): the engine-free rules are `TobaccoDebt` (debt,
   instalments paid with clean money), `CrewLevels` (shared crew XP, level 1–3, BR-1) and `LeaveTownRequirement` (truck 2, crew 3,
-  first payment, each checked separately, Danish lines), tested in `BrailaProgressTests`. `BrailaProgressNetwork` (added by
+  first payment, each checked separately, English lines), tested in `BrailaProgressTests`. `BrailaProgressNetwork` (added by
   `BrailaProgressInstaller`) holds them on the server, gives crew XP for finished shows (`ShowDirector.LastResults`) and nights
   with sales, and syncs with named messages (`CircusGame.Progress.State`, `PayRequest`, `PayResult`). The phone has a second
-  page, `PhoneProgressPage` ("Gæld og afrejse"), with the pay button and the three requirements; the host's "Forlad Braila"
+  page, `PhoneProgressPage` ("Debt & departure"), with the pay button and the three requirements; the host's "Leave Braila"
   shows `DemoEndScreen` to everyone. Numbers: `BrailaEconomy.TotalDebtLei`/`FirstDebtPaymentLei` and the constants in `CrewLevels`.
   The morning board (MB-1–MB-4): `MorningBoard` (added by the same installer) shows on every machine at dawn what the night gave,
   what needs care today and the leave requirements with one next step. The lines come from the engine-free `MorningReport`
@@ -280,7 +280,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
 - Easter-egg houses (#50, EE-1–EE-5, `CircusGame.EasterEggs`): three grey-box houses inside the yard's west and east edges, each
   with a small secret and a legendary ability (`AbilitySource.EasterEgg`) once per player and session. The engine-free rules
   are in `Assets/Scripts/Logic/EasterEggs/` (`EasterEggRules` with the claims and the three puzzles, `PressurePlate`,
-  `EasterEggLines` in Danish, numbers in `EasterEggTuning`; dotnet-tested): the owl house's door opens only at night, the
+  `EasterEggLines` in English, numbers in `EasterEggTuning`; dotnet-tested): the owl house's door opens only at night, the
   creaky house's hatch opens when someone stands on a hidden plate for 2.5 s, the fortune teller wants a top-quality pack.
   `EasterEggNetwork` (added with `EasterEggLevel`, `EasterEggView` and `EasterEggHud` by `EasterEggInstaller` after the scene
   loads) keeps the rules on the host only: players press E at a door and ask with a named message, the host checks where they
@@ -348,7 +348,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   mornings. `BackRoomFactory.Wages` holds it (server decides; `StartNewMorning` is called by `NightDirector` at dawn, `PayWages` by the host through
   `BackRoomNetwork.RequestPayWages`); the state travels at the end of the back room state message. `WagePanel` (added by `NightFactoryInstaller`)
   shows what is owed by day on every machine; the host pays with its button or J.
-- The first-day intro (issue #4, IN-1–IN-8): the engine-free `IntroScript` state machine, `IntroDialogue` (Danish text) and
+- The first-day intro (issue #4, IN-1–IN-8): the engine-free `IntroScript` state machine, `IntroDialogue` (English text) and
   `IntroTuning` are in `Assets/Scripts/Logic/Intro/` (dotnet-tested). `IntroNetwork` (`CircusGame.Intro`, added with
   `IntroHud` by `IntroInstaller` after the scene loads) runs it on the host, confirms events (player near Stefan, E near her,
   tent reached, `DayNightCycle.PhaseChanged` night 1, station reached) and syncs step + line as a named message; clients
@@ -374,7 +374,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   back room call `PrepareHands(clientId, kind)` on the host and `HeldFor` in their prompts. The police use `Carries`/`TakeWhere` over the whole
   bag. The state message sends every bag (client id, selected slot, 6 items). Abilities are no longer on the number keys (X wheel, inventory).
 - Onboarding hint cards (OB-1–OB-4, `CircusGame.Onboarding`): the engine-free `HintTracker` (queue, shown once, stale drop, pause,
-  save/load), `HintRules` + `HintSituation` (when each hint applies), `HintCatalog` (Danish text) and `HintTuning` are in
+  save/load), `HintRules` + `HintSituation` (when each hint applies), `HintCatalog` (English text) and `HintTuning` are in
   `Assets/Scripts/Logic/Onboarding/` (dotnet-tested in `OnboardingHintTests`). `OnboardingHud` (added by `OnboardingInstaller` after
   the scene loads) is local only: it reads state other systems already replicate, sends nothing, and draws one card bottom left.
   `OnboardingHints` keeps the seen set in PlayerPrefs; F1 dismisses, F2 turns all off, `GameSettings` has the toggle and reset.
@@ -385,7 +385,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   Ready). `LobbyScreen` covers the game while `LobbyNetwork.InLobby` (`UiMenus.LobbyOpen` frees the mouse and blocks movement); Play calls
   `DayNightCycle.RestartDayOne`. Late joiners after Play skip the lobby; `-host` skips it too. All three are added by `LobbyInstaller`.
 - The road between towns (#80, K3, VJ-1–VJ-6, `CircusGame.Travel`): the engine-free `RoadTrip` state machine (Leaving, Cutscene,
-  Arriving, Arrived, Finished), `RoadTripTuning`, `RoadTripCaptions` (Danish cards) and `RoadTripRiders` (pull-back of anyone who
+  Arriving, Arrived, Finished), `RoadTripTuning`, `RoadTripCaptions` (English cards) and `RoadTripRiders` (pull-back of anyone who
   leaves the truck) are in `Assets/Scripts/Logic/Travel/` (dotnet-tested). `RoadTripNetwork` (added with `RoadTripHud` and the
   grey-box roads `RoadTripLevel`, built 4000 m from the yard, by `RoadTripInstaller`) runs it on the server, teleports the truck
   (`TruckController.TeleportTo`), puts stragglers back (`TruckController.TryForceSeat`), holds the truck still in the cutscene
@@ -411,13 +411,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   messages, checks positions with `LotSpots` and syncs the state. Every machine sets `ShowDirector.SetupLockedReason` (read through
   `ShowDirector.StartLock`) and `AudienceCrowd.Hidden` from its copy. `LotSetupView` hides `ShowArena`'s parts by name until they are built.
   The tent spot is fixed (the ring's centre) until the bigger suburb lot exists. The raise is staged in `LotSetupView` (poles, then canvas, then flags, POL-29), and `TentRaiseFx` adds the peg knocks with dust and a camera jolt (`FirstPersonPlayer.ShakeRoll`) and the fanfare and confetti when the tent stands (POL-30, POL-31), all local from the synced `Workers` count. The ring, the benches and the ticket booth are lot items too (#261, LOT-6, LOT-6b): `LotSetup.PlaceFor` sends them to `LotPlace.BigTop` (inside the poles) and `LotPlace.Entrance` (`ShowArena.TicketBoothSpot`, where `ShowArena` builds the grey-box booth); `LotSetupView` hides their arena parts by name until they are unpacked. F4 finishes the setup on the host in debug builds. `CaravanView` (#262, LOT-7, local only, added by `LotSetupInstaller`) draws the caravan hitched behind the truck while the setup is active and parked at `CaravanView.ParkedSpot` beside the back room afterwards. The caravan is the back room from the start (LOT-7, LOT-7b): `CaravanStages.NeedsBigTopRoom` (Logic/Night, dotnet-tested in `CaravanStagesTests`) lists the stations that only exist once the crew buys `Expansion.BigTopRoom` (phone shop item `ShopCatalog.BigTopRoomId`, `ExpansionTuning.BigTopRoomPrice`): seed tray, plant boxes, drying rack, rolling machine, secret room and cigar bench. `BackRoomFactory.IsStationAvailable` and `Plan` enforce it on the server, `ExpansionView` hides the stations on every machine, and the extras can only be bought once the big top room is owned. Blending and rolling (with shelf, jars, workbench and pack holder) work from the start. The caravan interior is not a separate room yet: both stages share the grey-box room's geometry. Posters in town (#263, LOT-8, LOT-8b, SH-1): the engine-free `TownPosters` (Logic/Lot, `TownPostersTests`) lives on `LotSetupNetwork.Posters`; a new game hands out `LotSetupTuning.PostersPerGame`, E at a free board in `LotSpots.PosterSpots` hangs one (request `HangPoster`, works after the setup too), the count and mask ride at the end of the lot state message, and `RunDirector` adds `Posters.FillBonus` to the show's fill bonus. F4 finishes the setup on the host in debug builds.
-- Stefan's hire scene (#258, LOT-1, LOT-3, `CircusGame.Hire`): the engine-free `StefanHire` (phases Off, Pending, Walking, Waiting, Handout, Done; `HireTuning`, English `HireTexts`; dotnet-tested in `StefanHireTests`) runs on the host in `HireNetwork` (added with `HireView` and `HireHud` by `HireInstaller`; named messages `CircusGame.Hire.State`/`Hire`). A new game from the lobby (not `-skipintro`) skips the old Danish intro (`IntroNetwork.SkipForEveryone`), locks the phone (`HireNetwork.PhonesUnlocked`, read by `PhoneMenu`) and the lot's crates (`HireNetwork.LotOpen`, read by `LotSetupInteractor`/`LotSetupHud`) until Stefan, who walks in after the drive, is hired with a tap of E and hands out the phones. `CrewView` places her through `HireNetwork.TryGetStefanSpot`. `HireView` also puts up the "LOT FOR RENT" board at the lot's edge (AR-7) until the phones are unlocked. Stefan only starts to walk in once the drive is over and the truck has stood still inside the marked parking field (`ParkingZone`, Logic/Hire; centre `HireSpots.ParkZone`, yaw `ParkZoneYaw`; painted by `HireView` and pointed at with a `MissionHud.Waypoint` while Pending) for `ParkSeconds` (objective "Park the truck in the marked field"; host-side `HireNetwork.TruckParked`). The arrival cutscene opens on black and fades in over 4 s (`RoadTripHud`).
+- Stefan's hire scene (#258, LOT-1, LOT-3, `CircusGame.Hire`): the engine-free `StefanHire` (phases Off, Pending, Walking, Waiting, Handout, Done; `HireTuning`, English `HireTexts`; dotnet-tested in `StefanHireTests`) runs on the host in `HireNetwork` (added with `HireView` and `HireHud` by `HireInstaller`; named messages `CircusGame.Hire.State`/`Hire`). A new game from the lobby (not `-skipintro`) skips the old first-day intro (`IntroNetwork.SkipForEveryone`), locks the phone (`HireNetwork.PhonesUnlocked`, read by `PhoneMenu`) and the lot's crates (`HireNetwork.LotOpen`, read by `LotSetupInteractor`/`LotSetupHud`) until Stefan, who walks in after the drive, is hired with a tap of E and hands out the phones. `CrewView` places her through `HireNetwork.TryGetStefanSpot`. `HireView` also puts up the "LOT FOR RENT" board at the lot's edge (AR-7) until the phones are unlocked. Stefan only starts to walk in once the drive is over and the truck has stood still inside the marked parking field (`ParkingZone`, Logic/Hire; centre `HireSpots.ParkZone`, yaw `ParkZoneYaw`; painted by `HireView` and pointed at with a `MissionHud.Waypoint` while Pending) for `ParkSeconds` (objective "Park the truck in the marked field"; host-side `HireNetwork.TruckParked`). The arrival cutscene opens on black and fades in over 4 s (`RoadTripHud`).
   The landlord's rent (#259, LOT-4, LOT-4b): the engine-free `LandlordRent` (Logic/Hire, dotnet-tested in `LandlordRentTests`) is owned by `HireNetwork` next to `StefanHire`. The scene's start puts Viorel's envelope (`HireTuning.RentLei` clean lei) in the wallet; once Stefan is hired the landlord (`HireView`, at `HireSpots.Landlord`) takes exactly that with a tap of E. `HireNetwork.LotOpen` stays false until the rent is paid. The rent flag rides at the end of `CircusGame.Hire.State`, and the pay request reuses `CircusGame.Hire.Hire` with request byte 2.
 - The finale (#9, FN-1–FN-6, `CircusGame.Progress`): the engine-free `FinaleRun` (phases `WaitingForShow`, `ShowWon`, `PaidOff`;
-  the last instalment only after a successful show, all of it at once, clean money) and `FinaleTexts` (Danish epilogue and status
+  the last instalment only after a successful show, all of it at once, clean money) and `FinaleTexts` (English epilogue and status
   lines) are in `Assets/Scripts/Logic/Progress/` (dotnet-tested in `FinaleTests`). `BrailaProgressNetwork` owns it on the server when
   the host starts with `-finale` (`LaunchOptions.Finale`): the debt starts with only the last instalment left, finished shows go to
-  `FinaleRun.RecordShow`, the pay request goes through `FinaleRun.TryPayFinal`, "Forlad Braila" is off, and the state message carries
+  `FinaleRun.RecordShow`, the pay request goes through `FinaleRun.TryPayFinal`, "Leave Braila" is off, and the state message carries
   the finale at its end. `PhoneProgressPage` shows the finale instead of the Braila requirements; `FinaleEndScreen` (added by
   `BrailaProgressInstaller`) draws the status line and the ending. When Aarhus exists, start the finale on arrival there instead.
   New seasons (#10, NS-1–NS-7): the engine-free `Season` (season number, cups, career shows, `TrophyCase` of `Trophy` bits, `Keeps(SeasonPart)`),
@@ -431,8 +431,8 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
 - The tour route and city looks (K8 draft, RU-1–RU-6, `docs/cities.md`): `TourRoute`/`TourCity` (`Assets/Scripts/Logic/World/`,
   dotnet-tested in `TourRouteTests`) hold the 12 stops from Braila to Aarhus with NPC ideas, road kilometres and the demo rule (only
   `InDemo` cities are playable, so only Braila). `CityPalette.For(id)` has a first palette per city (AD2); `BrailaLandmarks` builds
-  Braila's grey-box clock tower behind the north street. The route shows on the phone's "Gæld og afrejse" page, and `DemoEndScreen`
-  names the next city. `RoadTripCaptions` could later name `TourRoute.Next` instead of "næste by".
+  Braila's grey-box clock tower behind the north street. The route shows on the phone's "Debt & departure" page, and `DemoEndScreen`
+  names the next city. `RoadTripCaptions` could later name `TourRoute.Next` instead of "the next town".
 
 ## Design decisions
 
