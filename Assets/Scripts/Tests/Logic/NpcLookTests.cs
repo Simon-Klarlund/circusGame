@@ -26,8 +26,9 @@ namespace CircusGame.Tests
                 Assert.That(look.HairColor, Is.InRange(0, AudienceLooks.NaturalHairColors - 1));
                 Assert.That(look.Height, Is.InRange(0.9f, 1.06f));
                 Assert.That(look.Width, Is.InRange(0.9f, 1.1f));
-                Assert.That(look.Hat, Is.AnyOf(Hat.None, Hat.FlatCap, Hat.Bowler));
-                Assert.That(look.Hair, Is.AnyOf(HairStyle.Bald, HairStyle.Short, HairStyle.Long, HairStyle.Slicked, HairStyle.Mohawk));
+                Assert.IsTrue(look.Hat == Hat.None || look.Hat == Hat.FlatCap || look.Hat == Hat.Bowler);
+                Assert.IsTrue(look.Hair == HairStyle.Bald || look.Hair == HairStyle.Short || look.Hair == HairStyle.Long
+                    || look.Hair == HairStyle.Slicked || look.Hair == HairStyle.Mohawk);
                 if (look.Hair == HairStyle.Long)
                 {
                     Assert.AreEqual(FacialHair.None, look.Beard, "long hair is clean-shaven");
