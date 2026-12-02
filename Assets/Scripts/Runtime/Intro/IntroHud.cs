@@ -44,7 +44,7 @@ namespace CircusGame.Intro
 
             if (network.IsAuthority && Debug.isDebugBuild)
             {
-                UiTheme.Shadowed(new Rect(12f, UiTheme.Height - 28f, 360f, 20f), "F10: skip intro (host)", UiTheme.Hint, 1f);
+                DevHints.Add("F10: skip intro (host)");
             }
         }
 

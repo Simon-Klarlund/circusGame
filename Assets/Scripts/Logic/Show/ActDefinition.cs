@@ -16,27 +16,27 @@ namespace CircusGame.Show
             if (hasLadder)
             {
                 beats.Add(new BeatDefinition(BeatType.PlaceLadder, 15f, 0f,
-                    "Set the ladder up in the spotlight! (E with the ladder)", "Scara! Aici, repede!"));
+                    "Set the ladder up in the spotlight! (E with the ladder)", "Scara! Aici, repede! (Ladder! Here, quick!)"));
                 beats.Add(new BeatDefinition(BeatType.HoldLadder, 12f, 0f,
-                    "Hold the ladder! Stand by it, hold E and counter the sway with the mouse", "Ţine scara, bre!"));
+                    "Hold the ladder! Stand by it, hold E and counter the sway with the mouse", "Ţine scara, bre! (Hold the ladder, man!)"));
                 beats.Add(new BeatDefinition(BeatType.GrabBeard, 8f, 0f,
-                    "Grab the beard! (E at the ladder)", "Prinde barba mea!"));
+                    "Grab the beard! (E at the ladder)", "Prinde barba mea! (Grab my beard!)"));
                 beats.Add(new BeatDefinition(BeatType.FreeAct, 20f, 0f,
-                    "Free act! Pose (Q), jump, flip, smoke rings", "Arată-le, puiule!"));
+                    "Free act! Pose (Q), jump, flip, smoke rings", "Arată-le, puiule! (Show them, kid!)"));
             }
             else
             {
                 beats.Add(new BeatDefinition(BeatType.BeardLift, 12f, 0f,
-                    "No ladder?! Grab the beard (E at Stefan) and she'll toss you up", "Fără scară?! Of... prinde barba."));
+                    "No ladder?! Grab the beard (E at Stefan) and she'll toss you up", "Fără scară?! Of... prinde barba. (No ladder?! Ugh... grab the beard.)"));
                 beats.Add(new BeatDefinition(BeatType.FreeAct, 20f, 0f,
-                    "Free act! Pose (Q), jump, flip, smoke rings", "Arată-le ceva, măcar!"));
+                    "Free act! Pose (Q), jump, flip, smoke rings", "Arată-le ceva, măcar! (Show them something, at least!)"));
             }
 
             if (hasStage)
             {
                 beats.Add(new BeatDefinition(BeatType.StageAct, StageComboTuning.StageActSeconds, 0f,
                     "Stage act! Use what you built. Trampoline into the ring, swing through the ring, climb up and jump",
-                    "Scena voastră! Arătaţi-mi ce aţi construit!"));
+                    "Scena voastră! Arătaţi-mi ce aţi construit! (Your stage! Show me what you built!)"));
             }
 
             if (hasCigarettes)
