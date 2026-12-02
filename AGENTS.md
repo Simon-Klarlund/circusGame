@@ -169,7 +169,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `ShopItemKind.Cosmetic` items in `ShopCatalog` (prices in `TruckStyleTuning`). `TruckStyle.Resolve(CrewItems)` (Logic, dotnet-tested in
   `TruckStyleTests`) works the look out from the crew's items, which are already synced, so `TruckStyleView` (added to the truck by
   `TruckStyleDirector`, installed by `TruckStyleInstaller`) draws it on every machine with no new message; `TruckAudio.Honk` picks the
-  circus horn from `TruckStyleView.CurrentStyle`. The open cargo area for legal goods is `TruckCargo` (Logic, `TruckCargoTests`; slots from
+  circus horn from `TruckStyleView.CurrentStyle`. Fun on the drive (AR-4c, #255): `TruckRideNetwork` (added with `TruckCabNetwork` by `TruckCabInstaller`) lets seated players drink a beer (B), throw the empty can (click, a `ThrownProp`) and smoke (C); the host checks `TruckRideRules` (Logic, `TruckRideRulesTests`) and broadcasts each event as a named message. The open cargo area for legal goods is `TruckCargo` (Logic, `TruckCargoTests`; slots from
   `TruckLevelSpec.CargoSlots`: 4 / 8), separate from the hidden crate and never illegal. `TruckCargoNetwork` owns it on the server (rolling
   paper in hands <-> cargo with Y near the bed, the crew's ladders ride along) and syncs it as named messages; `TruckCargoView` draws the goods.
 - Blends on stage (#40, #42, M4-4/M4-5, SC-1–SC-5, `CircusGame.Show`): the engine-free `StageBlendEffects` turns a
