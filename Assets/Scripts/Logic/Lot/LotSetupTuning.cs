@@ -24,6 +24,15 @@ namespace CircusGame.Lot
         /// <summary>How far from its spot outside the entrance the ticket booth may be put down.</summary>
         public float BoothReach = 3.5f;
 
+        /// <summary>Posters a new game hands the crew (LOT-8).</summary>
+        public int PostersPerGame = 3;
+
+        /// <summary>Extra share of seats filled per hung poster, at every show in this town (SH-1, LOT-8b).</summary>
+        public double PosterFillBonus = 0.05;
+
+        /// <summary>How close to a poster spot a player must stand to hang one.</summary>
+        public float PosterReach = 2.5f;
+
         public static LotSetupTuning Default => new LotSetupTuning();
     }
 }

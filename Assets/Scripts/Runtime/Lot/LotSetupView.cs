@@ -73,6 +73,8 @@ namespace CircusGame.Lot
         GameObject m_Arena;
         GameObject m_Marker;
         GameObject m_TentBundle;
+        GameObject[] m_PosterBoards;
+        GameObject[] m_Posters;
         bool m_WasShowingEverything = true;
 
         public void Initialize(Material baseMaterial)
@@ -94,6 +96,7 @@ namespace CircusGame.Lot
             var network = LotSetupNetwork.Current;
             var setup = network != null && network.IsOnline ? network.Setup : null;
             var active = setup != null && setup.IsActive;
+            UpdatePosters(network);
 
             if (!active)
             {
@@ -139,6 +142,40 @@ namespace CircusGame.Lot
             m_Marker.SetActive(!setup.TentUp);
             m_TentBundle.SetActive(tentPlaced && !setup.TentUp);
             PlaceItems(setup);
+        }
+
+        /// <summary>Poster boards at the town's poster spots (LOT-8), with a circus poster on each one the crew has hung.</summary>
+        void UpdatePosters(LotSetupNetwork network)
+        {
+            if (m_PosterBoards == null)
+            {
+                m_PosterBoards = new GameObject[TownPosters.SpotCount];
+                m_Posters = new GameObject[TownPosters.SpotCount];
+                for (var i = 0; i < TownPosters.SpotCount; i++)
+                {
+                    var spot = LotSpots.PosterSpots[i];
+                    var board = Piece($"Poster board {i}", new Vector3(1.3f, 1.8f, 0.12f), k_Stake);
+                    board.transform.SetParent(transform, false);
+                    board.transform.position = spot + Vector3.up * 1.4f;
+                    // Face the ring, so the poster reads from the yard.
+                    var toRing = LotSpots.TentSpot - spot;
+                    board.transform.rotation = Quaternion.LookRotation(new Vector3(toRing.x, 0f, toRing.z));
+                    m_PosterBoards[i] = board;
+
+                    var poster = Piece($"Poster {i}", new Vector3(1.0f, 1.4f, 0.02f), k_Canvas);
+                    poster.transform.SetParent(board.transform, false);
+                    poster.transform.localScale = new Vector3(1.0f / 1.3f, 1.4f / 1.8f, 0.02f / 0.12f);
+                    poster.transform.localPosition = new Vector3(0f, 0f, 0.6f);
+                    m_Posters[i] = poster;
+                }
+            }
+
+            var online = network != null && network.IsOnline;
+            for (var i = 0; i < TownPosters.SpotCount; i++)
+            {
+                m_PosterBoards[i].SetActive(online);
+                m_Posters[i].SetActive(online && network.Posters.IsHung(i));
+            }
         }
 
         bool FindArena()

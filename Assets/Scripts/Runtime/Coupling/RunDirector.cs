@@ -253,6 +253,9 @@ namespace CircusGame.Coupling
             var marketing = MarketingNetwork.Current;
             var showDay = m_State.DayNumber;
             var fillBonus = marketing != null ? marketing.FillBonusServer(showDay) : 0.0;
+            // The crew's posters in town bring more people to every show here (SH-1, LOT-8b).
+            var lot = CircusGame.Lot.LotSetupNetwork.Current;
+            fillBonus += lot != null ? lot.Posters.FillBonus : 0.0;
             if (!m_State.TryRecordShow(outcome.Stars, outcome.Success, benches, posters, fillBonus))
             {
                 Debug.LogWarning("A second show ended on the same day; it sold no tickets (M4-8).");
