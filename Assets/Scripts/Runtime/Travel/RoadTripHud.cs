@@ -231,7 +231,8 @@ namespace CircusGame.Travel
         void DrawArrived(bool arrival)
         {
             UiTheme.Shadowed(new Rect(0f, UiTheme.Height * 0.3f, UiTheme.Width, 50f), arrival ? ArrivalCaptions.ArrivedTitle : RoadTripCaptions.ArrivedTitle, m_BigStyle);
-            UiTheme.Shadowed(new Rect(0f, UiTheme.Height * 0.3f + 56f, UiTheme.Width, 30f), arrival ? ArrivalCaptions.ArrivedBody : RoadTripCaptions.ArrivedBody, m_ObjectiveStyle);
+            // On a dark band: the bunting and wires behind it broke up the bare text (#363).
+            UiTheme.Backed(new Rect(UiTheme.Width * 0.5f - 300f, UiTheme.Height * 0.3f + 56f, 600f, 34f), arrival ? ArrivalCaptions.ArrivedBody : RoadTripCaptions.ArrivedBody, m_ObjectiveStyle);
         }
     }
 }

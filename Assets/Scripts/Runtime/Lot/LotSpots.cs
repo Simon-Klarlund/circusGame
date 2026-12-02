@@ -32,7 +32,15 @@ namespace CircusGame.Lot
 
         public static bool IsNearTruckBed(Vector3 position, LotSetupTuning tuning)
         {
-            return TryGetTruckBed(out var bed) && FlatDistance(position, bed) <= tuning.TruckBedReach;
+            if (!TryGetTruckBed(out var bed))
+            {
+                return false;
+            }
+
+            // Wherever the truck offers "hop on the bed", the crates on it are in reach too, or that prompt wins (#367).
+            var local = TruckController.Current.transform.InverseTransformPoint(position);
+            return FlatDistance(position, bed) <= tuning.TruckBedReach
+                || (TruckLayout.IsInEnterRange(local) && !TruckLayout.PrefersDriver(local));
         }
 
         public static bool IsNearTentSpot(Vector3 position, LotSetupTuning tuning)

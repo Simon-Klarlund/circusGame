@@ -69,6 +69,10 @@ namespace CircusGame.Lot
 
         static readonly Vector3 k_CarryLocal = new Vector3(0f, 1.1f, 0.6f);
 
+        // For the carrier's own camera the load sits low and further out, so only its top edge shows at the bottom of
+        // the view instead of a slab covering a third of the screen (#368).
+        static readonly Vector3 k_CarryLocalOwn = new Vector3(0f, 0.95f, 0.75f);
+
         readonly Dictionary<Transform, Vector3> m_RestPositions = new Dictionary<Transform, Vector3>();
         readonly Dictionary<Transform, Vector3> m_RestScales = new Dictionary<Transform, Vector3>();
         readonly List<Transform> m_Tent = new List<Transform>();
@@ -417,7 +421,7 @@ namespace CircusGame.Lot
                         if (carrier != null)
                         {
                             parent = carrier.transform;
-                            local = k_CarryLocal;
+                            local = carrier == FirstPersonPlayer.Local ? k_CarryLocalOwn : k_CarryLocal;
                         }
 
                         break;

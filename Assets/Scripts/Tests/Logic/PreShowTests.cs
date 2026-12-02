@@ -6,6 +6,13 @@ namespace CircusGame.Tests
     public class PreShowTests
     {
         [Test]
+        public void ThePreShowCapacityIsTheTentsSeats()
+        {
+            // #371: the pre-show panel and the day board must show the same seat count.
+            Assert.AreEqual(new CircusGame.Coupling.CouplingTuning().BaseSeats, new PreShowTuning().Capacity);
+        }
+
+        [Test]
         public void EachJobHasOneHolderAndEachPlayerOneJob()
         {
             var roles = new PreShowRoles();

@@ -50,6 +50,17 @@ namespace CircusGame.Show
                 return false;
             }
 
+            // From the cab, anything below eye height is behind the dash, which has no collider for the linecast (#364).
+            var truck = CircusGame.Vehicles.TruckController.Current;
+            if (truck != null && toCamera.y > 0.3f)
+            {
+                var seat = truck.SeatOf(manager.LocalClientId);
+                if (seat >= 0 && seat < CircusGame.Vehicles.TruckLayout.CabSeats)
+                {
+                    return false;
+                }
+            }
+
             var probe = transform.position + toCamera.normalized * k_ProbeInset;
             return !Physics.Linecast(camera.transform.position, probe, ~0, QueryTriggerInteraction.Ignore);
         }

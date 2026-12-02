@@ -1,3 +1,4 @@
+using CircusGame.DayNight;
 using CircusGame.Vehicles;
 using UnityEngine;
 
@@ -22,9 +23,14 @@ namespace CircusGame.Lot
         static readonly Color k_Stripe = new Color(0.78f, 0.30f, 0.26f);
         static readonly Color k_Window = new Color(0.55f, 0.72f, 0.82f);
         static readonly Color k_Tyre = new Color(0.12f, 0.12f, 0.12f);
+        static readonly Color k_Door = new Color(0.32f, 0.2f, 0.12f);
+        static readonly Color k_Lamplight = new Color(1f, 0.78f, 0.45f);
 
         Transform m_Root;
         Material m_Material;
+        Material m_Glow;
+        Light m_DoorLight;
+        bool? m_Night;
 
         void Update()
         {
@@ -41,6 +47,7 @@ namespace CircusGame.Lot
             }
 
             SetVisible(true);
+            UpdateNight();
             var truck = TruckController.Current;
             if (network.Setup.IsActive && truck != null)
             {
@@ -59,11 +66,34 @@ namespace CircusGame.Lot
             }
         }
 
+        /// <summary>At night the windows glow and the door lamp burns, so the factory is easy to find (#374).</summary>
+        void UpdateNight()
+        {
+            var cycle = DayNightCycle.Current;
+            var night = cycle != null && cycle.HasLook && cycle.LookState.IsNight;
+            if (m_Night == night)
+            {
+                return;
+            }
+
+            m_Night = night;
+            m_DoorLight.enabled = night;
+            if (m_Glow != null)
+            {
+                m_Glow.SetColor("_BaseColor", night ? k_Lamplight : k_Window);
+            }
+        }
+
         void OnDestroy()
         {
             if (m_Root != null)
             {
                 Destroy(m_Root.gameObject);
+            }
+
+            if (m_Glow != null)
+            {
+                Destroy(m_Glow);
             }
         }
 
@@ -83,14 +113,29 @@ namespace CircusGame.Lot
             Piece("Body", PrimitiveType.Cube, new Vector3(0f, 1.5f, 0f), new Vector3(2.4f, 2.2f, 5.2f), k_Body);
             Piece("Stripe", PrimitiveType.Cube, new Vector3(0f, 1.2f, 0f), new Vector3(2.44f, 0.3f, 5.24f), k_Stripe);
             Piece("Roof", PrimitiveType.Cube, new Vector3(0f, 2.7f, 0f), new Vector3(2.2f, 0.25f, 5f), k_Stripe);
-            Piece("Window", PrimitiveType.Cube, new Vector3(1.22f, 1.8f, 0.4f), new Vector3(0.05f, 0.7f, 1.2f), k_Window);
-            Piece("Window", PrimitiveType.Cube, new Vector3(-1.22f, 1.8f, 0.4f), new Vector3(0.05f, 0.7f, 1.2f), k_Window);
+            // Windows and the door lamp are unlit, so they glow at night instead of going dark with the yard.
+            var unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            m_Glow = unlit != null ? new Material(unlit) : null;
+            Piece("Window", PrimitiveType.Cube, new Vector3(1.22f, 1.8f, 0.4f), new Vector3(0.05f, 0.7f, 1.2f), k_Window, null, m_Glow);
+            Piece("Window", PrimitiveType.Cube, new Vector3(-1.22f, 1.8f, 0.4f), new Vector3(0.05f, 0.7f, 1.2f), k_Window, null, m_Glow);
+            // The door faces the back room (east), with a lamp over it.
+            Piece("Door", PrimitiveType.Cube, new Vector3(1.22f, 1.4f, -1.6f), new Vector3(0.06f, 1.8f, 0.85f), k_Door);
+            Piece("Door lamp", PrimitiveType.Sphere, new Vector3(1.32f, 2.45f, -1.6f), Vector3.one * 0.2f, k_Lamplight, null, m_Glow);
+            m_DoorLight = new GameObject("Door light").AddComponent<Light>();
+            m_DoorLight.transform.SetParent(m_Root, false);
+            m_DoorLight.transform.localPosition = new Vector3(1.9f, 2.2f, -1.6f);
+            m_DoorLight.type = LightType.Point;
+            m_DoorLight.color = k_Lamplight;
+            m_DoorLight.range = 8f;
+            m_DoorLight.intensity = 1.6f;
+            m_DoorLight.shadows = LightShadows.None;
+            m_DoorLight.enabled = false;
             Piece("Drawbar", PrimitiveType.Cube, new Vector3(0f, 0.55f, 3.2f), new Vector3(0.15f, 0.15f, 1.4f), k_Tyre);
             Piece("Wheel", PrimitiveType.Cylinder, new Vector3(1.25f, 0.5f, -0.5f), new Vector3(1f, 0.12f, 1f), k_Tyre, Quaternion.Euler(0f, 0f, 90f));
             Piece("Wheel", PrimitiveType.Cylinder, new Vector3(-1.25f, 0.5f, -0.5f), new Vector3(1f, 0.12f, 1f), k_Tyre, Quaternion.Euler(0f, 0f, 90f));
         }
 
-        void Piece(string name, PrimitiveType type, Vector3 position, Vector3 scale, Color color, Quaternion? rotation = null)
+        void Piece(string name, PrimitiveType type, Vector3 position, Vector3 scale, Color color, Quaternion? rotation = null, Material material = null)
         {
             var piece = GameObject.CreatePrimitive(type);
             piece.name = name;
@@ -100,9 +145,14 @@ namespace CircusGame.Lot
             piece.transform.localRotation = rotation ?? Quaternion.identity;
             piece.transform.localScale = scale;
             var renderer = piece.GetComponent<Renderer>();
-            if (m_Material != null)
+            if ((material ?? m_Material) != null)
             {
-                renderer.sharedMaterial = m_Material;
+                renderer.sharedMaterial = material ?? m_Material;
+            }
+
+            if (material != null)
+            {
+                return; // shared glow material: its colour switches with the night, so no per-piece block
             }
 
             var block = new MaterialPropertyBlock();

@@ -3,8 +3,8 @@ namespace CircusGame.PreShow
     /// <summary>Every number for the time before the first show (SH-1 to SH-4). Claude's first guesses; tune after a playtest.</summary>
     public sealed class PreShowTuning
     {
-        /// <summary>Seats in the tent. More people than this never get in.</summary>
-        public int Capacity = 20;
+        /// <summary>Seats in the tent; the same as <c>CouplingTuning.BaseSeats</c>, so every screen shows one capacity (#371).</summary>
+        public int Capacity = 24;
 
         /// <summary>How many must be inside before "Start the show" opens (SH-4).</summary>
         public int MinInsideToStart = 6;
