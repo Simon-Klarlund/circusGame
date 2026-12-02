@@ -27,6 +27,7 @@ namespace CircusGame.Vehicles
 
             var host = new GameObject("Truck cab");
             host.AddComponent<TruckCabNetwork>().Initialize(networkManager);
+            host.AddComponent<TruckRideNetwork>().Initialize(networkManager);
         }
     }
 }

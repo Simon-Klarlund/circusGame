@@ -98,9 +98,13 @@ namespace CircusGame.Hire
             }
         }
 
+        HirePhase m_SeenPhase;
+        float m_HiredAt = -100f;
+
         void Update()
         {
             HookLobby();
+            WatchHired();
 
             if (IsHost)
             {
@@ -116,6 +120,22 @@ namespace CircusGame.Hire
                     PhaseChanged?.Invoke(m_Hire.Phase);
                 }
             }
+        }
+
+        /// <summary>POL-27: every machine sees the phase go Waiting to Handout, so each one plays Stefan's hop and cheer itself, with no new message.</summary>
+        void WatchHired()
+        {
+            var phase = m_Hire.Phase;
+            if (phase == HirePhase.Handout && m_SeenPhase == HirePhase.Waiting)
+            {
+                m_HiredAt = Time.time;
+                if (TryGetStefanSpot(out var spot, out _))
+                {
+                    AudioSource.PlayClipAtPoint(CircusGame.Audio.HireSounds.Cheer, spot + Vector3.up, 1f);
+                }
+            }
+
+            m_SeenPhase = phase;
         }
 
         /// <summary>Where Stefan stands now, for the crew view, or false when this scene doesn't place her (it is off or done).</summary>
@@ -145,6 +165,7 @@ namespace CircusGame.Hire
                 }
             }
 
+            position.y += HireFx.HopHeight(Time.time - m_HiredAt);
             return true;
         }
 

@@ -20,5 +20,15 @@ namespace CircusGame.Hire
 
         /// <summary>How long the truck must stand still in the marked field (seconds).</summary>
         public const float ParkSeconds = 1.5f;
+
+        /// <summary>Seconds per pulse of the painted parking field (POL-26).</summary>
+        public const float ParkPulseSeconds = 1.6f;
+
+        /// <summary>Seconds the field takes to fade away once the crew has parked (POL-26).</summary>
+        public const float ParkFadeSeconds = 1.2f;
+
+        /// <summary>Stefan's two hops when she is hired (POL-27): total seconds and height in metres.</summary>
+        public const float HopSeconds = 1.0f;
+        public const float HopHeight = 0.45f;
     }
 }

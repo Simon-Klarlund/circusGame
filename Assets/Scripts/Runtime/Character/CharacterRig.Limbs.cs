@@ -1,3 +1,6 @@
+using CircusGame.Night;
+using CircusGame.Player;
+using CircusGame.Show;
 using UnityEngine;
 
 namespace CircusGame.Character
@@ -83,8 +86,44 @@ namespace CircusGame.Character
             m_LegPivots[1].localRotation = Quaternion.Euler(-angle, 0f, 0f);
 
             var hand = Mathf.Sin(m_Phase) * k_ArmSwing * m_Swing;
-            m_HandLeft.localPosition = m_HandLeftHome + new Vector3(0f, 0f, hand);
-            m_HandRight.localPosition = m_HandRightHome + new Vector3(0f, 0f, -hand);
+            var left = m_HandLeftHome + new Vector3(0f, 0f, hand);
+            var right = m_HandRightHome + new Vector3(0f, 0f, -hand);
+            PoseHands(deltaTime, ref left, ref right);
+            m_HandLeft.localPosition = left;
+            m_HandRight.localPosition = right;
+        }
+
+        /// <summary>
+        /// What other players do with their hands (GFX-28): carry an item in front of the chest, lift a cigarette to the
+        /// mouth while inhaling and hold the wheel when seated. Each pose fades in and out so it never snaps.
+        /// </summary>
+        void PoseHands(float deltaTime, ref Vector3 left, ref Vector3 right)
+        {
+            if (m_OwnerPlayer == null)
+            {
+                m_OwnerPlayer = m_Owner.GetComponentInParent<FirstPersonPlayer>();
+            }
+
+            var player = m_OwnerPlayer;
+            if (player == null)
+            {
+                return;
+            }
+
+            var network = BackRoomNetwork.Current;
+            var carrying = network != null && network.Factory != null && !network.Factory.GetHeld(player.OwnerClientId).IsEmpty;
+            var participant = ShowParticipant.ForClient(player.OwnerClientId);
+            var smoking = participant != null && participant.InhaleProgress > 0f;
+            var blend = 1f - Mathf.Exp(-10f * deltaTime);
+            m_CarryPose = Mathf.Lerp(m_CarryPose, carrying ? 1f : 0f, blend);
+            m_SmokePose = Mathf.Lerp(m_SmokePose, smoking ? 1f : 0f, blend);
+            m_WheelPose = Mathf.Lerp(m_WheelPose, player.IsSeated ? 1f : 0f, blend);
+
+            left = Vector3.Lerp(left, new Vector3(-0.15f, 1.0f, 0.45f), m_CarryPose);
+            right = Vector3.Lerp(right, new Vector3(0.15f, 1.0f, 0.45f), m_CarryPose);
+            right = Vector3.Lerp(right, new Vector3(0.05f, 1.62f, 0.22f), m_SmokePose);
+            left = Vector3.Lerp(left, new Vector3(-0.2f, 1.1f, 0.4f), m_WheelPose);
+            right = Vector3.Lerp(right, new Vector3(0.2f, 1.1f, 0.4f), m_WheelPose);
         }
 
         /// <summary>Stretches each sleeve from its shoulder to its hand, after the hands have moved this frame.</summary>

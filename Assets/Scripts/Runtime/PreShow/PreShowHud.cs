@@ -63,6 +63,7 @@ namespace CircusGame.PreShow
                 {
                     m_AnnouncedReady = true;
                     MissionHud.Complete("The tent is filling up!");
+                    UiTheme.Play(CircusGame.Audio.LotSounds.Fanfare, 0.8f);
                 }
 
                 MissionHud.Objective("preshow", "Start the show at the ring", false);

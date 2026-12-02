@@ -17,6 +17,9 @@ namespace CircusGame.Hire
         Transform m_Landlord;
         Transform m_RentSign;
         Transform m_ParkField;
+        readonly System.Collections.Generic.List<(Renderer renderer, Color color)> m_ParkPaint = new System.Collections.Generic.List<(Renderer, Color)>();
+        float m_LeftPendingAt = -100f;
+        bool m_WasPending;
         Material m_Material;
 
         void Update()
@@ -101,7 +104,15 @@ namespace CircusGame.Hire
         void UpdateParkField()
         {
             var network = HireNetwork.Current;
-            var show = network != null && network.IsOnline && network.Hire.Phase == HirePhase.Pending;
+            var pending = network != null && network.IsOnline && network.Hire.Phase == HirePhase.Pending;
+            if (m_WasPending && !pending)
+            {
+                m_LeftPendingAt = Time.time;
+            }
+
+            m_WasPending = pending;
+            var visible = pending ? 1f : HireFx.ParkVisible(HirePhase.Walking, Time.time - m_LeftPendingAt);
+            var show = visible > 0f;
             if (m_ParkField == null)
             {
                 if (!show)
@@ -124,9 +135,29 @@ namespace CircusGame.Hire
                 Piece(m_ParkField, PrimitiveType.Cube, "Front", new Vector3(0f, lift, length * 0.5f), new Vector3(width, 0.02f, line), paint);
                 var label = CircusGame.Show.ShowArena.Label(m_ParkField.gameObject, "PARK HERE", new Vector3(0f, 0.08f, 0f), 0.12f, Quaternion.Euler(90f, 0f, 0f));
                 label.color = paint;
+                foreach (var name in new[] { "Left", "Right", "Back", "Front" })
+                {
+                    var r = m_ParkField.Find(name).GetComponent<Renderer>();
+                    m_ParkPaint.Add((r, paint));
+                }
             }
 
             m_ParkField.gameObject.SetActive(show);
+            if (!show)
+            {
+                return;
+            }
+
+            // POL-26: the painted lines pulse while pending; once parked they shrink away.
+            var glow = pending ? HireFx.ParkGlow(Time.time) : 1f;
+            foreach (var (renderer, color) in m_ParkPaint)
+            {
+                var block = new MaterialPropertyBlock();
+                block.SetColor("_BaseColor", color * glow);
+                renderer.SetPropertyBlock(block);
+            }
+
+            m_ParkField.localScale = new Vector3(visible, 1f, visible);
         }
 
         void UpdateRentSign()
