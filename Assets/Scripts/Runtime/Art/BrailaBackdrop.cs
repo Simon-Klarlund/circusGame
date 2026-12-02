@@ -47,9 +47,9 @@ namespace CircusGame.Art
                     var depth = InnerDistance + (float)random.NextDouble() * 6f;
                     var local = new Vector3(along + (float)(random.NextDouble() - 0.5) * 3f, 0f, -depth);
                     var position = rotation * local;
-                    if (World.GreyboxLevel.InGateLane(position, 6f))
+                    if (World.GreyboxLevel.InGateLane(position, 6f) || World.BrailaTownLayout.IsWalkable(position.x, position.z))
                     {
-                        continue; // the road in comes through here (CH-4c)
+                        continue; // the road in comes through here (CH-4c), and the town's streets run inside the plan's bounds (#405)
                     }
 
                     var model = art.Buildings[random.Next(art.Buildings.Length)];
