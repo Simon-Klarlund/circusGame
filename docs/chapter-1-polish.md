@@ -90,7 +90,7 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
 ## 7. Før showet
 
 - [x] **POL-34** Rollerne (SH-2) vælges med tydelige skilte/prompts ved stederne. *flow*
-- [ ] **POL-35** "Start the show"-prompten ved manegen er en stor plakat-prompt med fanfare. *flow + polish*
+- [x] **POL-35** "Start the show"-prompten ved manegen er en stor plakat-prompt med fanfare. *flow + polish*
 
 ## 8. Gennemgående
 
