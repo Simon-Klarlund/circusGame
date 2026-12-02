@@ -11,6 +11,9 @@ namespace CircusGame.Show
     // The interact prompt the owner sees and what the key does. Split out of ShowParticipant.cs with no change in behaviour.
     public sealed partial class ShowParticipant
     {
+        /// <summary>The host's start prompt; <see cref="ShowHud"/> draws it as a poster (POL-35).</summary>
+        public const string StartPrompt = "E: Start the show";
+
         void UpdatePrompt(ShowDirector director, bool isHost)
         {
             Prompt = null;
@@ -32,7 +35,7 @@ namespace CircusGame.Show
                     }
                     else if (isHost)
                     {
-                        Set("E: Start the show", ShowInteraction.StartShow);
+                        Set(StartPrompt, ShowInteraction.StartShow);
                     }
                     else
                     {
