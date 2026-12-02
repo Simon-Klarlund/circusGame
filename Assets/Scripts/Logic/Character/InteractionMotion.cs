@@ -3,7 +3,7 @@ using System;
 namespace CircusGame.Character
 {
     /// <summary>
-    /// Pure animation curves for picking things up and for townsfolk reacting to a chat (GFX-27). Each curve takes the
+    /// Pure animation curves for picking things up and for townsfolk reacting to a chat (GFX-29). Each curve takes the
     /// time since the event started and returns 0 or the rest value once it is over, so views can run them without state.
     /// </summary>
     public static class InteractionMotion

@@ -114,7 +114,7 @@ namespace CircusGame.Night
                 view.PickedUpAt = Time.time;
             }
 
-            // A new item rises out of the hand's reach and pops to size (GFX-27); purely visual, on every machine.
+            // A new item rises out of the hand's reach and pops to size (GFX-29); purely visual, on every machine.
             var age = Time.time - view.PickedUpAt;
             var offset = k_HoldOffset - Vector3.up * InteractionMotion.PickupOffset(age);
             view.Root.transform.SetPositionAndRotation(body.TransformPoint(offset), body.rotation);

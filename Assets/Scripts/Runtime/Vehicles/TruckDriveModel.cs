@@ -96,7 +96,13 @@ namespace CircusGame.Vehicles
             }
 
             var target = throttle > 0f ? throttle * MaxForwardSpeed : throttle * m_Settings.MaxReverseSpeed * SpeedScale;
-            var rate = Mathf.Abs(speed) > Mathf.Abs(target) ? m_Settings.RollingDeceleration : m_Settings.Acceleration;
+            if (Mathf.Abs(speed) > Mathf.Abs(target))
+            {
+                return Mathf.MoveTowards(speed, target, m_Settings.RollingDeceleration * deltaTime);
+            }
+
+            // POL-21: a heavy truck pulls hard from a stop and eases into its top speed instead of hitting it.
+            var rate = m_Settings.Acceleration * Mathf.Lerp(1f, 0.35f, Mathf.Abs(speed) / Mathf.Abs(target));
             return Mathf.MoveTowards(speed, target, rate * deltaTime);
         }
     }

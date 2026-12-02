@@ -36,7 +36,7 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
 - [ ] **POL-7** Cigaret-markør i menuerne (ST-5) med en lille røgpuf ved hover. Almindelig markør tilbage i spillet. *polish*
 - [x] **POL-8** Credits-knap og en simpel credits-side (holdet, CC0-kilder fra `CREDITS`). Quit også i editoren
   skjult. *polish*
-- [ ] **POL-9** Logoet får en plakat-behandling (tykke bogstaver, rød forskudt skygge, lille stjerne/røg-ornament)
+- [x] **POL-9** Logoet får en plakat-behandling (tykke bogstaver, rød forskudt skygge, lille stjerne/røg-ornament)
   og en lille "ind-animation" når menuen kommer frem. *polish*
 - [ ] **POL-10** Menuen fader ind fra sort, og kort/sider glider ind i stedet for at poppe. *polish*
 
@@ -54,13 +54,13 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
   billede skal kunne bruges som screenshot. *polish (grafik)*
 - [x] **POL-17** Cutscene-kort med plakat-typografi (AR-3-teksterne), letterbox der glider ind/ud, kort der
   fader/skubber ind med en lille lyd, ingen tekst der klipper i små vinduer. *polish*
-- [ ] **POL-18** Cutscene-kameraet bevæger sig blødt (easing, ingen ryk ved start/slut), og overgangen tilbage til
+- [x] **POL-18** Cutscene-kameraet bevæger sig blødt (easing, ingen ryk ved start/slut), og overgangen tilbage til
   førstepersonskameraet er en kort fade, ikke et hop. *polish*
 - [x] **POL-19** Missionsbanner i GTA-stil når en mission starter ("Drive to the circus lot"): stor titel der slår
   ind og glider op i objective-listen, med en lyd. Samme banner ved "Mission complete". *polish*
 - [x] **POL-20** Waypoint/markør mod pladsen med afstand i meter, der ikke flimrer og står pænt i kanten af skærmen,
   når målet er bag én. *polish*
-- [ ] **POL-21** Lastbilen føles god at køre: blød acceleration, kameraryst ved hul i vejen, motorlyd der følger
+- [x] **POL-21** Lastbilen føles god at køre: blød acceleration, kameraryst ved hul i vejen, motorlyd der følger
   farten, horn. *polish*
 - [x] **POL-22** Køre-guides (AR-4) som små tast-chips, der forsvinder, når man har prøvet dem. *polish*
 - [ ] **POL-23** Uncle Viorels opkald (AR-5): portræt glider ind øverst til højre med ringelyd og en lille rystelse,
@@ -75,17 +75,17 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
 - [ ] **POL-26** "Park the truck": en tydelig parkerings-markering på jorden, der lyser og forsvinder pænt. *polish*
 - [ ] **POL-27** Stefans hire-scene (LOT-1) har kamera-fokus eller i det mindste en tydelig prompt og en lille
   sjov reaktion (animation/lyd). *flow + polish*
-- [ ] **POL-28** Grundejeren med høj tophat (LOT-4) ser ud som en figur, ikke en boks. *grafik*
+- [x] **POL-28** Grundejeren med høj tophat (LOT-4) ser ud som en figur, ikke en boks. *grafik*
 
 ## 6. Opbygning: teltet og kasserne
 
-- [ ] **POL-29** Teltet rejser sig synligt mens man holder E (stænger op, dug der folder sig ud, flag der kommer op),
+- [x] **POL-29** Teltet rejser sig synligt mens man holder E (stænger op, dug der folder sig ud, flag der kommer op),
   ikke bare en procentbar. *polish*
-- [ ] **POL-30** Pløkke-minispillet (LOT-5) har slag-lyd, støvpuf og kameraryst i takt. *flow + polish*
-- [ ] **POL-31** "Ta-da"-øjeblik når teltet står: lyskæderne tændes, lille fanfare, konfetti/støv, kort kamerapause. *polish*
-- [ ] **POL-32** Bære-feedback: kassen sidder pænt i hænderne, ghost-preview viser hvor den lander, "klonk" når den
+- [x] **POL-30** Pløkke-minispillet (LOT-5) har slag-lyd, støvpuf og kameraryst i takt. *flow + polish* (`TentRaiseFx`; minispillet er kun pynt, LOT-5b.)
+- [x] **POL-31** "Ta-da"-øjeblik når teltet står: lyskæderne tændes, lille fanfare, konfetti/støv, kort kamerapause. *polish* (`TentRaiseFx`; kamerapausen er et 1 s blik op mod teltet, LOT-5b.)
+- [x] **POL-32** Bære-feedback: kassen sidder pænt i hænderne, ghost-preview viser hvor den lander, "klonk" når den
   sættes. *polish*
-- [ ] **POL-33** Spøgelses-/markeringsfeltet for teltpladsen (CH-17) ser ud som cirkus-maling på jorden, ikke debug-grafik. *polish*
+- [x] **POL-33** Spøgelses-/markeringsfeltet for teltpladsen (CH-17) ser ud som cirkus-maling på jorden, ikke debug-grafik. *polish*
 
 ## 7. Før showet
 
@@ -94,7 +94,7 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
 
 ## 8. Gennemgående
 
-- [ ] **POL-36** Al tekst i hele åbningen er engelsk, stavet rigtigt og med samme tone (CH-1). *polish*
+- [x] **POL-36** Al tekst i hele åbningen er engelsk, stavet rigtigt og med samme tone (CH-1). *polish*
 - [x] **POL-37** Ingen debug-tekst, F-taster eller "TODO" synlige i en release-build. *polish*
 - [ ] **POL-38** Alle overgange (menu → lobby → lastbil → plads, loading-skærm) går via fade, aldrig et hårdt klip. *polish*
 - [ ] **POL-39** Lydniveauer: musik, motor og UI i samme loudness, intet der skriger. *polish*

@@ -32,6 +32,23 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void AccelerationEasesOffNearTopSpeed()
+        {
+            var settings = new TruckDriveSettings();
+            var model = new TruckDriveModel(settings);
+
+            var fromStop = model.Step(1f, 0f, false, k_Step, out _) / k_Step / k_Step;
+            Run(model, 30f, 1f);
+            model.Step(0f, 0f, false, k_Step, out _);
+            var before = model.Speed;
+            model.Step(1f, 0f, false, k_Step, out _);
+            var nearTop = (model.Speed - before) / k_Step;
+
+            Assert.AreEqual(settings.Acceleration, fromStop, 0.01f);
+            Assert.That(nearTop, Is.LessThan(settings.Acceleration * 0.5f));
+        }
+
+        [Test]
         public void ReversesUpToReverseTopSpeed()
         {
             var settings = new TruckDriveSettings();
