@@ -121,14 +121,19 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void TownsfolkStandInsideTheYardAndApartFromEachOther()
+        public void TownsfolkStandWhereThePlanPutsThemAndApartFromEachOther()
         {
-            const float halfYard = 30f;
             var all = TownsfolkCatalog.All;
+            var plan = new System.Collections.Generic.Dictionary<Townsperson, string>
+            {
+                { Townsperson.Fisherman, "Vasile" }, { Townsperson.Baker, "Rodica" }, { Townsperson.Accordionist, "Petru" },
+            };
             foreach (var npc in all)
             {
-                Assert.Less(Math.Abs(TownsfolkCatalog.X(npc)), halfYard - 2f, npc.ToString());
-                Assert.Less(Math.Abs(TownsfolkCatalog.Z(npc)), halfYard - 2f, npc.ToString());
+                var spot = BrailaTownLayout.Spots.Single(s => s.Name == plan[npc]);
+                Assert.AreEqual(spot.X, TownsfolkCatalog.X(npc), npc.ToString());
+                Assert.AreEqual(spot.Z, TownsfolkCatalog.Z(npc), npc.ToString());
+                Assert.IsTrue(BrailaTownLayout.IsWalkable(spot.X, spot.Z), npc.ToString());
             }
 
             for (var i = 0; i < all.Count; i++)
@@ -148,16 +153,16 @@ namespace CircusGame.Tests
         /// </summary>
         static readonly (string Name, float X, float Z)[] s_OtherSpots =
         {
-            ("Owl house door", -20.5f, 18f),
-            ("Creaky house door", 20.5f, 20f),
-            ("Hidden plate", 24f, 15.5f),
-            ("Fortune teller door", -20.5f, -12f),
+            ("Owl house door", -12.5f, 56f),
+            ("Creaky house door", 68.5f, -12f),
+            ("Hidden plate", 72f, -16.5f),
+            ("Fortune teller door", 61.5f, 88f),
             ("Stefan by the truck", -8.5f, -1.5f),
             ("Truck", -12f, -4f),
             ("Spawn", 0f, -6f),
-            ("Drop-off bakery", -26.5f, -26.5f),
-            ("Drop-off church", 26.5f, -26.5f),
-            ("Drop-off bridge", 26.5f, 6f),
+            ("Drop-off bakery", 96f, 6f),
+            ("Drop-off church", 46f, 120f),
+            ("Drop-off bridge", 150f, 90f),
             ("Start button", 0f, 4.5f),
             ("Show shelf", -12.3f, 9.45f),
             ("Campfire", -19f, -15f),
