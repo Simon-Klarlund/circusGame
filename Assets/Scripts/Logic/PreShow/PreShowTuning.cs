@@ -48,14 +48,38 @@ namespace CircusGame.PreShow
         /// <summary>Snacks the kiosk sells before the show; people only buy so much.</summary>
         public int MaxSnackSales = 10;
 
-        /// <summary>Times the helper can prepare the performers (comb, powder, colour the beard) before the show.</summary>
-        public int MaxPrep = 3;
+        /// <summary>Seconds between two beard-care steps (SH-2e).</summary>
+        public float PrepCooldownSeconds = 1.5f;
 
-        /// <summary>Seconds between two preparations.</summary>
-        public float PrepCooldownSeconds = 4f;
+        /// <summary>Start hype for a step done at the right moment (comb, powder, dye in that order: 3 x 5/3 = +5 at best).</summary>
+        public float CarePerfectHype = 5f / 3f;
 
-        /// <summary>Start hype each preparation adds to the show (the show's start hype is about 30).</summary>
-        public float HypePerPrep = 3f;
+        /// <summary>Start hype for a step that was a little off.</summary>
+        public float CareOkHype = 1.4f;
+
+        /// <summary>Start hype for a step with bad timing (right tool, wrong moment): 3 x 1 = +3, the old flat bonus, at the least.</summary>
+        public float CareMissHype = 1f;
+
+        /// <summary>Price of one ticket in lei (SH-2d).</summary>
+        public int TicketPriceLei = 7;
+
+        /// <summary>The notes customers pay with, one after the other. The seller counts out the change.</summary>
+        public int[] BankNotes = { 10, 20 };
+
+        /// <summary>A customer notices short change when the shortfall is more than this share of what was due.</summary>
+        public float ChangeNoticeShare = 0.35f;
+
+        /// <summary>Every this many noticed cheats a bunch of people walk out of the line.</summary>
+        public int NoticedForWalkout = 2;
+
+        /// <summary>People who leave the line at that point.</summary>
+        public int WalkoutLeaves = 3;
+
+        /// <summary>Start hype each noticed cheat costs the show.</summary>
+        public float NoticedHypePenalty = 2f;
+
+        /// <summary>The most start hype cheating can cost in all.</summary>
+        public float MaxCheatHypePenalty = 10f;
 
         /// <summary>How far from a station a player may stand to work it.</summary>
         public float StationReach = 2.6f;

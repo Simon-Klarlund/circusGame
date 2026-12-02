@@ -17,6 +17,7 @@ namespace CircusGame.PreShow
         float m_ShoutLeft;
         float m_SnackLeft;
         float m_PrepLeft;
+        float m_CareHype;
 
         public PreShowCrowd() : this(PreShowTuning.Default)
         {
@@ -44,8 +45,17 @@ namespace CircusGame.PreShow
         /// <summary>Snacks sold so far.</summary>
         public int SnacksSold { get; private set; }
 
-        /// <summary>How many times the performers have been prepared by the helper.</summary>
+        /// <summary>How many beard-care steps (comb, powder, dye) the helper has done; also the index of the next tool.</summary>
         public int Prep { get; private set; }
+
+        /// <summary>Customers who noticed short change so far.</summary>
+        public int NoticedCheats { get; private set; }
+
+        /// <summary>Start hype the helper has earned so far.</summary>
+        public float CareHype => m_CareHype;
+
+        /// <summary>The note the person at the front of the line pays with, or 0 when nobody waits. Same on every machine.</summary>
+        public int FrontNote => Queue > 0 && m_Tuning.BankNotes.Length > 0 ? m_Tuning.BankNotes[LeftTheLine % m_Tuning.BankNotes.Length] : 0;
 
         /// <summary>True when the tent is full.</summary>
         public bool IsFull => Inside >= m_Tuning.Capacity;
@@ -53,8 +63,8 @@ namespace CircusGame.PreShow
         /// <summary>True when enough people are inside for the show to start.</summary>
         public bool ReadyToStart => Inside >= m_Tuning.MinInsideToStart;
 
-        /// <summary>Hype the helper's preparations add to the show's start.</summary>
-        public float StartHypeBonus => Prep * m_Tuning.HypePerPrep;
+        /// <summary>Start hype from the helper, less what noticed cheating at the booth cost (SH-2d, SH-2e). Can be negative.</summary>
+        public float StartHypeBonus => m_CareHype - Math.Min(m_Tuning.MaxCheatHypePenalty, NoticedCheats * m_Tuning.NoticedHypePenalty);
 
         /// <summary>Starts over (a new game, or after the first show).</summary>
         public void Reset()
@@ -64,6 +74,8 @@ namespace CircusGame.PreShow
             Inside = 0;
             SnacksSold = 0;
             Prep = 0;
+            NoticedCheats = 0;
+            m_CareHype = 0f;
             m_ArrivalProgress = 0f;
             m_AdmitTimer = 0f;
             m_SellerLeft = 0f;
@@ -73,8 +85,11 @@ namespace CircusGame.PreShow
         }
 
         /// <summary>Restores what the host sent.</summary>
-        public void SetState(int queue, int inside, int snacksSold, int prep)
+        public void SetState(int queue, int inside, int snacksSold, int prep, int careTenths = 0, int noticedCheats = 0, int leftTheLine = 0)
         {
+            m_CareHype = Math.Max(0, careTenths) / 10f;
+            NoticedCheats = Math.Max(0, noticedCheats);
+            LeftTheLine = Math.Max(0, leftTheLine);
             Queue = Math.Max(0, queue);
             Inside = Math.Max(0, inside);
             SnacksSold = Math.Max(0, snacksSold);
@@ -155,9 +170,11 @@ namespace CircusGame.PreShow
         public int SerialAt(int slot) => LeftTheLine + slot;
 
         /// <summary>A noticed thief scares the people at the front of the line off. Returns how many left.</summary>
-        public int Scare()
+        public int Scare() => Scare(m_Tuning.ScareLeaves);
+
+        int Scare(int count)
         {
-            var leaving = Math.Min(Queue, m_Tuning.ScareLeaves);
+            var leaving = Math.Min(Queue, count);
             Queue -= leaving;
             LeftTheLine += leaving;
             return leaving;
@@ -189,15 +206,52 @@ namespace CircusGame.PreShow
             return m_Tuning.SnackLei;
         }
 
-        /// <summary>The helper combs, powders and colours the performers. False when done or too quick.</summary>
-        public bool TryPrepare()
+        /// <summary>
+        /// The seller counts out <paramref name="given"/> lei of change for the front customer (SH-2d). The host works out what was
+        /// due itself, so the claim only picks how much to hand over. Short change that is small enough goes unnoticed and
+        /// is the seller's clean profit; too much is noticed: the customer leaves without a ticket, costs start hype and
+        /// every few of them make others leave too.
+        /// </summary>
+        public bool TryMakeChange(int given, out ChangeResult result)
         {
-            if (m_PrepLeft > 0f || Prep >= m_Tuning.MaxPrep)
+            result = default;
+            if (Queue <= 0 || IsFull || m_SellerLeft > 0f)
+            {
+                return false;
+            }
+
+            result = ChangeMaking.Judge(FrontNote, given, m_Tuning);
+            Queue--;
+            LeftTheLine++;
+            m_SellerLeft = m_Tuning.SellerAdmitSeconds;
+            if (!result.Noticed)
+            {
+                Inside++;
+                return true;
+            }
+
+            NoticedCheats++;
+            if (m_Tuning.NoticedForWalkout > 0 && NoticedCheats % m_Tuning.NoticedForWalkout == 0)
+            {
+                result.WalkedOut = Scare(m_Tuning.WalkoutLeaves);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// The helper uses <paramref name="tool"/> (0 comb, 1 powder, 2 dye) with the judged timing (SH-2e). Only the next tool in
+        /// order works; a wrong one does nothing. False when wrong, done or too quick.
+        /// </summary>
+        public bool TryCare(int tool, ShoutHit hit)
+        {
+            if (m_PrepLeft > 0f || Prep >= BeardCare.StepCount || tool != Prep)
             {
                 return false;
             }
 
             Prep++;
+            m_CareHype += hit == ShoutHit.Perfect ? m_Tuning.CarePerfectHype : hit == ShoutHit.Ok ? m_Tuning.CareOkHype : m_Tuning.CareMissHype;
             m_PrepLeft = m_Tuning.PrepCooldownSeconds;
             return true;
         }

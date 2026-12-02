@@ -159,6 +159,12 @@ namespace CircusGame.PreShow
         /// <summary>The shared time the shout bar runs on, the same on every machine within network lag.</summary>
         public double BeatClock => IsOnline ? m_NetworkManager.ServerTime.Time : Time.timeAsDouble;
 
+        /// <summary>The seller hands over <paramref name="given"/> lei of change. The host works out what was due and pays any profit itself.</summary>
+        public void RequestChange(int given) => SendRequest(RequestKind.Work, (byte)Mathf.Clamp(given, 0, 255), 0);
+
+        /// <summary>The helper uses a tool (0 to 2) at the bar phase (0 to 1) the player pressed at. The host judges it.</summary>
+        public void RequestCare(int tool, float phase) => RequestShout(tool, phase);
+
         /// <summary>Asks the host to lift the wallet of the person at <paramref name="slot"/> in the line.</summary>
         public void RequestSteal(int slot) => SendRequest(RequestKind.Steal, (byte)Mathf.Clamp(slot, 0, 255), 0);
 
@@ -429,7 +435,24 @@ namespace CircusGame.PreShow
             switch (role)
             {
                 case PreShowRole.TicketSeller:
-                    return m_Crowd.TryAdmit();
+                    if (!m_Crowd.TryMakeChange(phase, out var change))
+                    {
+                        return false;
+                    }
+
+                    if (change.Profit > 0)
+                    {
+                        // Short change nobody noticed is clean pocket money from a legal job.
+                        SharedWalletNetwork.Current?.Wallet?.AddClean(change.Profit);
+                    }
+
+                    SendResult(clientId, PreShowTexts.ChangeResultLine(change));
+                    if (change.Noticed)
+                    {
+                        Shouted?.Invoke(clientId, PreShowTexts.NoticedShout);
+                    }
+
+                    return true;
 
                 case PreShowRole.Barker:
                     var hit = BarkerShout.Judge(phase / 255f, BeatClock);
@@ -455,7 +478,20 @@ namespace CircusGame.PreShow
                     return false;
 
                 case PreShowRole.Helper:
-                    return m_Crowd.TryPrepare();
+                    var careHit = BarkerShout.Judge(phase / 255f, BeatClock);
+                    if (shout != m_Crowd.Prep)
+                    {
+                        SendResult(clientId, PreShowTexts.WrongTool(m_Crowd.Prep));
+                        return false;
+                    }
+
+                    if (m_Crowd.TryCare(shout, careHit))
+                    {
+                        SendResult(clientId, PreShowTexts.CareResult(careHit));
+                        return true;
+                    }
+
+                    return false;
 
                 default:
                     return false;
@@ -571,7 +607,7 @@ namespace CircusGame.PreShow
 
         void SendStateTo(ulong clientId)
         {
-            var size = 3 * sizeof(bool) + 4 * sizeof(byte) + PreShowRoles.JobCount * (sizeof(bool) + sizeof(ulong));
+            var size = 3 * sizeof(bool) + 6 * sizeof(byte) + sizeof(ushort) + PreShowRoles.JobCount * (sizeof(bool) + sizeof(ulong));
             var writer = new FastBufferWriter(size, Allocator.Temp);
             using (writer)
             {
@@ -582,6 +618,9 @@ namespace CircusGame.PreShow
                 writer.WriteValueSafe((byte)Mathf.Clamp(m_Crowd.Inside, 0, 255));
                 writer.WriteValueSafe((byte)Mathf.Clamp(m_Crowd.SnacksSold, 0, 255));
                 writer.WriteValueSafe((byte)Mathf.Clamp(m_Crowd.Prep, 0, 255));
+                writer.WriteValueSafe((byte)Mathf.Clamp(Mathf.RoundToInt(m_Crowd.CareHype * 10f), 0, 255));
+                writer.WriteValueSafe((byte)Mathf.Clamp(m_Crowd.NoticedCheats, 0, 255));
+                writer.WriteValueSafe((ushort)Mathf.Clamp(m_Crowd.LeftTheLine, 0, ushort.MaxValue));
                 for (var i = 1; i <= PreShowRoles.JobCount; i++)
                 {
                     var taken = m_Roles.TryGetHolder((PreShowRole)i, out var holder);
@@ -607,6 +646,9 @@ namespace CircusGame.PreShow
             reader.ReadValueSafe(out byte inside);
             reader.ReadValueSafe(out byte snacks);
             reader.ReadValueSafe(out byte prep);
+            reader.ReadValueSafe(out byte careTenths);
+            reader.ReadValueSafe(out byte noticed);
+            reader.ReadValueSafe(out ushort left);
             m_Roles.Clear();
             for (var i = 1; i <= PreShowRoles.JobCount; i++)
             {
@@ -621,7 +663,7 @@ namespace CircusGame.PreShow
             IsActive = active;
             IsFinished = finished;
             m_BonusSpent = bonusSpent;
-            m_Crowd.SetState(queue, inside, snacks, prep);
+            m_Crowd.SetState(queue, inside, snacks, prep, careTenths, noticed, left);
             Changed?.Invoke();
         }
     }

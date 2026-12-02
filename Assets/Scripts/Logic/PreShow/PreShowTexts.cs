@@ -25,10 +25,10 @@ namespace CircusGame.PreShow
         {
             switch (role)
             {
-                case PreShowRole.TicketSeller: return "E: Let the next person in";
+                case PreShowRole.TicketSeller: return "E: Hand over the change (Left/Right: count it out)";
                 case PreShowRole.Barker: return "E: Shout when the marker hits the target (Left/Right: pick a shout)";
                 case PreShowRole.Kiosk: return "E: Sell a snack";
-                case PreShowRole.Helper: return "E: Comb and powder the performers";
+                case PreShowRole.Helper: return "E: Care for the beard when the marker hits the target (Left/Right: pick the tool)";
                 default: return null;
             }
         }
@@ -38,6 +38,29 @@ namespace CircusGame.PreShow
 
         public static string StartLockReason(int inside, int needed) =>
             $"Not enough people yet: {inside} of {needed} inside";
+
+        public const string NoticedShout = "Hey! That is not the right change!";
+
+        public static string CareTool(int index) => index == 0 ? "Comb" : index == 1 ? "Powder" : "Dye";
+
+        public static string CareResult(ShoutHit hit) =>
+            hit == ShoutHit.Perfect ? "Perfect! The beard looks magnificent." : hit == ShoutHit.Ok ? "Nicely done." : "A bit rough, but it will do.";
+
+        public static string WrongTool(int next) => next >= BeardCare.StepCount ? "The beard is done." : $"Not that one. Next up: {CareTool(next).ToLowerInvariant()}.";
+
+        public static string Customer(int note, int price) => $"Customer pays {note} lei for a {price} lei ticket";
+
+        public static string ChangeCount(int given) => $"Change: {given} lei";
+
+        public static string ChangeResultLine(ChangeResult r)
+        {
+            if (r.Noticed)
+            {
+                return r.WalkedOut > 0 ? "Short change! The customer storms off and others leave with them." : "Short change! The customer storms off.";
+            }
+
+            return r.Profit > 0 ? $"Sold. You pocket {r.Profit} lei." : "Sold. Fair change.";
+        }
 
         public const string ThiefInLine = "THIEF in the line! People are leaving!";
 
