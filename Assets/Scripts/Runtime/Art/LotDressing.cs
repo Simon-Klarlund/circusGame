@@ -70,14 +70,14 @@ namespace CircusGame.Art
             Piece(lamp, PrimitiveType.Cylinder, "Pole", new Vector3(0f, 2.2f, 0f), new Vector3(0.14f, 2.2f, 0.14f), k_Metal, 0.2f);
             Piece(lamp, PrimitiveType.Cube, "Arm", new Vector3(0.35f, 4.35f, 0f), new Vector3(0.8f, 0.08f, 0.08f), k_Metal, 0.2f);
             Piece(lamp, PrimitiveType.Cube, "Shade", new Vector3(0.7f, 4.4f, 0f), new Vector3(0.5f, 0.1f, 0.5f), k_Metal, 0.2f);
-            Piece(lamp, PrimitiveType.Sphere, "Bulb", new Vector3(0.7f, 4.25f, 0f), Vector3.one * 0.28f, k_Bulb, 0.5f);
+            Piece(lamp, PrimitiveType.Sphere, "Bulb", new Vector3(0.7f, 4.25f, 0f), Vector3.one * 0.28f, k_Bulb * 0.8f, 0.1f);
             var light = new GameObject("Lamp light").AddComponent<Light>();
             light.transform.SetParent(lamp, false);
-            light.transform.localPosition = new Vector3(0.7f, 4.1f, 0f);
+            light.transform.localPosition = new Vector3(0.7f, 3.4f, 0f);
             light.type = LightType.Point;
             light.color = new Color(1f, 0.78f, 0.5f);
             light.range = 12f;
-            light.intensity = 1.8f;
+            light.intensity = 1.4f;
             light.shadows = LightShadows.None;
             light.enabled = false;
             lamp.gameObject.AddComponent<LampAtNight>().Light = light;

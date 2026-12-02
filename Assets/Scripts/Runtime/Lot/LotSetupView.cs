@@ -89,6 +89,7 @@ namespace CircusGame.Lot
         GameObject m_TentBundle;
         GameObject m_Footprint;
         bool m_HasLastStates;
+        Material m_BoardMaterial;
         GameObject[] m_PosterBoards;
         GameObject[] m_Posters;
         bool m_WasShowingEverything = true;
@@ -257,6 +258,7 @@ namespace CircusGame.Lot
                 {
                     var spot = LotSpots.PosterSpots[i];
                     var board = Piece($"Poster board {i}", new Vector3(1.3f, 1.8f, 0.12f), k_Stake);
+                    BoardMaterialOn(board);
                     board.transform.SetParent(transform, false);
                     board.transform.position = spot + Vector3.up * 1.4f;
                     // Face the ring, so the poster reads from the yard.
@@ -523,6 +525,25 @@ namespace CircusGame.Lot
 
             piece.SetActive(false);
             return piece;
+        }
+
+        // #397: the board shared the stakes' greybox material and read solid black from behind; it gets its own plain lit wood material.
+        void BoardMaterialOn(GameObject board)
+        {
+            if (m_BoardMaterial == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null)
+                {
+                    return;
+                }
+
+                m_BoardMaterial = new Material(shader) { name = "Poster board wood" };
+                m_BoardMaterial.SetColor("_BaseColor", new Color(0.55f, 0.40f, 0.27f));
+                m_BoardMaterial.SetFloat("_Smoothness", 0.1f);
+            }
+
+            board.GetComponent<Renderer>().sharedMaterial = m_BoardMaterial;
         }
 
         /// <summary>0 for the poles, ropes and crown, 1 for the canvas, 2 for the flags.</summary>
