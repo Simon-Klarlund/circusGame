@@ -172,7 +172,7 @@ namespace CircusGame.UI
                 var size = 30f * eased;
                 var centre = new Vector2(logo.x + textWidth + 26f, logo.center.y - 14f);
                 var matrix = GUI.matrix;
-                GUIUtility.RotateAroundPivot(Mathf.Sin(now * 1.3f) * 12f, centre);
+                LoadingPosterArt.PushTransform(centre, Mathf.Sin(now * 1.3f) * 12f);
                 GUI.color = new Color(UiTheme.PrintYellow.r, UiTheme.PrintYellow.g, UiTheme.PrintYellow.b, previous.a * t);
                 GUI.DrawTexture(new Rect(centre.x - size * 0.5f, centre.y - size * 0.5f, size, size), star, ScaleMode.ScaleToFit);
                 GUI.matrix = matrix;

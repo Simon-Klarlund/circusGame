@@ -232,7 +232,7 @@ namespace CircusGame.UI
             {
                 var part = parts[i].Trim();
                 var colon = part.IndexOf(": ", System.StringComparison.Ordinal);
-                if (colon > 0 && colon <= 22)
+                if (colon > 0 && colon <= 14)
                 {
                     keys[i] = part.Substring(0, colon);
                     actions[i] = part.Substring(colon + 2);
@@ -314,7 +314,7 @@ namespace CircusGame.UI
                 var part = raw.Trim();
                 var colon = part.IndexOf(": ", System.StringComparison.Ordinal);
                 var width = 0f;
-                if (colon > 0 && colon <= 22)
+                if (colon > 0 && colon <= 14)
                 {
                     width += s_KeyStyle.CalcSize(new GUIContent(part.Substring(0, colon))).x + chipPadding + 5f;
                     part = part.Substring(colon + 2);

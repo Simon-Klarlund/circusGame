@@ -110,6 +110,12 @@ namespace CircusGame.Coupling
             LaunderCap = 0;
         }
 
+        /// <summary>
+        /// Whether the day clock must wait for the first show (#379, Peter 2 Dec 2026): day 1, no show played yet and the
+        /// pre-show or the show is running. Night never starts before the first show has been played.
+        /// </summary>
+        public bool HoldsDayForFirstShow(bool firstShowRunning) => firstShowRunning && DayNumber == 1 && !ShowPlayedToday;
+
         /// <summary>Whether "Start show" may be pressed now (M4-8).</summary>
         public ShowStartLock StartLock(bool isDay, double secondsLeftInDay)
         {
@@ -142,7 +148,7 @@ namespace CircusGame.Coupling
 
             var playedAt = TownModel.ForNextShow(hasPosters);
             Seats = TicketSales.Seats(extraBenches, m_Tuning);
-            Audience = admitted >= 0 ? Math.Min(admitted, Seats) : TicketSales.Audience(Seats, playedAt, fillBonus, Difficulty, m_Tuning);
+            Audience = TicketSales.ShowAudience(Seats, admitted, playedAt, fillBonus, Difficulty, m_Tuning);
             TicketSalesLei = TicketSales.SalesLei(Audience, m_Tuning);
             ShowSuccess = success;
             ShowStars = stars;

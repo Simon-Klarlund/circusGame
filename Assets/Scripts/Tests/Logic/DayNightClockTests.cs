@@ -127,5 +127,41 @@ namespace CircusGame.Tests
         {
             Assert.AreEqual(expected, DayNightClock.FormatCountdown(seconds));
         }
+
+        [Test]
+        public void HoldDayDoesNothingEarlyInTheDayOrAtNight()
+        {
+            var clock = new DayNightClock();
+
+            Assert.AreEqual(0, clock.SecondsToHoldDay(5 * k_Minute, 210), 1e-9);
+            Assert.AreEqual(0, clock.SecondsToHoldDay(25 * k_Minute, 210), 1e-9);
+            Assert.AreEqual(0, clock.SecondsToHoldDay(19 * k_Minute, 0), 1e-9);
+        }
+
+        [Test]
+        public void HoldDayPutsTheClockBackAboveTheHoldPoint()
+        {
+            var clock = new DayNightClock();
+            var elapsed = 20 * k_Minute - 200; // 200 s left, hold point 210
+
+            var back = clock.SecondsToHoldDay(elapsed, 210, 10);
+            var held = clock.Evaluate(elapsed - back);
+
+            Assert.AreEqual(DayPhase.Day, held.Phase);
+            Assert.AreEqual(220, held.SecondsLeftInPhase, 1e-9);
+        }
+
+        [Test]
+        public void HeldClockNeverReachesNight()
+        {
+            var clock = new DayNightClock();
+            var elapsed = 19 * k_Minute;
+            for (var i = 0; i < 20000; i++)
+            {
+                elapsed += 0.1;
+                elapsed -= clock.SecondsToHoldDay(elapsed, 210, 10);
+                Assert.AreEqual(DayPhase.Day, clock.Evaluate(elapsed).Phase);
+            }
+        }
     }
 }

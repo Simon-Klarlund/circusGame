@@ -31,8 +31,8 @@ namespace CircusGame.Vehicles
 
         static readonly Vector3[] k_SeatPositions =
         {
-            new Vector3(-0.5f, 0.7f, 2.9f), // driver, left-hand drive
-            new Vector3(0.5f, 0.7f, 2.9f),  // cab passenger
+            new Vector3(-0.5f, 0.45f, 2.9f), // driver, left-hand drive; low enough that the eyes are well under the roof
+            new Vector3(0.5f, 0.45f, 2.9f),  // cab passenger
             new Vector3(-0.6f, 0.9f, 0.4f), // bed, front left
             new Vector3(0.6f, 0.9f, -1.6f), // bed, back right
         };

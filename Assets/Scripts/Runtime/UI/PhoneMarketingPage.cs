@@ -1,5 +1,7 @@
 using CircusGame.Coupling;
 using CircusGame.Economy;
+using CircusGame.Lot;
+using CircusGame.PreShow;
 using UnityEngine;
 
 namespace CircusGame.UI
@@ -107,14 +109,26 @@ namespace CircusGame.UI
             var tuning = RunDirector.Tuning;
             var reputation = run.State.ReputationModel.ForNextShow(posters);
             var seats = TicketSales.Seats(benches, tuning);
-            var plain = TicketSales.Audience(seats, reputation, 0.0, tuning);
+            // Same rule as the real show (RunDirector): the pre-show crowd is the audience while it gathers (#351, #394).
+            var preShow = PreShowNetwork.Current;
+            var admitted = preShow != null && preShow.IsActive && !preShow.IsFinished ? preShow.Crowd.Inside : -1;
+            var difficulty = run.State.Difficulty;
+            var lot = LotSetupNetwork.Current;
+            var postersBonus = lot != null ? lot.Posters.FillBonus : 0.0; // the crew's posters in town count in the real show too
+            var plain = TicketSales.ShowAudience(seats, admitted, reputation, postersBonus, difficulty, tuning);
             var target = marketing.Campaign.HasBooking ? marketing.Campaign.TargetDay : marketing.TargetDayNow();
-            var bonus = marketing.Campaign.FillBonusFor(target);
-            var promoted = TicketSales.Audience(seats, reputation, bonus, tuning);
+            var bonus = marketing.Campaign.FillBonusFor(target) + postersBonus;
+            var promoted = TicketSales.ShowAudience(seats, admitted, reputation, bonus, difficulty, tuning);
 
             GUILayout.Space(4f);
             GUILayout.Label("Next show", UiTheme.Heading);
-            GUILayout.Label($"Reputation: {reputation:0.0} stars · {seats} seats", UiTheme.Body);
+            var played = run.State.ReputationModel.RecentStars.Count > 0;
+            GUILayout.Label($"{(played ? $"Reputation: {reputation:0.0} stars" : "No shows yet")} · {seats} seats", UiTheme.Body);
+            if (admitted >= 0)
+            {
+                GUILayout.Label($"{admitted} people are already inside the tent.", UiTheme.Small);
+            }
+
             GUILayout.Label(promoted > plain
                 ? $"Expected audience: {plain}, or {promoted} with advertising."
                 : $"Expected audience: {plain}.", UiTheme.Body);
