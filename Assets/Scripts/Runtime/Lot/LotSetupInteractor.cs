@@ -15,11 +15,15 @@ namespace CircusGame.Lot
     public sealed class LotSetupInteractor : MonoBehaviour
     {
         InputAction m_Interact;
+        InputAction m_Swing;
         bool m_OwnsInteract;
         bool m_Working;
 
         /// <summary>The prompt to draw, or null.</summary>
         public string Prompt { get; private set; }
+
+        /// <summary>Raised on a click at the tent; true when it looked on the beat locally. Only for instant feel: the host decides what counts (#260).</summary>
+        public event System.Action<bool> Swung;
 
         /// <summary>True while the prompt is the tent raise, so the HUD draws the progress bar.</summary>
         public bool PromptIsRaise { get; private set; }
@@ -40,6 +44,7 @@ namespace CircusGame.Lot
             }
 
             m_Interact.Enable();
+            m_Swing = asset != null ? asset.FindAction("Player/Attack") : null;
         }
 
         void OnDestroy()
@@ -107,6 +112,13 @@ namespace CircusGame.Lot
                 {
                     m_Working = held;
                     network.RequestWork(held);
+                }
+
+                if (m_Swing != null && m_Swing.WasPressedThisFrame())
+                {
+                    var phase = PegHammering.BeatPhase(network.BeatClock);
+                    network.RequestHammer(phase);
+                    Swung?.Invoke(PegHammering.OnBeat(phase));
                 }
 
                 return;
