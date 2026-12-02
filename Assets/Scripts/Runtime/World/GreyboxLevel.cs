@@ -56,8 +56,9 @@ namespace CircusGame.World
         {
             var root = new GameObject("Greybox");
 
-            // The town's ground, streets, quay and edge walls (#405), then the lot's fence.
+            // The town's ground, streets and quay (#405), the open countryside round it, then the lot's fence.
             BrailaTown.Build(root, palette);
+            CountrysideLevel.Build(root, palette);
             var half = k_YardSize * 0.5f;
             var wall = palette.Get(k_Wall);
             Box(root, "Wall North", new Vector3(0f, k_WallHeight * 0.5f, half), new Vector3(k_YardSize, k_WallHeight, 1f), wall);

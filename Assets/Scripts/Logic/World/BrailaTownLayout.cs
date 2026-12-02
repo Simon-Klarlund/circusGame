@@ -69,10 +69,21 @@ namespace CircusGame.World
     /// </summary>
     public static class BrailaTownLayout
     {
+        // The old 200 x 200 m town. The playable area around it is the Area* box below (open world, 1 x 1 km).
         public const float MinX = -30f;
         public const float MaxX = 170f;
         public const float MinZ = -30f;
         public const float MaxZ = 170f;
+
+        /// <summary>The whole playable area, about 1 x 1 km: the town, the countryside round it, the Danube and the far bank.</summary>
+        public const float AreaMinX = -600f;
+        public const float AreaMaxX = 400f;
+        public const float AreaMinZ = -400f;
+        public const float AreaMaxZ = 600f;
+
+        /// <summary>The arrival road runs north along this x, 14 m wide, from the south edge to the lot's south gate.</summary>
+        public const float RoadInX = -20f;
+        public const float RoadInHalfWidth = 7f;
 
         /// <summary>Where the ground ends at the Danube. Water lies beyond; an invisible wall keeps players on the quay.</summary>
         public const float QuayEdgeX = 168f;
@@ -102,6 +113,36 @@ namespace CircusGame.World
             new StreetSegment("South-east lane", 45f, -4f, 120f, -4f, 5f, StreetKind.Dirt),
             new StreetSegment("South-east lane link", 96f, -4f, 96f, 14f, 5f, StreetKind.Dirt),
         };
+
+        /// <summary>
+        /// The new suburb lanes west of the lot (the town's extra edge) and the dirt roads of the countryside. Kept apart from
+        /// <see cref="Streets"/> so the old town's houses generate exactly as before.
+        /// </summary>
+        public static readonly StreetSegment[] OuterStreets =
+        {
+            new StreetSegment("West lane", -70f, -20f, -70f, 120f, 5f, StreetKind.Dirt),
+            new StreetSegment("Lane A west", -70f, 44f, -30f, 44f, 5f, StreetKind.Dirt),
+            new StreetSegment("Lane E", -70f, 100f, -30f, 100f, 5f, StreetKind.Dirt),
+            new StreetSegment("Field road", -70f, 120f, -70f, 420f, 5f, StreetKind.Dirt),
+            new StreetSegment("Ridge road", -70f, 420f, 150f, 420f, 5f, StreetKind.Dirt),
+            new StreetSegment("Danube track north", 150f, 130f, 150f, 420f, 5f, StreetKind.Dirt),
+            new StreetSegment("West track", -380f, 44f, -70f, 44f, 5f, StreetKind.Dirt),
+            new StreetSegment("Mill road", -380f, -250f, -380f, 44f, 5f, StreetKind.Dirt),
+            new StreetSegment("Bridle road west", -380f, -250f, -28f, -250f, 5f, StreetKind.Dirt),
+            new StreetSegment("Bridle road east", -12f, -250f, 150f, -250f, 5f, StreetKind.Dirt),
+            new StreetSegment("Danube track south", 150f, -250f, 150f, -34f, 5f, StreetKind.Dirt),
+        };
+
+        /// <summary>Every street and road: the town's, then the suburb lanes and countryside roads.</summary>
+        public static readonly StreetSegment[] AllStreets = Combine(Streets, OuterStreets);
+
+        static StreetSegment[] Combine(StreetSegment[] a, StreetSegment[] b)
+        {
+            var all = new StreetSegment[a.Length + b.Length];
+            a.CopyTo(all, 0);
+            b.CopyTo(all, a.Length);
+            return all;
+        }
 
         /// <summary>Open squares as (minX, minZ, maxX, maxZ): the market square and the church square.</summary>
         public static readonly float[][] Squares =
@@ -137,13 +178,13 @@ namespace CircusGame.World
             new TownSpot("Church", 46f, 138f, false),
         };
 
-        /// <summary>True inside the walkable ground: the plan's bounds, cut at the quay edge.</summary>
-        public static bool IsWalkable(float x, float z) => x >= MinX && x <= QuayEdgeX && z >= MinZ && z <= MaxZ;
+        /// <summary>True inside the walkable ground: the whole play area, cut at the Danube's bank (the quay edge).</summary>
+        public static bool IsWalkable(float x, float z) => x >= AreaMinX && x <= QuayEdgeX && z >= AreaMinZ && z <= AreaMaxZ;
 
         /// <summary>True when the point is on a street (within its half width plus <see cref="StreetMargin"/>) or in a square.</summary>
         public static bool IsOnStreet(float x, float z)
         {
-            foreach (var street in Streets)
+            foreach (var street in AllStreets)
             {
                 if (street.DistanceTo(x, z) <= street.Width * 0.5f + StreetMargin)
                 {

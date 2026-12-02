@@ -48,8 +48,8 @@ namespace CircusGame.Art
             new Color(1f, 0.93f, 0.82f),
             new Color(0.80f, 0.68f, 0.52f),
             new Color(0.10f, 0.13f, 0.20f),
-            30f,
-            340f); // long enough that the far hills and river bank (#407) show as hazy layers, not pure fog
+            40f,
+            650f); // long enough for the 1 km open world: the ridges and the far bank show as hazy layers, not pure fog
 
         /// <summary>The palette for a tour city id (see <c>TourRoute.CreateTour</c>). Unknown ids get Braila's.</summary>
         public static CityPalette For(string cityId)
