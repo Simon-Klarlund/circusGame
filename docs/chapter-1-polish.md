@@ -70,8 +70,8 @@ Målet for "færdig" er en tjekliste-gennemspilning (sidst i dokumentet), hvor i
 
 ## 5. Ankomst og pladsen
 
-- [ ] **POL-25** "LOT FOR RENT"-skilt og en tom grusplads, der ser forladt men stemningsfuld ud (ukrudt, pytter,
-  hegn, lygte). *polish (grafik)*
+- [x] **POL-25** "LOT FOR RENT"-skilt og en tom grusplads, der ser forladt men stemningsfuld ud (ukrudt, pytter,
+  hegn, lygte). *polish (grafik)* (skiltet er `HireView`s, hegnet er gårdens vægge; ny: ukrudt, pytter og en lygte, `LotDressing`/`LotDressingSpots`.)
 - [x] **POL-26** "Park the truck": en tydelig parkerings-markering på jorden, der lyser og forsvinder pænt. *polish*
 - [x] **POL-27** Stefans hire-scene (LOT-1) har kamera-fokus eller i det mindste en tydelig prompt og en lille
   sjov reaktion (animation/lyd). *flow + polish* (to hop og en lille jubel-lyd, ingen kamera-fokus; `HireFx`.)
