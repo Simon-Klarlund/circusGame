@@ -17,7 +17,6 @@ namespace CircusGame.Hire
 
         InputAction m_Interact;
         bool m_OwnsInteract;
-        GUIStyle m_SignStyle;
         GUIStyle m_LineStyle;
         HireNetwork m_Network;
         bool m_CanHire;
@@ -123,7 +122,6 @@ namespace CircusGame.Hire
 
             UiTheme.Apply();
             UiTheme.BeginScaled();
-            m_SignStyle ??= new GUIStyle(UiTheme.Heading) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
             m_LineStyle ??= new GUIStyle(UiTheme.Body) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
 
             var objective = hire.Phase == HirePhase.Done && rentDue ? HireTexts.RentObjective : HireTexts.Objective(hire.Phase);
@@ -167,7 +165,7 @@ namespace CircusGame.Hire
             var screen = camera.WorldToScreenPoint(world);
             var x = screen.x / UiTheme.ScaleFactor;
             var y = (Screen.height - screen.y) / UiTheme.ScaleFactor;
-            UiTheme.Backed(new Rect(x - 180f, y - 4f, 360f, 54f), line, m_LineStyle);
+            UiTheme.Backed(new Rect(x - 180f, MissionHud.BelowBanner(y - 4f, 54f), 360f, 54f), line, m_LineStyle);
         }
 
         void DrawStefan(HireNetwork network)
@@ -188,16 +186,11 @@ namespace CircusGame.Hire
             var screen = camera.WorldToScreenPoint(world);
             var x = screen.x / UiTheme.ScaleFactor;
             var y = (Screen.height - screen.y) / UiTheme.ScaleFactor;
-            var phase = network.Hire.Phase;
-            if (!network.Hire.IsHired)
-            {
-                UiTheme.Backed(new Rect(x - 160f, y - 34f, 320f, 24f), HireTexts.SignText, m_SignStyle);
-            }
-
-            var line = HireTexts.StefanLine(phase);
+            // The sign in her hand already says what she wants, so no HUD copy of it (#365).
+            var line = HireTexts.StefanLine(network.Hire.Phase);
             if (!string.IsNullOrEmpty(line) && toPoint.magnitude < 9f)
             {
-                UiTheme.Backed(new Rect(x - 180f, y - 4f, 360f, 54f), line, m_LineStyle);
+                UiTheme.Backed(new Rect(x - 180f, MissionHud.BelowBanner(y - 4f, 54f), 360f, 54f), line, m_LineStyle);
             }
         }
     }

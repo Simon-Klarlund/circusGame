@@ -69,6 +69,23 @@ namespace CircusGame.UI
             s_Instance = host.AddComponent<MissionHud>();
         }
 
+        /// <summary>
+        /// Moves a box (scaled UI space) below the objective banner while the banner is on screen, so speech lines and
+        /// the banner never cover each other (#366). Returns <paramref name="top"/> unchanged otherwise.
+        /// </summary>
+        public static float BelowBanner(float top, float height)
+        {
+            var age = Time.unscaledTime - s_BannerSince;
+            if (string.IsNullOrEmpty(s_Title) || age < 0f || age > k_PopSeconds + k_HoldSeconds + k_FadeSeconds)
+            {
+                return top;
+            }
+
+            var bandTop = UiTheme.Height * 0.26f - 18f;
+            var bandBottom = UiTheme.Height * 0.26f + 74f;
+            return top < bandBottom && top + height > bandTop ? bandBottom + 8f : top;
+        }
+
         /// <summary>Slams the banner in with a new objective title ("Drive to the circus lot").</summary>
         public static void Announce(string title) => Show("NEW OBJECTIVE", title, false);
 

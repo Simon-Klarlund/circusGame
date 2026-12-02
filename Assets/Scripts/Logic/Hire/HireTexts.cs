@@ -3,7 +3,6 @@ namespace CircusGame.Hire
     /// <summary>English player text for the hire scene (CH-1, LOT-1, LOT-3).</summary>
     public static class HireTexts
     {
-        public const string SignText = "WILL WORK FOR CIGARETTES";
         public const string HirePrompt = "E: Hire her";
         public const string HireTitle = "Stefan Lazar";
         public const string Hired = "You're hired!";

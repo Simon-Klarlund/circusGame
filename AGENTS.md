@@ -251,6 +251,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   what needs care today and the leave requirements with one next step. The lines come from the engine-free `MorningReport`
   (built from `MorningFacts`) and `BrailaNextStep` (dotnet-tested in `MorningReportTests`, which also walks a paper Braila to leaving).
   Each machine measures the night from the synced wallet and crew XP, so there is no message. N toggles it.
+  The same board draws the first-night objective (#373, `FirstNightObjective` in Logic/Progress): on day 1 after the show and at night it points the crew to the caravan, since the hire scene skips the old intro.
 - Abilities (#71, #72, EV-1–EV-7, `CircusGame.Abilities`): the engine-free rules are in `Assets/Scripts/Logic/Abilities/`
   (`AbilityCatalog` with the 9 demo abilities, `AbilityInventory` with 12 slots, cooldowns and the swap-when-full rule,
   `AbilityInventories` per client, `AbilityEffects` for timed effects, all numbers in `AbilityTuning`; dotnet-tested).

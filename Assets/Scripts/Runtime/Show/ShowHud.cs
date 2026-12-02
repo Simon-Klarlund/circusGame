@@ -14,8 +14,10 @@ namespace CircusGame.Show
     public sealed class ShowHud : MonoBehaviour
     {
         const float k_FeedSeconds = 6f;
+        const float k_FeedShortSeconds = 2.5f;
 
-        readonly List<(string text, float until)> m_Feed = new List<(string, float)>();
+        // One announcement at a time (#369); shownAt is -1 while a line waits its turn.
+        readonly List<(string text, float shownAt)> m_Feed = new List<(string, float)>();
         GUIStyle m_Big;
         GUIStyle m_Medium;
         GUIStyle m_Small;
@@ -49,10 +51,10 @@ namespace CircusGame.Show
 
         void OnAnnounced(string message)
         {
-            m_Feed.Add((message, Time.time + k_FeedSeconds));
+            m_Feed.Add((message, -1f));
             if (m_Feed.Count > 4)
             {
-                m_Feed.RemoveAt(0);
+                m_Feed.RemoveAt(1); // keep the line on screen, drop the oldest waiting one
             }
         }
 
@@ -194,27 +196,36 @@ namespace CircusGame.Show
 
         void DrawFeed(float screenWidth)
         {
-            var y = 12f;
-            for (var i = m_Feed.Count - 1; i >= 0; i--)
+            var now = Time.time;
+            if (m_Feed.Count > 0 && m_Feed[0].shownAt >= 0f)
             {
-                if (Time.time > m_Feed[i].until)
+                // A waiting line cuts the current one short, so the feed never falls far behind the act.
+                var hold = m_Feed.Count > 1 ? k_FeedShortSeconds : k_FeedSeconds;
+                if (now - m_Feed[0].shownAt > hold)
                 {
-                    m_Feed.RemoveAt(i);
+                    m_Feed.RemoveAt(0);
                 }
             }
 
-            // #348: every line gets its own card and the rows are measured, so a long line wraps instead of overlapping the next.
-            foreach (var entry in m_Feed)
+            if (m_Feed.Count == 0)
             {
-                y += UiTheme.Backed(new Rect(screenWidth * 0.5f - 320f, y + 160f, 640f, 26f), entry.text, m_Medium) + 6f;
+                return;
             }
+
+            if (m_Feed[0].shownAt < 0f)
+            {
+                m_Feed[0] = (m_Feed[0].text, now);
+            }
+
+            UiTheme.Backed(new Rect(screenWidth * 0.5f - 320f, 172f, 640f, 26f), m_Feed[0].text, m_Medium);
         }
 
         void DrawBottom(ShowDirector director, ShowParticipant local, float screenWidth, float screenHeight)
         {
             var y = screenHeight - 16f - HotbarHud.ReservedHeight;
             HotbarHud.KeyHintHeight = 0f;
-            var controls = HudContext.ShowsShowHud ? Controls(director, local) : null;
+            // The act's keys mean nothing on the result board (#372).
+            var controls = HudContext.ShowsShowHud && director.Phase != ShowPhase.Results ? Controls(director, local) : null;
             if (!string.IsNullOrEmpty(controls))
             {
                 // Key chips instead of one long sentence (playtest: the judge controls were hard to read).

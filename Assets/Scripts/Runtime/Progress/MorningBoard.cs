@@ -166,9 +166,29 @@ namespace CircusGame.Progress
             };
         }
 
+        /// <summary>Points a new crew to the caravan after the first show and on the first night (#373).</summary>
+        static void DrawFirstNightObjective(BrailaProgressNetwork progress)
+        {
+            var run = CircusGame.Coupling.RunDirector.Current;
+            var cycle = DayNightCycle.Current;
+            string text = null;
+            if (progress != null && progress.IsReady && run != null && cycle != null && cycle.IsRunning)
+            {
+                var intro = CircusGame.Intro.IntroNetwork.Current;
+                var preShow = CircusGame.PreShow.PreShowNetwork.Current;
+                var guided = (intro != null && intro.IsRunning) || (preShow != null && preShow.IsActive);
+                text = FirstNightObjective.For(run.State.DayNumber, guided, run.State.ShowPlayedToday, cycle.State.IsNight);
+            }
+
+            UiTheme.Apply();
+            UiTheme.BeginScaled();
+            MissionHud.Objective("first-night", text);
+        }
+
         void OnGUI()
         {
             var progress = BrailaProgressNetwork.Current;
+            DrawFirstNightObjective(progress);
             if (!m_Open || progress == null || !progress.IsReady)
             {
                 return;

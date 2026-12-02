@@ -34,7 +34,7 @@ namespace CircusGame.PreShow
         }
 
         public static string Objective(int inside, int needed) =>
-            inside >= needed ? "Start the show at the ring" : $"Take a job and let people in: {inside} of {needed} inside";
+            inside >= needed ? "Start the show at the ring" : $"Take a job and let people in: {inside} inside, {needed} needed to start";
 
         public static string StartLockReason(int inside, int needed) =>
             $"Not enough people yet: {inside} of {needed} inside";
