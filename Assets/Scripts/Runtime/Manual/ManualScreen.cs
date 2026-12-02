@@ -1,3 +1,4 @@
+using CircusGame.Economy;
 using CircusGame.Player;
 using CircusGame.UI;
 using UnityEngine;
@@ -275,7 +276,7 @@ namespace CircusGame.Manual
             switch (doodle)
             {
                 case ManualDoodle.Debt:
-                    GUI.Label(new Rect(area.x, c.y - 50f, area.width, 70f), "50,000", m_Scrawl);
+                    GUI.Label(new Rect(area.x, c.y - 50f, area.width, 70f), $"{BrailaEconomy.TotalDebtLei:N0}", m_Scrawl);
                     for (var i = 0; i < 3; i++)
                     {
                         Ellipse(new Vector2(c.x + i * 3f, c.y - 16f + i * 2f), 150f + i * 8f, 60f + i * 5f, 3f, k_Red);
