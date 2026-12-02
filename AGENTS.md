@@ -116,6 +116,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   four bytes are the old format). New enum values always go at the end. `CharacterPresets` holds the six ready-made looks.
   `CharacterRig` builds hats, accessories and the newer hair, beard, paint and costume shapes lazily through `Piece`, and
   hides what the current look doesn't use.
+  Soft faces and idle life (GFX-27): `CharacterRig.Life.cs` adds neck, jaw, cheeks, shoulder caps, blinking lids, breathing/head bob and a sprint lean (`m_Run` from `TickLimbs`).
   First-person hands (#69, HD-1): `FirstPersonHands` (added by the same installer) builds two grey-box hands with sleeves under the
   local player's camera, coloured from `CharacterLook.Resolve(LocalAppearance, sickness)` (skin, sickness tint, costume colour), with a
   walk sway. Local only, no colliders or shadows; hidden when the camera leaves the player's head or when `Hidden` is set.
