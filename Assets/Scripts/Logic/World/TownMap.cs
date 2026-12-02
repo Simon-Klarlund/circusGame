@@ -1,0 +1,157 @@
+using System;
+using System.Collections.Generic;
+
+namespace CircusGame.World
+{
+    /// <summary>What kind of marker a <see cref="MapPlace"/> is, which sets its colour on the phone map.</summary>
+    public enum MapPlaceKind
+    {
+        Lot,
+        DropOff,
+        Landmark,
+        Folk,
+        Police,
+    }
+
+    /// <summary>A named place on the phone map (#411). <c>Hint</c> is the risk and pay line of a drop-off. Townsfolk are home at night.</summary>
+    public readonly struct MapPlace
+    {
+        public MapPlace(string name, string spot, MapPlaceKind kind, string hint = "", int dropOffIndex = -1)
+        {
+            Name = name;
+            Kind = kind;
+            Hint = hint;
+            DropOffIndex = dropOffIndex;
+            X = 0f;
+            Z = 0f;
+            foreach (var s in BrailaTownLayout.Spots)
+            {
+                if (s.Name == spot)
+                {
+                    X = s.X;
+                    Z = s.Z;
+                    return;
+                }
+            }
+
+            throw new ArgumentException("No such spot in BrailaTownLayout: " + spot);
+        }
+
+        public string Name { get; }
+        public MapPlaceKind Kind { get; }
+        public string Hint { get; }
+        public int DropOffIndex { get; }
+        public float X { get; }
+        public float Z { get; }
+
+        public bool DayOnly => Kind == MapPlaceKind.Folk;
+    }
+
+    /// <summary>A district name drawn on the map at a ground position.</summary>
+    public readonly struct MapDistrict
+    {
+        public MapDistrict(string name, float x, float z)
+        {
+            Name = name;
+            X = x;
+            Z = z;
+        }
+
+        public string Name { get; }
+        public float X { get; }
+        public float Z { get; }
+    }
+
+    /// <summary>The places and districts of Braila that the phone map names, and picking one from a tap (#411, CH-4).</summary>
+    public static class TownMap
+    {
+        /// <summary>How close a tap must land to a marker, as a share of the map's width.</summary>
+        public const float PickRadius = 0.04f;
+
+        /// <summary>How near the player must get for the waypoint to count as reached, in metres.</summary>
+        public const float ReachMetres = 6f;
+
+        // Risk and pay come from docs/braila-town.md (CH-4g); the pay multipliers are the suggested ones until #384 sets them.
+        public static readonly MapPlace[] Places =
+        {
+            new MapPlace("Lot", "Ring centre", MapPlaceKind.Lot),
+            new MapPlace("Bakery", "Drop-off 1", MapPlaceKind.DropOff, "on the bear's beat · ×1.5", 0),
+            new MapPlace("Church", "Drop-off 2", MapPlaceKind.DropOff, "the beat reaches Lane B · ×1.25", 1),
+            new MapPlace("Bridge", "Drop-off 3", MapPlaceKind.DropOff, "off the beat, but far · ×1.0", 2),
+            new MapPlace("Police", "Police station door", MapPlaceKind.Police),
+            new MapPlace("Kiosk", "Kiosk", MapPlaceKind.Landmark),
+            new MapPlace("Tavern", "Tavern", MapPlaceKind.Landmark),
+            new MapPlace("Church sq.", "Church", MapPlaceKind.Landmark),
+            new MapPlace("Clock tower", "Clock tower", MapPlaceKind.Landmark),
+            new MapPlace("Vasile", "Vasile", MapPlaceKind.Folk),
+            new MapPlace("Rodica", "Rodica", MapPlaceKind.Folk),
+            new MapPlace("Petru", "Petru", MapPlaceKind.Folk),
+        };
+
+        public static readonly MapDistrict[] Districts =
+        {
+            new MapDistrict("SUBURB", 0f, 100f),
+            new MapDistrict("OLD TOWN", 75f, 158f),
+            new MapDistrict("PORT", 146f, 158f),
+        };
+
+        /// <summary>Index of the place whose marker is nearest the tap (u, v in 0..1 on the map), or -1. Night hides the townsfolk.</summary>
+        public static int Pick(MapProjector map, float u, float v, bool isNight)
+        {
+            var best = -1;
+            var bestDistance = PickRadius;
+            for (var i = 0; i < Places.Length; i++)
+            {
+                if (isNight && Places[i].DayOnly)
+                {
+                    continue;
+                }
+
+                var p = map.Project(Places[i].X, Places[i].Z);
+                var du = p.X - u;
+                var dv = p.Y - v;
+                var d = (float)Math.Sqrt(du * du + dv * dv);
+                if (d <= bestDistance)
+                {
+                    best = i;
+                    bestDistance = d;
+                }
+            }
+
+            return best;
+        }
+
+        
+    }
+
+    /// <summary>The place the player sent the waypoint to from the phone map. Local only: tapping it again, or getting there, clears it.</summary>
+    public sealed class MapNavigation
+    {
+        /// <summary>Index into <see cref="TownMap.Places"/>, or -1 for none.</summary>
+        public int Selected { get; private set; } = -1;
+
+        public void Tap(int place) => Selected = place == Selected ? -1 : place;
+
+        public void Clear() => Selected = -1;
+
+        /// <summary>Clears the selection once the player stands within <see cref="TownMap.ReachMetres"/> of it. True when it just cleared.</summary>
+        public bool UpdateReached(float x, float z)
+        {
+            if (Selected < 0)
+            {
+                return false;
+            }
+
+            var place = TownMap.Places[Selected];
+            var dx = place.X - x;
+            var dz = place.Z - z;
+            if (dx * dx + dz * dz > TownMap.ReachMetres * TownMap.ReachMetres)
+            {
+                return false;
+            }
+
+            Selected = -1;
+            return true;
+        }
+    }
+}
