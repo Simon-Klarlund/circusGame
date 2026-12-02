@@ -11,5 +11,11 @@ namespace CircusGame.Hire
 
         /// <summary>How close to Stefan a player must stand to hire her, in metres.</summary>
         public const float HireReach = 3.2f;
+
+        /// <summary>The lot's rent and the size of Viorel's envelope, in clean lei (LOT-4b).</summary>
+        public const long RentLei = 150;
+
+        /// <summary>How close to the landlord a player must stand to pay him, in metres.</summary>
+        public const float LandlordReach = 3f;
     }
 }

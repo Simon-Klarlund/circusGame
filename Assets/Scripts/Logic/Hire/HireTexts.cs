@@ -30,5 +30,11 @@ namespace CircusGame.Hire
         }
 
         public const string PhoneLocked = "You don't have a phone yet.";
-    }
+
+        public const string LandlordTitle = "The landlord";
+        public static readonly string PayPrompt = $"E: Pay the rent ({HireTuning.RentLei} lei)";
+        public static readonly string RentObjective = $"Pay the landlord his rent: {HireTuning.RentLei} lei (Viorel's envelope)";
+        public const string RentPaid = "Rent paid. The lot is yours.";
+        public const string LandlordLine = "My lot, my rules. Rent first, then you can juggle. Nothing personal. Mostly personal.";
+        public const string LandlordPaidLine = "Pleasure. Don't burn it down. Again.";    }
 }

@@ -1,3 +1,5 @@
+using CircusGame.Character;
+using CircusGame.Player;
 using UnityEngine;
 
 namespace CircusGame.Hire
@@ -5,16 +7,19 @@ namespace CircusGame.Hire
     /// <summary>
     /// Draws what Stefan carries into town (LOT-1): a cardboard sign on a stick and a battered suitcase that follow her
     /// while she is on the lot. Stefan herself is the crew view's figure, placed by <see cref="HireNetwork.TryGetStefanSpot"/>.
-    /// Grey-box primitives with no colliders.
+    /// Also draws the landlord (LOT-4): a thin man in a black suit with a ridiculously tall top hat, by the lot's entrance
+    /// from Stefan's hiring until the rent is paid. Grey-box primitives with no colliders.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class HireView : MonoBehaviour
     {
         Transform m_Root;
+        Transform m_Landlord;
         Material m_Material;
 
         void Update()
         {
+            UpdateLandlord();
             var network = HireNetwork.Current;
             if (network == null || !network.TryGetStefanSpot(out var position, out var yaw) || !network.Hire.StefanVisible)
             {
@@ -37,8 +42,71 @@ namespace CircusGame.Hire
             m_Root.Find("Sign").gameObject.SetActive(!network.Hire.IsHired);
         }
 
+        void UpdateLandlord()
+        {
+            var network = HireNetwork.Current;
+            var show = network != null && network.IsOnline && network.Rent.CanPay(network.Hire);
+            if (!show)
+            {
+                if (m_Landlord != null)
+                {
+                    m_Landlord.gameObject.SetActive(false);
+                }
+
+                return;
+            }
+
+            if (m_Landlord == null)
+            {
+                BuildLandlord();
+            }
+
+            m_Landlord.gameObject.SetActive(true);
+            var local = FirstPersonPlayer.Local;
+            var look = local != null ? local.transform.position - HireSpots.Landlord : Vector3.forward;
+            m_Landlord.SetPositionAndRotation(HireSpots.Landlord, Quaternion.Euler(0f, Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg, 0f));
+        }
+
+        void BuildLandlord()
+        {
+            EnsureMaterial();
+            m_Landlord = new GameObject("Landlord").transform;
+            var suit = new Color(0.08f, 0.07f, 0.08f);
+            Piece(m_Landlord, PrimitiveType.Capsule, "Body", new Vector3(0f, 0.95f, 0f), new Vector3(0.42f, 0.95f, 0.36f), suit);
+            Piece(m_Landlord, PrimitiveType.Cube, "Shirt", new Vector3(0f, 1.45f, 0.16f), new Vector3(0.14f, 0.3f, 0.05f), new Color(0.85f, 0.82f, 0.7f));
+            NpcFace.Build(m_Landlord, new Vector3(0f, 2.05f, 0f), 0.2f, m_Material, new NpcFaceStyle
+            {
+                Skin = new Color(0.86f, 0.78f, 0.62f),
+                Hair = new Color(0.2f, 0.16f, 0.12f),
+                HasHair = false,
+                Hat = NpcHat.None,
+                Moustache = true,
+                Mouth = new Color(0.4f, 0.18f, 0.16f),
+                BrowTilt = -12f,
+            }, true);
+
+            // The point of him: a top hat far too tall for anyone.
+            Piece(m_Landlord, PrimitiveType.Cylinder, "Hat brim", new Vector3(0f, 2.24f, 0f), new Vector3(0.62f, 0.02f, 0.62f), suit);
+            Piece(m_Landlord, PrimitiveType.Cylinder, "Hat", new Vector3(0f, 2.94f, 0f), new Vector3(0.4f, 0.7f, 0.4f), suit);
+            Piece(m_Landlord, PrimitiveType.Cylinder, "Hat band", new Vector3(0f, 2.34f, 0f), new Vector3(0.41f, 0.06f, 0.41f), new Color(0.45f, 0.1f, 0.1f));
+        }
+
+        void EnsureMaterial()
+        {
+            if (m_Material == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Lit");
+                m_Material = shader != null ? new Material(shader) : null;
+            }
+        }
+
         void OnDestroy()
         {
+            if (m_Landlord != null)
+            {
+                Destroy(m_Landlord.gameObject);
+            }
+
             if (m_Root != null)
             {
                 Destroy(m_Root.gameObject);
@@ -47,8 +115,7 @@ namespace CircusGame.Hire
 
         void Build()
         {
-            var shader = Shader.Find("Universal Render Pipeline/Lit");
-            m_Material = shader != null ? new Material(shader) : null;
+            EnsureMaterial();
             m_Root = new GameObject("Stefan's belongings").transform;
 
             var sign = new GameObject("Sign").transform;
