@@ -41,6 +41,16 @@ namespace CircusGame.Tests
             Assert.AreEqual(live, ShowRules.IsLive(phase));
         }
 
+        [Test]
+        public void TheResultBoardClosesOnTimeoutOrNightButNotDuringTheReplay()
+        {
+            Assert.IsFalse(ShowRules.ResultsExpired(ShowPhase.Results, 5, 20, false, false));
+            Assert.IsTrue(ShowRules.ResultsExpired(ShowPhase.Results, 20, 20, false, false));
+            Assert.IsFalse(ShowRules.ResultsExpired(ShowPhase.Results, 30, 20, true, false));
+            Assert.IsTrue(ShowRules.ResultsExpired(ShowPhase.Results, 5, 20, true, true));
+            Assert.IsFalse(ShowRules.ResultsExpired(ShowPhase.Act, 30, 20, false, true));
+        }
+
         // ------------------------------------------------------------ Roles at the start
 
         [Test]

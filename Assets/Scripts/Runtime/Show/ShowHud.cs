@@ -78,6 +78,7 @@ namespace CircusGame.Show
             var local = ShowParticipant.Local;
             if (director == null || local == null)
             {
+                HotbarHud.KeyHintHeight = 0f;
                 return;
             }
 
@@ -92,7 +93,7 @@ namespace CircusGame.Show
             // Only near the ring or during a show (UI-13): not in the truck, not while the lot is being unpacked.
             if (HudContext.ShowsShowHud)
             {
-                DrawStatus(director, local, width);
+                DrawStatus(director, local, height);
             }
 
             DrawFeed(width);
@@ -110,7 +111,7 @@ namespace CircusGame.Show
             }
         }
 
-        void DrawStatus(ShowDirector director, ShowParticipant local, float screenWidth)
+        void DrawStatus(ShowDirector director, ShowParticipant local, float screenHeight)
         {
             var lines = new StringBuilder();
             var phase = director.Phase;
@@ -182,11 +183,13 @@ namespace CircusGame.Show
             var body = newline >= 0 ? text.Substring(newline + 1).TrimEnd() : string.Empty;
             var headingStyle = UiTheme.Heading;
             var size = m_Small.CalcHeight(new GUIContent(body), 316f);
-            // Below the connection HUD (top left); the day/night HUD sits top right.
-            var area = new Rect(12f, 84f, 340f, size + 44f);
+            // #349: the heading font's line is taller than a fixed 26 px row and clipped its top; size the row from the font.
+            var headingHeight = Mathf.Max(30f, headingStyle.CalcHeight(new GUIContent(heading), 316f) + 4f);
+            // Below the connection HUD (top left); the day/night HUD sits top right. Clamped so it fits small windows.
+            var area = new Rect(12f, 84f, 340f, Mathf.Min(headingHeight + size + 22f, screenHeight - 96f));
             UiTheme.Panel(area);
-            GUI.Label(new Rect(area.x + 12f, area.y + 6f, area.width - 24f, 26f), heading, headingStyle);
-            GUI.Label(new Rect(area.x + 12f, area.y + 32f, area.width - 24f, size + 4f), body, m_Small);
+            GUI.Label(new Rect(area.x + 12f, area.y + 8f, area.width - 24f, headingHeight), heading, headingStyle);
+            GUI.Label(new Rect(area.x + 12f, area.y + 8f + headingHeight, area.width - 24f, size + 4f), body, m_Small);
         }
 
         void DrawFeed(float screenWidth)
@@ -200,16 +203,17 @@ namespace CircusGame.Show
                 }
             }
 
+            // #348: every line gets its own card and the rows are measured, so a long line wraps instead of overlapping the next.
             foreach (var entry in m_Feed)
             {
-                Shadowed(new Rect(screenWidth * 0.5f - 300f, y + 160f, 600f, 26f), entry.text, m_Medium);
-                y += 26f;
+                y += UiTheme.Backed(new Rect(screenWidth * 0.5f - 320f, y + 160f, 640f, 26f), entry.text, m_Medium) + 6f;
             }
         }
 
         void DrawBottom(ShowDirector director, ShowParticipant local, float screenWidth, float screenHeight)
         {
             var y = screenHeight - 16f - HotbarHud.ReservedHeight;
+            HotbarHud.KeyHintHeight = 0f;
             var controls = HudContext.ShowsShowHud ? Controls(director, local) : null;
             if (!string.IsNullOrEmpty(controls))
             {
@@ -217,6 +221,7 @@ namespace CircusGame.Show
                 // Keep clear of the wallet panel in the bottom-right corner.
                 var used = UiTheme.KeyHints(screenWidth * 0.5f, y, Mathf.Clamp(screenWidth - 600f, 360f, 760f), controls);
                 y -= used + 10f;
+                HotbarHud.KeyHintHeight = used + 10f;
             }
 
             if (!string.IsNullOrEmpty(local.Prompt))
@@ -255,13 +260,18 @@ namespace CircusGame.Show
             var beat = director.CurrentBeat;
             if (beat != null && director.StefanPose != StefanPose.Hidden)
             {
-                Shadowed(new Rect(0f, y - 30f, screenWidth, 30f), $"Stefan: «{beat.StefanLine}»", m_Italic);
-                y -= 34f;
+                var stefan = $"Stefan: «{beat.StefanLine}»";
+                var stefanWidth = Mathf.Min(screenWidth - 40f, 900f);
+                var stefanHeight = m_Italic.CalcHeight(new GUIContent(stefan), stefanWidth - 48f) + 12f;
+                UiTheme.Backed(new Rect(screenWidth * 0.5f - stefanWidth * 0.5f, y - stefanHeight, stefanWidth, 30f), stefan, m_Italic);
+                y -= stefanHeight + 6f;
             }
 
             if (!string.IsNullOrEmpty(helper))
             {
-                Shadowed(new Rect(0f, y - 40f, screenWidth, 40f), helper, m_Big);
+                var helperWidth = Mathf.Min(screenWidth - 40f, 1000f);
+                var helperHeight = m_Big.CalcHeight(new GUIContent(helper), helperWidth - 48f) + 12f;
+                UiTheme.Backed(new Rect(screenWidth * 0.5f - helperWidth * 0.5f, y - helperHeight, helperWidth, 40f), helper, m_Big);
             }
         }
 
@@ -437,14 +447,14 @@ namespace CircusGame.Show
                 return;
             }
 
-            m_Big = new GUIStyle(UiTheme.Title) { fontSize = 24 };
+            m_Big = new GUIStyle(UiTheme.Title) { fontSize = 24, wordWrap = true };
             m_Big.normal.textColor = UiTheme.Paper;
             m_Medium = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter, wordWrap = true, richText = true };
             m_Small = new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = true, richText = true };
             m_ResultTitle = new GUIStyle(UiTheme.Title) { fontSize = 28 };
             m_ScoreStyle = new GUIStyle(UiTheme.Logo) { fontSize = 42 };
             m_ScoreStyle.normal.textColor = UiTheme.Paper;
-            m_Italic = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Italic, alignment = TextAnchor.MiddleCenter };
+            m_Italic = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Italic, alignment = TextAnchor.MiddleCenter, wordWrap = true };
             m_Italic.normal.textColor = new Color(0.95f, 0.85f, 0.6f);
             m_Center = new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.MiddleCenter };
 
