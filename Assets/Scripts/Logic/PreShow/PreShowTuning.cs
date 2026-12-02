@@ -51,6 +51,18 @@ namespace CircusGame.PreShow
         /// <summary>How far from a station a player may stand to work it.</summary>
         public float StationReach = 2.6f;
 
+        /// <summary>Sideways distance of the line from the booth (metres, SH-3).</summary>
+        public float QueueOffsetX = 0.2f;
+
+        /// <summary>Distance from the booth to the first person in the line, along the street (metres).</summary>
+        public float QueueFirstOffsetZ = -1.5f;
+
+        /// <summary>Distance between two people in the line (metres).</summary>
+        public float QueueSpacing = 0.9f;
+
+        /// <summary>People at the front who give up and leave when a thief is noticed in the line.</summary>
+        public int ScareLeaves = 2;
+
         public static PreShowTuning Default => new PreShowTuning();
     }
 }

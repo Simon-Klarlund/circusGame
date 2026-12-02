@@ -37,6 +37,7 @@ namespace CircusGame.PreShow
             var host = new GameObject("Pre-show");
             host.AddComponent<PreShowNetwork>().Initialize(networkManager);
             host.AddComponent<PreShowView>().Initialize(material);
+            host.AddComponent<PreShowQueueView>();
             host.AddComponent<PreShowInteractor>();
             host.AddComponent<PreShowHud>();
         }

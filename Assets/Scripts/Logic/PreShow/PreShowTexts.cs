@@ -39,6 +39,8 @@ namespace CircusGame.PreShow
         public static string StartLockReason(int inside, int needed) =>
             $"Not enough people yet: {inside} of {needed} inside";
 
+        public const string ThiefInLine = "THIEF in the line! People are leaving!";
+
         public static string Shouts(int index)
         {
             switch (index % 3)

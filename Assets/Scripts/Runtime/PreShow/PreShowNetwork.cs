@@ -1,4 +1,6 @@
 using System;
+using CircusGame.DayNight;
+using CircusGame.Pickpocket;
 using CircusGame.Economy;
 using CircusGame.Lot;
 using CircusGame.Player;
@@ -22,6 +24,8 @@ namespace CircusGame.PreShow
     {
         const string k_StateMessage = "CircusGame.PreShow.State";
         const string k_RequestMessage = "CircusGame.PreShow.Request";
+        const string k_ResultMessage = "CircusGame.PreShow.Result";
+        const float k_MessageSeconds = 5f;
         const float k_SendInterval = 0.25f;
         const float k_LeaveDistance = 14f;
 
@@ -30,11 +34,15 @@ namespace CircusGame.PreShow
             Take = 0,
             Leave = 1,
             Work = 2,
+            Steal = 3,
         }
 
         readonly PreShowCrowd m_Crowd = new PreShowCrowd();
         readonly PreShowRoles m_Roles = new PreShowRoles();
         NetworkManager m_NetworkManager;
+        readonly PickpocketLedger m_Ledger = new PickpocketLedger();
+        readonly System.Random m_Random = new System.Random();
+        readonly System.Collections.Generic.Dictionary<ulong, float> m_LastStealAt = new System.Collections.Generic.Dictionary<ulong, float>();
         bool m_ServerHandlerRegistered;
         bool m_ClientHandlerRegistered;
         bool m_Dirty;
@@ -63,6 +71,11 @@ namespace CircusGame.PreShow
 
         /// <summary>Hype the helper has added to the next show's start, until that show has finished.</summary>
         public float StartHypeBonus => m_BonusSpent ? 0f : m_Crowd.StartHypeBonus;
+
+        /// <summary>The latest pickpocket line for this player and when it expires.</summary>
+        public string LastMessage { get; private set; }
+
+        public float LastMessageUntil { get; private set; }
 
         /// <summary>Raised on every machine when the numbers or jobs change.</summary>
         public event Action Changed;
@@ -139,6 +152,9 @@ namespace CircusGame.PreShow
 
         /// <summary>Does the job's task once (let a person in, shout, sell, prepare).</summary>
         public void RequestWork() => SendRequest(RequestKind.Work, 0);
+
+        /// <summary>Asks the host to lift the wallet of the person at <paramref name="slot"/> in the line.</summary>
+        public void RequestSteal(int slot) => SendRequest(RequestKind.Steal, (byte)Mathf.Clamp(slot, 0, 255));
 
         void TickServer(float deltaTime)
         {
@@ -284,6 +300,14 @@ namespace CircusGame.PreShow
 
                     break;
 
+                case RequestKind.Steal:
+                    if (m_Roles.RoleOf(clientId) == PreShowRole.None)
+                    {
+                        HandleSteal(clientId, value, position);
+                    }
+
+                    break;
+
                 case RequestKind.Work:
                     var own = m_Roles.RoleOf(clientId);
                     if (own != PreShowRole.None && PreShowSpots.IsAt(own, position, reach) && DoWork(clientId, own))
@@ -293,6 +317,103 @@ namespace CircusGame.PreShow
 
                     break;
             }
+        }
+
+        void HandleSteal(ulong clientId, int slot, Vector3 position)
+        {
+            var cycle = DayNightCycle.Current;
+            var tuning = m_Crowd.Tuning;
+            if (cycle == null || !cycle.IsRunning || slot < 0 || slot >= m_Crowd.Queue)
+            {
+                return;
+            }
+
+            var now = Time.unscaledTime;
+            if (m_LastStealAt.TryGetValue(clientId, out var last) && now - last < PickpocketTuning.MinSecondsBetweenTries)
+            {
+                return;
+            }
+
+            m_LastStealAt[clientId] = now;
+            var spot = PreShowSpots.QueueSlot(slot, tuning);
+            var person = new CircusGame.Police.PlanePoint(spot.x, spot.z);
+            var thief = new CircusGame.Police.PlanePoint(position.x, position.z);
+            if (!PickpocketRules.InReach(person, thief))
+            {
+                return;
+            }
+
+            var outcome = QueueTheft.Resolve(m_Ledger, clientId, m_Crowd.SerialAt(slot), cycle.State.DayNumber, person, thief,
+                m_Random.NextDouble(), m_Random.NextDouble());
+            switch (outcome.Result)
+            {
+                case PickpocketResult.Stolen:
+                    SharedWalletNetwork.Current?.Wallet?.AddDirty(outcome.Loot);
+                    SendResult(clientId, PickpocketTexts.Stolen(outcome.Loot));
+                    break;
+                case PickpocketResult.Noticed:
+                    SendResult(clientId, PickpocketTexts.Shout + " " + PickpocketTexts.NoticedSelf);
+                    if (m_Crowd.Scare() > 0)
+                    {
+                        Shouted?.Invoke(clientId, PreShowTexts.ThiefInLine);
+                        Commit();
+                    }
+
+                    PoliceNetwork.Current?.ReportThief(clientId);
+                    break;
+                case PickpocketResult.DailyCap:
+                    SendResult(clientId, PickpocketTexts.DailyCap);
+                    break;
+                default:
+                    SendResult(clientId, PickpocketTexts.AlreadyRobbed);
+                    break;
+            }
+        }
+
+        void SendResult(ulong clientId, string text)
+        {
+            if (clientId == NetworkManager.ServerClientId)
+            {
+                ShowLine(text);
+                return;
+            }
+
+            var bytes = System.Text.Encoding.UTF8.GetBytes(text);
+            var writer = new FastBufferWriter(sizeof(int) + bytes.Length, Allocator.Temp);
+            using (writer)
+            {
+                writer.WriteValueSafe(bytes.Length);
+                writer.WriteBytesSafe(bytes);
+                m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_ResultMessage, clientId, writer, NetworkDelivery.ReliableSequenced);
+            }
+        }
+
+        void ReceiveResult(ulong senderClientId, FastBufferReader reader)
+        {
+            if (senderClientId != NetworkManager.ServerClientId || IsHost)
+            {
+                return;
+            }
+
+            reader.ReadValueSafe(out int length);
+            if (length < 0 || length > 400)
+            {
+                return;
+            }
+
+            var bytes = new byte[length];
+            for (var i = 0; i < length; i++)
+            {
+                reader.ReadByteSafe(out bytes[i]);
+            }
+
+            ShowLine(System.Text.Encoding.UTF8.GetString(bytes));
+        }
+
+        void ShowLine(string text)
+        {
+            LastMessage = text;
+            LastMessageUntil = Time.unscaledTime + k_MessageSeconds;
         }
 
         bool DoWork(ulong clientId, PreShowRole role)
@@ -366,6 +487,7 @@ namespace CircusGame.PreShow
             if (!m_ClientHandlerRegistered && m_NetworkManager.CustomMessagingManager != null)
             {
                 m_NetworkManager.CustomMessagingManager.RegisterNamedMessageHandler(k_StateMessage, ReceiveState);
+                m_NetworkManager.CustomMessagingManager.RegisterNamedMessageHandler(k_ResultMessage, ReceiveResult);
                 m_ClientHandlerRegistered = true;
             }
         }
@@ -400,6 +522,8 @@ namespace CircusGame.PreShow
             m_BonusSpent = false;
             m_Crowd.Reset();
             m_Roles.Clear();
+            m_Ledger.Clear();
+            m_LastStealAt.Clear();
         }
 
         void UnregisterHandlers()
@@ -415,6 +539,7 @@ namespace CircusGame.PreShow
             {
                 m_ClientHandlerRegistered = false;
                 messaging?.UnregisterNamedMessageHandler(k_StateMessage);
+                messaging?.UnregisterNamedMessageHandler(k_ResultMessage);
             }
         }
 

@@ -160,5 +160,46 @@ namespace CircusGame.Tests
             Assert.AreEqual(0, crowd.SnacksSold);
             Assert.AreEqual(0f, crowd.StartHypeBonus);
         }
+
+        [Test]
+        public void ARobbedPersonStaysRobbedWhileTheLineMoves()
+        {
+            var crowd = new PreShowCrowd();
+            crowd.SetState(3, 0, 0, 0);
+            var ledger = new CircusGame.Pickpocket.PickpocketLedger();
+            var person = new CircusGame.Police.PlanePoint(0f, -2.4f);
+            var behind = new CircusGame.Police.PlanePoint(0f, -3.2f);
+            var serial = crowd.SerialAt(1);
+
+            var first = QueueTheft.Resolve(ledger, 1, serial, 1, person, behind, 0.99, 0.5);
+            Assert.AreEqual(CircusGame.Pickpocket.PickpocketResult.Stolen, first.Result);
+
+            crowd.TryAdmit();
+            Assert.AreEqual(crowd.SerialAt(0), serial, "the same person is now at the front");
+            var again = QueueTheft.Resolve(ledger, 2, crowd.SerialAt(0), 1, new CircusGame.Police.PlanePoint(0f, -1.5f), behind, 0.99, 0.5);
+            Assert.AreEqual(CircusGame.Pickpocket.PickpocketResult.AlreadyRobbed, again.Result);
+        }
+
+        [Test]
+        public void PeopleInTheLineSeeAThiefInFrontOfThemOnly()
+        {
+            var person = new CircusGame.Police.PlanePoint(0f, -2.4f);
+            Assert.IsTrue(QueueTheft.IsLooking(person, new CircusGame.Police.PlanePoint(0f, -1.8f)));
+            Assert.IsFalse(QueueTheft.IsLooking(person, new CircusGame.Police.PlanePoint(0f, -3.2f)));
+        }
+
+        [Test]
+        public void ANoticedThiefScaresTheFrontOfTheLineOff()
+        {
+            var crowd = new PreShowCrowd();
+            crowd.SetState(5, 0, 0, 0);
+            Assert.AreEqual(2, crowd.Scare());
+            Assert.AreEqual(3, crowd.Queue);
+            Assert.AreEqual(2, crowd.LeftTheLine);
+            Assert.AreEqual(0, crowd.Inside, "scared people do not go in");
+
+            crowd.SetState(1, 0, 0, 0);
+            Assert.AreEqual(1, crowd.Scare(), "never more than are waiting");
+        }
     }
 }

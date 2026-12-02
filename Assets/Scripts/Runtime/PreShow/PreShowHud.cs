@@ -92,6 +92,7 @@ namespace CircusGame.PreShow
             DrawCounter(network);
             DrawLabels(network);
             DrawShout();
+            DrawMessage(network);
             if (m_Interactor != null && !string.IsNullOrEmpty(m_Interactor.Prompt))
             {
                 InteractPrompt.Draw(m_Interactor.Prompt, null, m_Interactor.LeaveProgress);
@@ -139,6 +140,17 @@ namespace CircusGame.PreShow
                 GUI.Label(new Rect(x - 90f, y - 12f, 180f, 24f), text, UiTheme.HudStyle(14, UiTheme.PrintYellow, TextAnchor.MiddleCenter, true));
                 GUI.color = Color.white;
             }
+        }
+
+        static void DrawMessage(PreShowNetwork network)
+        {
+            if (string.IsNullOrEmpty(network.LastMessage) || Time.unscaledTime > network.LastMessageUntil)
+            {
+                return;
+            }
+
+            GUI.Label(new Rect(UiTheme.Width * 0.5f - 320f, 160f, 640f, 48f), network.LastMessage,
+                UiTheme.HudStyle(16, UiTheme.Paper, TextAnchor.MiddleCenter, true));
         }
 
         void DrawShout()

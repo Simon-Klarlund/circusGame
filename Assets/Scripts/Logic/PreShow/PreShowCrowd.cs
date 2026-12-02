@@ -32,6 +32,12 @@ namespace CircusGame.PreShow
         /// <summary>People waiting at the booth.</summary>
         public int Queue { get; private set; }
 
+        /// <summary>
+        /// Everyone who has left the front of the line so far (let in, or scared off). Only the host counts it; it makes
+        /// each person in the line a lasting number, see <see cref="SerialAt"/>.
+        /// </summary>
+        public int LeftTheLine { get; private set; }
+
         /// <summary>People in their seats.</summary>
         public int Inside { get; private set; }
 
@@ -54,6 +60,7 @@ namespace CircusGame.PreShow
         public void Reset()
         {
             Queue = 0;
+            LeftTheLine = 0;
             Inside = 0;
             SnacksSold = 0;
             Prep = 0;
@@ -113,6 +120,7 @@ namespace CircusGame.PreShow
                 {
                     m_AdmitTimer = 0f;
                     Queue--;
+                    LeftTheLine++;
                     Inside++;
                     changed = true;
                 }
@@ -134,9 +142,25 @@ namespace CircusGame.PreShow
             }
 
             Queue--;
+            LeftTheLine++;
             Inside++;
             m_SellerLeft = m_Tuning.SellerAdmitSeconds;
             return true;
+        }
+
+        /// <summary>
+        /// A number for the person standing at <paramref name="slot"/> (0 = front) that stays theirs while the line moves,
+        /// so a robbed person stays robbed. Only meaningful on the host.
+        /// </summary>
+        public int SerialAt(int slot) => LeftTheLine + slot;
+
+        /// <summary>A noticed thief scares the people at the front of the line off. Returns how many left.</summary>
+        public int Scare()
+        {
+            var leaving = Math.Min(Queue, m_Tuning.ScareLeaves);
+            Queue -= leaving;
+            LeftTheLine += leaving;
+            return leaving;
         }
 
         /// <summary>The barker shouts and pulls people into the line. False while the voice is tired or the line is full.</summary>

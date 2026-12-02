@@ -18,6 +18,7 @@ namespace CircusGame.PreShow
         bool m_OwnsInteract;
         float m_HeldFor;
         bool m_LeaveSent;
+        bool m_StealSent;
 
         /// <summary>The prompt to draw, or null.</summary>
         public string Prompt { get; private set; }
@@ -66,7 +67,7 @@ namespace CircusGame.PreShow
             var own = network.Roles.RoleOf(network.LocalClientId);
             if (here == PreShowRole.None)
             {
-                m_HeldFor = 0f;
+                HandleQueue(network, local.transform.position, own);
                 return;
             }
 
@@ -93,6 +94,35 @@ namespace CircusGame.PreShow
                 {
                     network.RequestTake(here);
                 }
+            }
+        }
+
+        /// <summary>Hold E behind a person in the ticket line to lift their wallet (SH-3). Not while working a job.</summary>
+        void HandleQueue(PreShowNetwork network, Vector3 position, PreShowRole own)
+        {
+            var slot = own == PreShowRole.None ? PreShowSpots.QueueSlotAt(position, network.Crowd.Queue, network.Crowd.Tuning) : -1;
+            if (slot < 0)
+            {
+                m_HeldFor = 0f;
+                m_StealSent = false;
+                return;
+            }
+
+            Prompt = CircusGame.Pickpocket.PickpocketTexts.Prompt;
+            if (!m_Interact.IsPressed())
+            {
+                m_HeldFor = 0f;
+                m_StealSent = false;
+                return;
+            }
+
+            m_HeldFor += Time.unscaledDeltaTime;
+            LeaveProgress = Mathf.Clamp01(m_HeldFor / CircusGame.Pickpocket.PickpocketTuning.HoldSeconds);
+            if (m_HeldFor >= CircusGame.Pickpocket.PickpocketTuning.HoldSeconds && !m_StealSent)
+            {
+                // One try per press: E has to come up again before the next one.
+                m_StealSent = true;
+                network.RequestSteal(slot);
             }
         }
 
