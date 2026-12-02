@@ -1,3 +1,5 @@
+using CircusGame.Economy;
+
 namespace CircusGame.Manual
 {
     /// <summary>
@@ -13,7 +15,7 @@ namespace CircusGame.Manual
         {
             new ManualPage("RULE 1: YOU OWE ME", ManualDoodle.Debt, new[]
             {
-                "50,000 lei. Not 49,999.",
+                $"{BrailaEconomy.TotalDebtLei:N0} lei. Not {BrailaEconomy.TotalDebtLei - 1:N0}.",
                 "First payment before you leave Braila.",
                 "Pay with CLEAN money. Dirty money makes me sad.",
             }),

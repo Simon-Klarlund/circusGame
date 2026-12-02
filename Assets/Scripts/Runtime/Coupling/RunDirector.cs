@@ -130,7 +130,22 @@ namespace CircusGame.Coupling
             if (m_NetworkManager.IsServer)
             {
                 UpdateStartHype();
+                UpdateDayHold();
             }
+        }
+
+        /// <summary>Host only: the day waits while the first show of day 1 is pending (#379).</summary>
+        void UpdateDayHold()
+        {
+            if (m_Cycle == null)
+            {
+                return;
+            }
+
+            var preShow = CircusGame.PreShow.PreShowNetwork.Current;
+            var director = ShowDirector.Instance;
+            var running = (preShow != null && preShow.IsActive) || (director != null && director.InShow);
+            m_Cycle.SetDayHold(m_State.HoldsDayForFirstShow(running) ? m_State.Tuning.FirstShowHoldSecondsBeforeNight : 0.0);
         }
 
         /// <summary>

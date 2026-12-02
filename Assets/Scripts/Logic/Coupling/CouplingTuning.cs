@@ -67,5 +67,11 @@ namespace CircusGame.Coupling
 
         /// <summary>"Start show" locks this many seconds before the day ends, so the show can finish before night.</summary>
         public double ShowLockSecondsBeforeNight = 180.0;
+
+        /// <summary>
+        /// Day 1 holds the clock this many seconds before dusk while the first show is pending (#379), so the show
+        /// can still start (it is above <see cref="ShowLockSecondsBeforeNight"/>).
+        /// </summary>
+        public double FirstShowHoldSecondsBeforeNight => ShowLockSecondsBeforeNight + 30.0;
     }
 }
