@@ -737,7 +737,7 @@ namespace CircusGame.Police
             else if (!jailed && m_LocalWasJailed)
             {
                 player.MovementLocked = false;
-                player.TeleportTo(PoliceCellLevel.ReleaseSpot, 0f);
+                player.TeleportTo(PoliceCellLevel.ReleaseSpot, 180f); // face the street
             }
             else if (jailed)
             {
