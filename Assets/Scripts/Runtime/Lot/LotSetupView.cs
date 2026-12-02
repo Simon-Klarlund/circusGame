@@ -29,8 +29,8 @@ namespace CircusGame.Lot
         {
             null,
             new[] { "Ladder rack" },
-            new[] { "Cigarette table", "Cigarette pack" },
-            new[] { "Changing rug", "Mirror frame", "Mirror glass" },
+            new[] { "Cigarette table", "Cigarette pack", "lampSquareFloor", "cardboardBox" },
+            new[] { "Changing rug", "Mirror frame", "Mirror glass", "bathroomMirror", "coatRackStanding", "chair" },
             new[] { "Ring floor", "Curb" },
             new[] { "Bench" },
             new[] { "Ticket booth" },

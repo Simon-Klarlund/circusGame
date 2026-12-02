@@ -91,6 +91,10 @@ namespace CircusGame.Show
             switch (director.LadderMode)
             {
                 case LadderMode.InRack:
+                    // #354: the ladder stays on the truck until the crew has set the ladders down.
+                    var lot = CircusGame.Lot.LotSetupNetwork.Current;
+                    m_Visual.gameObject.SetActive(lot == null || !lot.IsOnline || !lot.Setup.IsActive
+                        || lot.Setup.StateOf(CircusGame.Lot.LotItem.Ladders) == CircusGame.Lot.LotItemState.Placed);
                     m_Visual.SetPositionAndRotation(ShowArena.LadderRack + new Vector3(0.45f, 0f, 0f),
                         Quaternion.Euler(0f, 90f, 0f) * Quaternion.Euler(-10f, 0f, 0f));
                     SetColliders(false);
