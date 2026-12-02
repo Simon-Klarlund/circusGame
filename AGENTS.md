@@ -139,7 +139,15 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   that is already synced: sickness from the look, `ShowParticipant.InhaleProgress`, its own cough timer and `ShowDirector.ReactionPlayed`
   (`ExpressionRules.TryFromReaction`: cheers smile, laughs laugh, boos frown, gasps shock), so there is no new network message. The pose
   blends with `FacePose.Approach` (no allocations). Tests: `FaceExpressionTests`, `CharacterMeshTests`.
-  Not on the new rig yet: the audience, the crew in `CrewView`, the drop-off customers and Stefan in the show (`NpcFace` on primitive bodies).
+  Crew, customers, audience and Stefan on the new look (#443): the fixed looks are engine-free data in `Logic/Character/` (`NpcLook`, `CrewLooks.For(CrewId)`,
+  `CustomerLooks.For(index)`, `AudienceLooks.For(seed, seat)` with `AudienceLook`; dotnet-tested in `NpcLookTests`). `NpcFigure.Spawn` turns a look into a
+  `CharacterAvatar` (full rig, `NpcFigure.ToAppearance`, `CharacterAvatar.SetShirt` for a fixed shirt colour, scaled by `NpcLook.Height`, so the dwarf is short).
+  `CrewView` builds each human's figure the first time they are hired (the body is only an invisible capsule with the `FactoryTargetMarker`, same size as before) and
+  adds the freakshow props the look has no slot for in `DecorateHuman`; the bear, tiger and smallest horse stay primitives, softened by `NpcParts.Soften` (soft shared
+  meshes, vertex-shaded shared materials). `StefanView` uses Stefan's crew look and poses her arms through `CharacterAvatar.SetArms` (`CharacterRig.SetArmAngles`,
+  two-bone solve) next to the beard rope. `DropOffLevel` puts a customer figure at each spot. `AudienceCrowd` builds a simplified seated figure per seat (torso, hips,
+  arms, head, nose, eyes, mouth, hair, hat) from the same cached meshes and `NpcParts` shared materials; only the root moves per frame, and the mouth opens from the
+  shared mood and reaction (`AudienceCrowd.MouthOpen`). `NpcFace` is gone.
   First-person hands (#69, HD-1, GFX-31): `FirstPersonHands` (added by the same installer) builds two big low-poly hands (`BodyMeshes.Hand`, the avatar's mesh) with sleeves under the
   local player's camera, coloured from `CharacterLook.Resolve(LocalAppearance, sickness)` (skin, sickness tint, costume colour), with a
   walk sway. Local only, no colliders or shadows; hidden when the camera leaves the player's head or when `Hidden` is set.
@@ -345,7 +353,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   (`PoliceRules.SightRange`). `CrewTalents` (on `BackRoomFactory.Talents`) unlocks one talent each for the fat man (top-quality blend smoked
   on stage, reported by `ShowDirector.CrewTalents.cs`, which also gives the show-start hype), the blind man (hand rolls) and the dwarf (jobs);
   its mask is one byte at the very end of the back room state message. The phone shop and the crew prompt show the talent line;
-  `CrewView` builds each new artist from primitives. Tests: `CrewArtistTests`.
+  `CrewView` builds the animals from primitives and the people as rigs (#443). Tests: `CrewArtistTests`.
 - The 14 approved freakshow artists (#67, FA-1–FA-7, `CircusGame.Night`/`CircusGame.Show`): the snake person is the existing
   `CrewId.SnakeMan`; the other 13 are `CrewId` 8–20 (`KnifeThrower` … `Clown`, `FactoryTarget.CrewKnifeThrower`–`CrewClown` = 30–42), more
   `CrewDefinition` rows with one night trait each (job time, roll range, `FatigueFactor`, `MachineJobFactor`, the new `BowlJobFactor`, `CanStaffPosts`,
@@ -353,7 +361,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   items, so they stay out of Braila's "buy everything" target, and `MaxCrew` stays 6. Their stage side is `FreakshowActs` (Logic/Show): opening hype,
   a crowd reaction and an announcer line (`Opening`, capped), and a ×1.1 boost on a favourite `TrickFamily` (`FamilyFactor`, capped, never on fixed
   steps). `ShowDirector.FreakshowArtists.cs` snapshots the roster at show start and multiplies it in `ApplyTrick`. The roster and paid masks' bits 8–23
-  ride as two `ushort`s at the very end of the back room state message. `CrewView` builds each look from primitives and fills the bunks in id order
+  ride as two `ushort`s at the very end of the back room state message. `CrewView` builds each artist (rig plus props, #443) and fills the bunks in id order
   of the hired crew. Tests: `FreakshowArtistTests`.
 - Back room expansions (#38, UD-1–UD-6, `CircusGame.Night`): three one-time phone shop items (`ShopItemKind.Expansion`, clean money, not in the
   "buy everything" target). `FactoryExpansions` (flag enum `Expansion`) lives on `BackRoomFactory.Expansions`; the shop's `SetEffect` calls
