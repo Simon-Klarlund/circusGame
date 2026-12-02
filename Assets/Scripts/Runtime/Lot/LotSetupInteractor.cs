@@ -15,11 +15,17 @@ namespace CircusGame.Lot
     public sealed class LotSetupInteractor : MonoBehaviour
     {
         InputAction m_Interact;
+        InputAction m_Hammer;
         bool m_OwnsInteract;
         bool m_Working;
 
         /// <summary>The prompt to draw, or null.</summary>
         public string Prompt { get; private set; }
+
+        /// <summary>Whether the last hammer swing was on the beat, and when it happened (unscaled time), for the HUD's feedback (#260).</summary>
+        public bool LastHammerGood { get; private set; }
+
+        public float LastHammerTime { get; private set; } = -10f;
 
         /// <summary>True while the prompt is the tent raise, so the HUD draws the progress bar.</summary>
         public bool PromptIsRaise { get; private set; }
@@ -40,10 +46,17 @@ namespace CircusGame.Lot
             }
 
             m_Interact.Enable();
+
+            // The optional peg minigame (#260): left click (or the west gamepad button) swings the hammer.
+            m_Hammer = new InputAction("Hammer", InputActionType.Button);
+            m_Hammer.AddBinding("<Mouse>/leftButton");
+            m_Hammer.AddBinding("<Gamepad>/buttonWest");
+            m_Hammer.Enable();
         }
 
         void OnDestroy()
         {
+            m_Hammer?.Dispose();
             if (m_OwnsInteract)
             {
                 m_Interact.Dispose();
@@ -107,6 +120,15 @@ namespace CircusGame.Lot
                 {
                     m_Working = held;
                     network.RequestWork(held);
+                }
+
+                if (m_Hammer.WasPressedThisFrame())
+                {
+                    var phase = PegHammering.BeatPhase(network.BeatClock);
+                    network.RequestHammer(phase);
+                    LastHammerGood = PegHammering.OnBeat(phase);
+                    LastHammerTime = Time.unscaledTime;
+                    HammerSound.Play(local.transform.position, LastHammerGood);
                 }
 
                 return;

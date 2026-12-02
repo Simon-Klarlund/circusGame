@@ -33,11 +33,14 @@ namespace CircusGame.Lot
             PutDown = 1,
             Work = 2,
             HangPoster = 3,
+            Hammer = 4,
         }
 
         readonly LotSetup m_Setup = new LotSetup();
         readonly TownPosters m_Posters = new TownPosters();
         readonly HashSet<ulong> m_Workers = new HashSet<ulong>();
+        readonly PegHammering m_Pegs = new PegHammering();
+        readonly List<ulong> m_Hammerers = new List<ulong>();
         readonly List<ulong> m_Scratch = new List<ulong>();
         readonly LotItemState[] m_StateScratch = new LotItemState[LotSetup.ItemCount];
         readonly ulong[] m_CarrierScratch = new ulong[LotSetup.ItemCount];
@@ -141,6 +144,7 @@ namespace CircusGame.Lot
                     var before = m_Setup.Step;
                     m_Setup.CompleteAll();
                     m_Workers.Clear();
+                    m_Pegs.Clear();
                     Commit(before);
                 }
             }
@@ -162,6 +166,13 @@ namespace CircusGame.Lot
 
         /// <summary>Asks the host to hang one of the crew's posters at this spot.</summary>
         public void RequestHangPoster(int spot) => SendRequest(RequestKind.HangPoster, (byte)spot);
+
+        /// <summary>Asks the host to count a hammer swing at this beat phase (0 to 1, from <see cref="PegHammering.BeatPhase"/>) for the peg minigame (#260).</summary>
+        public void RequestHammer(float beatPhase) =>
+            SendRequest(RequestKind.Hammer, (byte)Mathf.Clamp(Mathf.RoundToInt(beatPhase * 255f), 0, 255));
+
+        /// <summary>The shared time the beat runs on, the same on every machine within network lag.</summary>
+        public double BeatClock => m_NetworkManager != null && m_NetworkManager.IsListening ? m_NetworkManager.ServerTime.Time : Time.timeAsDouble;
 
         void HookLobby()
         {
@@ -195,6 +206,7 @@ namespace CircusGame.Lot
             m_Setup.Pack();
             m_Posters.HandOut();
             m_Workers.Clear();
+            m_Pegs.Clear();
             Commit(before);
         }
 
@@ -242,17 +254,33 @@ namespace CircusGame.Lot
                 m_Workers.Remove(clientId);
             }
 
-            if (Workers != m_Workers.Count)
+            // Hammerers who hit the beat lately count as workers with the same share as someone holding E (#260),
+            // but only while at least one player holds the mast.
+            var effective = m_Workers.Count;
+            if (effective > 0)
             {
-                Workers = m_Workers.Count;
+                m_Pegs.ActiveClients(Time.timeAsDouble, m_Workers, m_Hammerers);
+                foreach (var hammerer in m_Hammerers)
+                {
+                    if (CanWork(hammerer))
+                    {
+                        effective++;
+                    }
+                }
+            }
+
+            if (Workers != effective)
+            {
+                Workers = effective;
                 m_ProgressDirty = true;
             }
 
-            if (m_Workers.Count > 0 && m_Setup.Step == LotStep.RaiseTent)
+            if (effective > 0 && m_Setup.Step == LotStep.RaiseTent)
             {
-                if (m_Setup.Raise(m_Workers.Count, deltaTime))
+                if (m_Setup.Raise(effective, deltaTime))
                 {
                     m_Workers.Clear();
+                    m_Pegs.Clear();
                     Workers = 0;
                     changed = true;
                 }
@@ -359,6 +387,14 @@ namespace CircusGame.Lot
 
                     break;
 
+                case RequestKind.Hammer:
+                    if (m_Setup.Step == LotStep.RaiseTent && CanWork(clientId))
+                    {
+                        m_Pegs.Hit(clientId, value / 255f, Time.timeAsDouble);
+                    }
+
+                    return;
+
                 case RequestKind.Work:
                     if (value != 0 && CanWork(clientId))
                     {
@@ -392,6 +428,7 @@ namespace CircusGame.Lot
             m_Setup.CompleteAll();
             m_Posters.Reset();
             m_Workers.Clear();
+            m_Pegs.Clear();
             Workers = 0;
             if (!m_ServerHandlerRegistered && m_NetworkManager.CustomMessagingManager != null)
             {
@@ -446,6 +483,7 @@ namespace CircusGame.Lot
             m_Setup.CompleteAll();
             m_Posters.Reset();
             m_Workers.Clear();
+            m_Pegs.Clear();
             Workers = 0;
             Changed?.Invoke(before);
         }
