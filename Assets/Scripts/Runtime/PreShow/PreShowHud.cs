@@ -147,7 +147,7 @@ namespace CircusGame.PreShow
                 var x = screen.x / scale;
                 var y = (Screen.height - screen.y) / scale;
                 GUI.color = taken ? new Color(1f, 1f, 1f, 0.55f) : Color.white;
-                GUI.Label(new Rect(x - 90f, y - 12f, 180f, 24f), text, UiTheme.HudStyle(14, UiTheme.PrintYellow, TextAnchor.MiddleCenter, true));
+                UiTheme.Backed(new Rect(x - 90f, y - 12f, 180f, 24f), text, UiTheme.HudStyle(14, UiTheme.PrintYellow, TextAnchor.MiddleCenter, true));
                 GUI.color = Color.white;
             }
         }

@@ -167,7 +167,7 @@ namespace CircusGame.Hire
             var screen = camera.WorldToScreenPoint(world);
             var x = screen.x / UiTheme.ScaleFactor;
             var y = (Screen.height - screen.y) / UiTheme.ScaleFactor;
-            UiTheme.Shadowed(new Rect(x - 180f, y - 4f, 360f, 54f), line, m_LineStyle, 1f);
+            UiTheme.Backed(new Rect(x - 180f, y - 4f, 360f, 54f), line, m_LineStyle);
         }
 
         void DrawStefan(HireNetwork network)
@@ -191,13 +191,13 @@ namespace CircusGame.Hire
             var phase = network.Hire.Phase;
             if (!network.Hire.IsHired)
             {
-                UiTheme.Shadowed(new Rect(x - 160f, y - 28f, 320f, 24f), HireTexts.SignText, m_SignStyle, 1f);
+                UiTheme.Backed(new Rect(x - 160f, y - 34f, 320f, 24f), HireTexts.SignText, m_SignStyle);
             }
 
             var line = HireTexts.StefanLine(phase);
             if (!string.IsNullOrEmpty(line) && toPoint.magnitude < 9f)
             {
-                UiTheme.Shadowed(new Rect(x - 180f, y - 4f, 360f, 54f), line, m_LineStyle, 1f);
+                UiTheme.Backed(new Rect(x - 180f, y - 4f, 360f, 54f), line, m_LineStyle);
             }
         }
     }

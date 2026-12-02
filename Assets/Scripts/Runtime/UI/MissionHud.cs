@@ -236,7 +236,7 @@ namespace CircusGame.UI
             GUIUtility.ScaleAroundPivot(new Vector2(scale, scale), pivot);
 
             var previous = GUI.color;
-            GUI.color = new Color(0.08f, 0.07f, 0.06f, 0.72f * alpha);
+            GUI.color = new Color(UiTheme.Ink.r, UiTheme.Ink.g, UiTheme.Ink.b, 0.96f * alpha); // opaque enough for a bright sky (#348)
             GUI.DrawTexture(band, Texture2D.whiteTexture);
             GUI.color = new Color(s_IsComplete ? UiTheme.PrintGreen.r : UiTheme.PosterRed.r,
                 s_IsComplete ? UiTheme.PrintGreen.g : UiTheme.PosterRed.g,

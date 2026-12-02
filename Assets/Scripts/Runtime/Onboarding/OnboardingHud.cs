@@ -103,7 +103,7 @@ namespace CircusGame.Onboarding
 
             var bodyHeight = UiTheme.Body.CalcHeight(new GUIContent(text.Body), k_Width - 28f);
             var height = 36f + bodyHeight + 30f;
-            var area = new Rect(12f, UiTheme.Height - height - 64f, k_Width, height);
+            var area = new Rect(12f, UiTheme.Height - height - 16f - HotbarHud.ReservedHeight - HotbarHud.KeyHintHeight, k_Width, height);
             UiTheme.Panel(area);
             GUI.Label(new Rect(area.x + 14f, area.y + 8f, area.width - 28f, 24f), "Tip · " + text.Title, UiTheme.Heading);
             GUI.Label(new Rect(area.x + 14f, area.y + 34f, area.width - 28f, bodyHeight + 4f), text.Body, UiTheme.Body);

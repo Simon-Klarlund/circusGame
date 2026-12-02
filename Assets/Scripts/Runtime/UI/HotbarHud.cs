@@ -42,9 +42,16 @@ namespace CircusGame.UI
         /// </summary>
         public static float ReservedHeight => s_Visible ? k_Slot + k_Bottom + 30f : 0f;
 
+        /// <summary>
+        /// Height of the show's key-hint rows drawn right above the bar this frame (set by <c>ShowHud</c>, zero when
+        /// none), so the onboarding card stacks above them instead of over them (#350).
+        /// </summary>
+        public static float KeyHintHeight { get; set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
+            KeyHintHeight = 0f;
             s_Instance = null;
             s_Visible = false;
         }

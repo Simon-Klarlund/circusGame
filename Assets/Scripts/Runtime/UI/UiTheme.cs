@@ -179,6 +179,21 @@ namespace CircusGame.UI
             GUI.Label(rect, text, style);
         }
 
+        /// <summary>
+        /// A label on its own dark poster card, for text over the 3D world (#348: unreadable on the bright sky). The card is
+        /// centred in <paramref name="rect"/>, shrinks to the text and grows downwards when the text wraps. Returns its height.
+        /// </summary>
+        public static float Backed(Rect rect, string text, GUIStyle style)
+        {
+            var content = new GUIContent(text);
+            var width = Mathf.Min(rect.width, style.CalcSize(content).x + 28f);
+            var height = style.CalcHeight(content, width - 20f) + 12f;
+            var card = new Rect(rect.center.x - width * 0.5f, rect.y, width, height);
+            GUI.Box(card, GUIContent.none);
+            GUI.Label(new Rect(card.x + 10f, card.y + 6f, card.width - 20f, card.height - 12f), text, style);
+            return height;
+        }
+
         /// <summary>A flat progress bar with a dark track.</summary>
         public static void Bar(Rect rect, float fill, Color color)
         {
