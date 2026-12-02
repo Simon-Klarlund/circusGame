@@ -19,6 +19,13 @@ namespace CircusGame.PreShow
         float m_HeldFor;
         bool m_LeaveSent;
         bool m_StealSent;
+        float m_PressPhase;
+
+        /// <summary>The shout the barker has picked (0 to 2).</summary>
+        public int ShoutIndex { get; private set; }
+
+        /// <summary>True while the local player works the barker's place, so the HUD draws the timing bar.</summary>
+        public bool ShowShoutBar { get; private set; }
 
         /// <summary>The prompt to draw, or null.</summary>
         public string Prompt { get; private set; }
@@ -53,6 +60,7 @@ namespace CircusGame.PreShow
         {
             Prompt = null;
             LeaveProgress = -1f;
+            ShowShoutBar = false;
             var network = PreShowNetwork.Current;
             var local = FirstPersonPlayer.Local;
             if (network == null || !network.IsOnline || !network.IsActive || local == null || local.IsSeated || local.MovementLocked
@@ -128,6 +136,24 @@ namespace CircusGame.PreShow
 
         void HandleOwnStation(PreShowNetwork network)
         {
+            var barker = network.Roles.RoleOf(network.LocalClientId) == PreShowRole.Barker;
+            if (barker)
+            {
+                ShowShoutBar = true;
+                var keys = Keyboard.current;
+                if (keys != null)
+                {
+                    var step = (keys.rightArrowKey.wasPressedThisFrame ? 1 : 0) - (keys.leftArrowKey.wasPressedThisFrame ? 1 : 0);
+                    ShoutIndex = (ShoutIndex + step + BarkerShout.ShoutCount) % BarkerShout.ShoutCount;
+                }
+
+                // The phase counts at the moment E goes down, not when it comes back up.
+                if (m_Interact.WasPressedThisFrame())
+                {
+                    m_PressPhase = BarkerShout.Phase(network.BeatClock);
+                }
+            }
+
             if (m_Interact.IsPressed())
             {
                 m_HeldFor += Time.unscaledDeltaTime;
@@ -148,7 +174,14 @@ namespace CircusGame.PreShow
             // A short press does the task when E comes back up, so a hold never also counts as a tap.
             if (m_Interact.WasReleasedThisFrame() && m_HeldFor > 0f && m_HeldFor < 0.3f && !m_LeaveSent)
             {
-                network.RequestWork();
+                if (barker)
+                {
+                    network.RequestShout(ShoutIndex, m_PressPhase);
+                }
+                else
+                {
+                    network.RequestWork();
+                }
             }
 
             m_HeldFor = 0f;

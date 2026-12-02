@@ -26,7 +26,7 @@ namespace CircusGame.PreShow
             switch (role)
             {
                 case PreShowRole.TicketSeller: return "E: Let the next person in";
-                case PreShowRole.Barker: return "E: Shout to the street";
+                case PreShowRole.Barker: return "E: Shout when the marker hits the target (Left/Right: pick a shout)";
                 case PreShowRole.Kiosk: return "E: Sell a snack";
                 case PreShowRole.Helper: return "E: Comb and powder the performers";
                 default: return null;
@@ -41,9 +41,12 @@ namespace CircusGame.PreShow
 
         public const string ThiefInLine = "THIEF in the line! People are leaving!";
 
+        public static string ShoutResult(ShoutHit hit) =>
+            hit == ShoutHit.Perfect ? "Perfect shout! The crowd comes running." : hit == ShoutHit.Ok ? "Good shout." : "Missed the beat. Few people turn.";
+
         public static string Shouts(int index)
         {
-            switch (index % 3)
+            switch (((index % BarkerShout.ShoutCount) + BarkerShout.ShoutCount) % BarkerShout.ShoutCount)
             {
                 case 0: return "Come see the BEARDED LADY!";
                 case 1: return "Step right up! Tonight only!";
