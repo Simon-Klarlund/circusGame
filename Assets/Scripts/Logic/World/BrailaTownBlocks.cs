@@ -1,0 +1,587 @@
+using System;
+using System.Collections.Generic;
+
+namespace CircusGame.World
+{
+    public enum TownDistrict
+    {
+        Suburb,
+        OldTown,
+        Port,
+    }
+
+    public enum BuildingKind
+    {
+        House,
+        Row,
+        Warehouse,
+        Shed,
+        Kiosk,
+        Tavern,
+        Bakery,
+        Church,
+        Tower,
+        ClockTower,
+        Pier,
+    }
+
+    public enum RoofKind
+    {
+        Flat,
+        Pitched,
+    }
+
+    public enum WallKind
+    {
+        Fence,
+        Wall,
+    }
+
+    /// <summary>An axis-aligned rectangle on the ground, in world metres.</summary>
+    public readonly struct TownRect
+    {
+        public TownRect(float minX, float minZ, float maxX, float maxZ)
+        {
+            MinX = minX;
+            MinZ = minZ;
+            MaxX = maxX;
+            MaxZ = maxZ;
+        }
+
+        public float MinX { get; }
+        public float MinZ { get; }
+        public float MaxX { get; }
+        public float MaxZ { get; }
+
+        public TownRect Inflated(float margin) => new TownRect(MinX - margin, MinZ - margin, MaxX + margin, MaxZ + margin);
+
+        /// <summary>True when the two rectangles share area (touching edges do not count).</summary>
+        public bool Overlaps(TownRect other) => MinX < other.MaxX && MaxX > other.MinX && MinZ < other.MaxZ && MaxZ > other.MinZ;
+
+        public bool Contains(float x, float z) => x >= MinX && x <= MaxX && z >= MinZ && z <= MaxZ;
+    }
+
+    /// <summary>
+    /// One solid building: a box body (the collider) with a roof, centred at (X, Z). Local +Z is the front and faces the
+    /// street; <see cref="Yaw"/> is 0, 90, 180 or 270 degrees, so the footprint is always axis-aligned.
+    /// </summary>
+    public readonly struct TownBuilding
+    {
+        public TownBuilding(BuildingKind kind, float x, float z, float width, float depth, float height, RoofKind roof, float yaw,
+            int style, bool awning, TownDistrict district)
+        {
+            Kind = kind;
+            X = x;
+            Z = z;
+            Width = width;
+            Depth = depth;
+            Height = height;
+            Roof = roof;
+            Yaw = yaw;
+            Style = style;
+            Awning = awning;
+            District = district;
+        }
+
+        public BuildingKind Kind { get; }
+        public float X { get; }
+        public float Z { get; }
+
+        /// <summary>Across the front (local X).</summary>
+        public float Width { get; }
+
+        /// <summary>Front to back (local Z).</summary>
+        public float Depth { get; }
+
+        public float Height { get; }
+        public RoofKind Roof { get; }
+        public float Yaw { get; }
+
+        /// <summary>A seeded number the view turns into a facade colour (modulo the palette).</summary>
+        public int Style { get; }
+
+        /// <summary>A shop awning over the front door (old town).</summary>
+        public bool Awning { get; }
+
+        public TownDistrict District { get; }
+
+        public int Floors => Math.Max(1, (int)Math.Round(Height / 3f));
+
+        /// <summary>The unit vector the front looks along, as (x, z).</summary>
+        public (float X, float Z) Forward => ((float)Math.Round(Math.Sin(Yaw * Math.PI / 180.0)), (float)Math.Round(Math.Cos(Yaw * Math.PI / 180.0)));
+
+        public TownRect Rect
+        {
+            get
+            {
+                var sideways = ((int)Math.Round(Yaw / 90f) & 1) == 1;
+                var halfX = (sideways ? Depth : Width) * 0.5f;
+                var halfZ = (sideways ? Width : Depth) * 0.5f;
+                return new TownRect(X - halfX, Z - halfZ, X + halfX, Z + halfZ);
+            }
+        }
+    }
+
+    /// <summary>A low garden fence or wall: a thin box. Solid, so walkers stay on the streets (CH-4f).</summary>
+    public readonly struct TownWall
+    {
+        public TownWall(WallKind kind, TownRect rect, float height)
+        {
+            Kind = kind;
+            Rect = rect;
+            Height = height;
+        }
+
+        public WallKind Kind { get; }
+        public TownRect Rect { get; }
+        public float Height { get; }
+    }
+
+    public readonly struct TownTree
+    {
+        public TownTree(float x, float z, float height)
+        {
+            X = x;
+            Z = z;
+            Height = height;
+        }
+
+        public float X { get; }
+        public float Z { get; }
+        public float Height { get; }
+    }
+
+    /// <summary>What <see cref="BrailaTownBlocks.Generate"/> makes.</summary>
+    public sealed class TownBlocks
+    {
+        public List<TownBuilding> Buildings { get; } = new List<TownBuilding>();
+        public List<TownWall> Walls { get; } = new List<TownWall>();
+        public List<TownTree> Trees { get; } = new List<TownTree>();
+    }
+
+    /// <summary>
+    /// The houses of Braila (#406, CH-4b, CH-4e, CH-4f), generated from <see cref="BrailaTownLayout"/>. The plan's unique
+    /// pieces (kiosk, tavern, bakery, church, clock tower, warehouses, bridge piers) are placed first at their plan
+    /// spots; then plots are laid along both sides of every street and around both squares, with the character of the
+    /// district: suburb lanes get low houses with fenced gardens, sheds and trees, the old town gets dense 2 to 3 storey
+    /// rows with shop awnings, the port gets big flat-roofed blocks. A plot that would sit on a street, a square, the lot,
+    /// a plan spot or another building is skipped, so streets and alleys stay open corridors. Deterministic for a seed.
+    /// </summary>
+    public static class BrailaTownBlocks
+    {
+        public const int Seed = 1859;
+
+        /// <summary>Buildings and walls keep this far inside the town's edge.</summary>
+        public const float EdgeInset = 1.5f;
+
+        /// <summary>The quay side stays open: nothing generic east of this.</summary>
+        public const float PortMaxX = 160f;
+
+        /// <summary>A generic building keeps this far from every plan spot.</summary>
+        public const float SpotClearance = 2.5f;
+
+        /// <summary>The bridge over the quay road (z 88..96). The deck is drawn by the view; its piers are <see cref="BuildingKind.Pier"/>.</summary>
+        public const float BridgeMinZ = 88f;
+        public const float BridgeMaxZ = 96f;
+        public const float BridgeMinX = 138f;
+        public const float BridgeMaxX = 168f;
+        public const float BridgeDeckBottom = 4.4f;
+
+        const float k_FenceThickness = 0.15f;
+        const float k_FrontFenceOffset = 0.6f;
+        const float k_BackYard = 3f;
+
+        /// <summary>The lot, with a little room for its fence.</summary>
+        static readonly TownRect s_Lot = new TownRect(-32f, -32f, 32f, 32f);
+
+        /// <summary>Ground that later issues build on (police station #409, easter-egg houses and poster boards #408) or the quay keeps free.</summary>
+        static readonly TownRect[] s_Reserved =
+        {
+            new TownRect(83f, 18f, 97f, 29f),
+            new TownRect(34f, 18f, 38f, 22f),
+            new TownRect(48f, 36f, 52f, 40f),
+            new TownRect(-24f, 48f, -8f, 64f),
+            new TownRect(64f, -22f, 80f, -7f),
+            new TownRect(50f, 88f, 57f, 99f),
+            new TownRect(BridgeMinX - 2f, BridgeMinZ - 2f, BridgeMaxX, BridgeMaxZ + 2f),
+            new TownRect(160f, 44f, 168f, 60f),
+        };
+
+        /// <summary>Spots that belong to a building the plan puts there, so a unique piece may stand on them.</summary>
+        public static bool IsBuildingSpot(string spotName) => spotName == "Kiosk" || spotName == "Tavern" || spotName == "Church" || spotName == "Clock tower";
+
+        public static TownDistrict DistrictAt(float x, float z)
+        {
+            if (x >= 126f)
+            {
+                return TownDistrict.Port;
+            }
+
+            return z >= 85f && x >= 25f ? TownDistrict.OldTown : TownDistrict.Suburb;
+        }
+
+        public static TownRect StreetRect(StreetSegment street)
+        {
+            var half = street.Width * 0.5f;
+            var horizontal = street.Z0 == street.Z1;
+            return horizontal
+                ? new TownRect(Math.Min(street.X0, street.X1), street.Z0 - half, Math.Max(street.X0, street.X1), street.Z0 + half)
+                : new TownRect(street.X0 - half, Math.Min(street.Z0, street.Z1), street.X0 + half, Math.Max(street.Z0, street.Z1));
+        }
+
+        public static TownBlocks Generate(int seed = Seed)
+        {
+            var builder = new Builder(seed);
+            builder.PlaceUniquePieces();
+            builder.PlaceFrontages();
+            return builder.Result;
+        }
+
+        /// <summary>One side of a street (or the outside of a square edge) that plots are laid along.</summary>
+        readonly struct Frontage
+        {
+            public Frontage(bool horizontal, float fixedCoord, float from, float to, int sign, float halfWidth, float setback)
+            {
+                Horizontal = horizontal;
+                Fixed = fixedCoord;
+                From = from;
+                To = to;
+                Sign = sign;
+                HalfWidth = halfWidth;
+                Setback = setback;
+            }
+
+            /// <summary>True when the street runs along X (its centre line is at z = Fixed).</summary>
+            public bool Horizontal { get; }
+
+            public float Fixed { get; }
+            public float From { get; }
+            public float To { get; }
+
+            /// <summary>+1 = the north or east side, -1 = the south or west side.</summary>
+            public int Sign { get; }
+
+            public float HalfWidth { get; }
+
+            /// <summary>Gap from the street edge to the front wall; 0 means "use the district's".</summary>
+            public float Setback { get; }
+
+            public bool IsSquareEdge => HalfWidth == 0f;
+
+            public TownRect Local(float along0, float along1, float across0, float across1) => Horizontal
+                ? new TownRect(Math.Min(along0, along1), Math.Min(across0, across1), Math.Max(along0, along1), Math.Max(across0, across1))
+                : new TownRect(Math.Min(across0, across1), Math.Min(along0, along1), Math.Max(across0, across1), Math.Max(along0, along1));
+
+            public float YawToStreet => Horizontal ? (Sign > 0 ? 180f : 0f) : (Sign > 0 ? 270f : 90f);
+        }
+
+        sealed class Builder
+        {
+            readonly Random m_Random;
+            readonly TownRect[] m_Streets;
+
+            public Builder(int seed)
+            {
+                m_Random = new Random(seed);
+                m_Streets = new TownRect[BrailaTownLayout.Streets.Length];
+                for (var i = 0; i < m_Streets.Length; i++)
+                {
+                    m_Streets[i] = StreetRect(BrailaTownLayout.Streets[i]);
+                }
+            }
+
+            public TownBlocks Result { get; } = new TownBlocks();
+
+            float Range(float low, float high) => low + (float)m_Random.NextDouble() * (high - low);
+
+            public void PlaceUniquePieces()
+            {
+                var b = Result.Buildings;
+                b.Add(new TownBuilding(BuildingKind.Kiosk, 50f, 8f, 3f, 3f, 2.7f, RoofKind.Flat, 0f, 3, true, TownDistrict.Suburb));
+                b.Add(new TownBuilding(BuildingKind.Tavern, 110f, -11f, 12f, 8f, 6.4f, RoofKind.Pitched, 0f, 4, false, TownDistrict.Suburb));
+                b.Add(new TownBuilding(BuildingKind.Bakery, 66f, 97.5f, 9f, 7f, 6.4f, RoofKind.Pitched, 0f, 1, true, TownDistrict.OldTown));
+                b.Add(new TownBuilding(BuildingKind.Church, 46f, 139f, 10f, 18f, 9f, RoofKind.Pitched, 180f, 0, false, TownDistrict.OldTown));
+                b.Add(new TownBuilding(BuildingKind.Tower, 46f, 127f, 5f, 5f, 15f, RoofKind.Pitched, 180f, 0, false, TownDistrict.OldTown));
+                b.Add(new TownBuilding(BuildingKind.ClockTower, 100f, 128f, 6f, 6f, 36f, RoofKind.Flat, 180f, 0, false, TownDistrict.OldTown));
+
+                // Warehouses face the quay road (east) with a 0.5 m crack between them; alley A2 runs behind.
+                b.Add(new TownBuilding(BuildingKind.Warehouse, 139f, 34.5f, 17f, 12f, 6.5f, RoofKind.Pitched, 90f, 2, false, TownDistrict.Port));
+                b.Add(new TownBuilding(BuildingKind.Warehouse, 139f, 52f, 17f, 12f, 6.5f, RoofKind.Pitched, 90f, 5, false, TownDistrict.Port));
+                b.Add(new TownBuilding(BuildingKind.Warehouse, 139f, 70.5f, 19f, 12f, 6.5f, RoofKind.Pitched, 90f, 0, false, TownDistrict.Port));
+
+                // The bridge piers stand beside the quay road; the drop-off 3 spot lies between them.
+                const float pierZ = (BridgeMinZ + BridgeMaxZ) * 0.5f;
+                b.Add(new TownBuilding(BuildingKind.Pier, 144f, pierZ, 1.5f, 8f, BridgeDeckBottom, RoofKind.Flat, 0f, 0, false, TownDistrict.Port));
+                b.Add(new TownBuilding(BuildingKind.Pier, 156f, pierZ, 1.5f, 8f, BridgeDeckBottom, RoofKind.Flat, 0f, 0, false, TownDistrict.Port));
+            }
+
+            public void PlaceFrontages()
+            {
+                var frontages = new List<Frontage>();
+                foreach (var square in BrailaTownLayout.Squares)
+                {
+                    // Rows around the open squares, facing in.
+                    frontages.Add(new Frontage(true, square[1], square[0], square[2], -1, 0f, 1.5f));
+                    frontages.Add(new Frontage(true, square[3], square[0], square[2], 1, 0f, 1.5f));
+                    frontages.Add(new Frontage(false, square[0], square[1], square[3], -1, 0f, 1.5f));
+                    frontages.Add(new Frontage(false, square[2], square[1], square[3], 1, 0f, 1.5f));
+                }
+
+                foreach (var street in BrailaTownLayout.Streets)
+                {
+                    var horizontal = street.Z0 == street.Z1;
+                    var fixedCoord = horizontal ? street.Z0 : street.X0;
+                    var from = horizontal ? Math.Min(street.X0, street.X1) : Math.Min(street.Z0, street.Z1);
+                    var to = horizontal ? Math.Max(street.X0, street.X1) : Math.Max(street.Z0, street.Z1);
+                    foreach (var sign in new[] { -1, 1 })
+                    {
+                        if (street.Name == "Quay road" && sign > 0)
+                        {
+                            continue; // the quay side stays open
+                        }
+
+                        frontages.Add(new Frontage(horizontal, fixedCoord, from, to, sign, street.Width * 0.5f, 0f));
+                    }
+                }
+
+                foreach (var frontage in frontages)
+                {
+                    LayPlots(frontage);
+                }
+            }
+
+            void LayPlots(Frontage f)
+            {
+                var t = f.From;
+                while (t < f.To - 5f)
+                {
+                    var probeX = f.Horizontal ? t + 4f : f.Fixed + f.Sign * 6f;
+                    var probeZ = f.Horizontal ? f.Fixed + f.Sign * 6f : t + 4f;
+                    var district = DistrictAt(probeX, probeZ);
+                    var width = district == TownDistrict.Port ? Range(9f, 13f) : district == TownDistrict.OldTown ? Range(6f, 9f) : Range(8f, 11f);
+                    var depth = district == TownDistrict.Port ? Range(8f, 10f) : district == TownDistrict.OldTown ? Range(7f, 9f) : Range(6f, 7.5f);
+                    var gap = district == TownDistrict.OldTown ? 0.15f : district == TownDistrict.Port ? 1f : 1.5f;
+                    var setback = f.Setback > 0f ? f.Setback : district == TownDistrict.Suburb ? 3f : 1f;
+                    var plotEnd = Math.Min(t + width, f.To);
+
+                    if (plotEnd - t < 5f || !TryPlace(f, t, plotEnd, depth, gap, setback, district))
+                    {
+                        t += 2f;
+                        continue;
+                    }
+
+                    t = plotEnd;
+                }
+            }
+
+            bool TryPlace(Frontage f, float t, float plotEnd, float depth, float gap, float setback, TownDistrict district)
+            {
+                var along = (t + plotEnd) * 0.5f;
+                var houseWidth = plotEnd - t - gap;
+                var across = f.Fixed + f.Sign * (f.HalfWidth + setback + depth * 0.5f);
+                var rect = f.Local(along - houseWidth * 0.5f, along + houseWidth * 0.5f, across - depth * 0.5f, across + depth * 0.5f);
+                if (!BuildingFits(rect, 0.5f))
+                {
+                    return false;
+                }
+
+                int floors;
+                float height;
+                RoofKind roof;
+                var kind = BuildingKind.House;
+                var awning = false;
+                switch (district)
+                {
+                    case TownDistrict.OldTown:
+                        floors = m_Random.NextDouble() < 0.6 ? 2 : 3;
+                        height = floors * 3.2f;
+                        roof = m_Random.NextDouble() < 0.5 ? RoofKind.Pitched : RoofKind.Flat;
+                        kind = BuildingKind.Row;
+                        awning = m_Random.NextDouble() < 0.55;
+                        break;
+                    case TownDistrict.Port:
+                        floors = m_Random.NextDouble() < 0.5 ? 1 : 2;
+                        height = floors * 3.5f;
+                        roof = m_Random.NextDouble() < 0.4 ? RoofKind.Pitched : RoofKind.Flat;
+                        break;
+                    default:
+                        floors = m_Random.NextDouble() < 0.65 ? 1 : 2;
+                        height = floors * 3f + (floors == 1 ? 0.5f : 0f);
+                        roof = m_Random.NextDouble() < 0.75 ? RoofKind.Pitched : RoofKind.Flat;
+                        break;
+                }
+
+                var x = f.Horizontal ? along : across;
+                var z = f.Horizontal ? across : along;
+                Result.Buildings.Add(new TownBuilding(kind, x, z, houseWidth, depth, height, roof, f.YawToStreet, m_Random.Next(0, 1000), awning, district));
+
+                if (district == TownDistrict.Suburb && !f.IsSquareEdge)
+                {
+                    AddGarden(f, t, plotEnd, depth, setback, across);
+                }
+
+                return true;
+            }
+
+            /// <summary>Front fence, side fences and a back wall round the plot, plus a shed and a tree behind the house.</summary>
+            void AddGarden(Frontage f, float t, float plotEnd, float depth, float setback, float houseAcross)
+            {
+                var half = k_FenceThickness * 0.5f;
+                var frontLine = f.Fixed + f.Sign * (f.HalfWidth + k_FrontFenceOffset);
+                var houseRear = f.Fixed + f.Sign * (f.HalfWidth + setback + depth);
+                var rear = houseRear + f.Sign * k_BackYard;
+
+                TryAddWall(WallKind.Fence, f.Local(t + half, plotEnd - half, frontLine - half, frontLine + half), 1f);
+                TryAddWall(WallKind.Wall, f.Local(t + half, plotEnd - half, rear - half, rear + half), 1.3f);
+                foreach (var boundary in new[] { t, plotEnd })
+                {
+                    TryAddWall(WallKind.Fence, f.Local(boundary - half, boundary + half, frontLine - half, rear + f.Sign * half), 1f);
+                }
+
+                if (m_Random.NextDouble() < 0.5)
+                {
+                    var shedAlong = t + 2f;
+                    var shedAcross = houseRear + f.Sign * 1.5f;
+                    var shedRect = f.Local(shedAlong - 1.1f, shedAlong + 1.1f, shedAcross - 1.1f, shedAcross + 1.1f);
+                    if (BuildingFits(shedRect, 0.1f))
+                    {
+                        var x = f.Horizontal ? shedAlong : shedAcross;
+                        var z = f.Horizontal ? shedAcross : shedAlong;
+                        Result.Buildings.Add(new TownBuilding(BuildingKind.Shed, x, z, 2.2f, 2.2f, 2.2f, RoofKind.Flat, f.YawToStreet, m_Random.Next(0, 1000), false, TownDistrict.Suburb));
+                    }
+                }
+
+                if (m_Random.NextDouble() < 0.5)
+                {
+                    var treeAlong = plotEnd - 2.5f;
+                    var treeAcross = houseRear + f.Sign * 1.6f;
+                    var tx = f.Horizontal ? treeAlong : treeAcross;
+                    var tz = f.Horizontal ? treeAcross : treeAlong;
+                    if (BuildingFits(new TownRect(tx - 0.5f, tz - 0.5f, tx + 0.5f, tz + 0.5f), 0.1f))
+                    {
+                        Result.Trees.Add(new TownTree(tx, tz, Range(5f, 7f)));
+                    }
+                }
+            }
+
+            void TryAddWall(WallKind kind, TownRect rect, float height)
+            {
+                if (WallFits(rect))
+                {
+                    Result.Walls.Add(new TownWall(kind, rect, height));
+                }
+            }
+
+            static bool InBounds(TownRect r) =>
+                r.MinX >= BrailaTownLayout.MinX + EdgeInset && r.MaxX <= PortMaxX && r.MinZ >= BrailaTownLayout.MinZ + EdgeInset && r.MaxZ <= BrailaTownLayout.MaxZ - EdgeInset;
+
+            bool HitsStreet(TownRect r)
+            {
+                foreach (var street in m_Streets)
+                {
+                    if (r.Overlaps(street))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            static bool HitsSquare(TownRect r)
+            {
+                foreach (var square in BrailaTownLayout.Squares)
+                {
+                    if (r.Overlaps(new TownRect(square[0], square[1], square[2], square[3])))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            static bool HitsReserved(TownRect r)
+            {
+                foreach (var reserved in s_Reserved)
+                {
+                    if (r.Overlaps(reserved))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            static bool HitsSpot(TownRect r)
+            {
+                foreach (var spot in BrailaTownLayout.Spots)
+                {
+                    if (r.Contains(spot.X, spot.Z))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            bool BuildingFits(TownRect rect, float streetGap)
+            {
+                if (!InBounds(rect) || rect.Overlaps(s_Lot) || HitsStreet(rect.Inflated(streetGap)) || HitsSquare(rect.Inflated(1f)) ||
+                    HitsReserved(rect) || HitsSpot(rect.Inflated(SpotClearance)))
+                {
+                    return false;
+                }
+
+                var apart = rect.Inflated(0.1f);
+                foreach (var other in Result.Buildings)
+                {
+                    if (apart.Overlaps(other.Rect))
+                    {
+                        return false;
+                    }
+                }
+
+                foreach (var wall in Result.Walls)
+                {
+                    if (rect.Overlaps(wall.Rect))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+            bool WallFits(TownRect rect)
+            {
+                if (!InBounds(rect) || rect.Overlaps(s_Lot) || HitsStreet(rect.Inflated(0.2f)) || HitsSquare(rect.Inflated(0.2f)) ||
+                    HitsReserved(rect) || HitsSpot(rect.Inflated(1.5f)))
+                {
+                    return false;
+                }
+
+                var apart = rect.Inflated(0.05f);
+                foreach (var building in Result.Buildings)
+                {
+                    if (apart.Overlaps(building.Rect))
+                    {
+                        return false;
+                    }
+                }
+
+                foreach (var wall in Result.Walls)
+                {
+                    if (rect.Overlaps(wall.Rect))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        }
+    }
+}

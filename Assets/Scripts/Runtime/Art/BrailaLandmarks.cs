@@ -4,14 +4,14 @@ namespace CircusGame.Art
 {
     /// <summary>
     /// Braila's landmark (RU-6): a grey-box copy of the old-town clock tower (Turnul cu Ceas) behind the north street,
-    /// tall enough to rise over the backdrop houses, so players can tell which city they are in from the yard. Built
-    /// from primitives tinted with the city palette. Pure decoration: no colliders, nothing networked, same on every
+    /// tall enough to rise over the town's houses, so players can tell which city they are in. Built
+    /// from primitives tinted with the city palette. No colliders here (BrailaHouses adds one), nothing networked, same on every
     /// client. Each later city gets its own landmark the same way.
     /// </summary>
     public static class BrailaLandmarks
     {
-        /// <summary>Behind the north houses (they stand 37–43 m out and are at most 13 m tall).</summary>
-        public static readonly Vector3 ClockTowerPosition = new Vector3(-8f, 0f, 60f);
+        /// <summary>On the market square's north edge (plan, #406); <c>BrailaHouses</c> gives it a collider.</summary>
+        public static readonly Vector3 ClockTowerPosition = new Vector3(100f, 0f, 128f);
 
         static Material s_Base;
 

@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using CircusGame.Settings;
+using CircusGame.World;
 using CircusGame.UI;
 using UnityEngine;
 
@@ -19,60 +21,80 @@ namespace CircusGame.Art
         float m_NextUpdate;
         bool? m_On;
 
-        public void Initialize(ArtLibrary art, GameObject backdrop)
+        public void Initialize(ArtLibrary art, GameObject backdrop, IReadOnlyList<TownBuilding> town)
         {
-            if (art == null || art.SmokeParticle == null || backdrop == null)
+            if (art == null || art.SmokeParticle == null || (backdrop == null && (town == null || town.Count == 0)))
             {
                 enabled = false;
                 return;
             }
 
-            var plumes = new System.Collections.Generic.List<ParticleSystem>();
+            var plumes = new List<ParticleSystem>();
             var index = 0;
-            foreach (Transform house in backdrop.transform)
+            if (backdrop != null)
             {
-                if (!house.name.StartsWith("House") || index++ % k_EveryNth != 1)
+                foreach (Transform house in backdrop.transform)
                 {
-                    continue;
+                    if (!house.name.StartsWith("House") || index++ % k_EveryNth != 1)
+                    {
+                        continue;
+                    }
+
+                    var renderers = house.GetComponentsInChildren<Renderer>();
+                    if (renderers.Length == 0)
+                    {
+                        continue;
+                    }
+
+                    var bounds = renderers[0].bounds;
+                    foreach (var renderer in renderers)
+                    {
+                        bounds.Encapsulate(renderer.bounds);
+                    }
+
+                    // A little off-centre, as chimneys usually are.
+                    AddPlume(art, plumes, new Vector3(bounds.center.x + bounds.extents.x * 0.3f, bounds.max.y - 0.3f, bounds.center.z - bounds.extents.z * 0.2f));
                 }
+            }
 
-                var renderers = house.GetComponentsInChildren<Renderer>();
-                if (renderers.Length == 0)
+            // Town houses (#406) are static-batched, so their chimneys come from the layout data; pitched-roof houses only.
+            if (town != null)
+            {
+                var count = 0;
+                foreach (var building in town)
                 {
-                    continue;
-                }
-
-                var bounds = renderers[0].bounds;
-                foreach (var renderer in renderers)
-                {
-                    bounds.Encapsulate(renderer.bounds);
-                }
-
-                // A little off-centre, as chimneys usually are.
-                var top = new Vector3(bounds.center.x + bounds.extents.x * 0.3f, bounds.max.y - 0.3f, bounds.center.z - bounds.extents.z * 0.2f);
-                var plume = ParticleFx.Loop("Chimney smoke", transform, Vector3.zero, k_Rate, new ParticleFx.Settings
-                {
-                    Texture = art.SmokeParticle,
-                    ColorA = new Color(0.62f, 0.6f, 0.58f, 0.28f),
-                    ColorB = new Color(0.5f, 0.48f, 0.47f, 0.2f),
-                    Lifetime = new Vector2(5f, 8f),
-                    Speed = new Vector2(0.4f, 0.8f),
-                    Size = new Vector2(0.6f, 1f),
-                    Gravity = -0.03f,
-                    Radius = 0.2f,
-                    EndSize = 5f,
-                });
-
-                if (plume != null)
-                {
-                    plume.transform.position = top;
-                    plume.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
-                    plumes.Add(plume);
+                    if ((building.Kind == BuildingKind.House || building.Kind == BuildingKind.Row) && building.Roof == RoofKind.Pitched && count++ % k_EveryNth == 1)
+                    {
+                        AddPlume(art, plumes, new Vector3(building.X + building.Width * 0.15f, building.Height + 1.8f, building.Z));
+                    }
                 }
             }
 
             m_Plumes = plumes.ToArray();
             Refresh();
+        }
+
+        void AddPlume(ArtLibrary art, List<ParticleSystem> plumes, Vector3 top)
+        {
+            var plume = ParticleFx.Loop("Chimney smoke", transform, Vector3.zero, k_Rate, new ParticleFx.Settings
+            {
+                Texture = art.SmokeParticle,
+                ColorA = new Color(0.62f, 0.6f, 0.58f, 0.28f),
+                ColorB = new Color(0.5f, 0.48f, 0.47f, 0.2f),
+                Lifetime = new Vector2(5f, 8f),
+                Speed = new Vector2(0.4f, 0.8f),
+                Size = new Vector2(0.6f, 1f),
+                Gravity = -0.03f,
+                Radius = 0.2f,
+                EndSize = 5f,
+            });
+
+            if (plume != null)
+            {
+                plume.transform.position = top;
+                plume.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
+                plumes.Add(plume);
+            }
         }
 
         void Update()
