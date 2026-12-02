@@ -25,6 +25,9 @@ to 4) walk around together in first person over LAN or direct IP. See
   and also run outside Unity with plain `dotnet test` (see "Logic tests" below); tests that need
   Unity types live in `Assets/Scripts/Tests/EditMode/`.
 - UI: uGUI 2.6.0. IDE support for Rider and Visual Studio.
+- Editor tooling: **MCP for Unity** (`com.coplaydev.unity-mcp`, git URL pinned to `v10.3.0`) lets MCP clients
+  such as Claude Code drive the open Editor. `.mcp.json` at the root points Claude Code at its HTTP server
+  (`localhost:8080/mcp`); setup is in `README.md`. Editor-only, nothing in the game depends on it.
 - `com.unity.collab-proxy` (Unity Version Control) came with the template. It isn't used,
   because this repo uses git, and it can be removed.
 
