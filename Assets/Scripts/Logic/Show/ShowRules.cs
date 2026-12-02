@@ -30,6 +30,16 @@ namespace CircusGame.Show
             }
         }
 
+        /// <summary>How long the result board stays up (after the replay, if any) before the host closes it (#341).</summary>
+        public const double ResultsSeconds = 20.0;
+
+        /// <summary>
+        /// True when the host should close the result board: night has started, or the timeout has passed and no
+        /// replay is playing. A replay that never ends on its own is not our concern; night always closes it.
+        /// </summary>
+        public static bool ResultsExpired(ShowPhase phase, double now, double endsAt, bool replayPlaying, bool isNight) =>
+            phase == ShowPhase.Results && (isNight || (now >= endsAt && !replayPlaying));
+
         /// <summary>True while a show is running and still needs performers (everything but the lobby and the board).</summary>
         public static bool IsLive(ShowPhase phase) => phase != ShowPhase.Lobby && phase != ShowPhase.Results;
 

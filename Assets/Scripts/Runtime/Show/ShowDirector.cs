@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using CircusGame.Character;
+using CircusGame.DayNight;
 using CircusGame.Night;
 using CircusGame.Player;
 using CircusGame.Stage;
@@ -281,6 +282,15 @@ namespace CircusGame.Show
                     }
 
                     break;
+                case ShowPhase.Results:
+                    var cycle = DayNightCycle.Current;
+                    if (ShowRules.ResultsExpired(ShowPhase.Results, Now, m_PhaseEndsAt.Value, ShowReplayNetwork.IsPlaying,
+                        cycle != null && cycle.IsRunning && cycle.State.IsNight))
+                    {
+                        EndShow(null); // #341: closes the board and the show HUD on every machine through the synced phase
+                    }
+
+                    break;
             }
 
             if (ShowRules.ShouldAbort(m_Phase.Value, CountRole(PerformerRole.Performer)))
@@ -499,7 +509,7 @@ namespace CircusGame.Show
             var outcome = new ShowOutcome(score, stars, success);
             ShowFinished?.Invoke(outcome);
 
-            SetPhase(ShowPhase.Results, 0f);
+            SetPhase(ShowPhase.Results, (float)ShowRules.ResultsSeconds);
             m_StefanPose.Value = StefanPose.Idle;
             ResultsRpc(score, Mathf.RoundToInt(m_Model.Hype), shift, stars, success, best, fail,
                 (int)outcome.TicketSalesLei, judges.ToString(), cards.Count > 0, breakdown, RpcTarget.ClientsAndHost);
