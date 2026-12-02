@@ -10,14 +10,12 @@ namespace CircusGame.Tests
         public void CenterIsInTheMiddleAndNorthIsUp()
         {
             var map = MapProjector.Braila();
-            var center = map.Project(0f, 0f);
+            var center = map.Project(70f, 70f);
             Assert.AreEqual(0.5f, center.X, 1e-6f);
             Assert.AreEqual(0.5f, center.Y, 1e-6f);
 
-            var north = map.Project(0f, 30f);
-            Assert.AreEqual(0f, north.Y, 1e-6f);
-            var east = map.Project(30f, 0f);
-            Assert.AreEqual(1f, east.X, 1e-6f);
+            Assert.AreEqual(0f, map.Project(70f, 170f).Y, 1e-6f);
+            Assert.AreEqual(1f, map.Project(170f, 70f).X, 1e-6f);
         }
 
         [Test]
@@ -29,9 +27,94 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void MapCoversTheWholeTown()
+        {
+            Assert.AreEqual(BrailaTownLayout.MinX, MapTuning.MinX);
+            Assert.AreEqual(BrailaTownLayout.MaxX, MapTuning.MaxX);
+            Assert.AreEqual(BrailaTownLayout.MinZ, MapTuning.MinZ);
+            Assert.AreEqual(BrailaTownLayout.MaxZ, MapTuning.MaxZ);
+        }
+
+        [Test]
+        public void EveryPlaceAndDistrictProjectsInsideTheMap()
+        {
+            var map = MapProjector.Braila();
+            foreach (var place in TownMap.Places)
+            {
+                Assert.IsTrue(BrailaTownLayout.IsWalkable(place.X, place.Z), place.Name);
+                var p = map.Project(place.X, place.Z);
+                Assert.IsTrue(p.X > 0f && p.X < 1f && p.Y > 0f && p.Y < 1f, place.Name);
+            }
+
+            foreach (var district in TownMap.Districts)
+            {
+                var p = map.Project(district.X, district.Z);
+                Assert.IsTrue(p.X > 0f && p.X < 1f && p.Y > 0f && p.Y < 1f, district.Name);
+            }
+        }
+
+        [Test]
+        public void StreetEndsProjectInsideTheMap()
+        {
+            var map = MapProjector.Braila();
+            foreach (var street in BrailaTownLayout.Streets)
+            {
+                foreach (var p in new[] { map.Project(street.X0, street.Z0), map.Project(street.X1, street.Z1) })
+                {
+                    Assert.IsTrue(p.X >= 0f && p.X <= 1f && p.Y >= 0f && p.Y <= 1f, street.Name);
+                }
+
+                Assert.IsTrue(map.ScaleX(street.Width) < 0.1f, street.Name);
+            }
+        }
+
+        [Test]
+        public void DropOffsMatchTheCustomersAndCarryARiskHint()
+        {
+            var count = 0;
+            foreach (var place in TownMap.Places)
+            {
+                if (place.Kind == MapPlaceKind.DropOff)
+                {
+                    Assert.AreEqual(count++, place.DropOffIndex);
+                    Assert.IsNotEmpty(place.Hint);
+                }
+            }
+
+            Assert.AreEqual(3, count);
+        }
+
+        [Test]
+        public void TapPicksTheNearestMarkerAndNightHidesTownsfolk()
+        {
+            var map = MapProjector.Braila();
+            var petru = System.Array.FindIndex(TownMap.Places, p => p.Name == "Petru");
+            var p0 = map.Project(TownMap.Places[petru].X, TownMap.Places[petru].Z);
+            Assert.AreEqual(petru, TownMap.Pick(map, p0.X, p0.Y, false));
+            Assert.AreEqual(-1, TownMap.Pick(map, p0.X, p0.Y, true));
+            Assert.AreEqual(-1, TownMap.Pick(map, 0.99f, 0.01f, false));
+        }
+
+        [Test]
+        public void WaypointToggleAndReachClearIt()
+        {
+            var nav = new MapNavigation();
+            var place = TownMap.Places[1];
+            nav.Tap(1);
+            Assert.AreEqual(1, nav.Selected);
+            Assert.IsFalse(nav.UpdateReached(place.X + 50f, place.Z));
+            Assert.AreEqual(1, nav.Selected);
+            Assert.IsTrue(nav.UpdateReached(place.X + 2f, place.Z));
+            Assert.AreEqual(-1, nav.Selected);
+            nav.Tap(1);
+            nav.Tap(1);
+            Assert.AreEqual(-1, nav.Selected);
+        }
+
+        [Test]
         public void ScaleIsAShareOfTheMap()
         {
-            Assert.AreEqual(0.1f, MapProjector.Braila().ScaleX(6f), 1e-6f);
+            Assert.AreEqual(0.03f, MapProjector.Braila().ScaleX(6f), 1e-6f);
         }
 
         [Test]

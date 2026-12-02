@@ -149,6 +149,7 @@ namespace CircusGame.UI
 
         void OnGUI()
         {
+            PhoneMapPage.DrawWaypoint();
             var shop = PhoneShopNetwork.Current;
             if (!m_Open || shop == null || !shop.IsReady)
             {
