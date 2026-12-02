@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using CircusGame.Night;
+using CircusGame.Player;
+using CircusGame.Show;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
@@ -108,6 +111,10 @@ namespace CircusGame.Character
         readonly List<GameObject> m_LostTeeth = new List<GameObject>();
 
         CharacterLook m_Look;
+        FirstPersonPlayer m_OwnerPlayer;
+        float m_CarryPose;
+        float m_SmokePose;
+        float m_WheelPose;
         Vector3 m_HandLeftHome;
         Vector3 m_HandRightHome;
         float m_NextCough = -1f;
