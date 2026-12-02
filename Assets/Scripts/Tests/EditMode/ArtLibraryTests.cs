@@ -54,15 +54,15 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void SkiesAreCubemapHdris()
+        public void SkiesUseTheRightShaders()
         {
             var art = Library();
-            foreach (var sky in new[] { art.DaySky, art.NightSky })
-            {
-                Assert.IsNotNull(sky);
-                Assert.AreEqual("Skybox/Cubemap", sky.shader.name, sky.name);
-                Assert.IsNotNull(sky.GetTexture("_Tex"), sky.name);
-            }
+            // The day sky is procedural on purpose (#346: the HDRI showed a lagoon and Venice); the night sky stays a cubemap HDRI.
+            Assert.IsNotNull(art.DaySky);
+            Assert.AreEqual("Skybox/Procedural", art.DaySky.shader.name, art.DaySky.name);
+            Assert.IsNotNull(art.NightSky);
+            Assert.AreEqual("Skybox/Cubemap", art.NightSky.shader.name, art.NightSky.name);
+            Assert.IsNotNull(art.NightSky.GetTexture("_Tex"), art.NightSky.name);
         }
 
         [Test]
