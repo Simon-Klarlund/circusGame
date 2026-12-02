@@ -1,0 +1,155 @@
+using CircusGame.UI;
+using UnityEngine;
+
+namespace CircusGame.PreShow
+{
+    /// <summary>
+    /// The pre-show HUD (SH-1 to SH-4): the objective line, a counter card for the audience, small labels over the four
+    /// job places and the barker's shout line. Local only; reads the synced <see cref="PreShowNetwork"/>.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class PreShowHud : MonoBehaviour
+    {
+        const float k_ShoutSeconds = 3.5f;
+
+        PreShowInteractor m_Interactor;
+        PreShowNetwork m_Network;
+        bool m_Announced;
+        string m_Shout;
+        float m_ShoutUntil;
+
+        void Awake() => m_Interactor = GetComponent<PreShowInteractor>();
+
+        void Update()
+        {
+            var network = PreShowNetwork.Current;
+            if (network != m_Network)
+            {
+                if (m_Network != null)
+                {
+                    m_Network.Shouted -= OnShouted;
+                }
+
+                m_Network = network;
+                if (m_Network != null)
+                {
+                    m_Network.Shouted += OnShouted;
+                }
+            }
+
+            if (network == null || !network.IsOnline || !network.IsActive)
+            {
+                if (m_Announced)
+                {
+                    m_Announced = false;
+                    MissionHud.Forget("preshow");
+                }
+
+                return;
+            }
+
+            var crowd = network.Crowd;
+            if (!m_Announced)
+            {
+                m_Announced = true;
+                MissionHud.Announce("People are coming!");
+            }
+
+            if (crowd.ReadyToStart)
+            {
+                MissionHud.Objective("preshow", "Start the show at the ring", false);
+            }
+            else
+            {
+                MissionHud.Objective("preshow", PreShowTexts.Objective(crowd.Inside, crowd.Tuning.MinInsideToStart), false);
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (m_Network != null)
+            {
+                m_Network.Shouted -= OnShouted;
+            }
+        }
+
+        void OnShouted(ulong clientId, string line)
+        {
+            m_Shout = line;
+            m_ShoutUntil = Time.unscaledTime + k_ShoutSeconds;
+        }
+
+        void OnGUI()
+        {
+            var network = PreShowNetwork.Current;
+            if (network == null || !network.IsOnline || !network.IsActive)
+            {
+                return;
+            }
+
+            UiTheme.Apply();
+            UiTheme.BeginScaled();
+            DrawCounter(network);
+            DrawLabels(network);
+            DrawShout();
+            if (m_Interactor != null && !string.IsNullOrEmpty(m_Interactor.Prompt))
+            {
+                InteractPrompt.Draw(m_Interactor.Prompt, null, m_Interactor.LeaveProgress);
+            }
+
+        }
+
+        static void DrawCounter(PreShowNetwork network)
+        {
+            var crowd = network.Crowd;
+            var rect = new Rect(UiTheme.Width - 214f, UiTheme.Height * 0.5f - 40f, 200f, 80f);
+            GUI.color = new Color(0f, 0f, 0f, 0.55f);
+            GUI.DrawTexture(rect, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            GUI.Label(new Rect(rect.x + 10f, rect.y + 6f, rect.width - 20f, 24f), "AUDIENCE", UiTheme.Heading);
+            GUI.Label(new Rect(rect.x + 10f, rect.y + 30f, rect.width - 20f, 22f),
+                $"Inside {crowd.Inside} / {crowd.Tuning.Capacity}", UiTheme.Body);
+            GUI.Label(new Rect(rect.x + 10f, rect.y + 52f, rect.width - 20f, 22f), $"In line {crowd.Queue}", UiTheme.Small);
+        }
+
+        static void DrawLabels(PreShowNetwork network)
+        {
+            var cam = Camera.main;
+            if (cam == null)
+            {
+                return;
+            }
+
+            var scale = UiTheme.ScaleFactor;
+            for (var i = 1; i <= PreShowRoles.JobCount; i++)
+            {
+                var role = (PreShowRole)i;
+                var world = PreShowSpots.Of(role) + Vector3.up * 2.6f;
+                var screen = cam.WorldToScreenPoint(world);
+                if (screen.z <= 0f || screen.z > 40f)
+                {
+                    continue;
+                }
+
+                var taken = network.Roles.IsTaken(role);
+                var text = taken ? PreShowTexts.RoleName(role) + " (taken)" : PreShowTexts.RoleName(role);
+                var x = screen.x / scale;
+                var y = (Screen.height - screen.y) / scale;
+                GUI.color = taken ? new Color(1f, 1f, 1f, 0.55f) : Color.white;
+                GUI.Label(new Rect(x - 90f, y - 12f, 180f, 24f), text, UiTheme.HudStyle(14, UiTheme.PrintYellow, TextAnchor.MiddleCenter, true));
+                GUI.color = Color.white;
+            }
+        }
+
+        void DrawShout()
+        {
+            if (string.IsNullOrEmpty(m_Shout) || Time.unscaledTime > m_ShoutUntil)
+            {
+                return;
+            }
+
+            GUI.Label(new Rect(UiTheme.Width * 0.5f - 300f, 120f, 600f, 36f), $"\"{m_Shout}\"",
+                UiTheme.HudStyle(22, UiTheme.PosterRed, TextAnchor.MiddleCenter, true));
+        }
+    }
+}

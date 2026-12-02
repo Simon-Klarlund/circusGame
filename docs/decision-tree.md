@@ -665,6 +665,7 @@ Peter og Claude gik spillet igennem fra man åbner exe'en til lige før første 
 | SH-2 | Fire roller før showet, frit valgt: **billetsælger** (byttepenge-minispil; man kan snyde lidt, men snyder man for meget, går folk), **udråber** med megafon ved indgangsbuen (valgte råb med timing, plus proximity chat), **kiosk** (popcorn, øl og løse cigaretter) og **Stefans hjælper** i prep room (rede, pudre, farve skægget). | Besluttet | Demo |
 | SH-3 | Lommetyveri i billetkøen er en valgfri side-opgave med risiko for at blive opdaget foran publikum. | Besluttet | Demo |
 | SH-4 | Når der er folk nok inde, kommer en "Start the show"-prompt ved manegen. Alt på selve scenen, stage-editorens plads i forløbet og resultatkortet tages op senere. | Besluttet | Demo |
+| SH-2b | Claudes valg (kan rettes), da rollerne blev bygget (#264, #265, v1): når alle 3 plakater hænger, åbner køen. Publikum kommer 3 i minuttet + 4 pr. plakat; køen holder højst 8 og indlader sig selv efter 12 s uden billetsælger. Hver rolle er ét tryk på E ved sin plads (hold E for at lægge jobbet fra sig): billetsælger lukker én ind, udråber råber (+2 i køen, 6 s pause), kiosk sælger en snack for 8 lei rene penge (højst 10), Stefans hjælper giver +3 starthype pr. forberedelse (højst 3, kun første show). 6 indenfor låser "Start show" op. Byttepengeminispil, råb-timing, tæt-på-chat, billetsnyd og lommetyveri i køen (SH-3) er ikke bygget endnu. Tal i `PreShowTuning`. | Besluttet (v1) | Demo |
 
 
 ### 10 Playtest 1. dec. aften: HUD, menu og køretur
