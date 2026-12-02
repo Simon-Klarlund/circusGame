@@ -67,5 +67,17 @@ namespace CircusGame.Tests
             Assert.Less(low, mid);
             Assert.Less(mid, high);
         }
+
+        [Test]
+        public void ShowAudienceUsesThePreShowCrowdCappedBySeatsElseTheFill()
+        {
+            var seats = TicketSales.Seats(0, s_Tuning);
+            var fill = TicketSales.Audience(seats, 1.0, 0.0, AudienceDifficulty.Normal, s_Tuning);
+
+            Assert.AreEqual(5, TicketSales.ShowAudience(seats, 5, 1.0, 0.0, AudienceDifficulty.Normal, s_Tuning));
+            Assert.AreEqual(seats, TicketSales.ShowAudience(seats, seats + 10, 1.0, 0.0, AudienceDifficulty.Normal, s_Tuning));
+            Assert.AreEqual(0, TicketSales.ShowAudience(seats, 0, 1.0, 0.0, AudienceDifficulty.Normal, s_Tuning));
+            Assert.AreEqual(fill, TicketSales.ShowAudience(seats, -1, 1.0, 0.0, AudienceDifficulty.Normal, s_Tuning));
+        }
     }
 }
