@@ -81,11 +81,14 @@ namespace CircusGame.Character
 
             m_Phase += m_Speed * deltaTime * k_StridePerMetre;
             m_Swing = Mathf.Clamp01(m_Speed / 2.5f);
-            var angle = Mathf.Sin(m_Phase) * k_StrideRadians * m_Swing * Mathf.Rad2Deg;
+
+            // Sprinting (6.5 m/s against a 4 m/s walk) takes longer steps and swings the arms wider.
+            m_Run = Mathf.Clamp01((m_Speed - 4.2f) / 2f);
+            var angle = Mathf.Sin(m_Phase) * k_StrideRadians * (1f + 0.5f * m_Run) * m_Swing * Mathf.Rad2Deg;
             m_LegPivots[0].localRotation = Quaternion.Euler(angle, 0f, 0f);
             m_LegPivots[1].localRotation = Quaternion.Euler(-angle, 0f, 0f);
 
-            var hand = Mathf.Sin(m_Phase) * k_ArmSwing * m_Swing;
+            var hand = Mathf.Sin(m_Phase) * k_ArmSwing * (1f + 0.7f * m_Run) * m_Swing;
             var left = m_HandLeftHome + new Vector3(0f, 0f, hand);
             var right = m_HandRightHome + new Vector3(0f, 0f, -hand);
             PoseHands(deltaTime, ref left, ref right);

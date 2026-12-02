@@ -207,6 +207,7 @@ namespace CircusGame.Character
                 m_PaintParts[i] = Part(PrimitiveType.Cube, $"Paint {i + 1}", m_Face, m_PaintAccent);
             }
 
+            BuildLife(root);
             m_Vfx = new SicknessVfx(owner, m_Head, m_Face);
 
             // The placeholder look doesn't count as the first real one, so no tooth pops when the real look arrives.
@@ -323,6 +324,7 @@ namespace CircusGame.Character
             m_Beard.localScale = new Vector3(0.24f * head, 0.13f, 0.2f);
             ApplyExtraBeard(look, head, mouth);
 
+            ApplyLife(look, head, eye, eyeX, eyeY);
             ApplyFacePaint(look, head, eye, eyeX, eyeY);
             ApplyCostume(look, width, belly);
             ApplyHat(look, head);
@@ -466,6 +468,7 @@ namespace CircusGame.Character
         public void Tick(float time)
         {
             TickLimbs(Time.deltaTime);
+            TickLife(time);
             if (m_Look.HandShake > 0f)
             {
                 m_HandLeft.localPosition += Shake(time, 0f) * m_Look.HandShake;
