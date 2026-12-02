@@ -262,8 +262,9 @@ namespace CircusGame.Night
                 }
                 else if (crew != null && (crew.Post == FactoryTarget.BlendBowl || crew.Post == FactoryTarget.RollingTable || crew.Post == FactoryTarget.RollingMachine))
                 {
-                    var spot = crew.Post == FactoryTarget.BlendBowl ? k_BowlSpot : crew.Post == FactoryTarget.RollingMachine ? k_MachineSpot : k_RollingSpot;
-                    var yaw = crew.Post == FactoryTarget.BlendBowl ? k_BowlYaw : 180f;
+                    var bigSpot = crew.Post == FactoryTarget.BlendBowl ? k_BowlSpot : crew.Post == FactoryTarget.RollingMachine ? k_MachineSpot : k_RollingSpot;
+                    var bigYaw = crew.Post == FactoryTarget.BlendBowl ? k_BowlYaw : 180f;
+                    var spot = CaravanLayout.CrewSpot(crew.Post, bigSpot, bigYaw, out var yaw);
                     body.SetPositionAndRotation(spot + Vector3.up * HalfHeight(definition.Id),
                         Quaternion.Euler(0f, yaw, 0f) * Slump(crew));
                 }
@@ -344,7 +345,9 @@ namespace CircusGame.Night
         {
             var row = slot / 4;
             var column = slot % 4;
-            return new Vector3(-7.1f + row * 1.3f, HalfHeight(id), 23f + column * 1.4f);
+            var bigSpot = new Vector3(-7.1f + row * 1.3f, HalfHeight(id), 23f + column * 1.4f);
+            // In the caravan there is no room for the bunks: the crew waits outside its door (LOT-7).
+            return CaravanLayout.BunkSpot(slot, HalfHeight(id), bigSpot);
         }
 
         /// <summary>Half the capsule's height: how far above the floor its centre stands.</summary>
