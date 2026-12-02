@@ -95,6 +95,13 @@ namespace CircusGame.Tests
         // ---- Who the townsfolk are (NA-1, NA-2) ----
 
         [Test]
+        public void GiftLineNamesTheAbilityWhenGiven()
+        {
+            StringAssert.Contains("New ability: Jelly legs", TownsfolkTexts.For(Townsperson.Fisherman, TownsfolkResult.CommonGranted, 1, "Jelly legs"));
+            StringAssert.DoesNotContain("New ability", TownsfolkTexts.For(Townsperson.Fisherman, TownsfolkResult.CommonGranted, 1));
+        }
+
+        [Test]
         public void BrailasTownNpcIsStefanSoTheAccordionistStandsIn()
         {
             var braila = TourRoute.CreateTour().Current;

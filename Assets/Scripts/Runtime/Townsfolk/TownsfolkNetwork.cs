@@ -191,23 +191,24 @@ namespace CircusGame.Townsfolk
                 result = TownsfolkResult.NoRoom;
             }
 
-            Reply(clientId, npc, result, day);
+            Reply(clientId, npc, result, day, granted && result != TownsfolkResult.NoRoom ? abilities.LastGrantedName : null);
         }
 
-        void Reply(ulong clientId, Townsperson npc, TownsfolkResult result, int day)
+        void Reply(ulong clientId, Townsperson npc, TownsfolkResult result, int day, string abilityName)
         {
             if (clientId == NetworkManager.ServerClientId)
             {
-                Message?.Invoke(TownsfolkTexts.For(npc, result, day));
+                Message?.Invoke(TownsfolkTexts.For(npc, result, day, abilityName));
                 return;
             }
 
-            var writer = new FastBufferWriter(16, Allocator.Temp);
+            var writer = new FastBufferWriter(96, Allocator.Temp);
             using (writer)
             {
                 writer.WriteValueSafe((byte)npc);
                 writer.WriteValueSafe((byte)result);
                 writer.WriteValueSafe(day);
+                writer.WriteValueSafe(abilityName ?? string.Empty);
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_ReplyMessage, clientId, writer, NetworkDelivery.ReliableSequenced);
             }
         }
@@ -234,9 +235,10 @@ namespace CircusGame.Townsfolk
             reader.ReadValueSafe(out byte npc);
             reader.ReadValueSafe(out byte result);
             reader.ReadValueSafe(out int day);
+            reader.ReadValueSafe(out string abilityName);
             if (Enum.IsDefined(typeof(Townsperson), (Townsperson)npc) && Enum.IsDefined(typeof(TownsfolkResult), (TownsfolkResult)result))
             {
-                Message?.Invoke(TownsfolkTexts.For((Townsperson)npc, (TownsfolkResult)result, day));
+                Message?.Invoke(TownsfolkTexts.For((Townsperson)npc, (TownsfolkResult)result, day, abilityName));
             }
         }
 

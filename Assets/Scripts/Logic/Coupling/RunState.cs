@@ -148,7 +148,7 @@ namespace CircusGame.Coupling
 
             var playedAt = TownModel.ForNextShow(hasPosters);
             Seats = TicketSales.Seats(extraBenches, m_Tuning);
-            Audience = admitted >= 0 ? Math.Min(admitted, Seats) : TicketSales.Audience(Seats, playedAt, fillBonus, Difficulty, m_Tuning);
+            Audience = TicketSales.ShowAudience(Seats, admitted, playedAt, fillBonus, Difficulty, m_Tuning);
             TicketSalesLei = TicketSales.SalesLei(Audience, m_Tuning);
             ShowSuccess = success;
             ShowStars = stars;
