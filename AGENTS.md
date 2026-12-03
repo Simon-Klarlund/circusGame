@@ -438,6 +438,12 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `BackRoomFactory.PlanAnySlot` so E falls back to a free or matching slot; the slot rides along in the interact message. Stations outside the
   back room call `PrepareHands(clientId, kind)` on the host and `HeldFor` in their prompts. The police use `Carries`/`TakeWhere` over the whole
   bag. The state message sends every bag (client id, selected slot, 6 items). Abilities are no longer on the number keys (X wheel, inventory).
+- HUD zones (#475, #471, `CircusGame.UI`): the engine-free `HudLayout.Compute(width, height)` (`Logic/UI/`, dotnet-tested in `HudLayoutTests` at UI scale 0.75 to 1.5, 16:9 and 16:10, minimum 768 x 480
+  virtual px) gives the fixed zones `Clock`, `Objective` (top, left of the clock), `DevHints`, `Banner`, `Notices` (left column: tip card, "Press B" note), `Wallet`
+  (right column, beside the hotbar when it clears it, above it when not), `Prompt` (centre between the columns, low), `Hotbar` and `WaypointArea`. No two zones overlap. After
+  `UiTheme.BeginScaled()` read them as `UiTheme.Hud`; a new HUD piece picks a zone (or adds one to `HudLayout` and its test) and draws inside it. `MissionHud` wraps long objectives in the objective
+  zone (a second objective source in the same frame is not drawn), `OnboardingHud` hides during shows. Start-up (#495): `ArtDressing` builds the town one step per frame in a coroutine
+  (`ArtDressing.Building`, `BuildProgress`) and `LoadingScreen` shows its poster card with "Building Braila N%" and eats clicks until it is done. `GameBootstrap.Awake` (level, `ShowWorld`) still runs before the first frame.
 - Onboarding hint cards (OB-1–OB-4, `CircusGame.Onboarding`): the engine-free `HintTracker` (queue, shown once, stale drop, pause,
   save/load), `HintRules` + `HintSituation` (when each hint applies), `HintCatalog` (English text) and `HintTuning` are in
   `Assets/Scripts/Logic/Onboarding/` (dotnet-tested in `OnboardingHintTests`). `OnboardingHud` (added by `OnboardingInstaller` after

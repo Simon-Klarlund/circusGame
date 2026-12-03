@@ -1,3 +1,4 @@
+using System.Collections;
 using CircusGame.Bootstrap;
 using CircusGame.Player;
 using CircusGame.Vehicles;
@@ -45,36 +46,82 @@ namespace CircusGame.Art
             new GameObject("Art Dressing").AddComponent<ArtDressing>().Initialize(art, CityPalette.For(TourRoute.BrailaId));
         }
 
+        /// <summary>True while the dressing is still being built, a few steps per frame (#495).</summary>
+        public static bool Building { get; private set; }
+
+        /// <summary>0..1 share of the build steps done, for the loading card.</summary>
+        public static float BuildProgress { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            Building = false;
+            BuildProgress = 0f;
+        }
+
         public void Initialize(ArtLibrary art, CityPalette palette)
         {
             m_Art = art;
             Palette = palette;
+            Building = true;
+            BuildProgress = 0f;
+            StartCoroutine(Build(art, palette));
+        }
 
-            YardDressing.Apply(art, palette);
-            BigTopCanvas.Build(art);
-            BigTopEntrance.Build(art);
-            BigTopInterior.Build(art);
-            var backdrop = BrailaBackdrop.Build(art, palette);
-            BrailaHouses.Build(art, palette);
-            BrailaLandmarks.Build(palette);
-            LotDressing.Build();
-            PropDressing.Apply(art, palette);
-            gameObject.AddComponent<SkyAtmosphere>().Initialize(art, palette);
-            gameObject.AddComponent<ScreenGrade>().Initialize(palette);
-            gameObject.AddComponent<DustMotes>().Initialize(art, palette);
-            new GameObject("Ground mist").AddComponent<GroundMist>().Initialize(art);
-            gameObject.AddComponent<ShowEffects>().Initialize(art, palette);
-            gameObject.AddComponent<NightLights>().Initialize(art);
-            gameObject.AddComponent<BrailaStreetLife>().Initialize();
-            gameObject.AddComponent<TownWindows>().Initialize(backdrop, BrailaHouses.Placed);
-            gameObject.AddComponent<TownSmoke>().Initialize(art, backdrop, BrailaHouses.Placed);
-            gameObject.AddComponent<ShowSpotlight>().Initialize();
-            gameObject.AddComponent<FlagWind>().Initialize();
-            gameObject.AddComponent<CrowFlock>();
+        IEnumerator Build(ArtLibrary art, CityPalette palette)
+        {
+            // Two frames first so the loading card is on screen before the first heavy step; one step per frame after
+            // that, so the window keeps redrawing. The steps and their order are the same as before.
+            yield return null;
+            yield return null;
+
+            GameObject backdrop = null;
+            var steps = new System.Action[]
+            {
+                () => YardDressing.Apply(art, palette),
+                () => BigTopCanvas.Build(art),
+                () => BigTopEntrance.Build(art),
+                () => BigTopInterior.Build(art),
+                () => backdrop = BrailaBackdrop.Build(art, palette),
+                () => BrailaHouses.Build(art, palette),
+                () => BrailaLandmarks.Build(palette),
+                () => LotDressing.Build(),
+                () => PropDressing.Apply(art, palette),
+                () => gameObject.AddComponent<SkyAtmosphere>().Initialize(art, palette),
+                () => gameObject.AddComponent<ScreenGrade>().Initialize(palette),
+                () => gameObject.AddComponent<DustMotes>().Initialize(art, palette),
+                () => new GameObject("Ground mist").AddComponent<GroundMist>().Initialize(art),
+                () => gameObject.AddComponent<ShowEffects>().Initialize(art, palette),
+                () => gameObject.AddComponent<NightLights>().Initialize(art),
+                () => gameObject.AddComponent<BrailaStreetLife>().Initialize(),
+                () => gameObject.AddComponent<TownWindows>().Initialize(backdrop, BrailaHouses.Placed),
+                () => gameObject.AddComponent<TownSmoke>().Initialize(art, backdrop, BrailaHouses.Placed),
+                () => gameObject.AddComponent<ShowSpotlight>().Initialize(),
+                () => gameObject.AddComponent<FlagWind>().Initialize(),
+                () => gameObject.AddComponent<CrowFlock>(),
+            };
+
+            for (var i = 0; i < steps.Length; i++)
+            {
+                BuildProgress = (float)i / steps.Length;
+                try
+                {
+                    steps[i]();
+                }
+                catch (System.Exception exception)
+                {
+                    // One broken step must not skip the rest (#470).
+                    Debug.LogException(exception);
+                }
+
+                yield return null;
+            }
 
             // Magenta guard (#456): once now and once after the other installers have built their parts.
             RepairMaterials();
             Invoke(nameof(RepairMaterials), 3f);
+            BuildProgress = 1f;
+            Building = false;
         }
 
         void RepairMaterials() => MaterialGuard.Repair(BrailaLandmarks.FindGreyboxMaterial());

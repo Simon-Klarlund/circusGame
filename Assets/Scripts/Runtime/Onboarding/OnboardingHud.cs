@@ -24,7 +24,6 @@ namespace CircusGame.Onboarding
     public sealed class OnboardingHud : MonoBehaviour
     {
         const float k_PollSeconds = 0.2f;
-        const float k_Width = 380f;
 
         readonly List<HintId> m_Wanted = new List<HintId>();
         InputAction m_Dismiss;
@@ -93,7 +92,7 @@ namespace CircusGame.Onboarding
             var tracker = OnboardingHints.Tracker;
             var text = HintCatalog.Get(tracker.Visible);
             // No cards in the cell: the old tip may be stale and would cover the cellmates' lines (#383).
-            if (text == null || CircusGame.UI.HudContext.Cinematic || (PoliceNetwork.Current != null && PoliceNetwork.Current.LocalIsJailed))
+            if (text == null || CircusGame.UI.HudContext.Cinematic || CircusGame.UI.HudContext.ShowRunning || (PoliceNetwork.Current != null && PoliceNetwork.Current.LocalIsJailed))
             {
                 return;
             }
@@ -102,12 +101,14 @@ namespace CircusGame.Onboarding
             UiTheme.BeginScaled();
             m_FooterStyle ??= new GUIStyle(UiTheme.Hint) { alignment = TextAnchor.MiddleLeft };
 
-            var bodyHeight = UiTheme.Body.CalcHeight(new GUIContent(text.Body), k_Width - 28f);
-            var height = 36f + bodyHeight + 30f;
-            var area = new Rect(12f, UiTheme.Height - height - 16f - HotbarHud.ReservedHeight - HotbarHud.KeyHintHeight, k_Width, height);
+            // The notices zone (#475): bottom of the left column, so the card never meets the hotbar, the prompt or the banner.
+            var zone = UiTheme.Hud.Notices;
+            var bodyHeight = UiTheme.Body.CalcHeight(new GUIContent(text.Body), zone.Width - 28f);
+            var height = Mathf.Min(36f + bodyHeight + 30f, zone.Height);
+            var area = new Rect(zone.X, zone.Bottom - height, zone.Width, height);
             UiTheme.Panel(area);
             GUI.Label(new Rect(area.x + 14f, area.y + 8f, area.width - 28f, 24f), "Tip · " + text.Title, UiTheme.Heading);
-            GUI.Label(new Rect(area.x + 14f, area.y + 34f, area.width - 28f, bodyHeight + 4f), text.Body, UiTheme.Body);
+            GUI.Label(new Rect(area.x + 14f, area.y + 34f, area.width - 28f, area.height - 64f), text.Body, UiTheme.Body);
             GUI.Label(new Rect(area.x + 14f, area.yMax - 26f, area.width - 28f, 18f), HintCatalog.Footer, m_FooterStyle);
             UiTheme.Bar(new Rect(area.x + 6f, area.yMax - 5f, area.width - 12f, 2f), 1f - tracker.Progress, UiTheme.PrintYellow);
         }
