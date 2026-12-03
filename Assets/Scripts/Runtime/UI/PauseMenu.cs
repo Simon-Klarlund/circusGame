@@ -51,6 +51,7 @@ namespace CircusGame.UI
             new[] { "Replay: next clip / skip", "Enter / P" },
             new[] { "Night and town" },
             new[] { "Sleep at night", "Z" }, new[] { "Pay wages (host)", "J" }, new[] { "Pay bail (jailed)", "K" },
+            new[] { "Build and decorate the lot", "0" }, new[] { "Turn a piece / take it down", "Scroll or , . / Delete" },
             new[] { "Menus" },
             new[] { "Pause menu", "Esc" }, new[] { "Fullscreen", "Alt + Enter" },
         };

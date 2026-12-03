@@ -377,6 +377,11 @@ namespace CircusGame.Show
             text.AppendLine($"Trick of the night: <b>{results.BestTrick}</b>");
             text.AppendLine($"Fail of the night: <b>{results.FirstFail}</b>");
             text.Append($"Ticket sales: <color=#9EE09A><b>{results.TicketSalesLei} lei</b></color>");
+            var decor = CircusGame.Decor.DecorNetwork.Current;
+            if (decor != null && decor.IsReady && decor.Ledger.Score > 0.0)
+            {
+                text.Append($"\n{CircusGame.Decor.DecorTexts.BoardLine(decor.Ledger.Score)}");
+            }
 
             var body = text.ToString();
             var bodyHeight = m_Medium.CalcHeight(new GUIContent(body), width - 40f);
