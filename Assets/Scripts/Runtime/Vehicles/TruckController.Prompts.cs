@@ -8,17 +8,6 @@ namespace CircusGame.Vehicles
     // The on-screen prompts by the cab, bed and hidden crate. Split out of TruckController.cs with no change in behaviour.
     public sealed partial class TruckController
     {
-        // Set once the local driver has used the control, so its key chip stops showing (POL-22). Per session.
-        static bool s_TriedDriving;
-        static bool s_TriedHandbrake;
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetDrivingHints()
-        {
-            s_TriedDriving = false;
-            s_TriedHandbrake = false;
-        }
-
         void OnGUI()
         {
             if (!IsSpawned)
@@ -61,8 +50,8 @@ namespace CircusGame.Vehicles
             var seat = SeatOf(local.OwnerClientId);
             if (seat == TruckSeats.DriverSeat)
             {
-                var hints = (s_TriedDriving ? "" : "WASD: drive · ") + (s_TriedHandbrake ? "" : "Space: handbrake · ");
-                return $"{hints}V: horn · Hold E: get out · {CrateText()}";
+                // The chips stay the same all the way (#494): they used to vanish one by one once tried.
+                return $"WASD: drive · Space: handbrake · V: horn · Hold E: get out · {CrateText()}";
             }
 
             if (seat > 0 && seat < TruckLayout.CabSeats)
@@ -88,6 +77,13 @@ namespace CircusGame.Vehicles
 
             var localPosition = transform.InverseTransformPoint(local.transform.position);
             if (!TruckLayout.IsInEnterRange(localPosition))
+            {
+                return null;
+            }
+
+            // Not while looking away from the truck (#494).
+            var camera = Camera.main;
+            if (camera != null && Vector3.Dot(camera.transform.forward, transform.TransformPoint(TruckLayout.BodyCenter) - camera.transform.position) <= 0f)
             {
                 return null;
             }

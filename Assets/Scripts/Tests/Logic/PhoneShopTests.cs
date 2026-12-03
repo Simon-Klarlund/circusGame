@@ -15,6 +15,25 @@ namespace CircusGame.Tests
         }));
 
         [Test]
+        public void TheRentMoneyIsReservedUntilItIsPaid()
+        {
+            var shop = CreateShop();
+            long reserved = 150;
+            shop.ReservedClean = () => reserved;
+            var wallet = new SharedWallet(new WalletBalance(0, 150));
+            var items = new CrewItems();
+
+            Assert.AreEqual(PurchaseResult.RentReserved, shop.TryBuy("chicken", wallet, items));
+            Assert.AreEqual(new WalletBalance(0, 150), wallet.Balance);
+
+            wallet.AddClean(10);
+            Assert.AreEqual(PurchaseResult.Bought, shop.TryBuy("chicken", wallet, items));
+
+            reserved = 0;
+            Assert.AreEqual(PurchaseResult.Bought, shop.TryBuy("ladder", wallet, items));
+        }
+
+        [Test]
         public void BuyingPaysWithCleanMoneyAndGivesTheCrewTheItem()
         {
             var shop = CreateShop();

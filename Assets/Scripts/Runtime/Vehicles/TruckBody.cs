@@ -211,7 +211,7 @@ namespace CircusGame.Vehicles
             // The wheel sits below the line of sight: look down to see it, look ahead to see the road.
             SteeringWheel = new GameObject("Steering Wheel").transform;
             SteeringWheel.SetParent(body, false);
-            SteeringWheel.localPosition = new Vector3(-0.5f, 1.62f, 3.38f);
+            SteeringWheel.localPosition = new Vector3(-0.5f, 1.78f, 3.45f); // #494: 26 degrees below the eyes, so the hands fit in a 16:9 view
             SteeringWheel.localRotation = SteeringWheelTilt;
             for (var i = 0; i < 16; i++) // an open ring, so the pedals show through it
             {
@@ -222,7 +222,7 @@ namespace CircusGame.Vehicles
 
             Part(PrimitiveType.Cylinder, SteeringWheel, "Hub", new Vector3(0f, 0.01f, 0f), Quaternion.identity, new Vector3(0.09f, 0.012f, 0.09f), light);
             Part(PrimitiveType.Cube, SteeringWheel, "Spoke", new Vector3(0f, 0.008f, 0f), Quaternion.identity, new Vector3(0.34f, 0.01f, 0.035f), light);
-            Part(PrimitiveType.Cylinder, body, "Steering Column", new Vector3(-0.5f, 1.55f, 3.5f), SteeringWheelTilt, new Vector3(0.05f, 0.12f, 0.05f), dark);
+            Part(PrimitiveType.Cylinder, body, "Steering Column", new Vector3(-0.5f, 1.7f, 3.58f), SteeringWheelTilt, new Vector3(0.05f, 0.12f, 0.05f), dark);
 
             // Gauges on a small hood behind the wheel, facing the driver.
             Part(PrimitiveType.Cube, body, "Gauge Hood", new Vector3(-0.5f, 1.58f, 3.68f), Quaternion.Euler(-25f, 0f, 0f), new Vector3(0.46f, 0.16f, 0.06f), black);
