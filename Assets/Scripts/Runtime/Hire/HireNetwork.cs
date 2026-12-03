@@ -100,6 +100,8 @@ namespace CircusGame.Hire
 
         HirePhase m_SeenPhase;
         float m_HiredAt = -100f;
+        float m_DoneAt = -100f;
+        const float k_WalkOffSeconds = 8f;
 
         void Update()
         {
@@ -135,6 +137,11 @@ namespace CircusGame.Hire
                 }
             }
 
+            if (phase == HirePhase.Done && m_SeenPhase == HirePhase.Handout)
+            {
+                m_DoneAt = Time.time;
+            }
+
             m_SeenPhase = phase;
         }
 
@@ -143,6 +150,16 @@ namespace CircusGame.Hire
         {
             position = default;
             yawDegrees = 0f;
+            if (IsOnline && m_Hire.Phase == HirePhase.Done && Time.time - m_DoneAt < k_WalkOffSeconds)
+            {
+                // The phones are out: she walks to her bunk instead of popping there (#473).
+                var end = CircusGame.Night.CrewView.StefanRestSpot();
+                position = Vector3.Lerp(HireSpots.Waiting, end, Mathf.SmoothStep(0f, 1f, (Time.time - m_DoneAt) / k_WalkOffSeconds));
+                var ahead = end - HireSpots.Waiting;
+                yawDegrees = Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg;
+                return true;
+            }
+
             if (!IsOnline || !m_Hire.IsActive)
             {
                 return false;

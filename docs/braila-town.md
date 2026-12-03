@@ -105,7 +105,7 @@ f fortune teller, k kiosk, t tavern, W warehouses.
 | Truck on arrival (`GreyboxLevel.TruckPosition`) | (-12, -4) | unchanged | - |
 | Truck night parking, back yard | none | (14, 24) | #405 |
 | Poster board 1 | (12, -22) | (12, -22), front yard | unchanged |
-| Poster board 2 | (-20.5, -16) | (-20.5, -16), front yard | unchanged |
+| Poster board 2 | (-20.5, -16) | (-27.5, -16), front yard | moved out of the arrival lane (#494) |
 | Poster board 3 | (-20.5, 22.5) | (36, 20), outside the east gate | #408 |
 | Poster board 4 | (20.5, 25) | (50, 38), kiosk corner of Lane B | #408 |
 | Poster board 5 | (14, 27) | (84, 98), market square | #408 |

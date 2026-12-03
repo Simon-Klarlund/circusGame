@@ -16,10 +16,10 @@ namespace CircusGame.Tests.Logic
             ("Tent and ring", 0f, 12f, 12.5f),
             ("Stefan by the truck", -8.5f, -1.5f, 0f), ("Truck", -12f, -4f, 3f), ("Spawn", 0f, -6f, 0f),
             ("Start button", 0f, 4.5f, 0f), ("Prep room", -11.5f, 12f, 5f),
-            ("Campfire and tents", -19f, -15f, 3f), ("Tent A", -24f, -21f, 0f), ("Tent B", -17.5f, -23.5f, 0f),
+            ("Campfire and tents", -10f, -15f, 3f), ("Tent A", -24f, -21f, 0f), ("Tent B", -11f, -23.5f, 0f),
             ("Entrance", -26f, -22f, 0f), ("Landlord", -22.5f, -19.5f, 0f), ("Rent sign", -29f, -19f, 0f),
             ("Judges' table", 8.5f, 7.5f, 0f), ("Ticket booth", -0.6f, -5f, 0f), ("Signpost", -6f, -26f, 0f),
-            ("Poster 3", -20.5f, -16f, 0f), ("Poster 4", 12f, -22f, 0f), // the two front-yard boards; the other three are in town (#408)
+            ("Poster 3", -27.5f, -16f, 0f), ("Poster 4", 12f, -22f, 0f), // the two front-yard boards; the other three are in town (#408)
             ("Barrels south-east", 24.5f, -19f, 3f), ("Workbench", 24f, 3f, 2f), ("Back room door crates", 11.5f, 25f, 3.5f),
         };
 
