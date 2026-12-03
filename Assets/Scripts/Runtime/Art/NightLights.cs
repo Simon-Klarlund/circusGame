@@ -13,7 +13,7 @@ namespace CircusGame.Art
     public sealed class NightLights : MonoBehaviour
     {
         /// <summary>Where the crew's campfire is (the same spot <see cref="PropDressing"/> puts the fire pit).</summary>
-        public static readonly Vector3 CampfirePosition = new Vector3(-19f, 0f, -15f);
+        public static readonly Vector3 CampfirePosition = new Vector3(-10f, 0f, -15f);
 
         static readonly Color k_Bulb = new Color(1f, 0.82f, 0.55f);
         static readonly Color k_Fire = new Color(1f, 0.55f, 0.22f);

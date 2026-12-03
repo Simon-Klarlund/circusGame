@@ -38,6 +38,8 @@ namespace CircusGame.Lot
         Transform m_Festoon;
         float m_LightsStart = -10f;
         float m_PerfectAt = -10f;
+        float m_SwingAt = -10f;
+        Transform m_Mallet;
         GUIStyle m_BeatStyle;
 
         void Start()
@@ -58,6 +60,11 @@ namespace CircusGame.Lot
 
         void OnDestroy()
         {
+            if (m_Mallet != null)
+            {
+                Destroy(m_Mallet.gameObject);
+            }
+
             if (m_Network != null)
             {
                 m_Network.Changed -= OnChanged;
@@ -81,6 +88,73 @@ namespace CircusGame.Lot
 
             m_PrevPhase = phase;
             UpdateFestoon();
+            UpdateMallet();
+        }
+
+        /// <summary>The local player's mallet (#473): in the hands while the beat ring shows, and it swings on every click.</summary>
+        void UpdateMallet()
+        {
+            var local = FirstPersonPlayer.Local;
+            var camera = local != null ? local.ViewCamera : null;
+            var show = m_Interactor != null && m_Interactor.ShowsBeat && camera != null && camera.isActiveAndEnabled && camera.transform.IsChildOf(local.transform);
+            if (!show)
+            {
+                if (m_Mallet != null && m_Mallet.gameObject.activeSelf)
+                {
+                    m_Mallet.gameObject.SetActive(false);
+                }
+
+                return;
+            }
+
+            if (m_Mallet == null && !BuildMallet())
+            {
+                return;
+            }
+
+            if (m_Mallet.parent != camera.transform)
+            {
+                m_Mallet.SetParent(camera.transform, false);
+            }
+
+            m_Mallet.gameObject.SetActive(true);
+            var swing = Mathf.Clamp01((Time.time - m_SwingAt) / 0.25f);
+            m_Mallet.localPosition = new Vector3(0.28f, -0.32f, 0.5f);
+            m_Mallet.localRotation = Quaternion.Euler(-15f + Mathf.Sin(swing * Mathf.PI) * 75f, 0f, 0f);
+        }
+
+        bool BuildMallet()
+        {
+            var shader = MaterialGuard.UsableOrNull(Shader.Find("Universal Render Pipeline/Lit")) ?? MaterialGuard.UsableOrNull(Shader.Find("Universal Render Pipeline/Unlit"));
+            if (shader == null)
+            {
+                return false;
+            }
+
+            m_Mallet = new GameObject("Mallet in hands").transform;
+            AddMalletPart(PrimitiveType.Cylinder, "Handle", new Vector3(0f, 0.17f, 0f), new Vector3(0.035f, 0.17f, 0.035f), new Color(0.45f, 0.32f, 0.22f), shader);
+            AddMalletPart(PrimitiveType.Cube, "Head", new Vector3(0f, 0.37f, 0f), new Vector3(0.2f, 0.1f, 0.1f), new Color(0.35f, 0.35f, 0.37f), shader);
+            return true;
+        }
+
+        void AddMalletPart(PrimitiveType type, string name, Vector3 position, Vector3 scale, Color color, Shader shader)
+        {
+            var part = GameObject.CreatePrimitive(type);
+            part.name = name;
+            Destroy(part.GetComponent<Collider>()); // must never block the interact raycasts
+            part.transform.SetParent(m_Mallet, false);
+            part.transform.localPosition = position;
+            part.transform.localScale = scale;
+            var material = new Material(shader) { name = "Mallet " + name };
+            if (material.HasProperty("_BaseColor"))
+            {
+                material.SetColor("_BaseColor", color);
+            }
+
+            var renderer = part.GetComponent<Renderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
         }
 
         void UpdateFestoon()
@@ -113,6 +187,7 @@ namespace CircusGame.Lot
         /// <summary>The local click: instant feel only. A swing on the beat is louder, dustier and jolts harder; a miss is a dull thunk.</summary>
         void OnSwung(bool onBeat)
         {
+            m_SwingAt = Time.time;
             var local = FirstPersonPlayer.Local;
             if (local == null)
             {

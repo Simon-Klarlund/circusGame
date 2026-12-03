@@ -87,8 +87,8 @@ namespace CircusGame.Art
             var plume = ParticleFx.Loop("Chimney smoke", transform, Vector3.zero, k_Rate, new ParticleFx.Settings
             {
                 Texture = art.SmokeParticle,
-                ColorA = new Color(0.62f, 0.6f, 0.58f, 0.28f),
-                ColorB = new Color(0.5f, 0.48f, 0.47f, 0.2f),
+                ColorA = new Color(0.86f, 0.87f, 0.9f, 0.22f),
+                ColorB = new Color(0.78f, 0.8f, 0.84f, 0.16f),
                 Lifetime = new Vector2(5f, 8f),
                 Speed = new Vector2(0.4f, 0.8f),
                 Size = new Vector2(0.6f, 1f),
