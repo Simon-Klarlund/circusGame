@@ -115,8 +115,8 @@ namespace CircusGame.UI
             {
                 if (ladder)
                 {
+                    // No toast: it sat on top of the "Set the ladder up here" prompt (#456); the show panel says "Ladder: carrying it".
                     UiTheme.PlayPickup();
-                    Toast("You are carrying the ladder");
                 }
                 else
                 {

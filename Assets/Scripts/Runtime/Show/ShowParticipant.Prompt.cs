@@ -42,11 +42,11 @@ namespace CircusGame.Show
                         Prompt = "Only the host can start the show";
                     }
                 }
-                else if (Near(position, ShowArena.PerformerSign, 1.6f))
+                else if (Near(position, ShowArena.PerformerSign, k_SignReach))
                 {
                     Set(isPerformer ? "E: Stop being a performer" : "E: Become a performer (max 2)", ShowInteraction.ChoosePerformer);
                 }
-                else if (Near(position, ShowArena.JudgeSign, 1.6f))
+                else if (Near(position, ShowArena.JudgeSign, k_SignReach))
                 {
                     Set(Role == PerformerRole.Judge ? "E: Stop being a judge" : "E: Become a judge", ShowInteraction.ChooseJudge);
                 }
@@ -112,8 +112,17 @@ namespace CircusGame.Show
 
             if (carrying)
             {
-                Prompt = "E: Set the ladder up here";
-                m_PromptPlacesLadder = true;
+                // Only in the ring (#456): in the prep room it would drop the ladder at the rack. The one prompt also replaces the pickup toast.
+                if (ShowArena.IsInRing(position))
+                {
+                    Prompt = "E: Set the ladder up here";
+                    m_PromptPlacesLadder = true;
+                }
+                else
+                {
+                    Prompt = "Carry the ladder through the door to the ring";
+                }
+
                 return;
             }
 
@@ -151,6 +160,9 @@ namespace CircusGame.Show
                 }
             }
         }
+
+        // Reaches the board behind the pad too, so the prompt shows when you walk up to the sign from any side (#456).
+        const float k_SignReach = 2.6f;
 
         const string k_SmokeHelp = "You have cigarettes. Hold left click to drag, release to blow a smoke ring";
 

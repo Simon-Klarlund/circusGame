@@ -252,7 +252,8 @@ namespace CircusGame.Show
                 tomato.GetComponent<Renderer>().sharedMaterial = palette.Get(k_Tomato);
             }
 
-            Label(table, "JUDGE'S TABLE", new Vector3(0f, 1.6f, 0.5f), 0.12f, Quaternion.Euler(0f, 180f, 0f));
+            // High on the front like a banner: the big letters are ~0.6 m tall and used to cover the small hint labels below (#456).
+            Label(table, "JUDGE'S TABLE", new Vector3(0f, 2.5f, 0.5f), 0.12f, Quaternion.Euler(0f, 180f, 0f));
 
             // Playtest 2: the red tomato baskets read as buttons. Name the props, and say when they work.
             Label(table, "TOMATOES (right click)", new Vector3(0.5f, 1.32f, -0.1f), 0.035f, Quaternion.Euler(0f, 180f, 0f));
@@ -325,6 +326,8 @@ namespace CircusGame.Show
             GreyboxLevel.Box(root, name + " post", position + new Vector3(0f, 1f, 0.9f), new Vector3(0.1f, 2f, 0.1f), palette.Get(k_Pole));
             GreyboxLevel.Box(root, name + " board", position + new Vector3(0f, 2f, 0.9f), new Vector3(1.6f, 0.5f, 0.06f), palette.Get(color));
             Label(root, text, position + new Vector3(0f, 2f, 0.85f), 0.07f, Quaternion.identity);
+            // TextMesh is blank from behind, so the board's back gets its own copy (#456).
+            Label(root, text, position + new Vector3(0f, 2f, 0.95f), 0.07f, Quaternion.Euler(0f, 180f, 0f));
         }
 
         /// <summary>World-space text for signs, using the built-in font so no font asset is needed.</summary>
