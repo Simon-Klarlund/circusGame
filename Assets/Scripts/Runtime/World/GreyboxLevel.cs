@@ -43,7 +43,7 @@ namespace CircusGame.World
             Mathf.Abs(position.x - GateX) < GateHalfWidth + margin && position.z < SouthFenceZ + margin && position.z > LaneEndZ - margin;
 
         internal static readonly Color k_Ground = new Color(0.52f, 0.52f, 0.50f);
-        static readonly Color         static readonly Color k_Crate = new Color(0.66f, 0.55f, 0.40f);
+        static readonly Color k_Crate = new Color(0.66f, 0.55f, 0.40f);
 
         static readonly int k_BaseColorId = Shader.PropertyToID("_BaseColor");
 
