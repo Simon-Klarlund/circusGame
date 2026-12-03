@@ -8,6 +8,32 @@ existing lot code (`ShowArena`, `BackRoomLevel`, `HireSpots`, `LotSpots`) keeps 
 200 x 200 m square x -30..170, z -30..170, with the lot in its south-west corner. Round it lies the open world (see "Open
 world" below): an island of about 1.3 x 1.6 km inside a 2 x 2 km play area (x -1500..500, z -700..1300), ringed by water, with the Danube east of x = 168.
 
+## Compact waterfront town (#496, CH-23)
+
+Simon, 3 Dec 2026: Braila is one compact, cozy waterfront town round the old port's half circle. This section overrides the
+positions in "Open world" and "Radial old centre" below where they differ; the lot, the old town and every plan spot in the tables keep
+their numbers.
+
+- **The centre is the fan on the river, south-east of the lot:** port square (cobble half disc, r 35) at (150, -150) on the quay road,
+  three rings (r 40 / 74 / 108, 10 m cobble then 8 m asphalt) and five radials (120, 150, 180, 210, 240 degrees). The 180 degree radial is
+  the 20 m Boulevard along z = -150 (x 42..110) with its trees, lamps, flower beds and two roundabouts (rings 2 and 3). The quay road runs
+  on south past the fan (x = 150, z -258..14, no plots of its own). The fan keeps clear of a lot of 120 x 120 m (x, z -64..64).
+- **Everything else stands west and north of it:** the lot north-west; the old town north (unchanged); the port and mill just north of the
+  old town (x 92..146, z 172..366: mill 7 to 14 m, chimney (136, 201) 28 m, six silos 16 m at z 260/271, elevator, cranes at z 262/300/340);
+  the south suburb west of the fan and south of the lot (x -156..56, z -236..-66: the circus road along z = -150 to x = -150, the circus lane
+  along x = -20, south lanes A (z = -100) and B (z = -200) and two cross lanes); new suburb lanes north-west of the lot (Lane E at z = 100 to
+  x = 28, Lane F at z = 140 to x = 14, the Field road and the Ridge road at z = 175 all grow plots); the 14 farms on the west farm road
+  (x = -220, z -290..60) and the south farm road (z = -290, x -220..130).
+- **One family of sizes:** neoclassical fronts 11 to 16 m wide, 9 to 11 m deep, 3 storeys (10.8 m); port houses 8 to 11 m wide, 2 to 3
+  storeys; suburb houses 7 to 10 m wide, 1 to 2 storeys, 2 m from the lane, 0.8 m apart. The clock tower (36 m) and the church tower stay
+  the tall landmarks. 616 buildings in all (was 469), all within x -246..156, z -280..359.
+- **The drive in:** see "The drive in" below.
+- **NPCs round the town:** Vasile fishes off the quay by the port square (164, -162); Petru plays on the port square (126, -132); Rodica
+  stays by the bakery.
+- **Next step (same issue):** the lot doubles to 120 x 120 m, with the tent, ring, benches, prep room, booth, back room and caravan at twice
+  the size. What stands on that ground today (Lane A, part of Lane B, the kiosk, the owl house, two poster boards, the west suburb ring's
+  east end) moves then.
+
 ## Districts (CH-4e)
 
 - **The lot** (x -30..30, z -30..30, fenced): front yard in the south half (ticket booth, poster boards, truck on
@@ -155,14 +181,15 @@ foot. Everything hangs on the east gate, 19 m from the night parking.
 8. **#410 Road in** and **#412 the drive** are built as far as the road, gate and drive (#413); #412's last part, the
    town ahead of you, needs #406 and #407.
 
-## The drive in (CH-4c)
+## The drive in (CH-4c, #496)
 
-`RoadTripLevel` builds the arrival road along x = -20 from about z = -790 to the lot's south fence (z = -30). Braila
-(the backdrop houses, the street ring and the clock tower) stands ahead the whole way. The arrival's drive phase ends
-about 15 m before the field fence; when the trip finishes the truck stays where it stopped and the crew drives through
-the gate to the parking field (`HireSpots.ParkZone`). A fenced lane (corrugated iron, like the lot's fence) joins the
-road to the gate. The fields beside the road are open ground now (the open world below): the drive passes the road block
-at z = -570 on the causeway over the south water, whose gate swings up for the arrival.
+There is no road in any more. After the city flyover the truck starts on the port square at (130, -150) facing west, drives
+down the Boulevard and the circus road along z = -150, turns north at x = -20 and drives up the circus lane to the lot's
+south gate (`BrailaTownLayout.ArrivalRoute`, an L of about 270 m). The trip measures progress along that route; the drive
+phase ends after 240 m (`RoadTripTuning.ArriveRoadMeters`), just short of the fenced lane (corrugated iron) that joins the
+circus lane to the gate, and Viorel's call rings as the drive starts. When the trip finishes the truck stays where it
+stopped and the crew drives through the gate to the parking field (`HireSpots.ParkZone`). The causeway over the south
+water keeps its deck, a barrier at its far end and the road block, but no road leads to it from the mainland.
 
 ## Open world (2 x 2 km, #442)
 

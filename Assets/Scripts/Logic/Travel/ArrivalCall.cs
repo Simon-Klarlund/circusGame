@@ -15,8 +15,8 @@ namespace CircusGame.Travel
         /// <summary>His poster portrait under <c>Resources/Portraits</c>.</summary>
         public const string Portrait = "UncleViorel";
 
-        /// <summary>Where on the drive the phone starts ringing, 0 to 1 of the road in.</summary>
-        public const float RingAtProgress = 0.3f;
+        /// <summary>Where on the drive the phone starts ringing, 0 to 1 of the arrival route.</summary>
+        public const float RingAtProgress = 0f; // the drive through town is short (#496), so the phone rings as it starts
 
         /// <summary>How long the phone rings before he speaks (s).</summary>
         public const float RingSeconds = 3f;

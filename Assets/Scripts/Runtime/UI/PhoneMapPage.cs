@@ -272,7 +272,7 @@ namespace CircusGame.UI
             GUI.Label(new Rect(area.x + label.X * area.width - 36f, area.y + label.Y * area.height - 9f, 72f, 18f), "Danube", Centered);
         }
 
-        // Fields, groves, farm yards, the road in (with the causeway over the south channel) and the road block on it.
+        // Fields, groves, farm yards, the causeway over the south channel and the road block on it (the drive in itself runs on the town streets, #496).
         static void DrawCountryside(Rect area)
         {
             s_Country ??= BrailaCountryside.Generate();
@@ -293,7 +293,7 @@ namespace CircusGame.UI
                 DrawRect(area, (yard.MinX + yard.MaxX) * 0.5f, (yard.MinZ + yard.MaxZ) * 0.5f, yard.MaxX - yard.MinX, yard.MaxZ - yard.MinZ, k_Yard);
             }
 
-            var roadLength = BrailaTownLayout.MinZ - BrailaTownLayout.AreaMinZ;
+            var roadLength = BrailaWater.LandMinZ - BrailaTownLayout.AreaMinZ;
             DrawRect(area, BrailaTownLayout.RoadInX, BrailaTownLayout.AreaMinZ + roadLength * 0.5f, BrailaTownLayout.RoadInHalfWidth * 2f, roadLength, k_Street);
 
             DrawRect(area, BrailaTownLayout.RoadInX, BrailaCountryside.RoadBlockZ, BrailaCountryside.RoadGapMaxX - BrailaCountryside.RoadGapMinX, 6f, k_RoadBlock);
