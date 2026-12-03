@@ -502,6 +502,8 @@ namespace CircusGame.Travel
 
             public Transform Root { get; }
 
+            public Material BaseMaterial => m_Base;
+
             public Transform Group(string name)
             {
                 var group = new GameObject(name).transform;

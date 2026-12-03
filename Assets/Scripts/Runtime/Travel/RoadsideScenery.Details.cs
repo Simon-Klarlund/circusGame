@@ -1,3 +1,4 @@
+using CircusGame.Art;
 using UnityEngine;
 using Random = System.Random;
 
@@ -157,22 +158,9 @@ namespace CircusGame.Travel
             var tractor = parts.Group("Tractor");
             tractor.localPosition = new Vector3(x, 0f, z);
             tractor.localRotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f);
-            parts.Box(tractor, "Body", new Vector3(0f, 1.2f, 0.4f), new Vector3(1.4f, 1f, 2.6f), k_Red);
-            parts.Box(tractor, "Bonnet", new Vector3(0f, 1.0f, 1.6f), new Vector3(1f, 0.8f, 1.3f), k_Red * 0.9f);
-            parts.Box(tractor, "Cab", new Vector3(0f, 2.2f, -0.2f), new Vector3(1.3f, 1.2f, 1.3f), k_Window * 0.6f);
-            parts.Box(tractor, "Cab roof", new Vector3(0f, 2.85f, -0.2f), new Vector3(1.5f, 0.12f, 1.5f), k_Metal);
-            parts.Shape(PrimitiveType.Cylinder, tractor, "Exhaust", new Vector3(0.35f, 2f, 1.6f), new Vector3(0.12f, 0.6f, 0.12f), k_Metal);
-            foreach (var sx in new[] { -0.85f, 0.85f })
-            {
-                Wheel(parts, tractor, new Vector3(sx, 0.9f, -0.3f), 1.8f);
-                Wheel(parts, tractor, new Vector3(sx, 0.55f, 1.5f), 1.1f);
-            }
-        }
-
-        static void Wheel(Parts parts, Transform parent, Vector3 position, float diameter)
-        {
-            var wheel = parts.Shape(PrimitiveType.Cylinder, parent, "Wheel", position, new Vector3(diameter, 0.2f, diameter), k_Metal);
-            wheel.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            // The same generated tractor as on the road (#468), painted red here.
+            GeneratedMeshes.AddVehicle("tractor", tractor, FarmMeshes.Tractor, GeneratedMeshes.Shaded(parts.BaseMaterial, k_Red, "Roadside tractor paint"),
+                GeneratedMeshes.Shaded(parts.BaseMaterial, Color.white, "Vehicle vertex shade"));
         }
 
         static void FruitStall(Parts parts, Random random, float x, float z)

@@ -44,6 +44,20 @@ namespace CircusGame.Show
             public bool Whistler;
             public float Angle;
             public Transform Mouth;
+            public Transform[] Brows;
+            public Transform[] Lids;
+            public Vector3[] BrowRest;
+            public Vector3[] LidRest;
+        }
+
+        // Rest places of the brows and lids on the head, in the figure's head space (set per figure in BuildFigure).
+        sealed class FaceRig
+        {
+            public Transform Mouth;
+            public Transform[] Brows = new Transform[2];
+            public Transform[] Lids = new Transform[2];
+            public Vector3[] BrowRest = new Vector3[2];
+            public Vector3[] LidRest = new Vector3[2];
         }
 
         const int k_LookSeed = 7;
@@ -86,7 +100,7 @@ namespace CircusGame.Show
                 toRing.y = 0f;
                 root.rotation = Quaternion.LookRotation(toRing);
 
-                var mouth = BuildFigure(root, AudienceLooks.For(k_LookSeed, i));
+                var face = BuildFigure(root, AudienceLooks.For(k_LookSeed, i));
 
                 m_Members.Add(new Member
                 {
@@ -97,16 +111,20 @@ namespace CircusGame.Show
                     LeavesWhenHostile = random.NextDouble() < 0.3,
                     Whistler = random.NextDouble() < 0.35,
                     Angle = Mathf.Atan2(seat.z - ShowArena.RingCenter.z, seat.x - ShowArena.RingCenter.x),
-                    Mouth = mouth,
+                    Mouth = face.Mouth,
+                    Brows = face.Brows,
+                    Lids = face.Lids,
+                    BrowRest = face.BrowRest,
+                    LidRest = face.LidRest,
                 });
             }
         }
 
         /// <summary>
         /// A seated figure from the rig's shared meshes (#443): torso, hips, arms in the lap, head with nose, eyes, mouth, hair and hat.
-        /// Meshes and materials are shared by every seat; only the seat's own transforms ever change. Returns the mouth, which opens on reactions.
+        /// Meshes and materials are shared by every seat; only the seat's own transforms ever change. Returns the face parts that move on reactions: mouth, brows and lids (shared meshes, #468).
         /// </summary>
-        static Transform BuildFigure(Transform root, AudienceLook look)
+        static FaceRig BuildFigure(Transform root, AudienceLook look)
         {
             var build = look.Build;
             var d = BodyBuilds.Dims(build);
@@ -153,33 +171,41 @@ namespace CircusGame.Show
             var mouth = NpcParts.Add(head, "Mouth", CharacterMeshCache.Primitive(PrimitiveType.Cube), dark,
                 new Vector3(0f, mouthY, BodyMeshes.HeadSurfaceZ(0f, mouthY, width) - 0.002f), k_MouthClosed);
 
+            // Brows and lids (#468): shared meshes, moved by the crowd's mood each frame (AudienceFace).
+            var rig = new FaceRig { Mouth = mouth };
+            var browMesh = CharacterMeshCache.Get("Brow", BodyMeshes.Brow);
+            var browMaterial = NpcParts.Shaded(Color.Lerp(CharacterPalette.HairColor(look.HairColor), k_Dark, 0.45f));
+            var lidMaterial = skin;
+            const float browY = eyeY + 0.045f;
+            for (var side = 0; side < 2; side++)
+            {
+                var x = (side == 0 ? -1f : 1f) * eyeX;
+                rig.BrowRest[side] = new Vector3(x, browY, BodyMeshes.HeadSurfaceZ(x, browY, width) + 0.004f);
+                rig.Brows[side] = NpcParts.Add(head, side == 0 ? "Brow L" : "Brow R", browMesh, browMaterial, rig.BrowRest[side], new Vector3(0.75f, 0.9f, 0.9f));
+                rig.LidRest[side] = new Vector3(x, eyeY + 0.02f, eyeZ - 0.004f);
+                rig.Lids[side] = NpcParts.Add(head, side == 0 ? "Lid L" : "Lid R", CharacterMeshCache.DotSphere, lidMaterial, rig.LidRest[side], new Vector3(0.05f, 0.001f, 0.05f));
+            }
+
             if (look.Beard == FacialHair.Moustache)
             {
                 NpcParts.Add(head, "Moustache", CharacterMeshCache.Get("Moustache", BodyMeshes.Moustache), hair, new Vector3(0f, -0.042f, 0.14f), Vector3.one);
             }
             else if (look.Beard == FacialHair.Beard)
             {
-                NpcParts.Add(head, "Beard", CharacterMeshCache.Get("Beard", BodyMeshes.Beard), hair, Vector3.zero, new Vector3(width, 1f, 1f));
+                NpcParts.Add(head, "Beard", CharacterMeshCache.Get("Beard:low", () => HairMeshes.FullBeard(true)), hair, Vector3.zero, new Vector3(width, 1f, 1f));
             }
 
             var soft = CharacterMeshCache.Primitive(PrimitiveType.Sphere);
             var box = CharacterMeshCache.Primitive(PrimitiveType.Cube);
-            switch (look.Hair)
+            var hatOn = look.Hat != Hat.None;
+            if (look.Hair != HairStyle.Bald)
             {
-                case HairStyle.Mohawk:
-                    NpcParts.Add(head, "Mohawk", box, hair, new Vector3(0f, 0.17f, -0.02f), new Vector3(0.04f, 0.1f, 0.26f));
-                    break;
-                case HairStyle.Short:
-                case HairStyle.Long:
-                case HairStyle.Slicked:
-                    var slicked = look.Hair == HairStyle.Slicked;
-                    NpcParts.Add(head, "Hair", soft, hair, new Vector3(0f, slicked ? 0.075f : 0.09f, -0.025f), new Vector3(0.31f * width, slicked ? 0.2f : 0.18f, 0.3f));
-                    if (look.Hair == HairStyle.Long)
-                    {
-                        NpcParts.Add(head, "Long hair", box, hair, new Vector3(0f, -0.06f, -0.12f), new Vector3(0.3f * width, 0.32f, 0.07f));
-                    }
-
-                    break;
+                // The same real hair shapes as the rig, in a cheaper tessellation shared by every seat.
+                var hairMesh = CharacterMeshCache.Get($"Hair:low:{look.Hair}:{hatOn}", () => HairMeshes.Hair(look.Hair, hatOn, true) ?? new MeshData());
+                if (hairMesh.vertexCount > 0)
+                {
+                    NpcParts.Add(head, "Hair", hairMesh, hair, Vector3.zero, new Vector3(width, 1f, 1f));
+                }
             }
 
             if (look.Hat != Hat.None)
@@ -199,7 +225,7 @@ namespace CircusGame.Show
                 }
             }
 
-            return mouth;
+            return rig;
         }
 
         public void React(CrowdReaction reaction)
@@ -325,6 +351,16 @@ namespace CircusGame.Show
                 }
 
                 member.Mouth.localScale = Vector3.Lerp(k_MouthClosed, k_MouthOpen, MouthOpen(mood, reaction, t));
+                var face = AudienceFace.For(mood, reaction, t);
+                for (var side = 0; side < 2; side++)
+                {
+                    var brow = member.Brows[side];
+                    brow.localPosition = member.BrowRest[side] + new Vector3(0f, face.BrowRaise, 0f);
+                    brow.localRotation = Quaternion.Euler(0f, 0f, (side == 0 ? -face.BrowTilt : face.BrowTilt));
+                    var lid = member.Lids[side];
+                    lid.localPosition = member.LidRest[side] - new Vector3(0f, 0.02f * face.LidClose, 0f);
+                    lid.localScale = new Vector3(0.05f, 0.001f + 0.05f * face.LidClose, 0.05f);
+                }
 
                 var toRing = ShowArena.RingCenter - member.Seat;
                 toRing.y = 0f;

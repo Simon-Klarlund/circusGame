@@ -76,6 +76,10 @@ namespace CircusGame.Art
         public static readonly Brand CircusLazar = new Brand("circul-lazar", "Circul Lazar", new[] { "CIRCUL", "LAZAR" },
             Rgb.Red, Rgb.Cream, Rgb.Gold, LogoShape.Star);
 
+        /// <summary>The rolling-paper booklet (#468): "Foiță Dunărea", the papers of the river brand.</summary>
+        public static readonly Brand RollingPapers = new Brand("foita-dunarea", "Foiță Dunărea", new[] { "FOIȚĂ", "DUNĂREA" },
+            new Rgb(0.35f, 0.50f, 0.70f), Rgb.Cream, Rgb.Gold, LogoShape.Wave);
+
         /// <summary>The police car's door lettering.</summary>
         public const string PoliceText = "POLITIA";
 

@@ -43,6 +43,19 @@ namespace CircusGame.Character
             return this;
         }
 
+        /// <summary>Recolours every vertex already added (for a loft built by <see cref="RingLoft"/>, which has no tint of its own).</summary>
+        public MeshData TintAll(float r, float g, float b)
+        {
+            for (var i = 0; i < VertexCount; i++)
+            {
+                m_Tints[i * 3] = r;
+                m_Tints[i * 3 + 1] = g;
+                m_Tints[i * 3 + 2] = b;
+            }
+
+            return this;
+        }
+
         public float TintR(int i) => m_Tints[i * 3];
         public float TintG(int i) => m_Tints[i * 3 + 1];
         public float TintB(int i) => m_Tints[i * 3 + 2];

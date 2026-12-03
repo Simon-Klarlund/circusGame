@@ -119,48 +119,18 @@ namespace CircusGame.Travel
                 GeneratedMeshes.Shaded(baseMaterial, Color.white, "Vehicle vertex shade"));
         }
 
+        // The tractor with its hay trailer and the horse cart with its horse (#468): generated meshes, the body in the machine's own colour.
         static Transform Tractor(Transform parent, Material baseMaterial)
         {
             var tractor = Group(parent, "Tractor");
-            var green = new Color(0.30f, 0.50f, 0.28f);
-            Box(baseMaterial, tractor, "Engine", new Vector3(0f, 1.2f, 0.9f), new Vector3(1.2f, 1.1f, 2.2f), green);
-            Box(baseMaterial, tractor, "Cab", new Vector3(0f, 2.1f, -0.6f), new Vector3(1.5f, 1.5f, 1.4f), green * 0.9f);
-            Box(baseMaterial, tractor, "Cab glass", new Vector3(0f, 2.2f, -0.6f), new Vector3(1.56f, 0.8f, 1.2f), k_Glass);
-            Box(baseMaterial, tractor, "Exhaust", new Vector3(0.4f, 2.2f, 1.7f), new Vector3(0.12f, 1.2f, 0.12f), k_Tyre);
-            Wheel(baseMaterial, tractor, new Vector3(-0.95f, 0.8f, -0.8f), 1.6f);
-            Wheel(baseMaterial, tractor, new Vector3(0.95f, 0.8f, -0.8f), 1.6f);
-            Wheel(baseMaterial, tractor, new Vector3(-0.8f, 0.5f, 1.4f), 1f);
-            Wheel(baseMaterial, tractor, new Vector3(0.8f, 0.5f, 1.4f), 1f);
-            // A trailer piled with hay, trailing behind.
-            Box(baseMaterial, tractor, "Trailer", new Vector3(0f, 0.9f, -3.6f), new Vector3(1.9f, 0.3f, 3.4f), new Color(0.55f, 0.42f, 0.30f));
-            Box(baseMaterial, tractor, "Hay", new Vector3(0f, 1.7f, -3.6f), new Vector3(1.8f, 1.4f, 3.1f), new Color(0.88f, 0.72f, 0.36f));
-            Wheel(baseMaterial, tractor, new Vector3(-0.95f, 0.5f, -3.9f), 1f);
-            Wheel(baseMaterial, tractor, new Vector3(0.95f, 0.5f, -3.9f), 1f);
+            Vehicle(tractor, baseMaterial, new Color(0.30f, 0.50f, 0.28f), "tractor", FarmMeshes.Tractor);
             return tractor;
         }
 
         static Transform HorseCart(Transform parent, Material baseMaterial)
         {
             var cart = Group(parent, "Horse cart");
-            var wood = new Color(0.55f, 0.42f, 0.30f);
-            var horse = new Color(0.45f, 0.30f, 0.20f);
-            Box(baseMaterial, cart, "Bed", new Vector3(0f, 1f, -1.2f), new Vector3(1.7f, 0.2f, 2.8f), wood);
-            Box(baseMaterial, cart, "Side", new Vector3(-0.85f, 1.4f, -1.2f), new Vector3(0.08f, 0.6f, 2.8f), wood * 0.9f);
-            Box(baseMaterial, cart, "Side", new Vector3(0.85f, 1.4f, -1.2f), new Vector3(0.08f, 0.6f, 2.8f), wood * 0.9f);
-            Box(baseMaterial, cart, "Load", new Vector3(0f, 1.6f, -1.4f), new Vector3(1.4f, 0.7f, 2f), new Color(0.88f, 0.72f, 0.36f));
-            Wheel(baseMaterial, cart, new Vector3(-0.95f, 0.65f, -1.2f), 1.3f);
-            Wheel(baseMaterial, cart, new Vector3(0.95f, 0.65f, -1.2f), 1.3f);
-            // Horse: body, neck, head, four legs.
-            Box(baseMaterial, cart, "Horse body", new Vector3(0f, 1.5f, 1.8f), new Vector3(0.7f, 0.8f, 1.8f), horse);
-            Box(baseMaterial, cart, "Horse neck", new Vector3(0f, 2.1f, 2.7f), new Vector3(0.35f, 0.9f, 0.4f), horse);
-            Box(baseMaterial, cart, "Horse head", new Vector3(0f, 2.45f, 3.05f), new Vector3(0.3f, 0.35f, 0.7f), horse * 0.9f);
-            foreach (var lx in new[] { -0.22f, 0.22f })
-            {
-                Box(baseMaterial, cart, "Leg", new Vector3(lx, 0.55f, 1.15f), new Vector3(0.15f, 1.1f, 0.15f), horse * 0.8f);
-                Box(baseMaterial, cart, "Leg", new Vector3(lx, 0.55f, 2.45f), new Vector3(0.15f, 1.1f, 0.15f), horse * 0.8f);
-            }
-
-            Box(baseMaterial, cart, "Shaft", new Vector3(0f, 1.1f, 0.3f), new Vector3(1f, 0.08f, 2.2f), wood);
+            Vehicle(cart, baseMaterial, new Color(0.55f, 0.42f, 0.30f), "horse cart", FarmMeshes.HorseCart);
             return cart;
         }
 
