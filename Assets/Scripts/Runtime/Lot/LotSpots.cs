@@ -48,6 +48,31 @@ namespace CircusGame.Lot
             return FlatDistance(position, TentSpot) <= tuning.TentSpotRadius;
         }
 
+        /// <summary>Where corner <paramref name="corner"/>'s peg goes (#451): the corners of a square round the tent spot, inside the pole ring.</summary>
+        public static Vector3 PegCorner(int corner, LotSetupTuning tuning)
+        {
+            LotSetup.CornerSigns(corner, out var x, out var z);
+            return TentSpot + new Vector3(x * tuning.PegCornerOffset, 0f, z * tuning.PegCornerOffset);
+        }
+
+        /// <summary>The nearest corner without a driven peg within reach of <paramref name="position"/>, or -1 (#451). Host and local prompt use the same rule.</summary>
+        public static int NearestOpenPeg(Vector3 position, LotSetup setup)
+        {
+            var best = -1;
+            var bestDistance = setup.Tuning.PegReach;
+            for (var i = 0; i < LotSetup.PegCorners; i++)
+            {
+                var distance = FlatDistance(position, PegCorner(i, setup.Tuning));
+                if (!setup.PegDriven(i) && distance <= bestDistance)
+                {
+                    best = i;
+                    bestDistance = distance;
+                }
+            }
+
+            return best;
+        }
+
         public static bool IsInPrepRoom(Vector3 position) => ShowArena.IsInPrepRoom(position);
 
         /// <summary>Inside the big top, where the ring and benches go (LOT-6).</summary>

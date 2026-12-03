@@ -110,7 +110,7 @@ namespace CircusGame.Lot
             }
 
             // The step text counts gear ("3 of 4"), so only a change of step announces itself on the banner.
-            var objective = LotSetupTexts.Objective(setup.Step, setup.GearPlaced, LotSetup.Gear.Length);
+            var objective = LotSetupTexts.Objective(setup.Step, setup.GearPlaced, LotSetup.Gear.Length, setup.PegsDriven);
             MissionHud.Objective("lot", objective, false);
             if (setup.Step != m_AnnouncedStep)
             {
@@ -118,15 +118,31 @@ namespace CircusGame.Lot
                 MissionHud.Announce(objective);
             }
 
-            if (TryGetMarker(network, out var target))
+            if (setup.Step == LotStep.DrivePegs && !setup.CarriedBy(network.LocalClientId).HasValue)
+            {
+                // One marker on every corner that still needs a peg (#451), like the poster boards.
+                for (var corner = 0; corner < LotSetup.PegCorners; corner++)
+                {
+                    if (!setup.PegDriven(corner))
+                    {
+                        MissionHud.Waypoint("lotPeg" + corner, LotSpots.PegCorner(corner, setup.Tuning) + Vector3.up * k_MarkerHeight);
+                    }
+                }
+            }
+            else if (TryGetMarker(network, out var target))
             {
                 MissionHud.Waypoint("lot", target + Vector3.up * k_MarkerHeight);
             }
 
             if (m_Interactor != null && !string.IsNullOrEmpty(m_Interactor.Prompt))
             {
-                var progress = m_Interactor.PromptIsRaise ? setup.TentProgress : -1f;
-                var title = m_Interactor.PromptIsRaise && network.Workers > 0 ? $"{network.Workers} raising" : null;
+                var progress = m_Interactor.PromptIsRaise ? setup.TentProgress
+                    : m_Interactor.PromptIsSpread ? setup.SpreadProgress
+                    : m_Interactor.PromptIsPeg ? setup.PegDepth(m_Interactor.PegCorner)
+                    : -1f;
+                var title = (m_Interactor.PromptIsRaise || m_Interactor.PromptIsSpread) && network.Workers > 0
+                    ? $"{network.Workers} {(m_Interactor.PromptIsSpread ? "spreading" : "raising")}"
+                    : null;
                 InteractPrompt.Draw(m_Interactor.Prompt, title, progress, 5);
             }
 
@@ -173,7 +189,7 @@ namespace CircusGame.Lot
                 return true;
             }
 
-            if (setup.Step == LotStep.RaiseTent)
+            if (setup.Step == LotStep.SpreadTent || setup.Step == LotStep.RaiseTent)
             {
                 target = LotSpots.TentSpot;
                 return true;
