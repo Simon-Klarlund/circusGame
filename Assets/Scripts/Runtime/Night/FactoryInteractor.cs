@@ -178,6 +178,12 @@ namespace CircusGame.Night
                 return;
             }
 
+            // The wheel turns a decor piece while one is being placed (#502).
+            if (CircusGame.Decor.DecorBuilder.IsPlacing)
+            {
+                return;
+            }
+
             var scroll = m_Scroll.ReadValue<float>();
             var step = scroll > 0.01f ? -1 : scroll < -0.01f ? 1 : 0;
             if (step != 0 && m_Scroll.WasPerformedThisFrame())
