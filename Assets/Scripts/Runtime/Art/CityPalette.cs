@@ -46,8 +46,8 @@ namespace CircusGame.Art
                 Hex("#7C8C99"), // smoke blue
             },
             new Color(1f, 0.93f, 0.82f),
-            new Color(0.80f, 0.68f, 0.52f),
-            new Color(0.10f, 0.13f, 0.20f),
+            new Color(0.78f, 0.72f, 0.62f),
+            new Color(0.11f, 0.15f, 0.27f),
             40f,
             900f); // long enough for the 2 km island: the far shores and hills show as hazy layers, not pure fog (the player camera's far clip is 1000 m)
 

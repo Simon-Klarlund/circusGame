@@ -501,7 +501,7 @@ namespace CircusGame.DayNight
             {
                 m_SunRotation = m_Sun.transform.rotation;
                 m_SunIntensity = m_Sun.intensity;
-                m_SunColor = m_Sun.color;
+                m_SunColor = Color.Lerp(m_Sun.color, new Color(1f, 0.93f, 0.8f), 0.7f); // warm sun; the grade cools the shadows
                 m_SunYaw = m_SunRotation.eulerAngles.y;
             }
         }
