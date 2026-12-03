@@ -49,20 +49,40 @@ namespace CircusGame.Hire
             m_Root.Find("Sign").gameObject.SetActive(!network.Hire.IsHired);
         }
 
+        float m_LandlordLeftAt = -1f;
+
+        /// <summary>Once the rent is paid the landlord strolls back down the lane for a few seconds instead of vanishing (#473).</summary>
         void UpdateLandlord()
         {
+            const float walkSeconds = 5f;
             var network = HireNetwork.Current;
             var show = network != null && network.IsOnline && network.Rent.CanPay(network.Hire);
             if (!show)
             {
-                if (m_Landlord != null)
+                if (m_Landlord == null || !m_Landlord.gameObject.activeSelf)
                 {
-                    m_Landlord.gameObject.SetActive(false);
+                    return;
                 }
 
+                if (m_LandlordLeftAt < 0f)
+                {
+                    m_LandlordLeftAt = Time.time;
+                }
+
+                var t = (Time.time - m_LandlordLeftAt) / walkSeconds;
+                if (t >= 1f || network == null || !network.IsOnline)
+                {
+                    m_Landlord.gameObject.SetActive(false);
+                    m_LandlordLeftAt = -1f;
+                    return;
+                }
+
+                var away = new Vector3(0f, 0f, -14f);
+                m_Landlord.SetPositionAndRotation(HireSpots.Landlord + away * t, Quaternion.Euler(0f, 180f, 0f));
                 return;
             }
 
+            m_LandlordLeftAt = -1f;
             if (m_Landlord == null)
             {
                 BuildLandlord();

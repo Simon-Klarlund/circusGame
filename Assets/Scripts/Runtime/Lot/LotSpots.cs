@@ -86,7 +86,7 @@ namespace CircusGame.Lot
         {
             new Vector3(36f, 0f, 20f), // outside the east gate
             new Vector3(50f, 0f, 38f), // kiosk corner of Lane B
-            new Vector3(-20.5f, 0f, -16f),
+            new Vector3(-27.5f, 0f, -16f), // west of the arrival lane (#494)
             new Vector3(12f, 0f, -22f),
             new Vector3(84f, 0f, 98f), // market square
         };

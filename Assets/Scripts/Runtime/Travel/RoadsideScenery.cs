@@ -133,7 +133,7 @@ namespace CircusGame.Travel
             var index = 0;
             for (var z = 25f; z < length - 25f; z += 40f, index++)
             {
-                UtilityPole(parts, 9.5f, z, index % 3 == 0);
+                UtilityPole(parts, 9.5f, z, index % 3 == 0, z + 40f < length - 25f);
             }
 
             // Sunflower fields, wells and wayside crosses in the open country.
@@ -175,14 +175,18 @@ namespace CircusGame.Travel
             }
         }
 
-        static void UtilityPole(Parts parts, float x, float z, bool nest)
+        static void UtilityPole(Parts parts, float x, float z, bool nest, bool wires)
         {
             var pole = parts.Group("Utility pole");
             pole.localPosition = new Vector3(x, 0f, z);
             parts.Shape(PrimitiveType.Cylinder, pole, "Pole", new Vector3(0f, 4.2f, 0f), new Vector3(0.22f, 4.2f, 0.22f), k_Trunk);
             parts.Box(pole, "Crossbar", new Vector3(0f, 7.6f, 0f), new Vector3(0.14f, 0.14f, 2.4f), k_Trunk);
-            SaggingWire(parts, pole, 0f, 40f);
-            SaggingWire(parts, pole, 0.9f, 40f);
+            if (wires) // the last pole has no neighbour, so no wire runs off into the distance (#494)
+            {
+                SaggingWire(parts, pole, 0f, 40f);
+                SaggingWire(parts, pole, 0.9f, 40f);
+            }
+
             if (nest)
             {
                 parts.Shape(PrimitiveType.Cylinder, pole, "Stork nest", new Vector3(0f, 8f, 0f), new Vector3(1.6f, 0.25f, 1.6f), k_Hay * 0.7f);

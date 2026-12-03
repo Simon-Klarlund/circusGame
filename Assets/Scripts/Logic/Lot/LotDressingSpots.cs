@@ -34,7 +34,7 @@ namespace CircusGame.Lot
         /// <summary>Flat puddles on the open south side.</summary>
         public static readonly Spot[] Puddles =
         {
-            new Spot(-6f, -14f, 1.2f), new Spot(9f, -12f, 1.6f), new Spot(14f, -3f, 0.9f),
+            new Spot(-1f, -15f, 1.2f), new Spot(9f, -12f, 1.6f), new Spot(14f, -3f, 0.9f),
             new Spot(-3f, -20f, 1.4f), new Spot(18f, -9f, 1.0f),
         };
 
