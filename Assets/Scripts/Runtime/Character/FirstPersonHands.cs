@@ -22,7 +22,7 @@ namespace CircusGame.Character
         static readonly Vector3 k_SleeveScale = new Vector3(0.075f, 0.09f, 0.075f);
         // The hands grip the truck's own steering wheel (TruckBody), a little above the rim so they never sink into it.
         static readonly Vector3 k_GripLift = new Vector3(0f, 0.03f, 0f);
-        const float k_WheelGrip = 0.16f;
+        const float k_WheelGrip = CircusGame.Art.CabInteriorMeshes.WheelRadius - 0.01f; // on the cab's thin rim (#452)
         static readonly Color k_EverydaySleeve = new Color(0.36f, 0.27f, 0.2f);
 
         const float k_BobSpeed = 9f;
