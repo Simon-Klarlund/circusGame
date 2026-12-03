@@ -1,3 +1,4 @@
+using CircusGame.Art;
 using CircusGame.Travel;
 using UnityEngine;
 
@@ -16,10 +17,8 @@ namespace CircusGame.World
 
         static readonly Color k_Red = new Color(0.78f, 0.18f, 0.14f);
         static readonly Color k_White = new Color(0.90f, 0.88f, 0.84f);
-        static readonly Color k_Navy = new Color(0.14f, 0.18f, 0.30f);
         static readonly Color k_Dark = new Color(0.10f, 0.10f, 0.11f);
         static readonly Color k_Orange = new Color(0.90f, 0.45f, 0.12f);
-        static readonly Color k_Blue = new Color(0.20f, 0.40f, 0.90f);
 
         Transform m_Arm;
         float m_Angle;
@@ -75,28 +74,29 @@ namespace CircusGame.World
             gate.m_Arm = pivot.transform;
         }
 
-        // A box police car: dark body, white doors, a cab, wheels and a blue and red light bar.
+        // The police car (#450): the generated Cerbul saloon in navy with white doors, POLITIA lettering and a light bar. Its two box
+        // colliders are the old grey-box body and cab, so the road block stays as solid as before.
         static void BuildPoliceCar(GameObject parent, GreyboxLevel.Palette palette, Vector3 position, float yaw)
         {
             var car = new GameObject("Police car");
             car.transform.SetParent(parent.transform, false);
             car.transform.localPosition = position;
             car.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            var navy = palette.Get(k_Navy);
-            GreyboxLevel.Box(car, "Police car body", new Vector3(0f, 0.75f, 0f), new Vector3(2f, 0.8f, 4.6f), navy);
-            GreyboxLevel.Box(car, "Police car cab", new Vector3(0f, 1.45f, -0.2f), new Vector3(1.8f, 0.7f, 2.4f), navy);
-            GreyboxLevel.Box(car, "Police car stripe", new Vector3(0f, 0.8f, 0f), new Vector3(2.05f, 0.25f, 2.2f), palette.Get(k_White));
-            var wheel = palette.Get(k_Dark);
-            foreach (var x in new[] { -1f, 1f })
-            {
-                foreach (var z in new[] { -1.5f, 1.5f })
-                {
-                    GreyboxLevel.Box(car, "Police car wheel", new Vector3(x * 0.95f, 0.35f, z), new Vector3(0.3f, 0.7f, 0.7f), wheel);
-                }
-            }
+            Solid(car, "Police car body", new Vector3(0f, 0.75f, 0f), new Vector3(2f, 0.8f, 4.6f));
+            Solid(car, "Police car cab", new Vector3(0f, 1.45f, -0.2f), new Vector3(1.8f, 0.7f, 2.4f));
 
-            GreyboxLevel.Box(car, "Police car light", new Vector3(-0.4f, 1.9f, -0.2f), new Vector3(0.7f, 0.2f, 0.4f), palette.Get(k_Blue));
-            GreyboxLevel.Box(car, "Police car light", new Vector3(0.4f, 1.9f, -0.2f), new Vector3(0.7f, 0.2f, 0.4f), palette.Get(k_Red));
+            var baseMaterial = palette.Get(Color.white);
+            var navy = new Color(CarMeshes.PoliceNavy.R, CarMeshes.PoliceNavy.G, CarMeshes.PoliceNavy.B);
+            GeneratedMeshes.AddVehicle("police car", car.transform, () => CarMeshes.Sedan(Brands.PlateText, true),
+                GeneratedMeshes.Shaded(baseMaterial, navy, "Police car paint"), GeneratedMeshes.Shaded(baseMaterial, Color.white, "Vehicle vertex shade"));
+        }
+
+        static void Solid(GameObject parent, string name, Vector3 position, Vector3 size)
+        {
+            var box = new GameObject(name, typeof(BoxCollider)).transform;
+            box.SetParent(parent.transform, false);
+            box.localPosition = position;
+            box.GetComponent<BoxCollider>().size = size;
         }
 
         void Update()

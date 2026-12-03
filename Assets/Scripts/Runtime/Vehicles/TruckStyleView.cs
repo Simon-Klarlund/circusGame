@@ -113,20 +113,33 @@ namespace CircusGame.Vehicles
             }
         }
 
-        // A cream board with a red diamond and a blue stripe, a bit crooked like it was painted by hand.
+        // A cream board with the circus name and a blue stripe, a bit crooked like it was painted by hand.
         void BuildSign()
         {
             var board = MakeMaterial(new Color(0.93f, 0.86f, 0.68f), false);
-            var red = MakeMaterial(new Color(0.75f, 0.15f, 0.12f), false);
             var blue = MakeMaterial(new Color(0.15f, 0.25f, 0.55f), false);
             for (var side = -1; side <= 1; side += 2)
             {
                 var x = side * 1.24f;
                 Box("Sign Board", new Vector3(x, 1.25f, -1.4f), new Vector3(0.04f, 0.5f, 2.0f), board, 3f * side);
                 Box("Sign Stripe", new Vector3(x + side * 0.02f, 1.08f, -1.4f), new Vector3(0.03f, 0.08f, 1.8f), blue, 3f * side);
-                var diamond = Box("Sign Diamond", new Vector3(x + side * 0.02f, 1.32f, -1.4f), new Vector3(0.03f, 0.2f, 0.2f), red);
-                diamond.localRotation = Quaternion.Euler(45f, 0f, 0f);
+                BuildSignLettering(side, x);
             }
+        }
+
+        // The crew's circus name between two stars, a generated mesh (#450) that sits on the board and tilts with it.
+        void BuildSignLettering(int side, float x)
+        {
+            var material = CircusGame.Art.GeneratedMeshes.Shaded(m_BaseMaterial, Color.white, "Vehicle vertex shade");
+            if (material == null)
+            {
+                return;
+            }
+
+            var mesh = CircusGame.Art.GeneratedMeshes.Get($"truck sign {side}", () => CircusGame.Art.TruckMeshes.CircusSign(side));
+            var lettering = CircusGame.Art.GeneratedMeshes.Part("Sign Lettering", m_Root, mesh, material, false).transform;
+            lettering.localPosition = new Vector3(x, 1.25f, -1.4f);
+            lettering.localRotation = Quaternion.Euler(0f, 3f * side, 0f);
         }
 
         // Small warm bulbs along the top of both bed sides and the front of the bed, glowing so they read at night.

@@ -1,3 +1,4 @@
+using CircusGame.Art;
 using CircusGame.Show;
 using UnityEngine;
 using Random = System.Random;
@@ -5,9 +6,9 @@ using Random = System.Random;
 namespace CircusGame.Travel
 {
     /// <summary>
-    /// Life on the road into Braila (POL-24): Dacias, vans, a tractor and a horse cart that drive towards the truck in
-    /// the oncoming lane, plus people and a dog waiting by the road. Decoration only, built from tinted grey-box
-    /// primitives with no colliders; the traffic moves on the clock (<see cref="TrafficVehicle"/>).
+    /// Life on the road into Braila (POL-24): Cerbul cars, vans, a tractor and a horse cart that drive towards the truck in
+    /// the oncoming lane, plus people and a dog waiting by the road. Decoration only, with no colliders: the cars and vans are generated
+    /// meshes with logos (#450), the rest tinted grey-box primitives; the traffic moves on the clock (<see cref="TrafficVehicle"/>).
     /// </summary>
     static class RoadTraffic
     {
@@ -21,8 +22,6 @@ namespace CircusGame.Travel
 
         static readonly Color k_Glass = new Color(0.20f, 0.22f, 0.26f);
         static readonly Color k_Tyre = new Color(0.14f, 0.14f, 0.15f);
-        static readonly Color k_Head = new Color(1.00f, 0.88f, 0.55f);
-        static readonly Color k_Tail = new Color(0.85f, 0.10f, 0.08f);
         static readonly Color[] k_Clothes =
         {
             new Color(0.70f, 0.20f, 0.16f), new Color(0.25f, 0.38f, 0.55f), new Color(0.80f, 0.70f, 0.40f), new Color(0.35f, 0.42f, 0.30f),
@@ -41,9 +40,9 @@ namespace CircusGame.Travel
                 var kind = i % 5;
                 var vehicle = kind switch
                 {
-                    3 => Van(traffic, baseMaterial, k_CarColors[random.Next(k_CarColors.Length)]),
+                    3 => Van(traffic, baseMaterial, k_CarColors[random.Next(k_CarColors.Length)], i),
                     4 => i % 10 == 4 ? Tractor(traffic, baseMaterial) : HorseCart(traffic, baseMaterial),
-                    _ => Car(traffic, baseMaterial, k_CarColors[random.Next(k_CarColors.Length)]),
+                    _ => Car(traffic, baseMaterial, k_CarColors[random.Next(k_CarColors.Length)], i),
                 };
 
                 var speed = kind == 4 ? 3f + (float)random.NextDouble() * 2f : 10f + (float)random.NextDouble() * 6f;
@@ -89,37 +88,35 @@ namespace CircusGame.Travel
             GreyboxShapes.Part(PrimitiveType.Cylinder, "Wheel", parent, position, new Vector3(diameter, 0.12f, diameter), material).transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
         }
 
-        static Transform Car(Transform parent, Material baseMaterial, Color color)
+        // Fictional plates, a few of them, so the cars on the road are not all the same.
+        static readonly string[] k_Plates = { "BR 21 DAN", "GL 90 MIH", "IF 43 BUC" };
+
+        // The Cerbul saloon and van (#450): generated meshes shared between all cars, the paint in the car's own colour.
+        static Transform Car(Transform parent, Material baseMaterial, Color color, int index)
         {
             var car = Group(parent, "Oncoming car");
-            Box(baseMaterial, car, "Body", new Vector3(0f, 0.75f, 0f), new Vector3(1.7f, 0.8f, 4f), color);
-            Box(baseMaterial, car, "Cabin", new Vector3(0f, 1.45f, -0.2f), new Vector3(1.5f, 0.65f, 2.1f), color * 0.95f);
-            Box(baseMaterial, car, "Glass", new Vector3(0f, 1.5f, -0.2f), new Vector3(1.56f, 0.4f, 1.8f), k_Glass);
-            Lights(baseMaterial, car, 0.7f, 2.01f, -2.01f, 0.85f);
-            foreach (var wx in new[] { -0.85f, 0.85f })
-            {
-                Wheel(baseMaterial, car, new Vector3(wx, 0.35f, -1.3f), 0.7f);
-                Wheel(baseMaterial, car, new Vector3(wx, 0.35f, 1.3f), 0.7f);
-            }
-
+            var plate = k_Plates[index % k_Plates.Length];
+            Vehicle(car, baseMaterial, color, "sedan " + plate, () => CarMeshes.Sedan(plate));
             return car;
         }
 
-        static Transform Van(Transform parent, Material baseMaterial, Color color)
+        static Transform Van(Transform parent, Material baseMaterial, Color color, int index)
         {
             var van = Group(parent, "Oncoming van");
-            Box(baseMaterial, van, "Body", new Vector3(0f, 1.3f, -0.2f), new Vector3(2f, 1.9f, 4.8f), color);
-            Box(baseMaterial, van, "Nose", new Vector3(0f, 0.85f, 2.4f), new Vector3(1.9f, 1f, 1.1f), color * 0.92f);
-            Box(baseMaterial, van, "Windscreen", new Vector3(0f, 1.7f, 2.25f), new Vector3(1.8f, 0.6f, 0.1f), k_Glass);
-            Box(baseMaterial, van, "Stripe", new Vector3(0f, 1.25f, -0.2f), new Vector3(2.04f, 0.25f, 4.6f), new Color(0.93f, 0.86f, 0.72f));
-            Lights(baseMaterial, van, 0.75f, 2.96f, -2.62f, 0.8f);
-            foreach (var wx in new[] { -0.95f, 0.95f })
+            var plate = k_Plates[index % k_Plates.Length];
+            Vehicle(van, baseMaterial, color, "van " + plate, () => CarMeshes.Van(plate));
+            return van;
+        }
+
+        static void Vehicle(Transform vehicle, Material baseMaterial, Color color, string key, System.Func<VehicleParts> build)
+        {
+            if (baseMaterial == null)
             {
-                Wheel(baseMaterial, van, new Vector3(wx, 0.4f, -1.6f), 0.8f);
-                Wheel(baseMaterial, van, new Vector3(wx, 0.4f, 1.7f), 0.8f);
+                return;
             }
 
-            return van;
+            GeneratedMeshes.AddVehicle(key, vehicle, build, GeneratedMeshes.Shaded(baseMaterial, color, "Traffic paint " + ColorUtility.ToHtmlStringRGB(color)),
+                GeneratedMeshes.Shaded(baseMaterial, Color.white, "Vehicle vertex shade"));
         }
 
         static Transform Tractor(Transform parent, Material baseMaterial)
@@ -165,15 +162,6 @@ namespace CircusGame.Travel
 
             Box(baseMaterial, cart, "Shaft", new Vector3(0f, 1.1f, 0.3f), new Vector3(1f, 0.08f, 2.2f), wood);
             return cart;
-        }
-
-        static void Lights(Material baseMaterial, Transform vehicle, float y, float frontZ, float backZ, float spread)
-        {
-            foreach (var x in new[] { -spread * 0.5f, spread * 0.5f })
-            {
-                Box(baseMaterial, vehicle, "Headlight", new Vector3(x, y, frontZ), new Vector3(0.3f, 0.2f, 0.08f), k_Head);
-                Box(baseMaterial, vehicle, "Tail light", new Vector3(x, y, backZ), new Vector3(0.3f, 0.2f, 0.08f), k_Tail);
-            }
         }
 
         static void Person(Transform parent, Material baseMaterial, Vector3 position, Color clothes, float height)

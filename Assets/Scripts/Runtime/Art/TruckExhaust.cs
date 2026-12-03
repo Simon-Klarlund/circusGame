@@ -17,7 +17,7 @@ namespace CircusGame.Art
         const float k_MaxRate = 30f;
         const float k_TeleportMetres = 10f;
         const float k_SpeedSmoothing = 0.25f;
-        static readonly Vector3 k_PipeLocal = new Vector3(-0.85f, 0.35f, -4.15f);
+        static readonly Vector3 k_PipeLocal = new Vector3(-0.85f, 0.3f, -4.34f);
 
         ParticleSystem m_Smoke;
         Vector3 m_LastPosition;

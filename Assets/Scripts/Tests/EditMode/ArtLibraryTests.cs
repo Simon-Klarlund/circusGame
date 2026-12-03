@@ -152,7 +152,10 @@ namespace CircusGame.Tests
                 Assert.IsNotNull(model);
                 var bounds = ModelPlacer.LocalBounds(model);
                 Assert.AreEqual(TruckSkin.ModelHeight, bounds.size.y, 0.02f);
-                Assert.AreEqual(TruckSkin.FrontZ, model.localPosition.z + bounds.max.z, 0.02f);
+                // The generated truck (#450) is built in the body's frame, so it sits at the origin; only the front bumper (a chrome bar and plate)
+                // stands up to 0.2 m ahead of the grey-box front, where the lamps' lens quads (FrontZ + 0.03) sit on the fascia behind it.
+                Assert.AreEqual(0f, model.localPosition.z, 0.001f);
+                Assert.That(model.localPosition.z + bounds.max.z, Is.InRange(TruckSkin.FrontZ, TruckSkin.FrontZ + 0.2f));
                 Assert.That(bounds.size.x, Is.InRange(2.0f, 3.0f), "about as wide as the grey-box truck");
             }
             finally

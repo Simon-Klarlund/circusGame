@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CircusGame.Night;
 using CircusGame.Player;
 using CircusGame.UI;
+using CircusGame.Art;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -133,9 +134,18 @@ namespace CircusGame.Vehicles
                 Box("Ladder", SlotPosition(slot, 0.2f), new Vector3(0.22f, 0.12f, 0.65f), ladder);
             }
 
+            // The crate is a generated model with its HARTIE stencil (#450); the box is only the fallback without a material.
+            var shaded = GeneratedMeshes.Shaded(baseMaterial, Color.white, "Vehicle vertex shade");
             for (var i = 0; i < paper; i++, slot++)
             {
-                Box("Paper crate", SlotPosition(slot, 0.25f), new Vector3(0.6f, 0.4f, 0.6f), crate);
+                if (shaded == null)
+                {
+                    Box("Paper crate", SlotPosition(slot, 0.25f), new Vector3(0.6f, 0.4f, 0.6f), crate);
+                    continue;
+                }
+
+                var model = GeneratedMeshes.Part("Paper crate", m_Root, GeneratedMeshes.Get("item paper crate", () => ItemMeshes.Crate(Brands.PaperStencil)), shaded);
+                model.transform.localPosition = SlotPosition(slot, 0.25f);
             }
         }
 
