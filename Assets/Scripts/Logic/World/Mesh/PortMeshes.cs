@@ -34,6 +34,8 @@ namespace CircusGame.World
                 case PortPropKind.Boat: return Boat();
                 case PortPropKind.Pontoon: return Pontoon();
                 case PortPropKind.Lamp: return Lamp();
+                case PortPropKind.Roundabout: return Roundabout();
+                case PortPropKind.FlowerBed: return FlowerBed();
                 default: return Bridge();
             }
         }
@@ -98,13 +100,91 @@ namespace CircusGame.World
             return p;
         }
 
-        // A street lamp: a thin pole and a lantern with a little cap.
+        /// <summary>Where a lamp's lantern glows (height above the ground), for the night glow.</summary>
+        public const float LampLanternHeight = 4.65f;
+
+        /// <summary>Radius of the roundabout's painted paving, and of its flower bed with the monument.</summary>
+        public const float RoundaboutRadius = 9f;
+
+        public const float RoundaboutBedRadius = 3.45f;
+
+        // A cast-iron street lamp (#449): stepped base, shaft with collars, two scroll arms with small side lanterns, a big lantern and a finial.
         static PortPropParts Lamp()
         {
             var p = new PortPropParts();
-            SolidShapes.Cylinder(p.Main, 0f, 0f, 0f, 0.12f, 4.5f, 6, 0.8f);
-            SolidShapes.ChamferBox(p.Accent, 0f, 4.5f, 0f, 0.5f, 0.45f, 0.5f, 0.06f, 1f);
-            SolidShapes.Pyramid(p.Accent, 0f, 4.95f, 0f, 0.7f, 0.7f, 0.35f, 0.9f);
+            SolidShapes.Cylinder(p.Main, 0f, 0f, 0f, 0.28f, 0.22f, 8, 0.7f);
+            SolidShapes.Cylinder(p.Main, 0f, 0.22f, 0f, 0.2f, 0.7f, 8, 0.8f);
+            SolidShapes.Cylinder(p.Main, 0f, 0.92f, 0f, 0.24f, 0.12f, 8, 0.9f);
+            SolidShapes.Cylinder(p.Main, 0f, 1.04f, 0f, 0.11f, 2.9f, 8, 0.85f);
+            SolidShapes.Cylinder(p.Main, 0f, 3.94f, 0f, 0.17f, 0.12f, 8, 0.95f);
+            SolidShapes.Cylinder(p.Main, 0f, 4.06f, 0f, 0.09f, 0.34f, 8, 0.85f);
+            foreach (var side in new[] { -1f, 1f })
+            {
+                SolidShapes.Beam(p.Main, new Pt(0f, 4.15f, 0f), new Pt(side * 0.5f, 4.5f, 0f), 0.07f, 0.85f);
+                SolidShapes.Beam(p.Main, new Pt(side * 0.5f, 4.5f, 0f), new Pt(side * 0.78f, 4.25f, 0f), 0.06f, 0.85f);
+                SolidShapes.ChamferBox(p.Accent, side * 0.78f, 3.95f, 0f, 0.24f, 0.3f, 0.24f, 0.04f, 1f);
+            }
+
+            SolidShapes.ChamferBox(p.Accent, 0f, 4.4f, 0f, 0.5f, 0.55f, 0.5f, 0.07f, 1f);
+            SolidShapes.Pyramid(p.Accent, 0f, 4.95f, 0f, 0.7f, 0.7f, 0.32f, 0.9f);
+            SolidShapes.Cylinder(p.Main, 0f, 5.2f, 0f, 0.04f, 0.28f, 5, 0.9f);
+            return p;
+        }
+
+        // A roundabout in the pedestrian boulevard (#449): painted concentric paving rings in a checker of two shades (the radial plan of the old
+        // port), a curbed flower bed with tufts (flat top), and an obelisk in the middle. Main = paving, curb and obelisk, Accent = the flowers.
+        static PortPropParts Roundabout()
+        {
+            var p = new PortPropParts();
+            const int segments = 24;
+            var radii = new[] { 3.6f, 4.9f, 6.2f, 7.5f, 8.8f, RoundaboutRadius };
+            var below = new Pt(0f, -1f, 0f);
+            for (var ring = 0; ring < radii.Length - 1; ring++)
+            {
+                for (var i = 0; i < segments; i++)
+                {
+                    float a0 = i * 2f * (float)Math.PI / segments, a1 = (i + 1) * 2f * (float)Math.PI / segments;
+                    var shade = (ring + i) % 2 == 0 ? 1f : 0.74f;
+                    SolidShapes.Face(p.Main, below, true, shade, new Pt(radii[ring] * (float)Math.Cos(a0), 0.13f, radii[ring] * (float)Math.Sin(a0)),
+                        new Pt(radii[ring + 1] * (float)Math.Cos(a0), 0.13f, radii[ring + 1] * (float)Math.Sin(a0)),
+                        new Pt(radii[ring + 1] * (float)Math.Cos(a1), 0.13f, radii[ring + 1] * (float)Math.Sin(a1)),
+                        new Pt(radii[ring] * (float)Math.Cos(a1), 0.13f, radii[ring] * (float)Math.Sin(a1)));
+                }
+            }
+
+            FacadeDetail.Lathe(p.Main, 0f, 0f, 0f, new[] { (RoundaboutBedRadius, 0.1f), (RoundaboutBedRadius, 0.5f), (3.05f, 0.5f), (0f, 0.5f) }, segments, 0.9f);
+            SolidShapes.ChamferBox(p.Main, 0f, 0.5f, 0f, 2f, 0.6f, 2f, 0.08f, 0.85f);
+            SolidShapes.Block(p.Main, 0f, 1.1f, 0f, 0.9f, 3.3f, 0.9f, 0.95f, false);
+            SolidShapes.Pyramid(p.Main, 0f, 4.4f, 0f, 1.1f, 1.1f, 0.9f, 1f);
+            foreach (var (radius, count) in new[] { (1.5f, 8), (2.1f, 12), (2.75f, 16) })
+            {
+                for (var i = 0; i < count; i++)
+                {
+                    var a = (i + radius) * 2f * (float)Math.PI / count;
+                    SolidShapes.Cone(p.Accent, radius * (float)Math.Cos(a), 0.5f, radius * (float)Math.Sin(a), 0.2f, 0.42f, 5, 0.95f);
+                }
+            }
+
+            return p;
+        }
+
+        // A raised flower bed 4 x 1.2 m along x: four low walls round soil, two rows of tufts. Main = walls and soil, Accent = the flowers.
+        static PortPropParts FlowerBed()
+        {
+            var p = new PortPropParts();
+            SolidShapes.Block(p.Main, 0f, 0f, -0.51f, 4f, 0.32f, 0.18f, 0.9f);
+            SolidShapes.Block(p.Main, 0f, 0f, 0.51f, 4f, 0.32f, 0.18f, 0.9f);
+            SolidShapes.Block(p.Main, -1.91f, 0f, 0f, 0.18f, 0.32f, 0.84f, 0.85f);
+            SolidShapes.Block(p.Main, 1.91f, 0f, 0f, 0.18f, 0.32f, 0.84f, 0.85f);
+            SolidShapes.Block(p.Main, 0f, 0f, 0f, 3.64f, 0.26f, 0.84f, 0.6f);
+            for (var row = 0; row < 2; row++)
+            {
+                for (var i = 0; i < 7; i++)
+                {
+                    SolidShapes.Cone(p.Accent, -1.5f + i * 0.5f + row * 0.25f, 0.26f, -0.2f + row * 0.4f, 0.2f, 0.45f, 5, 0.95f);
+                }
+            }
+
             return p;
         }
 

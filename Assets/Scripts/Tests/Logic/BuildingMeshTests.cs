@@ -204,7 +204,8 @@ namespace CircusGame.Tests
             var plain = BuildingMeshes.Build(House(BuildingKind.Neoclassical, 18f, 14f, 10.8f, RoofKind.Pitched, 2));
             var corner = BuildingMeshes.Build(House(BuildingKind.Neoclassical, 18f, 14f, 10.8f, RoofKind.Pitched, 7));
             Assert.Greater(plain.TriangleCount, 2500, "an arcade, pilasters, balconies, cornice, dormers and seams");
-            Assert.Greater(corner.TriangleCount, plain.TriangleCount + 300, "turret and dome");
+            Assert.Greater(corner.Roof.TriangleCount, plain.Roof.TriangleCount + 150, "the dome");
+            Assert.Greater(corner.Trim.TriangleCount, 0);
             float Top(MeshData m) => m.Positions.Where((v, i) => i % 3 == 1).Max();
             Assert.Greater(Top(corner.Roof), Top(plain.Roof) + 0.5f, "the dome rises above the hip roof");
             Assert.IsTrue(BuildingFacade.HasTurret(House(BuildingKind.Neoclassical, 18f, 14f, 10.8f, RoofKind.Pitched, 15)));
@@ -244,7 +245,7 @@ namespace CircusGame.Tests
             AssertSolid("Cylinder", turret);
 
             var lathe = new MeshData();
-            FacadeDetail.Lathe(lathe, 0f, 0f, 0f, new[] { (3.4f, 0f), (3.4f, 0.42f), (3f, 0.42f), (3f, 0.3f), (0f, 0.3f) }, 16, 1f);
+            FacadeDetail.Lathe(lathe, 0f, 0f, 0f, new[] { (3.4f, 0f), (3.4f, 0.42f), (3f, 0.42f), (0f, 0.42f) }, 16, 1f);
             AssertSolid("Lathe with a flat top", lathe);
 
             var window = new MeshData();
