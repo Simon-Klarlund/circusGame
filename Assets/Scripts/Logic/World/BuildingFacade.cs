@@ -57,6 +57,67 @@ namespace CircusGame.World
             return list;
         }
 
+        /// <summary>The turret of a corner-style neoclassical building (#449): wide ones with style 7 of 8 (about one in eight).</summary>
+        public static bool HasTurret(TownBuilding b)
+        {
+            var q = Quantized(b);
+            return q.Kind == BuildingKind.Neoclassical && q.Width >= 15f && q.Style % 8 == 7;
+        }
+
+        public const float TurretRadius = 1.6f;
+
+        /// <summary>Local x of the turret's centre (it stands on the front-right corner; its front bulges 0.5 m out of the wall).</summary>
+        public static float TurretX(TownBuilding b) => Quantized(b).Width * 0.5f - 1.7f;
+
+        /// <summary>Floors, columns and column spacing of a neoclassical front (quantised size), shared by the mesh and the night windows.</summary>
+        public static (int Floors, int Cols, float Step) NeoBays(TownBuilding b)
+        {
+            var q = Quantized(b);
+            var cols = Math.Max(3, (int)Math.Round(q.Width / 3.4f));
+            return (Math.Max(2, (int)Math.Round(q.Height / 3.6f)), cols, q.Width * 0.9f / cols);
+        }
+
+        /// <summary>A bay the turret stands in front of has no window of its own.</summary>
+        public static bool NeoBayHidden(TownBuilding b, float u) => HasTurret(b) && Math.Abs(u - TurretX(b)) < 2.4f;
+
+        /// <summary>
+        /// The panes that light up at night, as (x, y, width, height) on the front of the exact-size building: the framed windows of houses,
+        /// shops and taverns, or the arches and upper windows of a neoclassical front.
+        /// </summary>
+        public static List<(float X, float Y, float W, float H)> LitWindows(TownBuilding b)
+        {
+            var list = new List<(float, float, float, float)>();
+            if (b.Kind != BuildingKind.Neoclassical)
+            {
+                foreach (var (x, y) in Windows(b))
+                {
+                    list.Add((x, y, 0.8f, 1.1f));
+                }
+
+                return list;
+            }
+
+            var q = Quantized(b);
+            var (floors, cols, step) = NeoBays(b);
+            float fh = q.Height / floors, sx = b.Width / q.Width, sy = b.Height / q.Height;
+            for (var c = 0; c < cols; c++)
+            {
+                var u = (c + 0.5f - cols * 0.5f) * step;
+                if (NeoBayHidden(b, u))
+                {
+                    continue;
+                }
+
+                list.Add((u * sx, (0.15f + fh * 0.8f * 0.4f) * sy, step * 0.45f * sx, fh * 0.5f * sy));
+                for (var floor = 1; floor < floors; floor++)
+                {
+                    list.Add((u * sx, (floor * fh + fh * 0.5f) * sy, 1f, 1.7f));
+                }
+            }
+
+            return list;
+        }
+
         /// <summary>How far the roof rises above the walls.</summary>
         public static float RoofRise(TownBuilding b)
         {

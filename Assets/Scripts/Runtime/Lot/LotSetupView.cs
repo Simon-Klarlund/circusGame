@@ -37,6 +37,7 @@ namespace CircusGame.Lot
             new[] { "Ticket booth" },
         };
 
+        static readonly Vector3 k_BundleSize = new Vector3(2.6f, 0.6f, 0.6f);
         static readonly Color k_Canvas = new Color(0.78f, 0.30f, 0.26f);
         static readonly Color k_Crate = new Color(0.62f, 0.48f, 0.32f);
         static readonly Color k_Ladder = new Color(0.70f, 0.70f, 0.68f);
@@ -89,6 +90,11 @@ namespace CircusGame.Lot
         GameObject m_Marker;
         GameObject m_TentBundle;
         GameObject m_Footprint;
+        GameObject m_Pegging;
+        GameObject m_SpreadCanvas;
+        readonly GameObject[] m_Pegs = new GameObject[LotSetup.PegCorners];
+        readonly GameObject[] m_PegSpots = new GameObject[LotSetup.PegCorners];
+        readonly GameObject[] m_PegRopes = new GameObject[LotSetup.PegCorners];
         bool m_HasLastStates;
         Material m_BoardMaterial;
         GameObject[] m_PosterBoards;
@@ -104,7 +110,8 @@ namespace CircusGame.Lot
             }
 
             BuildMarker();
-            m_TentBundle = Piece("Tent bundle on its spot", new Vector3(2.6f, 0.6f, 0.6f), k_Canvas);
+            BuildPegging();
+            m_TentBundle = Piece("Tent bundle on its spot", k_BundleSize, k_Canvas);
             m_TentBundle.transform.SetParent(transform, false);
             m_TentBundle.transform.position = LotSpots.TentSpot + Vector3.up * 0.3f;
         }
@@ -171,7 +178,10 @@ namespace CircusGame.Lot
             }
 
             m_Marker.SetActive(!setup.TentUp);
-            m_TentBundle.SetActive(tentPlaced && !setup.TentUp);
+            // The bundle on the spot shrinks as the crew spreads it out (#451); the spread canvas, pegs and ropes take over.
+            m_TentBundle.SetActive(tentPlaced && !setup.TentSpread);
+            m_TentBundle.transform.localScale = k_BundleSize * Mathf.Lerp(1f, 0.05f, setup.SpreadProgress);
+            UpdatePegging(setup, tentPlaced);
             PlaceItems(setup);
             UpdateFootprint(setup);
         }
@@ -394,6 +404,7 @@ namespace CircusGame.Lot
 
             m_Marker.SetActive(false);
             m_TentBundle.SetActive(false);
+            m_Pegging.SetActive(false);
             if (m_Footprint != null)
             {
                 m_Footprint.SetActive(false);
@@ -463,6 +474,69 @@ namespace CircusGame.Lot
             }
 
             return m_Items[index];
+        }
+
+        /// <summary>The spread canvas, a peg and a rope at each of the four corners, and a pulsing spot where a peg is still missing (#451).</summary>
+        void BuildPegging()
+        {
+            var tuning = LotSetupTuning.Default;
+            m_Pegging = new GameObject("Tent pegging");
+            m_Pegging.transform.SetParent(transform, false);
+
+            m_SpreadCanvas = Piece("Spread canvas", Vector3.one, k_Canvas);
+            m_SpreadCanvas.transform.SetParent(m_Pegging.transform, false);
+            m_SpreadCanvas.transform.position = LotSpots.TentSpot + Vector3.up * 0.05f;
+
+            for (var i = 0; i < LotSetup.PegCorners; i++)
+            {
+                var corner = LotSpots.PegCorner(i, tuning);
+                var toCentre = (LotSpots.TentSpot - corner).normalized;
+
+                m_Pegs[i] = Piece($"Tent peg {i}", new Vector3(0.18f, 0.6f, 0.18f), k_Stake);
+                m_Pegs[i].transform.SetParent(m_Pegging.transform, false);
+                m_Pegs[i].transform.position = corner;
+
+                m_PegSpots[i] = Piece($"Peg spot {i}", new Vector3(1.2f, 0.02f, 1.2f), new Color(0.95f, 0.8f, 0.2f));
+                m_PegSpots[i].transform.SetParent(m_Pegging.transform, false);
+                m_PegSpots[i].transform.position = corner + Vector3.up * 0.06f;
+
+                m_PegRopes[i] = Piece($"Peg rope {i}", new Vector3(0.06f, 0.06f, 3f), k_Cream);
+                m_PegRopes[i].transform.SetParent(m_Pegging.transform, false);
+                m_PegRopes[i].transform.position = corner + toCentre * 1.5f + Vector3.up * 0.2f;
+                m_PegRopes[i].transform.rotation = Quaternion.LookRotation(toCentre);
+            }
+
+            // Piece() builds hidden; the root is what gets shown and hidden, and the update toggles the children.
+            m_Pegging.SetActive(false);
+        }
+
+        void UpdatePegging(LotSetup setup, bool tentPlaced)
+        {
+            var show = tentPlaced && !setup.TentUp;
+            m_Pegging.SetActive(show);
+            if (!show)
+            {
+                return;
+            }
+
+            // The canvas lies flat until the raise lifts the real one out of it.
+            var side = setup.Tuning.PegCornerOffset * 2f * Mathf.Lerp(0.08f, 1f, Mathf.SmoothStep(0f, 1f, setup.SpreadProgress));
+            m_SpreadCanvas.transform.localScale = new Vector3(side, 0.04f, side);
+            SetActive(m_SpreadCanvas.transform, setup.SpreadProgress > 0f && setup.TentProgress < 0.3f);
+
+            var pulse = 1f + Mathf.Sin(Time.time * 5f) * 0.12f;
+            for (var i = 0; i < LotSetup.PegCorners; i++)
+            {
+                var spread = setup.TentSpread;
+                var driven = setup.PegDriven(i);
+                SetActive(m_Pegs[i].transform, spread);
+                SetActive(m_PegSpots[i].transform, spread && !driven);
+                SetActive(m_PegRopes[i].transform, driven);
+                // The peg stands proud at first and sinks with each good knock until its head is flush.
+                var corner = LotSpots.PegCorner(i, setup.Tuning);
+                m_Pegs[i].transform.position = corner + Vector3.up * Mathf.Lerp(0.3f, -0.25f, setup.PegDepth(i));
+                m_PegSpots[i].transform.localScale = new Vector3(1.2f * pulse, 0.02f, 1.2f * pulse);
+            }
         }
 
         void BuildMarker()

@@ -28,7 +28,18 @@ namespace CircusGame.Lot
         /// <summary>True while the prompt is the tent raise, so the HUD draws the progress bar.</summary>
         public bool PromptIsRaise { get; private set; }
 
-        /// <summary>True while the local player holds E to raise the tent.</summary>
+        /// <summary>True while the prompt is spreading the folded tent out (#451), so the HUD draws its progress bar.</summary>
+        public bool PromptIsSpread { get; private set; }
+
+        /// <summary>True while the local player stands at an open corner peg (#451); <see cref="PegCorner"/> says which.</summary>
+        public bool PromptIsPeg { get; private set; }
+
+        public int PegCorner { get; private set; }
+
+        /// <summary>True when the beat ring should show: raising the tent or hammering a corner peg.</summary>
+        public bool ShowsBeat => PromptIsRaise || PromptIsPeg;
+
+        /// <summary>True while the local player holds E to raise or spread the tent.</summary>
         public bool IsWorking => m_Working;
 
         void Awake()
@@ -59,6 +70,8 @@ namespace CircusGame.Lot
         {
             Prompt = null;
             PromptIsRaise = false;
+            PromptIsSpread = false;
+            PromptIsPeg = false;
 
             var network = LotSetupNetwork.Current;
             var local = FirstPersonPlayer.Local;
@@ -103,24 +116,35 @@ namespace CircusGame.Lot
                 return;
             }
 
-            if (setup.Step == LotStep.RaiseTent && LotSpots.IsNearTentSpot(position, tuning))
+            var step = setup.Step;
+            if (step == LotStep.SpreadTent && LotSpots.IsNearTentSpot(position, tuning))
+            {
+                Prompt = LotSetupTexts.SpreadPrompt;
+                PromptIsSpread = true;
+                HoldToWork(network);
+                return;
+            }
+
+            if (step == LotStep.DrivePegs)
+            {
+                StopWorking(network);
+                var corner = LotSpots.NearestOpenPeg(position, setup);
+                if (corner >= 0)
+                {
+                    PegCorner = corner;
+                    PromptIsPeg = true;
+                    Prompt = LotSetupTexts.PegPrompt(setup.PegHits(corner), tuning.PegHitsNeeded);
+                    SwingHammer(network);
+                    return;
+                }
+            }
+
+            if (step == LotStep.RaiseTent && LotSpots.IsNearTentSpot(position, tuning))
             {
                 Prompt = LotSetupTexts.RaisePrompt;
                 PromptIsRaise = true;
-                var held = m_Interact.IsPressed();
-                if (held != m_Working)
-                {
-                    m_Working = held;
-                    network.RequestWork(held);
-                }
-
-                if (m_Swing != null && m_Swing.WasPressedThisFrame())
-                {
-                    var phase = PegHammering.BeatPhase(network.BeatClock);
-                    network.RequestHammer(phase);
-                    Swung?.Invoke(PegHammering.OnBeat(phase));
-                }
-
+                HoldToWork(network);
+                SwingHammer(network);
                 return;
             }
 
@@ -134,10 +158,30 @@ namespace CircusGame.Lot
                     var item = next.Value;
                     Act(LotSetupTexts.TakePrompt(item), pressed, () => network.RequestPickUp(item));
                 }
-                else if (setup.Step == LotStep.RaiseTent)
+                else if (!setup.TentUp)
                 {
                     Prompt = LotSetupTexts.GearNeedsTent;
                 }
+            }
+        }
+
+        void HoldToWork(LotSetupNetwork network)
+        {
+            var held = m_Interact.IsPressed();
+            if (held != m_Working)
+            {
+                m_Working = held;
+                network.RequestWork(held);
+            }
+        }
+
+        void SwingHammer(LotSetupNetwork network)
+        {
+            if (m_Swing != null && m_Swing.WasPressedThisFrame())
+            {
+                var phase = PegHammering.BeatPhase(network.BeatClock);
+                network.RequestHammer(phase);
+                Swung?.Invoke(PegHammering.OnBeat(phase));
             }
         }
 

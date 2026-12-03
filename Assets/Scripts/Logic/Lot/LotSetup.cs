@@ -5,7 +5,7 @@ namespace CircusGame.Lot
 {
     /// <summary>
     /// Setting up the empty circus lot after the arrival (CH-6, CH-12): the tent and the prep room gear lie packed on
-    /// the truck bed. Someone carries the tent to the marked spot, the crew raises it together (more hands are faster),
+    /// the truck bed. Someone carries the tent to the marked spot, the crew spreads it out, hammers a peg into each of its four corners and raises it together (more hands are faster; #451),
     /// and then the gear is carried into the prep room. Each player carries one item at a time. While the lot is being
     /// set up the show can't start. Only the host owns the real one; clients get a copy through <see cref="SetState"/>.
     /// A game that skips the arrival starts with everything already standing (<see cref="IsActive"/> false).
@@ -14,6 +14,16 @@ namespace CircusGame.Lot
     {
         /// <summary>Number of <see cref="LotItem"/> values.</summary>
         public const int ItemCount = 7;
+
+        /// <summary>The tent is pegged down at four corners before it can be raised (#451).</summary>
+        public const int PegCorners = 4;
+
+        /// <summary>The corner's direction from the tent spot as (x, z) signs, so the runtime and the tests agree on which corner is which.</summary>
+        public static void CornerSigns(int corner, out int x, out int z)
+        {
+            x = (corner & 1) == 0 ? -1 : 1;
+            z = (corner & 2) == 0 ? -1 : 1;
+        }
 
         /// <summary>Everything but the tent, in the order it is offered from the truck: the big top's own gear first (LOT-6), then the prep room's.</summary>
         public static readonly LotItem[] Gear =
@@ -36,6 +46,7 @@ namespace CircusGame.Lot
 
         readonly LotItemState[] m_States = new LotItemState[ItemCount];
         readonly ulong[] m_Carriers = new ulong[ItemCount];
+        readonly byte[] m_PegHits = new byte[PegCorners];
         readonly LotSetupTuning m_Tuning;
 
         public LotSetup(LotSetupTuning tuning = null)
@@ -53,6 +64,36 @@ namespace CircusGame.Lot
         public float TentProgress { get; private set; }
 
         public bool TentUp => TentProgress >= 1f;
+
+        /// <summary>How far the folded tent is spread out on the ground, 0 to 1 (#451).</summary>
+        public float SpreadProgress { get; private set; }
+
+        public bool TentSpread => SpreadProgress >= 1f;
+
+        /// <summary>Good knocks already in this corner's peg.</summary>
+        public int PegHits(int corner) => corner >= 0 && corner < PegCorners ? m_PegHits[corner] : 0;
+
+        public bool PegDriven(int corner) => PegHits(corner) >= m_Tuning.PegHitsNeeded;
+
+        /// <summary>How deep the peg sits, 0 (standing proud) to 1 (all the way in).</summary>
+        public float PegDepth(int corner) => Math.Min(1f, PegHits(corner) / (float)Math.Max(1, m_Tuning.PegHitsNeeded));
+
+        public int PegsDriven
+        {
+            get
+            {
+                var count = 0;
+                for (var i = 0; i < PegCorners; i++)
+                {
+                    if (PegDriven(i))
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
 
         public LotItemState StateOf(LotItem item) => m_States[(int)item];
 
@@ -88,6 +129,16 @@ namespace CircusGame.Lot
                 if (m_States[(int)LotItem.Tent] != LotItemState.Placed)
                 {
                     return LotStep.CarryTent;
+                }
+
+                if (!TentSpread)
+                {
+                    return LotStep.SpreadTent;
+                }
+
+                if (PegsDriven < PegCorners)
+                {
+                    return LotStep.DrivePegs;
                 }
 
                 if (!TentUp)
@@ -147,7 +198,9 @@ namespace CircusGame.Lot
         {
             Array.Clear(m_States, 0, ItemCount);
             Array.Clear(m_Carriers, 0, ItemCount);
+            Array.Clear(m_PegHits, 0, PegCorners);
             TentProgress = 0f;
+            SpreadProgress = 0f;
             IsActive = true;
         }
 
@@ -160,7 +213,13 @@ namespace CircusGame.Lot
                 m_Carriers[i] = 0;
             }
 
+            for (var i = 0; i < PegCorners; i++)
+            {
+                m_PegHits[i] = (byte)m_Tuning.PegHitsNeeded;
+            }
+
             TentProgress = 1f;
+            SpreadProgress = 1f;
             IsActive = false;
         }
 
@@ -232,6 +291,33 @@ namespace CircusGame.Lot
         public bool DropCarried(ulong clientId) => CarriedBy(clientId).HasValue && TryPutDown(clientId, LotPlace.TruckBed) == LotResult.Ok;
 
         /// <summary>
+        /// The crew spreads the folded tent out: <paramref name="workers"/> players hold E at the spot for <paramref name="deltaSeconds"/> (#451).
+        /// Only once the tent lies on its spot. True on the call that finishes the spreading.
+        /// </summary>
+        public bool Spread(int workers, float deltaSeconds)
+        {
+            if (Step != LotStep.SpreadTent || workers <= 0 || deltaSeconds <= 0f)
+            {
+                return false;
+            }
+
+            SpreadProgress = Math.Min(1f, SpreadProgress + deltaSeconds * Rate(workers, m_Tuning.SpreadSeconds));
+            return TentSpread;
+        }
+
+        /// <summary>One good knock on the beat at this corner's peg (#451). Only once the tent is spread; false when it is already in or not the time.</summary>
+        public bool TryHammerPeg(int corner)
+        {
+            if (Step != LotStep.DrivePegs || corner < 0 || corner >= PegCorners || PegDriven(corner))
+            {
+                return false;
+            }
+
+            m_PegHits[corner]++;
+            return true;
+        }
+
+        /// <summary>
         /// The crew raises the tent: <paramref name="workers"/> players hold E at the spot for <paramref name="deltaSeconds"/>.
         /// Only once the tent lies on its spot. True on the call that finishes the tent.
         /// </summary>
@@ -253,22 +339,31 @@ namespace CircusGame.Lot
         }
 
         /// <summary>Tent progress per second with this many players raising it.</summary>
-        public float RaiseRate(int workers)
+        public float RaiseRate(int workers) => Rate(workers, m_Tuning.TentRaiseSeconds);
+
+        float Rate(int workers, float soloSeconds)
         {
-            if (workers <= 0 || m_Tuning.TentRaiseSeconds <= 0f)
+            if (workers <= 0 || soloSeconds <= 0f)
             {
                 return 0f;
             }
 
             var counted = Math.Min(workers, Math.Max(1, m_Tuning.MaxWorkers));
-            return (1f + (counted - 1) * m_Tuning.HelperShare) / m_Tuning.TentRaiseSeconds;
+            return (1f + (counted - 1) * m_Tuning.HelperShare) / soloSeconds;
         }
 
         /// <summary>Copies the host's state on a client.</summary>
-        public void SetState(bool active, float tentProgress, IReadOnlyList<LotItemState> states, IReadOnlyList<ulong> carriers)
+        public void SetState(bool active, float tentProgress, IReadOnlyList<LotItemState> states, IReadOnlyList<ulong> carriers,
+            float spreadProgress = 1f, IReadOnlyList<byte> pegHits = null)
         {
             IsActive = active;
             TentProgress = Math.Max(0f, Math.Min(1f, tentProgress));
+            SpreadProgress = Math.Max(0f, Math.Min(1f, spreadProgress));
+            for (var i = 0; i < PegCorners; i++)
+            {
+                m_PegHits[i] = (byte)(pegHits != null && i < pegHits.Count ? Math.Min((int)pegHits[i], m_Tuning.PegHitsNeeded) : m_Tuning.PegHitsNeeded);
+            }
+
             for (var i = 0; i < ItemCount; i++)
             {
                 m_States[i] = states != null && i < states.Count ? states[i] : LotItemState.Placed;

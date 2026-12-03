@@ -15,6 +15,9 @@ namespace CircusGame.Art
         const int k_Seed = 1868;
         const float k_UpdateSeconds = 0.5f;
         const float k_LitShare = 0.65f;
+        const float k_NeoLitShare = 0.5f; // the old centre has far more panes per front
+        const float k_LampPoolSize = 8f;
+        const float k_LampPoolHeight = 0.15f;
         const float k_WindowWidth = 0.9f;
         const float k_WindowHeight = 1.2f;
 
@@ -71,7 +74,77 @@ namespace CircusGame.Art
                 }
             }
 
+            AddLamps(root, materials);
             Refresh();
+        }
+
+        // Cast-iron street lamps (#449): a warm glow at the lantern and a soft pool of light on the ground, both on from dusk to dawn.
+        void AddLamps(Transform root, Material[] materials)
+        {
+            var glow = GlowTexture();
+            var baseMaterial = ParticleFx.MaterialFor(glow);
+            Material pool = null;
+            if (baseMaterial != null)
+            {
+                pool = new Material(baseMaterial) { name = "Lamp pool", color = new Color(1f, 0.74f, 0.4f, 0.55f) };
+            }
+
+            foreach (var prop in BrailaExpansion.Props())
+            {
+                if (prop.Kind != PortPropKind.Lamp)
+                {
+                    continue;
+                }
+
+                var bulb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                bulb.name = "Lamp glow";
+                Destroy(bulb.GetComponent<Collider>());
+                bulb.transform.SetParent(root, false);
+                bulb.transform.position = new Vector3(prop.X, PortMeshes.LampLanternHeight, prop.Z);
+                bulb.transform.localScale = Vector3.one * 0.4f;
+                var bulbRenderer = bulb.GetComponent<MeshRenderer>();
+                bulbRenderer.sharedMaterial = materials[0];
+                bulbRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                bulbRenderer.receiveShadows = false;
+                m_Windows.Add((bulbRenderer, 0.05f));
+
+                if (pool == null)
+                {
+                    continue;
+                }
+
+                var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                quad.name = "Lamp pool";
+                Destroy(quad.GetComponent<Collider>());
+                quad.transform.SetParent(root, false);
+                quad.transform.SetPositionAndRotation(new Vector3(prop.X, k_LampPoolHeight, prop.Z), Quaternion.Euler(90f, 0f, 0f));
+                quad.transform.localScale = new Vector3(k_LampPoolSize, k_LampPoolSize, 1f);
+                var poolRenderer = quad.GetComponent<MeshRenderer>();
+                poolRenderer.sharedMaterial = pool;
+                poolRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                poolRenderer.receiveShadows = false;
+                m_Windows.Add((poolRenderer, 0.1f));
+            }
+        }
+
+        /// <summary>A white disc that fades to nothing at the rim: the soft pool of a lamp.</summary>
+        static Texture2D GlowTexture()
+        {
+            const int size = 32;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "Lamp glow", wrapMode = TextureWrapMode.Clamp };
+            var centre = new Vector2(size * 0.5f, size * 0.5f);
+            for (var y = 0; y < size; y++)
+            {
+                for (var x = 0; x < size; x++)
+                {
+                    var d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), centre) / (size * 0.5f);
+                    var a = Mathf.Clamp01(1f - d);
+                    texture.SetPixel(x, y, new Color(1f, 1f, 1f, a * a));
+                }
+            }
+
+            texture.Apply();
+            return texture;
         }
 
         void AddWindows(Transform house, Transform root, System.Random random, Material[] materials)
@@ -128,7 +201,7 @@ namespace CircusGame.Art
         /// <summary>Windows on the front of a town house (#406), placed from its data because the houses are static-batched.</summary>
         void AddTownWindows(TownBuilding b, Transform root, System.Random random, Material[] materials)
         {
-            if (b.Kind != BuildingKind.House && b.Kind != BuildingKind.Row && b.Kind != BuildingKind.Tavern && b.Kind != BuildingKind.Bakery)
+            if (b.Kind != BuildingKind.Neoclassical && !BuildingFacade.HasWindows(b.Kind))
             {
                 return;
             }
@@ -139,27 +212,28 @@ namespace CircusGame.Art
             var facade = new Vector3(b.X, 0f, b.Z) + forward * (b.Depth * 0.5f + 0.03f);
             var rotation = Quaternion.LookRotation(-forward, Vector3.up);
             // The same slots the house meshes frame (BuildingFacade), so a lit window never sits on a door.
-            foreach (var (x, y) in BuildingFacade.Windows(b))
+            var share = b.Kind == BuildingKind.Neoclassical ? k_NeoLitShare : k_LitShare;
+            foreach (var (x, y, width, height) in BuildingFacade.LitWindows(b))
             {
-                if (random.NextDouble() > k_LitShare)
+                if (random.NextDouble() > share)
                 {
                     continue;
                 }
 
                 var position = facade + right * x;
                 position.y = y;
-                AddQuad(root, position, rotation, random, materials);
+                AddQuad(root, position, rotation, random, materials, width, height);
             }
         }
 
-        void AddQuad(Transform root, Vector3 position, Quaternion rotation, System.Random random, Material[] materials)
+        void AddQuad(Transform root, Vector3 position, Quaternion rotation, System.Random random, Material[] materials, float width, float height)
         {
             var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             quad.name = "Window";
             Destroy(quad.GetComponent<Collider>());
             quad.transform.SetParent(root, false);
             quad.transform.SetPositionAndRotation(position, rotation);
-            quad.transform.localScale = new Vector3(k_WindowWidth, k_WindowHeight, 1f);
+            quad.transform.localScale = new Vector3(width, height, 1f);
 
             var renderer = quad.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = materials[random.Next(materials.Length)];

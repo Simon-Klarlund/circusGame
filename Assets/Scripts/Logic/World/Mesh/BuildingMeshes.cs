@@ -28,10 +28,22 @@ namespace CircusGame.World
     /// </summary>
     public static class BuildingMeshes
     {
-        /// <summary>Soft upper limit for one ordinary house, a few hundred triangles; landmarks may go to <see cref="LandmarkTriangles"/>.</summary>
-        public const int HouseTriangles = 1200;
+        /// <summary>
+        /// Soft upper limit for one ordinary house with its close-up detail (#449: framed windows, dormers, gutters), about three times the old
+        /// budget; landmarks and the neoclassical fronts may go to <see cref="LandmarkTriangles"/>.
+        /// </summary>
+        public const int HouseTriangles = 3000;
 
-        public const int LandmarkTriangles = 2000;
+        public const int LandmarkTriangles = 6500;
+
+        /// <summary>The same limits for the simple far version (<see cref="BuildFar"/>), the old budget.</summary>
+        public const int FarHouseTriangles = 1200;
+
+        public const int FarLandmarkTriangles = 2000;
+
+        /// <summary>Kinds that have a detailed near version and a simple far one (a two-level LOD); the others are drawn the same at any distance.</summary>
+        public static bool HasDetail(BuildingKind kind) =>
+            kind == BuildingKind.House || kind == BuildingKind.Row || kind == BuildingKind.Tavern || kind == BuildingKind.Bakery || kind == BuildingKind.Neoclassical;
 
         const float k_Glass = 0.14f;
 
@@ -39,10 +51,21 @@ namespace CircusGame.World
         public static string Key(TownBuilding b)
         {
             var q = BuildingFacade.Quantized(b);
-            return string.Format(CultureInfo.InvariantCulture, "{0}|{1}|{2:0.0}|{3:0.0}|{4:0.0}|{5}|{6}", q.Kind, q.Roof, q.Width, q.Depth, q.Height, q.Style % 4, q.Awning);
+            // Neoclassical fronts use one more style bit: turret or not (BuildingFacade.HasTurret) and the awning (AwningFor).
+            var style = q.Kind == BuildingKind.Neoclassical ? q.Style % 8 : q.Style % 4;
+            return string.Format(CultureInfo.InvariantCulture, "{0}|{1}|{2:0.0}|{3:0.0}|{4:0.0}|{5}|{6}", q.Kind, q.Roof, q.Width, q.Depth, q.Height, style, q.Awning);
         }
 
-        public static BuildingParts Build(TownBuilding building)
+        /// <summary>A shop awning: the old town's flag, or every other neoclassical front (a shopfront on the ground floor).</summary>
+        public static bool AwningFor(TownBuilding q) => q.Awning || (q.Kind == BuildingKind.Neoclassical && q.Style % 2 == 0);
+
+        /// <summary>The close-up version with all the relief (#449). Kinds without detail come out the same as <see cref="BuildFar"/>.</summary>
+        public static BuildingParts Build(TownBuilding building) => Build(building, HasDetail(building.Kind));
+
+        /// <summary>The simple version for the far LOD: bevelled walls, roof, chimney, plain frames; the old look and budget.</summary>
+        public static BuildingParts BuildFar(TownBuilding building) => Build(building, false);
+
+        static BuildingParts Build(TownBuilding building, bool detailed)
         {
             var q = BuildingFacade.Quantized(building);
             var p = new BuildingParts();
@@ -68,7 +91,7 @@ namespace CircusGame.World
             }
 
             SolidShapes.Box(p.Trim, WallFrame.World, -w * 0.5f - 0.07f, w * 0.5f + 0.07f, 0f, 0.5f, -d * 0.5f - 0.07f, d * 0.5f + 0.07f, 0.55f, true, false);
-            AddRoof(p, q);
+            AddRoof(p, q, detailed);
             switch (q.Kind)
             {
                 case BuildingKind.Church:
@@ -86,14 +109,33 @@ namespace CircusGame.World
                 case BuildingKind.Shed:
                     break;
                 case BuildingKind.Neoclassical:
-                    AddNeoclassical(p, q);
+                    if (detailed)
+                    {
+                        BuildingDetail.Neoclassical(p, q);
+                        BuildingDetail.NeoRoof(p, q);
+                    }
+                    else
+                    {
+                        AddNeoclassical(p, q);
+                    }
+
                     break;
                 case BuildingKind.Mill:
                     AddMill(p, q);
                     break;
                 default:
-                    AddDoor(p, q);
-                    AddWindows(p, q);
+                    if (detailed)
+                    {
+                        BuildingDetail.Door(p, q);
+                        BuildingDetail.Windows(p, q);
+                        BuildingDetail.Roof(p, q);
+                    }
+                    else
+                    {
+                        AddDoor(p, q);
+                        AddWindows(p, q);
+                    }
+
                     if (q.Kind == BuildingKind.Tavern)
                     {
                         AddTavern(p, q);
@@ -106,7 +148,7 @@ namespace CircusGame.World
                     break;
             }
 
-            if (q.Awning && q.Kind != BuildingKind.Shed)
+            if (AwningFor(q) && q.Kind != BuildingKind.Shed)
             {
                 if (q.Kind == BuildingKind.Kiosk)
                 {
@@ -225,12 +267,12 @@ namespace CircusGame.World
             SolidShapes.Box(p.Trim, WallFrame.World, -w * 0.5f - 0.2f, w * 0.5f + 0.2f, h - 0.3f, h + 0.1f, -d * 0.5f - 0.2f, d * 0.5f + 0.2f, 0.9f, false, false);
         }
 
-        static void AddRoof(BuildingParts p, TownBuilding q)
+        static void AddRoof(BuildingParts p, TownBuilding q, bool detailed)
         {
             float w = q.Width, d = q.Depth, h = q.Height;
             var rise = BuildingFacade.RoofRise(q);
             var variant = q.Style % 4;
-            var tilt = (variant - 1.5f) * 0.45f;
+            var tilt = detailed && q.Kind == BuildingKind.Neoclassical ? 0f : (variant - 1.5f) * 0.45f; // the seams and dormers sit on a true slope
             var sag = 0.05f + 0.03f * variant;
             MeshData roof;
             switch (q.Kind)
@@ -274,6 +316,17 @@ namespace CircusGame.World
                 var size = q.Kind == BuildingKind.Bakery ? 1f : 0.7f;
                 SolidShapes.Block(p.Roof, cx, h, cz, size, top - h, size, 0.78f, false);
                 SolidShapes.Block(p.Roof, cx, top, cz, size + 0.22f, 0.16f, size + 0.22f, 0.95f, false);
+                if (detailed)
+                {
+                    FacadeDetail.Pot(p.Roof, cx - size * 0.2f, top + 0.16f, cz);
+                    FacadeDetail.Pot(p.Roof, cx + size * 0.2f, top + 0.16f, cz);
+                    if (q.Width >= 10f && !BuildingFacade.IsHip(q))
+                    {
+                        SolidShapes.Block(p.Roof, -cx * 2f, h, cz, size, top - h, size, 0.78f, false);
+                        SolidShapes.Block(p.Roof, -cx * 2f, top, cz, size + 0.22f, 0.16f, size + 0.22f, 0.95f, false);
+                        FacadeDetail.Pot(p.Roof, -cx * 2f, top + 0.16f, cz);
+                    }
+                }
             }
         }
 
