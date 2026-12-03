@@ -17,6 +17,7 @@ namespace CircusGame.UI
     {
         const float k_RingReach = 14f;
         const float k_BackRoomReach = 9f;
+        const float k_CaravanReach = 8f;
 
         /// <summary>A road trip or the arrival cutscene is running, or the lobby (see-through backdrop) covers the game.</summary>
         public static bool Cinematic
@@ -57,7 +58,8 @@ namespace CircusGame.UI
             IsNear(ShowArena.RingCenter, k_RingReach) || IsNear(ShowArena.PrepRoomCenter, ShowArena.PrepRoomSize.x);
 
         /// <summary>The local player is in or right by the back room.</summary>
-        public static bool NearBackRoom => IsNear(BackRoomLevel.Center, k_BackRoomReach);
+        public static bool NearBackRoom =>
+            IsNear(BackRoomLevel.Center, k_BackRoomReach) || IsNear(CircusGame.Lot.CaravanView.ParkedSpot, k_CaravanReach);
 
         /// <summary>The show's role panel and keys belong on screen: during a show, or on foot by the ring once the tent is up.</summary>
         public static bool ShowsShowHud => ShowRunning || (!Busy && !SettingUpLot && !IsNight && NearRing);

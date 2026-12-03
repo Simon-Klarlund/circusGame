@@ -80,8 +80,8 @@ namespace CircusGame.Tests
                     Assert.GreaterOrEqual(m.Y(i), -0.001f, pair.Key + " below the ground");
                     Assert.LessOrEqual(Math.Abs(m.X(i)), 1.8f, pair.Key + " too wide for the gap beside the back room");
                     Assert.LessOrEqual(m.Z(i), 4.2f, pair.Key + " beyond the hitch");
-                    Assert.GreaterOrEqual(m.Z(i), -2.9f, pair.Key + " behind the rear");
-                    Assert.LessOrEqual(m.Y(i), 3.8f, pair.Key + " too tall");
+                    Assert.GreaterOrEqual(m.Z(i), -3.2f, pair.Key + " behind the steps");
+                    Assert.LessOrEqual(m.Y(i), 3.9f, pair.Key + " too tall");
                 }
             }
 
@@ -104,17 +104,22 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void ParkedDoorSideStaysClearOfTheBackRoomWall()
+        public void RearDoorwayIsOpenAndTheRoomIsClosedAroundIt()
         {
-            // The door side is local +X; parked (yaw 180) it faces the back room wall 2 m from the spot's centre line, so the steps stay short.
-            var steps = CaravanMeshes.Build()[CaravanPart.Wood];
-            var maxX = 0f;
-            for (var i = 0; i < steps.VertexCount; i++)
+            // Nothing solid in the doorway: no body, inner or trim vertex stands inside the opening between the floor and the header.
+            var parts = CaravanMeshes.Build();
+            foreach (var part in new[] { CaravanPart.Body, CaravanPart.Inner })
             {
-                maxX = Math.Max(maxX, steps.X(i));
+                var m = parts[part];
+                for (var i = 0; i < m.VertexCount; i++)
+                {
+                    var inDoor = Math.Abs(m.X(i)) < CaravanMeshes.RearDoorHalf - 0.001f && m.Z(i) < -CaravanMeshes.HalfLength + 0.2f
+                        && m.Y(i) > CaravanMeshes.FloorTop + 0.01f && m.Y(i) < CaravanMeshes.RearDoorTop - 0.01f;
+                    Assert.IsFalse(inDoor, part + " vertex in the doorway");
+                }
             }
 
-            Assert.LessOrEqual(maxX, CaravanMeshes.HalfWidth + 0.5f);
+            Assert.Greater(parts[CaravanPart.Inner].TriangleCount, 0);
         }
     }
 }

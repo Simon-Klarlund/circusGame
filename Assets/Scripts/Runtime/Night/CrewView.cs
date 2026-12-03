@@ -255,7 +255,7 @@ namespace CircusGame.Night
             var row = slot / 4;
             var column = slot % 4;
             var bigSpot = new Vector3(-7.1f + row * 1.3f, HalfHeight(id), 23f + column * 1.4f);
-            // In the caravan there is no room for the bunks: the crew waits outside its door (LOT-7).
+            // In the caravan there is no room for the bunks (#501): the crew waits beside the caravan (LOT-7).
             return CaravanLayout.BunkSpot(slot, HalfHeight(id), bigSpot);
         }
 

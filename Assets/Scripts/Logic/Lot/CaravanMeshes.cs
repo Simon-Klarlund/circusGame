@@ -14,6 +14,8 @@ namespace CircusGame.Lot
         /// <summary>Unlit at night: the lamp over the door.</summary>
         Lamp,
         PaintWhite, PaintRed, PaintBlue, PaintYellow, PaintPink, PaintBlack, PaintGrey,
+        /// <summary>The inside skin of the walls and ceiling (the walkable back room, #501).</summary>
+        Inner,
     }
 
     /// <summary>
@@ -27,13 +29,21 @@ namespace CircusGame.Lot
         public const float HalfWidth = 1.2f;
         public const float HalfLength = 2.6f;
         public const float FloorY = 0.5f;
-        public const float EaveY = 2.45f;
+        public const float EaveY = 2.65f;
         public const float RoofRise = 0.5f;
         public const float RoofHalf = 1.3f;
         public const float WheelRadius = 0.42f;
         public const float WheelX = 1.32f;
         public const float DoorZ = -1.6f;
         public const float DoorWidth = 0.84f;
+
+        // The rear is a walk-in doorway (#501): 1 m wide, steps up to the floor. Walls are real slabs so the inside is a closed room.
+        public const float WallThick = 0.1f;
+        public const float SkinThick = 0.03f;
+        public const float FloorTop = FloorY + 0.08f;
+        public const float RearDoorHalf = 0.5f;
+        public const float RearDoorTop = 2.15f;
+        public const float RearStepDepth = 0.5f;
 
         /// <summary>Height of the barrel roof's top surface above the ground at sideways position <paramref name="x"/>.</summary>
         public static float RoofY(float x)
@@ -155,7 +165,34 @@ namespace CircusGame.Lot
         static void Shell(Dictionary<CaravanPart, MeshData> parts)
         {
             var body = parts[CaravanPart.Body];
-            SolidShapes.Block(body, 0f, FloorY, 0f, 2f * HalfWidth, EaveY - FloorY, 2f * HalfLength, 0.88f, false);
+            var inner = parts[CaravanPart.Inner];
+            var wallH = EaveY - FloorY;
+            const float t = WallThick, k = SkinThick;
+            SolidShapes.Block(parts[CaravanPart.Wood], 0f, FloorY, 0f, 2f * HalfWidth - 0.02f, FloorTop - FloorY, 2f * HalfLength - 0.02f, 0.7f);
+            foreach (var sx in new[] { -1f, 1f })
+            {
+                SolidShapes.Block(body, sx * (HalfWidth - t * 0.5f), FloorY, 0f, t, wallH, 2f * HalfLength, 0.88f, false);
+                SolidShapes.Block(inner, sx * (HalfWidth - t - k * 0.5f), FloorTop, 0f, k, EaveY - t - k - FloorTop, 2f * (HalfLength - t), 0.9f, false);
+            }
+
+            SolidShapes.Block(body, 0f, FloorY, HalfLength - t * 0.5f, 2f * HalfWidth, wallH, t, 0.84f, false);
+            SolidShapes.Block(inner, 0f, FloorTop, HalfLength - t - k * 0.5f, 2f * (HalfWidth - t), EaveY - t - k - FloorTop, k, 0.85f, false);
+
+            // Rear wall: two pillars and a header around the doorway.
+            var pillar = HalfWidth - RearDoorHalf;
+            foreach (var sx in new[] { -1f, 1f })
+            {
+                var cx = sx * (RearDoorHalf + pillar * 0.5f);
+                SolidShapes.Block(body, cx, FloorY, -HalfLength + t * 0.5f, pillar, wallH, t, 0.74f, false);
+                SolidShapes.Block(inner, sx * (RearDoorHalf + (pillar - t) * 0.5f), FloorTop, -HalfLength + t + k * 0.5f, pillar - t, EaveY - t - k - FloorTop, k, 0.8f, false);
+            }
+
+            SolidShapes.Block(body, 0f, RearDoorTop, -HalfLength + t * 0.5f, 2f * RearDoorHalf, EaveY - RearDoorTop, t, 0.74f, false);
+            SolidShapes.Block(inner, 0f, RearDoorTop, -HalfLength + t + k * 0.5f, 2f * RearDoorHalf, EaveY - t - k - RearDoorTop, k, 0.8f, false);
+
+            // Ceiling, inset a hair so it does not fight the wall tops.
+            SolidShapes.Block(body, 0f, EaveY - t, 0f, 2f * HalfWidth - 0.02f, t - 0.005f, 2f * HalfLength - 0.02f, 0.8f);
+            SolidShapes.Block(inner, 0f, EaveY - t - k, 0f, 2f * (HalfWidth - t), k, 2f * (HalfLength - t), 0.95f);
 
             // Repainted panels: every board has its own faded shade, and the lower row is dirtier.
             foreach (var f in new[] { s_Left, s_Right })
@@ -199,7 +236,16 @@ namespace CircusGame.Lot
             foreach (var f in new[] { s_Left, s_Right, s_Front, s_Back })
             {
                 var half = f.Right.Z != 0f ? HalfLength : HalfWidth;
-                SolidShapes.Box(trim, f, -half, half, FloorY, FloorY + 0.1f, 0f, 0.025f, 0.85f, false);
+                if (f.Out.Z < 0f)
+                {
+                    SolidShapes.Box(trim, f, -half, -RearDoorHalf, FloorY, FloorY + 0.1f, 0f, 0.025f, 0.85f, false);
+                    SolidShapes.Box(trim, f, RearDoorHalf, half, FloorY, FloorY + 0.1f, 0f, 0.025f, 0.85f, false);
+                }
+                else
+                {
+                    SolidShapes.Box(trim, f, -half, half, FloorY, FloorY + 0.1f, 0f, 0.025f, 0.85f, false);
+                }
+
                 SolidShapes.Box(trim, f, -half, half, EaveY - 0.12f, EaveY, 0f, 0.03f, 0.95f, false);
             }
 
@@ -252,15 +298,6 @@ namespace CircusGame.Lot
             SolidShapes.RingFrame(trim, f, u, 1.85f, 0.5f, 0.5f, 0.4f, 0.4f, 0.03f, 0.9f);
             SolidShapes.Pane(parts[CaravanPart.Glass], f, u, 1.85f, 0.4f, 0.4f, 0.034f, 0.95f);
             SolidShapes.Box(parts[CaravanPart.Metal], f, u - h + 0.06f, u - h + 0.2f, 1.28f, 1.34f, 0.03f, 0.09f, 0.9f, false);
-
-            // Two steps and a board for a threshold; one tread sits a little crooked.
-            SolidShapes.Box(wood, f, u - h, u + h, 0f, 0.2f, 0f, 0.45f, 0.75f, false);
-            SolidShapes.Box(wood, f, u - h + 0.04f, u + h - 0.02f, 0f, 0.36f, 0f, 0.25f, 0.82f, false);
-
-            // The lamp over the door: a bracket and a small glass lantern (the lit glow at night is the factory entrance).
-            SolidShapes.Block(parts[CaravanPart.Metal], HalfWidth + 0.06f, 2.3f, DoorZ, 0.12f, 0.05f, 0.05f, 0.7f);
-            SolidShapes.Cylinder(parts[CaravanPart.Lamp], HalfWidth + 0.14f, 2.16f, DoorZ, 0.09f, 0.16f, 8, 0.95f);
-            SolidShapes.Cone(parts[CaravanPart.Metal], HalfWidth + 0.14f, 2.32f, DoorZ, 0.11f, 0.07f, 8, 0.7f);
         }
 
         static void Roof(Dictionary<CaravanPart, MeshData> parts)
@@ -381,19 +418,36 @@ namespace CircusGame.Lot
         static void Rear(Dictionary<CaravanPart, MeshData> parts, Random rng)
         {
             var f = s_Back;
-            SolidShapes.Box(parts[CaravanPart.PaintRed], f, 0.78f, 1.0f, 0.7f, 1.0f, 0f, 0.04f, 0.9f, false);
-            SolidShapes.Box(parts[CaravanPart.PaintRed], f, -1.0f, -0.78f, 0.7f, 1.0f, 0f, 0.04f, 0.8f, false);
-            SolidShapes.Box(parts[CaravanPart.PaintWhite], f, -0.25f, 0.25f, 0.62f, 0.78f, 0f, 0.025f, 0.8f, false);
+            var trim = parts[CaravanPart.Trim];
+            var wood = parts[CaravanPart.Wood];
+            const float h = RearDoorHalf;
+            // The doorway (#501): trim all round, a curtain tied back on one side, a threshold board and two steps up to the floor.
+            SolidShapes.Box(trim, f, -h - 0.08f, -h, FloorTop, RearDoorTop + 0.08f, 0f, 0.04f, 0.9f, false);
+            SolidShapes.Box(trim, f, h, h + 0.08f, FloorTop, RearDoorTop + 0.08f, 0f, 0.04f, 0.9f, false);
+            SolidShapes.Box(trim, f, -h - 0.08f, h + 0.08f, RearDoorTop, RearDoorTop + 0.08f, 0f, 0.04f, 1f, false);
+            SolidShapes.Box(parts[CaravanPart.Curtain], f, h - 0.16f, h, FloorTop + 0.1f, RearDoorTop, 0.01f, 0.05f, 0.8f, false);
+            SolidShapes.Box(wood, f, -h, h, 0f, 0.2f, 0f, RearStepDepth, 0.75f, false);
+            SolidShapes.Box(wood, f, -h + 0.03f, h - 0.02f, 0f, 0.4f, 0f, RearStepDepth * 0.55f, 0.82f, false);
 
-            // The roundel: a red disc and a yellow five-point star, a bit off-centre.
-            Blob(parts[CaravanPart.PaintBlack], f, 0.02f, 1.6f, 0.58f, 0.56f, 0f, 0.012f, 0.9f, rng, 0.03f);
-            Blob(parts[CaravanPart.PaintRed], f, 0f, 1.6f, 0.52f, 0.5f, 0f, 0.02f, 0.9f, rng, 0.03f);
+            // The lamp over the door: a bracket and a small glass lantern; its glow at night is the factory entrance.
+            SolidShapes.Block(parts[CaravanPart.Metal], 0f, 2.4f, -HalfLength - 0.06f, 0.05f, 0.05f, 0.12f, 0.7f);
+            SolidShapes.Cylinder(parts[CaravanPart.Lamp], 0f, 2.27f, -HalfLength - 0.14f, 0.09f, 0.16f, 8, 0.95f);
+            SolidShapes.Cone(parts[CaravanPart.Metal], 0f, 2.43f, -HalfLength - 0.14f, 0.11f, 0.07f, 8, 0.7f);
+
+            SolidShapes.Box(parts[CaravanPart.PaintRed], f, 0.78f, 1.0f, 0.7f, 1.4f, 0f, 0.04f, 0.9f, false);
+            SolidShapes.Box(parts[CaravanPart.PaintRed], f, -1.0f, -0.78f, 0.7f, 1.4f, 0f, 0.04f, 0.8f, false);
+
+            // The star roundel, a bit off-centre, now on the front wall below the window (the rear has the doorway).
+            const float rv = 0.95f, s = 0.7f;
+            var ff = s_Front;
+            Blob(parts[CaravanPart.PaintBlack], ff, 0.02f, rv, 0.58f * s, 0.56f * s, 0f, 0.012f, 0.9f, rng, 0.03f);
+            Blob(parts[CaravanPart.PaintRed], ff, 0f, rv, 0.52f * s, 0.5f * s, 0f, 0.02f, 0.9f, rng, 0.03f);
             for (var i = 0; i < 5; i++)
             {
                 float a0 = (90f + i * 72f - 36f) * (float)Math.PI / 180f, a1 = (90f + i * 72f) * (float)Math.PI / 180f, a2 = (90f + i * 72f + 36f) * (float)Math.PI / 180f;
-                const float outer = 0.4f, inner = 0.17f;
-                Flat(parts[CaravanPart.PaintYellow], f, 0.028f, 0.95f, (0f, 1.6f), (inner * (float)Math.Cos(a0), 1.6f + inner * (float)Math.Sin(a0)),
-                    (outer * (float)Math.Cos(a1), 1.6f + outer * (float)Math.Sin(a1)), (inner * (float)Math.Cos(a2), 1.6f + inner * (float)Math.Sin(a2)));
+                const float outer = 0.4f * s, inner = 0.17f * s;
+                Flat(parts[CaravanPart.PaintYellow], ff, 0.028f, 0.95f, (0f, rv), (inner * (float)Math.Cos(a0), rv + inner * (float)Math.Sin(a0)),
+                    (outer * (float)Math.Cos(a1), rv + outer * (float)Math.Sin(a1)), (inner * (float)Math.Cos(a2), rv + inner * (float)Math.Sin(a2)));
             }
         }
 
@@ -529,6 +583,11 @@ namespace CircusGame.Lot
                 for (var i = 0; i < 14; i++)
                 {
                     var u = (float)(rng.NextDouble() * 2.0 - 1.0) * (half - 0.15f);
+                    if (f.Out.Z < 0f && Math.Abs(u) < RearDoorHalf + 0.15f)
+                    {
+                        continue;
+                    }
+
                     var v = FloorY + 0.1f + (float)rng.NextDouble() * 0.5f;
                     Blob(rust, f, u, v, 0.05f + (float)rng.NextDouble() * 0.12f, 0.03f + (float)rng.NextDouble() * 0.06f, 0f, 0.035f, 0.6f, rng, 0.3f);
                     Stroke(rust, f, u, v, u + 0.01f, v + 0.25f + (float)rng.NextDouble() * 0.5f, 0.025f, 0.034f, 0.5f);
