@@ -192,3 +192,28 @@ Braila is an open island, not a walled town. Everything in the tables above stay
 - **Performance:** one combined mesh per grove or avenue patch, fields combined per material and 400 m cell, houses and props in
   `BrailaHouses`' static batch, each with a one-level LODGroup (`DistanceCull`: sheds 350 m, houses and props 950 m, lamps 400 m);
   fog ends at 900 m (camera far clip 1000 m).
+
+## Looking like Braila (#449)
+
+Reference: the pedestrian boulevard (cream, ochre and white neoclassical fronts, pilasters, balconies, arched ground floors, grey metal and
+red tile roofs with dormers, a corner building with a grey dome, tree rows, cast-iron lamps, flower beds, painted paving), the dusk and night
+photos (lit facades, lamp pools) and the map (a radial plan: semicircular streets round the old port, radial streets fanning out).
+
+- **Houses have relief close up.** Every house, row house, tavern, bakery and neoclassical front has a detailed mesh (windows with surround,
+  casement frame, mullions, sill and a lintel, pediment or arch; string courses; gutters and downpipes; dormers on roofs with room for them;
+  chimney pots; a hooded door with panels and steps) and a simple one (the old look). The detailed one is drawn inside 130 m, the simple one
+  to 950 m, then nothing (`DistanceCull.ApplyLod`; the walls and awning are the same in both). Budgets: ordinary house up to 3000 triangles
+  (about 1000 to 1500 typical), neoclassical front up to 6500 (about 3500 to 4500), simple versions keep the old 1200 / 2000.
+- **Neoclassical front (old centre):** rusticated piers and round-headed shop openings with keystones on the ground floor, pilasters, pediments
+  and arches on the upper windows, balconies with railings on the first floor, string courses, a stepped cornice with modillions, a central
+  pediment with a round window, standing-seam roof (grey metal, or red tile on some), dormers and gutters. About one in eight wide fronts is a
+  corner building: a round turret with windows and a grey onion dome on the front-right corner. Every other front has a striped shop awning.
+- **Lit at night:** the old centre's windows and arches light up like the houses (`BuildingFacade.LitWindows`); the cast-iron lamps (base,
+  collared shaft, scroll arms with small lanterns, big lantern) glow at the lantern and throw a soft pool on the ground from dusk to dawn.
+- **Roundabouts and flower beds:** on the boulevard's crossings with the first, third and fifth cross street (z 190, 350, 510) a roundabout of
+  painted concentric paving rings in a polar checker (the radial plan in miniature), a curbed flower bed with tufts and an obelisk (only the
+  obelisk is solid). Flower beds line both tree rows between the lamps.
+- **Not done:** the streets themselves are still axis-aligned (every plot, collider, spot and the map assume it), so there is no semicircular
+  boulevard or radial street fan yet; bending them needs curved `StreetSegment`s in `BrailaTownLayout` and in the plot laying. Landmarks
+  (church, tower, warehouses, mill) and the far suburb keep their old meshes; side walls and backs of the neoclassical fronts have no relief
+  (the plots touch, so only end plots show them).

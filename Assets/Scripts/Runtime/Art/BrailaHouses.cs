@@ -26,16 +26,21 @@ namespace CircusGame.Art
         static Material s_Base;
         static Material s_Shaded;
         static readonly Dictionary<string, BuildingParts> s_Parts = new Dictionary<string, BuildingParts>();
+        static readonly Dictionary<string, BuildingParts> s_FarParts = new Dictionary<string, BuildingParts>();
         static readonly int k_BaseColor = Shader.PropertyToID("_BaseColor");
         static readonly Color k_Brick = new Color(0.60f, 0.34f, 0.26f);
         static readonly Color k_Concrete = new Color(0.74f, 0.72f, 0.68f);
         static readonly Color k_Rust = new Color(0.55f, 0.30f, 0.20f);
         static readonly Color k_MetalRoof = new Color(0.46f, 0.49f, 0.52f);
+        static readonly Color k_Tile = new Color(0.62f, 0.30f, 0.22f);
         static readonly Color[] k_Pastels =
         {
             new Color(0.93f, 0.88f, 0.74f), new Color(0.93f, 0.85f, 0.58f), new Color(0.90f, 0.74f, 0.68f),
             new Color(0.74f, 0.82f, 0.70f), new Color(0.72f, 0.80f, 0.86f), new Color(0.86f, 0.74f, 0.55f),
         };
+
+        /// <summary>Houses with relief (#449) draw their detailed meshes inside this distance and the simple ones beyond it, up to the cull distance.</summary>
+        const float k_DetailDistance = 130f;
 
         const float k_ShedCullDistance = 350f;
         const float k_HouseCullDistance = 950f; // past the fog's end (900 m)
@@ -54,6 +59,7 @@ namespace CircusGame.Art
             s_Base = null;
             s_Shaded = null;
             s_Parts.Clear();
+            s_FarParts.Clear();
             Placed = Array.Empty<TownBuilding>();
         }
 
@@ -81,6 +87,7 @@ namespace CircusGame.Art
             BuildProps(root.transform, palette);
 
             s_Parts.Clear(); // the Unity meshes stay in the cache; the engine-free data is not needed any more
+            s_FarParts.Clear();
 
             // One batch per material instead of a draw call per box.
             StaticBatchingUtility.Combine(root);
@@ -134,11 +141,43 @@ namespace CircusGame.Art
             }
 
             var trim = k_Trims[b.Kind == BuildingKind.Neoclassical ? 0 : b.Style % k_Trims.Length] * palette.Dust;
-            MeshPart(pivot, "Walls", $"{key}|walls", parts.Walls, BodyColour(b, palette));
-            MeshPart(pivot, "Roof", $"{key}|roof", parts.Roof, RoofColour(b, palette));
-            MeshPart(pivot, "Trim", $"{key}|trim", parts.Trim, trim);
-            MeshPart(pivot, "Awning", $"{key}|awning", parts.Awning, Face(palette, b.Style + 3) * palette.Dust);
-            DistanceCull.Apply(pivot.gameObject, pivot.GetComponentsInChildren<MeshRenderer>(), b.Kind == BuildingKind.Shed ? k_ShedCullDistance : k_HouseCullDistance);
+            var roofColour = RoofColour(b, palette);
+
+            // Walls and awning are the same at every distance; roof and trim come in a detailed and a simple version (#449).
+            var shared = new List<Renderer>();
+            var nearOnly = new List<Renderer>();
+            AddRenderer(shared, MeshPart(pivot, "Walls", $"{key}|walls", parts.Walls, BodyColour(b, palette)));
+            AddRenderer(nearOnly, MeshPart(pivot, "Roof", $"{key}|roof", parts.Roof, roofColour));
+            AddRenderer(nearOnly, MeshPart(pivot, "Trim", $"{key}|trim", parts.Trim, trim));
+            AddRenderer(shared, MeshPart(pivot, "Awning", $"{key}|awning", parts.Awning, Face(palette, b.Style + 3) * palette.Dust));
+            if (!BuildingMeshes.HasDetail(b.Kind))
+            {
+                shared.AddRange(nearOnly);
+                DistanceCull.Apply(pivot.gameObject, shared.ToArray(), b.Kind == BuildingKind.Shed ? k_ShedCullDistance : k_HouseCullDistance);
+                return;
+            }
+
+            if (!s_FarParts.TryGetValue(key, out var far))
+            {
+                far = BuildingMeshes.BuildFar(b);
+                s_FarParts[key] = far;
+            }
+
+            var farOnly = new List<Renderer>();
+            AddRenderer(farOnly, MeshPart(pivot, "Far roof", $"{key}|far|roof", far.Roof, roofColour));
+            AddRenderer(farOnly, MeshPart(pivot, "Far trim", $"{key}|far|trim", far.Trim, trim));
+            var nearAll = new List<Renderer>(shared);
+            nearAll.AddRange(nearOnly);
+            shared.AddRange(farOnly);
+            DistanceCull.ApplyLod(pivot.gameObject, nearAll.ToArray(), shared.ToArray(), k_DetailDistance, k_HouseCullDistance);
+        }
+
+        static void AddRenderer(List<Renderer> list, MeshRenderer renderer)
+        {
+            if (renderer != null)
+            {
+                list.Add(renderer);
+            }
         }
 
         // Cranes, pontoons, boats, street lamps and the far suspension bridge (#442): one cached mesh per kind and part, tinted, with the cranes' legs solid.
@@ -175,7 +214,16 @@ namespace CircusGame.Art
                     }
                 }
 
-                DistanceCull.Apply(go, go.GetComponentsInChildren<MeshRenderer>(), prop.Kind == PortPropKind.SuspensionBridge ? 2000f : prop.Kind == PortPropKind.Lamp ? 400f : k_HouseCullDistance);
+                if (prop.Kind == PortPropKind.Roundabout)
+                {
+                    // Only the obelisk is solid: the paving and the flower bed can be walked over.
+                    var obelisk = go.AddComponent<BoxCollider>();
+                    obelisk.center = new Vector3(0f, 2.4f, 0f);
+                    obelisk.size = new Vector3(1.6f, 4.8f, 1.6f);
+                }
+
+                DistanceCull.Apply(go, go.GetComponentsInChildren<MeshRenderer>(), prop.Kind == PortPropKind.SuspensionBridge ? 2000f : prop.Kind == PortPropKind.Lamp ? 400f
+                    : prop.Kind == PortPropKind.FlowerBed || prop.Kind == PortPropKind.Roundabout ? 450f : k_HouseCullDistance);
             }
         }
 
@@ -187,6 +235,8 @@ namespace CircusGame.Art
                 case PortPropKind.Boat: return accent ? new Color(0.9f, 0.86f, 0.74f) : new Color(0.45f, 0.18f, 0.15f);
                 case PortPropKind.Pontoon: return accent ? new Color(0.25f, 0.24f, 0.24f) : new Color(0.50f, 0.42f, 0.33f);
                 case PortPropKind.Lamp: return accent ? new Color(0.95f, 0.85f, 0.60f) : new Color(0.20f, 0.24f, 0.22f);
+                case PortPropKind.Roundabout:
+                case PortPropKind.FlowerBed: return accent ? new Color(0.86f, 0.34f, 0.42f) : new Color(0.80f, 0.76f, 0.68f);
                 default: return accent ? new Color(0.45f, 0.50f, 0.55f) : new Color(0.62f, 0.66f, 0.70f);
             }
         }
@@ -220,11 +270,11 @@ namespace CircusGame.Art
             Skin(visual, (fence ? k_Wood : k_Plaster) * palette.Dust);
         }
 
-        static void MeshPart(Transform parent, string name, string cacheKey, MeshData data, Color colour)
+        static MeshRenderer MeshPart(Transform parent, string name, string cacheKey, MeshData data, Color colour)
         {
             if (data.TriangleCount == 0)
             {
-                return;
+                return null;
             }
 
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
@@ -232,6 +282,7 @@ namespace CircusGame.Art
             go.isStatic = true;
             go.GetComponent<MeshFilter>().sharedMesh = CharacterMeshCache.Get(cacheKey, () => data);
             Skin(go, colour);
+            return go.GetComponent<MeshRenderer>();
         }
 
         static void BuildBridge(Transform parent, CityPalette palette)
@@ -270,7 +321,7 @@ namespace CircusGame.Art
             {
                 case BuildingKind.Tower: return Face(palette, 3) * 0.8f * palette.Dust;
                 case BuildingKind.Shed: return k_Steel * palette.Dust;
-                case BuildingKind.Neoclassical: return k_MetalRoof * palette.Dust;
+                case BuildingKind.Neoclassical: return (!BuildingFacade.HasTurret(b) && Mathf.Abs(b.Style) % 3 == 1 ? k_Tile : k_MetalRoof) * palette.Dust;
                 case BuildingKind.Mill: return k_Rust * palette.Dust;
                 case BuildingKind.MillChimney: return k_Steel * 0.7f * palette.Dust;
                 case BuildingKind.Silo: return k_Steel * palette.Dust;

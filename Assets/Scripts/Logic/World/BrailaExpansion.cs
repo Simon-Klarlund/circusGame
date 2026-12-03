@@ -11,6 +11,8 @@ namespace CircusGame.World
         Pontoon,
         Lamp,
         SuspensionBridge,
+        Roundabout,
+        FlowerBed,
     }
 
     /// <summary>A static prop of the waterfront or the streets: kind, ground position, yaw in degrees and a size factor.</summary>
@@ -80,6 +82,9 @@ namespace CircusGame.World
         public const float BridgeZ = 1450f;
         public const float BridgeX = 234f;
 
+        /// <summary>The boulevard's roundabouts (#449) sit on the crossings with the first, third and fifth cross street.</summary>
+        public static readonly float[] RoundaboutZ = { 190f, 350f, 510f };
+
         /// <summary>The mill's brick chimney stands here; the tallest thing in Braila after the clock tower.</summary>
         public const float ChimneyX = 136f;
         public const float ChimneyZ = 572f;
@@ -147,6 +152,25 @@ namespace CircusGame.World
             {
                 list.Add(new PortProp(PortPropKind.Lamp, BoulevardX - BoulevardLampOffset, z, 0f, 1f));
                 list.Add(new PortProp(PortPropKind.Lamp, BoulevardX + BoulevardLampOffset, z + 12f, 0f, 1f));
+            }
+
+            foreach (var z in RoundaboutZ)
+            {
+                list.Add(new PortProp(PortPropKind.Roundabout, BoulevardX, z, 0f, 1f));
+            }
+
+            // Flower beds along both rows of trees, between the lamps and clear of the crossings (yaw 90: the bed runs along z).
+            foreach (var z in LampStations(150f, 516f, 24f, false))
+            {
+                if (!NearCrossStreet(z + 6f, 9f))
+                {
+                    list.Add(new PortProp(PortPropKind.FlowerBed, BoulevardX - 5.2f, z + 6f, 90f, 1f));
+                }
+
+                if (!NearCrossStreet(z + 18f, 9f))
+                {
+                    list.Add(new PortProp(PortPropKind.FlowerBed, BoulevardX + 5.2f, z + 18f, 90f, 1f));
+                }
             }
 
             list.Add(new PortProp(PortPropKind.SuspensionBridge, BridgeX, BridgeZ, 0f, 1f));

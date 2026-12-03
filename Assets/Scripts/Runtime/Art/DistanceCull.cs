@@ -24,5 +24,25 @@ namespace CircusGame.Art
             var threshold = Mathf.Clamp(group.size / (2f * distance * k_HalfFovTan), 0.002f, 0.5f);
             group.SetLODs(new[] { new LOD(threshold, renderers) });
         }
+
+        /// <summary>
+        /// Two levels (#449): <paramref name="near"/> (the detailed meshes) up to <paramref name="nearDistance"/>, then <paramref name="far"/> (the
+        /// simple ones) up to <paramref name="cullDistance"/>, then nothing. A renderer may be in both lists (the plain walls are). Call before static batching.
+        /// </summary>
+        public static void ApplyLod(GameObject go, Renderer[] near, Renderer[] far, float nearDistance, float cullDistance)
+        {
+            if (near == null || near.Length == 0 || far == null || far.Length == 0)
+            {
+                Apply(go, near != null && near.Length > 0 ? near : far, cullDistance);
+                return;
+            }
+
+            var group = go.AddComponent<LODGroup>();
+            group.SetLODs(new[] { new LOD(0.5f, near), new LOD(0.01f, far) });
+            group.RecalculateBounds();
+            var nearThreshold = Mathf.Clamp(group.size / (2f * nearDistance * k_HalfFovTan), 0.004f, 0.6f);
+            var farThreshold = Mathf.Min(Mathf.Max(group.size / (2f * cullDistance * k_HalfFovTan), 0.001f), nearThreshold * 0.5f);
+            group.SetLODs(new[] { new LOD(nearThreshold, near), new LOD(farThreshold, far) });
+        }
     }
 }
