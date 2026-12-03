@@ -45,7 +45,6 @@ namespace CircusGame.World
 
         internal static readonly Color k_Ground = new Color(0.52f, 0.52f, 0.50f);
         static readonly Color k_Wall = new Color(0.40f, 0.40f, 0.42f);
-        static readonly Color k_Prop = new Color(0.72f, 0.72f, 0.70f);
         static readonly Color k_Crate = new Color(0.66f, 0.55f, 0.40f);
 
         static readonly int k_BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -86,19 +85,6 @@ namespace CircusGame.World
             Box(root, "Crate 2", new Vector3(7.2f, 0.5f, -10.4f), Vector3.one, crate);
             Box(root, "Crate 3", new Vector3(6.6f, 1.5f, -10.2f), Vector3.one, crate);
             Box(root, "Crate 4", new Vector3(-5f, 0.5f, -12f), Vector3.one, crate);
-
-            // Platform with a ramp on one side and stairs on the other.
-            var prop = palette.Get(k_Prop);
-            Box(root, "Platform", new Vector3(14f, 0.75f, -6f), new Vector3(4f, 1.5f, 4f), prop);
-            var ramp = Box(root, "Ramp", Vector3.zero, new Vector3(2f, 0.2f, 5.4f), prop);
-            ramp.transform.localRotation = Quaternion.Euler(-16f, 0f, 0f);
-            ramp.transform.localPosition = new Vector3(14f, 0.65f, -10.5f);
-            for (var i = 0; i < 5; i++)
-            {
-                var stepHeight = 0.3f * (i + 1);
-                Box(root, $"Step {i + 1}", new Vector3(14f, stepHeight * 0.5f, -3.75f + 0.5f * (4 - i)),
-                    new Vector3(2f, stepHeight, 0.5f), prop);
-            }
 
             return root;
         }
