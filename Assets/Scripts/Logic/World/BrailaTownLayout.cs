@@ -13,7 +13,10 @@ namespace CircusGame.World
         Boulevard,
     }
 
-    /// <summary>One straight street or alley: a centre line from (X0, Z0) to (X1, Z1) and a width, all in world metres.</summary>
+    /// <summary>
+    /// One street or alley: a straight centre line from (X0, Z0) to (X1, Z1), or an arc (see <see cref="Arc"/>) round a centre, with a width,
+    /// all in world metres. For an arc (X0, Z0) and (X1, Z1) are its two ends, so code that only looks at the ends keeps working.
+    /// </summary>
     public readonly struct StreetSegment
     {
         public StreetSegment(string name, float x0, float z0, float x1, float z1, float width, StreetKind kind)
@@ -25,7 +28,37 @@ namespace CircusGame.World
             Z1 = z1;
             Width = width;
             Kind = kind;
+            IsArc = false;
+            CentreX = 0f;
+            CentreZ = 0f;
+            Radius = 0f;
+            StartDeg = 0f;
+            EndDeg = 0f;
         }
+
+        StreetSegment(string name, float cx, float cz, float radius, float startDeg, float endDeg, float width, StreetKind kind)
+        {
+            Name = name;
+            CentreX = cx;
+            CentreZ = cz;
+            Radius = radius;
+            StartDeg = startDeg;
+            EndDeg = endDeg;
+            Width = width;
+            Kind = kind;
+            IsArc = true;
+            X0 = (float)(cx + radius * Math.Cos(startDeg * Math.PI / 180.0));
+            Z0 = (float)(cz + radius * Math.Sin(startDeg * Math.PI / 180.0));
+            X1 = (float)(cx + radius * Math.Cos(endDeg * Math.PI / 180.0));
+            Z1 = (float)(cz + radius * Math.Sin(endDeg * Math.PI / 180.0));
+        }
+
+        /// <summary>
+        /// A curved street: the centre line is the part of the circle (centre, radius) from <paramref name="startDeg"/> to
+        /// <paramref name="endDeg"/> (end greater than start). Angles run from +x towards +z: point = centre + radius * (cos, sin).
+        /// </summary>
+        public static StreetSegment Arc(string name, float cx, float cz, float radius, float startDeg, float endDeg, float width, StreetKind kind) =>
+            new StreetSegment(name, cx, cz, radius, startDeg, endDeg, width, kind);
 
         public string Name { get; }
         public float X0 { get; }
@@ -34,17 +67,100 @@ namespace CircusGame.World
         public float Z1 { get; }
         public float Width { get; }
         public StreetKind Kind { get; }
+        public bool IsArc { get; }
+        public float CentreX { get; }
+        public float CentreZ { get; }
+        public float Radius { get; }
+        public float StartDeg { get; }
+        public float EndDeg { get; }
 
-        /// <summary>Distance from a point to the centre line (a straight segment).</summary>
+        /// <summary>True for a straight street that runs exactly along x or z (the old grid).</summary>
+        public bool IsAxisAligned => !IsArc && (X0 == X1 || Z0 == Z1);
+
+        /// <summary>Length of the centre line.</summary>
+        public float Length => IsArc
+            ? (float)(Radius * (EndDeg - StartDeg) * Math.PI / 180.0)
+            : (float)Math.Sqrt((X1 - X0) * (X1 - X0) + (Z1 - Z0) * (Z1 - Z0));
+
+        /// <summary>The centre-line point <paramref name="distance"/> metres along the street (clamped) and the unit direction of travel there.</summary>
+        public (float X, float Z, float TangentX, float TangentZ) At(float distance)
+        {
+            var length = Length;
+            var d = Math.Max(0f, Math.Min(length, distance));
+            if (IsArc)
+            {
+                var a = (StartDeg * Math.PI / 180.0) + d / Radius;
+                return ((float)(CentreX + Radius * Math.Cos(a)), (float)(CentreZ + Radius * Math.Sin(a)), (float)-Math.Sin(a), (float)Math.Cos(a));
+            }
+
+            var t = length <= 0f ? 0f : d / length;
+            return (X0 + (X1 - X0) * t, Z0 + (Z1 - Z0) * t, length <= 0f ? 0f : (X1 - X0) / length, length <= 0f ? 0f : (Z1 - Z0) / length);
+        }
+
+        /// <summary>The point on the centre line that is nearest to (x, z).</summary>
+        public (float X, float Z) NearestPoint(float x, float z)
+        {
+            if (!IsArc)
+            {
+                var dx = X1 - X0;
+                var dz = Z1 - Z0;
+                var lengthSquared = dx * dx + dz * dz;
+                var t = lengthSquared <= 0f ? 0f : Math.Max(0f, Math.Min(1f, ((x - X0) * dx + (z - Z0) * dz) / lengthSquared));
+                return (X0 + t * dx, Z0 + t * dz);
+            }
+
+            var px = x - CentreX;
+            var pz = z - CentreZ;
+            if (px * px + pz * pz > 1e-8f)
+            {
+                var angle = Math.Atan2(pz, px) * 180.0 / Math.PI;
+                var delta = ((angle - StartDeg) % 360.0 + 360.0) % 360.0;
+                if (delta <= EndDeg - StartDeg)
+                {
+                    var length = Math.Sqrt(px * px + pz * pz);
+                    return ((float)(CentreX + px / length * Radius), (float)(CentreZ + pz / length * Radius));
+                }
+            }
+
+            var toStart = (X0 - x) * (X0 - x) + (Z0 - z) * (Z0 - z);
+            var toEnd = (X1 - x) * (X1 - x) + (Z1 - z) * (Z1 - z);
+            return toStart <= toEnd ? (X0, Z0) : (X1, Z1);
+        }
+
+        /// <summary>Distance from a point to the centre line (a straight segment or an arc).</summary>
         public float DistanceTo(float x, float z)
         {
-            var dx = X1 - X0;
-            var dz = Z1 - Z0;
-            var lengthSquared = dx * dx + dz * dz;
-            var t = lengthSquared <= 0f ? 0f : Math.Max(0f, Math.Min(1f, ((x - X0) * dx + (z - Z0) * dz) / lengthSquared));
-            var px = X0 + t * dx - x;
-            var pz = Z0 + t * dz - z;
+            var (nx, nz) = NearestPoint(x, z);
+            var px = nx - x;
+            var pz = nz - z;
             return (float)Math.Sqrt(px * px + pz * pz);
+        }
+
+        /// <summary>The ground the street covers as a box: the centre line's extent plus half the width.</summary>
+        public TownRect Bounds
+        {
+            get
+            {
+                var half = Width * 0.5f;
+                var minX = Math.Min(X0, X1);
+                var maxX = Math.Max(X0, X1);
+                var minZ = Math.Min(Z0, Z1);
+                var maxZ = Math.Max(Z0, Z1);
+                if (IsArc)
+                {
+                    for (var a = StartDeg; a <= EndDeg; a += 2f)
+                    {
+                        var x = (float)(CentreX + Radius * Math.Cos(a * Math.PI / 180.0));
+                        var z = (float)(CentreZ + Radius * Math.Sin(a * Math.PI / 180.0));
+                        minX = Math.Min(minX, x);
+                        maxX = Math.Max(maxX, x);
+                        minZ = Math.Min(minZ, z);
+                        maxZ = Math.Max(maxZ, z);
+                    }
+                }
+
+                return new TownRect(minX - half, minZ - half, maxX + half, maxZ + half);
+            }
         }
     }
 
@@ -136,19 +252,100 @@ namespace CircusGame.World
         };
 
         /// <summary>
-        /// The old centre's extension north of the market (2 km world): a pedestrian boulevard, a west street and five cross streets,
-        /// laid out as a grid of neoclassical blocks (x 30..150, z 145..520).
+        /// The centre of the old centre's fan (#461): a point on the Danube quay road. The semicircular boulevards run round it on the land side
+        /// (angles 90 to 270 degrees, measured from +x towards +z), and the radial streets fan out from it to the west.
         /// </summary>
-        public static readonly StreetSegment[] CentreStreets =
+        public const float FanX = 150f;
+        public const float FanZ = 340f;
+
+        /// <summary>Radii of the four semicircular boulevards (the old port's rings). Ring 4 meets the Ridge road at (30, 430).</summary>
+        public static readonly float[] RingRadii = { 40f, 77f, 113f, 150f };
+
+        /// <summary>Widths of the rings: a cobbled promenade round the old port, then three asphalt boulevards.</summary>
+        public static readonly float[] RingWidths = { 10f, 9f, 9f, 9f };
+
+        /// <summary>The rings run from the quay road in the north (90 degrees) round the west to the quay road in the south (270 degrees).</summary>
+        public const float RingStartDeg = 90f;
+        public const float RingEndDeg = 270f;
+
+        /// <summary>Directions of the seven radial streets in degrees; 180 is due west, the tree-lined Boulevard.</summary>
+        public static readonly float[] RadialAngles = { 105f, 130f, 155f, 180f, 205f, 230f, 255f };
+
+        /// <summary>The radials run between the first and the last ring.</summary>
+        public const float RadialWidth = 7f;
+        public const float BoulevardWidth = 20f;
+
+        /// <summary>The old port's square: everything inside the first ring's inner edge is open cobble (a half disc against the quay).</summary>
+        public const float PortSquareRadius = 35f;
+
+        /// <summary>
+        /// The old centre's extension north of the market (2 km world, #461): the old port's square on the quay, four semicircular boulevards round it
+        /// (<see cref="RingRadii"/>) and seven radial streets fanning out west, one of them the 20 m pedestrian Boulevard along z = 340 (x 0..110).
+        /// Real Braila is laid out like this round its old port. Blocks of neoclassical fronts fill the wedges.
+        /// </summary>
+        public static readonly StreetSegment[] CentreStreets = BuildCentre();
+
+        static StreetSegment[] BuildCentre()
         {
-            new StreetSegment("Boulevard", 100f, 145f, 100f, 520f, 20f, StreetKind.Boulevard),
-            new StreetSegment("Centre west street", 30f, 170f, 30f, 520f, 7f, StreetKind.Asphalt),
-            new StreetSegment("Centre cross 1", 30f, 190f, 150f, 190f, 7f, StreetKind.Asphalt),
-            new StreetSegment("Centre cross 2", 30f, 270f, 150f, 270f, 7f, StreetKind.Asphalt),
-            new StreetSegment("Centre cross 3", 30f, 350f, 150f, 350f, 7f, StreetKind.Asphalt),
-            new StreetSegment("Centre cross 4", 30f, 430f, 150f, 430f, 7f, StreetKind.Asphalt),
-            new StreetSegment("Centre cross 5", 30f, 510f, 150f, 510f, 7f, StreetKind.Asphalt),
-        };
+            var list = new System.Collections.Generic.List<StreetSegment>
+            {
+                StreetSegment.Arc("Port square", FanX, FanZ, PortSquareRadius * 0.5f, RingStartDeg, RingEndDeg, PortSquareRadius, StreetKind.Cobble),
+            };
+            for (var i = 0; i < RingRadii.Length; i++)
+            {
+                list.Add(StreetSegment.Arc($"Ring {i + 1}", FanX, FanZ, RingRadii[i], RingStartDeg, RingEndDeg, RingWidths[i], i == 0 ? StreetKind.Cobble : StreetKind.Asphalt));
+            }
+
+            var inner = RingRadii[0];
+            var outer = RingRadii[RingRadii.Length - 1];
+            foreach (var angle in RadialAngles)
+            {
+                if (angle == 180f)
+                {
+                    // Written out so it is exactly axis-aligned (the paving, trees and lamps follow it).
+                    list.Add(new StreetSegment("Boulevard", FanX - inner, FanZ, FanX - outer, FanZ, BoulevardWidth, StreetKind.Boulevard));
+                    continue;
+                }
+
+                var c = Math.Cos(angle * Math.PI / 180.0);
+                var s = Math.Sin(angle * Math.PI / 180.0);
+                list.Add(new StreetSegment($"Radial {angle:0}", (float)(FanX + inner * c), (float)(FanZ + inner * s), (float)(FanX + outer * c), (float)(FanZ + outer * s),
+                    RadialWidth, StreetKind.Asphalt));
+            }
+
+            return list.ToArray();
+        }
+
+        /// <summary>Where each ring crosses each radial street (the corners that get a turret building).</summary>
+        public static readonly (float X, float Z)[] FanJunctions = BuildJunctions();
+
+        static (float X, float Z)[] BuildJunctions()
+        {
+            var list = new System.Collections.Generic.List<(float X, float Z)>();
+            foreach (var radius in RingRadii)
+            {
+                foreach (var angle in RadialAngles)
+                {
+                    list.Add(((float)(FanX + radius * Math.Cos(angle * Math.PI / 180.0)), (float)(FanZ + radius * Math.Sin(angle * Math.PI / 180.0))));
+                }
+            }
+
+            return list.ToArray();
+        }
+
+        /// <summary>True when (x, z) is within <paramref name="distance"/> of a ring and radial crossing.</summary>
+        public static bool IsNearFanJunction(float x, float z, float distance)
+        {
+            foreach (var (jx, jz) in FanJunctions)
+            {
+                if ((jx - x) * (jx - x) + (jz - z) * (jz - z) <= distance * distance)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         /// <summary>The Danube promenade (the quay road carried north along the river) and the port streets behind it.</summary>
         public static readonly StreetSegment[] PortStreets =
@@ -246,12 +443,9 @@ namespace CircusGame.World
                     continue;
                 }
 
-                var dx = street.X1 - street.X0;
-                var dz = street.Z1 - street.Z0;
-                var lengthSquared = dx * dx + dz * dz;
-                var t = lengthSquared <= 0f ? 0f : Math.Max(0f, Math.Min(1f, ((x - street.X0) * dx + (z - street.Z0) * dz) / lengthSquared));
-                dirX = (street.X0 + t * dx - x) / d;
-                dirZ = (street.Z0 + t * dz - z) / d;
+                var (nx, nz) = street.NearestPoint(x, z);
+                dirX = (nx - x) / d;
+                dirZ = (nz - z) / d;
                 best = d;
                 found = true;
             }

@@ -97,6 +97,19 @@ namespace CircusGame.UI
             DrawCountryside(area);
             foreach (var street in BrailaTownLayout.AllStreets)
             {
+                if (!street.IsAxisAligned)
+                {
+                    // Rings and radials of the old centre (#461): squares of the street's width along the centre line, close enough to read as a curve.
+                    var step = Mathf.Max(3f, street.Width * 0.6f);
+                    for (var d = 0f; d < street.Length + step * 0.5f; d += step)
+                    {
+                        var p = street.At(d);
+                        DrawRect(area, p.X, p.Z, street.Width, street.Width, k_Street);
+                    }
+
+                    continue;
+                }
+
                 var r = BrailaTownBlocks.StreetRect(street);
                 DrawRect(area, (r.MinX + r.MaxX) * 0.5f, (r.MinZ + r.MaxZ) * 0.5f, r.MaxX - r.MinX, r.MaxZ - r.MinZ, k_Street);
             }
