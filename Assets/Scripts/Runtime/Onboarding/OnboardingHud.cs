@@ -92,7 +92,7 @@ namespace CircusGame.Onboarding
             var tracker = OnboardingHints.Tracker;
             var text = HintCatalog.Get(tracker.Visible);
             // No cards in the cell: the old tip may be stale and would cover the cellmates' lines (#383).
-            if (text == null || CircusGame.UI.HudContext.Cinematic || CircusGame.UI.HudContext.ShowRunning || (PoliceNetwork.Current != null && PoliceNetwork.Current.LocalIsJailed))
+            if (text == null || CircusGame.UI.HudContext.Cinematic || CircusGame.UI.HudContext.ShowsShowHud || (PoliceNetwork.Current != null && PoliceNetwork.Current.LocalIsJailed))
             {
                 return;
             }

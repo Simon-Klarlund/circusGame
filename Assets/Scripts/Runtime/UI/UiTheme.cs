@@ -36,6 +36,7 @@ namespace CircusGame.UI
         static GUIStyle s_Logo;
         static GUIStyle s_Title;
         static GUIStyle s_Heading;
+        static GUIStyle s_PanelShadow;
         static GUIStyle s_Body;
         static GUIStyle s_Small;
         static GUIStyle s_Hint;
@@ -58,6 +59,7 @@ namespace CircusGame.UI
             s_HoverRect = default;
             s_AssetsLoaded = false;
             s_Skin = null;
+            s_PanelShadow = null;
             s_Logo = s_Title = s_Heading = s_Body = s_Small = s_Hint = s_Center = null;
             s_Hud = null;
             s_SoftDot = null;
@@ -184,7 +186,25 @@ namespace CircusGame.UI
         /// <summary>Draws a themed panel (dark card with a tobacco-yellow edge).</summary>
         public static void Panel(Rect rect)
         {
+            // Poster print look (#475): a hard offset shadow, the dark card, a thin inner rule and a poster-red top strip.
+            if (Event.current.type == EventType.Repaint)
+            {
+                s_PanelShadow ??= new GUIStyle
+                {
+                    normal = { background = RoundedTexture(new Color(0f, 0f, 0f, 0.5f), new Color(0f, 0f, 0f, 0f), 0, 8) },
+                    border = new RectOffset(10, 10, 10, 10),
+                };
+                s_PanelShadow.Draw(new Rect(rect.x + 3f, rect.y + 4f, rect.width, rect.height), false, false, false, false);
+            }
+
             GUI.Box(rect, GUIContent.none);
+            var previous = GUI.color;
+            GUI.color = new Color(PrintYellow.r, PrintYellow.g, PrintYellow.b, 0.25f * previous.a);
+            GUI.DrawTexture(new Rect(rect.x + 5f, rect.y + 5f, rect.width - 10f, 1f), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(rect.x + 5f, rect.yMax - 6f, rect.width - 10f, 1f), Texture2D.whiteTexture);
+            GUI.color = new Color(PosterRed.r, PosterRed.g, PosterRed.b, previous.a);
+            GUI.DrawTexture(new Rect(rect.x + 12f, rect.y + 1f, Mathf.Min(48f, rect.width - 24f), 3f), Texture2D.whiteTexture);
+            GUI.color = previous;
         }
 
         /// <summary>A label with a drop shadow, readable over the 3D world.</summary>
