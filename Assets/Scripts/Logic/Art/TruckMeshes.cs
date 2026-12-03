@@ -103,7 +103,7 @@ namespace CircusGame.Art
 
             foreach (var x in new[] { -0.4f, 0f, 0.4f })
             {
-                SolidShapes.Box(p.Trim(Rgb.Amber), WallFrame.World, x - 0.07f, x + 0.07f, 2.46f, 2.52f, 4f, 4.08f, 1f, true, false);
+                SolidShapes.Box(p.Trim(Rgb.Amber), WallFrame.World, x - 0.07f, x + 0.07f, 2.39f, 2.45f, 4f, 4.08f, 1f, true, false);
             }
 
             foreach (var side in new[] { -1, 1 })
