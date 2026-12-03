@@ -27,6 +27,9 @@ namespace CircusGame.Art
             var paint = new Material(shared) { name = "Truck paint (instance)" };
             GeneratedMeshes.AddVehicle("truck", root, TruckMeshes.Build, paint, shared);
             root.gameObject.AddComponent<TruckPaintSync>().Initialize(truck, paint);
+
+            // The inside of the cab (#452) is its own object next to the model, so the model's bounds do not change.
+            TruckCabInterior.Build(body, baseMaterial);
             return true;
         }
 
