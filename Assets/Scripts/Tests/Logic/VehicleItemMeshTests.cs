@@ -328,7 +328,7 @@ namespace CircusGame.Tests
                 AssertSane(pair.Key + " trim", pair.Value.TrimData);
                 Bounds(pair.Value.TrimData, out var minX, out var maxX, out var minY, out _, out var minZ, out var maxZ);
                 Assert.That(Math.Abs(minX + maxX), Is.LessThan(0.05f), pair.Key + " is symmetric");
-                Assert.That(minY, Is.InRange(-0.01f, 0.01f), pair.Key);
+                Assert.That(minY, Is.InRange(-0.01f, 0.02f), pair.Key + " tyres reach the ground (a 14-gon rests on a flat side)");
                 Assert.Greater(maxX, 0.85f, pair.Key);
                 Assert.Less(maxX, 1.2f, pair.Key);
                 Assert.Greater(maxZ - minZ, 4f, pair.Key + " length");

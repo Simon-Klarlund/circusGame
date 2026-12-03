@@ -203,8 +203,8 @@ namespace CircusGame.Art
                     break;
                 case LogoShape.Sprout:
                     Poly(-0.05f, -0.5f, 0.05f, -0.5f, 0.05f, 0.05f, -0.05f, 0.05f);
-                    Poly(-0.02f, 0f, -0.22f, 0.12f, -0.48f, 0.26f, -0.2f, 0.4f);
-                    Poly(0.02f, 0f, 0.22f, 0.12f, 0.48f, 0.26f, 0.2f, 0.4f);
+                    Poly(-0.02f, 0f, -0.24f, 0.08f, -0.48f, 0.26f, -0.2f, 0.4f);
+                    Poly(0.02f, 0f, 0.24f, 0.08f, 0.48f, 0.26f, 0.2f, 0.4f);
                     break;
                 case LogoShape.ArrowUp:
                     Poly(-0.38f, 0.05f, 0.38f, 0.05f, 0f, 0.5f);
