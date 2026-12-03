@@ -287,7 +287,8 @@ namespace CircusGame.Tests
             Assert.AreEqual(-Math.Max(maxX, tMaxX), Math.Min(minX, tMinX), 0.01f, "left and right match");
             Assert.That(Math.Min(minY, tMinY), Is.InRange(-0.01f, 0.01f), "sits on the ground");
             Assert.AreEqual(2.45f, Math.Max(maxY, tMaxY), 0.02f, "TruckSkin.ModelHeight: nothing may stick up above the roof");
-            Assert.That(Math.Max(maxZ, tMaxZ), Is.InRange(4.2f, 4.45f), "front bumper");
+            Assert.That(Math.Max(maxZ, tMaxZ), Is.InRange(4.2f, 4.4f), "front bumper: at most 0.2 m ahead of TruckSkin.FrontZ (4.2)");
+            Assert.That(Math.Max(maxX, tMaxX) * 2f, Is.InRange(2.0f, 3.0f), "width as ArtLibraryTests expects");
             Assert.That(Math.Min(minZ, tMinZ), Is.InRange(-4.45f, -4.2f), "tailgate and bumper");
             Assert.LessOrEqual(Math.Max(maxX, tMaxX), 1.7f);
         }
