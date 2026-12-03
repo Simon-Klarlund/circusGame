@@ -75,6 +75,9 @@ namespace CircusGame.Lot
         // the view instead of a slab covering a third of the screen (#368).
         static readonly Vector3 k_CarryLocalOwn = new Vector3(0f, 0.95f, 0.75f);
 
+        // The tent bundle is long and low: a little higher and further out so its top edge shows in the carrier's own view (#473).
+        static readonly Vector3 k_CarryLocalOwnTent = new Vector3(0f, 1.0f, 0.9f);
+
         readonly Dictionary<Transform, Vector3> m_RestPositions = new Dictionary<Transform, Vector3>();
         readonly Dictionary<Transform, Vector3> m_RestScales = new Dictionary<Transform, Vector3>();
         readonly List<Transform> m_Tent = new List<Transform>();
@@ -177,7 +180,7 @@ namespace CircusGame.Lot
                 SetActive(m_Gear[i], setup.StateOf((LotItem)i) == LotItemState.Placed);
             }
 
-            m_Marker.SetActive(!setup.TentUp);
+            m_Marker.SetActive(!tentPlaced && !setup.TentUp); // gone once the tent lies on its spot (#473)
             // The bundle on the spot shrinks as the crew spreads it out (#451); the spread canvas, pegs and ropes take over.
             m_TentBundle.SetActive(tentPlaced && !setup.TentSpread);
             m_TentBundle.transform.localScale = k_BundleSize * Mathf.Lerp(1f, 0.05f, setup.SpreadProgress);
@@ -441,7 +444,7 @@ namespace CircusGame.Lot
                         if (carrier != null)
                         {
                             parent = carrier.transform;
-                            local = carrier == FirstPersonPlayer.Local ? k_CarryLocalOwn : k_CarryLocal;
+                            local = carrier != FirstPersonPlayer.Local ? k_CarryLocal : item == LotItem.Tent ? k_CarryLocalOwnTent : k_CarryLocalOwn;
                         }
 
                         break;
