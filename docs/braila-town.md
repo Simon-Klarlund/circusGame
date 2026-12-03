@@ -177,9 +177,8 @@ Braila is an open island, not a walled town. Everything in the tables above stay
 - **Causeway:** the road in crosses the south channel on a 16 m wide causeway (x -28..-12, z -640..-500) with concrete piers, a rail and
   invisible 4 m parapets. It is the road-in asphalt of `RoadTripLevel`, so the arrival drive is unchanged. The road block (boom gate, police
   car, cones) stands on it at z = -570 (`BrailaCountryside.RoadBlockZ`).
-- **Old centre (x 26..146, z 145..534):** the Boulevard (x = 100, 20 m, tree rows and painted paving in six colours with cream cross
-  bands), a west street (x = 30) and five cross streets, lined with 3 to 4 storey neoclassical facades (arcade, pilasters, cornice,
-  pediment, pastel walls, grey metal hip roofs).
+- **Old centre (x -22..146, z 145..534):** a radial plan round the old port (#461, see "Radial old centre" below), lined with 3 to 4 storey
+  neoclassical facades (arcade, pilasters, cornice, pediment, pastel walls, grey metal hip roofs).
 - **Danube promenade:** the quay road x = 150 runs north to z = 900; trees at x = 158, lamps at x = 165, from z = 140 to 895.
 - **Mill and port (x 92..146, z 534..912):** the old mill (three brick blocks and a 46 m chimney at (136, 572) that smokes), six grain silos
   (x 116/127/138, z 690/701), a grain elevator, four port cranes (x = 162, z 660/735/820/880), pontoons at x = 171.5 and moored boats
@@ -210,10 +209,31 @@ photos (lit facades, lamp pools) and the map (a radial plan: semicircular street
   corner building: a round turret with windows and a grey onion dome on the front-right corner. Every other front has a striped shop awning.
 - **Lit at night:** the old centre's windows and arches light up like the houses (`BuildingFacade.LitWindows`); the cast-iron lamps (base,
   collared shaft, scroll arms with small lanterns, big lantern) glow at the lantern and throw a soft pool on the ground from dusk to dawn.
-- **Roundabouts and flower beds:** on the boulevard's crossings with the first, third and fifth cross street (z 190, 350, 510) a roundabout of
+- **Roundabouts and flower beds:** on the boulevard's crossings with rings 2, 3 and 4 (x 73, 37 and 0 on z = 340) a roundabout of
   painted concentric paving rings in a polar checker (the radial plan in miniature), a curbed flower bed with tufts and an obelisk (only the
   obelisk is solid). Flower beds line both tree rows between the lamps.
-- **Not done:** the streets themselves are still axis-aligned (every plot, collider, spot and the map assume it), so there is no semicircular
-  boulevard or radial street fan yet; bending them needs curved `StreetSegment`s in `BrailaTownLayout` and in the plot laying. Landmarks
-  (church, tower, warehouses, mill) and the far suburb keep their old meshes; side walls and backs of the neoclassical fronts have no relief
-  (the plots touch, so only end plots show them).
+- **Not done:** landmarks (church, tower, warehouses, mill) and the far suburb keep their old meshes; side walls and backs of the neoclassical
+  fronts have no relief (the plots nearly touch, so only end plots show them).
+
+## Radial old centre (#461)
+
+Reference: the map of real Braila (concentric semicircles round the old port, radial streets fanning out) and the pedestrian boulevard photos.
+The extension north of the original town box (nothing inside x -30..170, z -30..170 and no plan spot moved) is laid out like that.
+
+- **Centre of the fan:** (150, 340) on the quay road, the Danube to the east. Everything is a half disc on the land side (angles 90 to 270 degrees).
+- **Old port square:** a cobbled half disc of radius 35 against the quay (`Port square`), open ground, no houses.
+- **Four rings** (semicircular boulevards, radius 40 / 77 / 113 / 150, 10 m cobble then 9 m asphalt): each starts and ends on the quay road
+  (x = 150; ring 1 reaches z 300..380, ring 4 z 190..490). Ring 4 meets the Ridge road at (30, 430), so the road network stays connected.
+- **Seven radials** from ring 1 to ring 4 at 105, 130, 155, 180, 205, 230 and 255 degrees (7 m asphalt). The one at 180 degrees is the
+  20 m pedestrian **Boulevard** along z = 340 (x 0..110): tree rows at z 332.5 and 347.5, cast-iron lamps on the kerbs, painted pavement
+  (six stripes along it, a cream band every 24 m), flower beds, and a roundabout where it crosses rings 2, 3 and 4.
+- **Plots:** neoclassical fronts 14 to 22 m wide and 10.5 to 12.5 m deep along both sides of every ring (not the plaza side of ring 1) and radial,
+  turned to look back at the street (any yaw), 1 m from the kerb (a little more on the inside of a bend, where a straight front bulges towards the
+  street). Wide fronts at a ring/radial crossing get the corner turret and dome of #458 when their front-right corner stands there. Plots that
+  would touch a street, the square, each other or the quay road are skipped, so the wedges between streets stay open in places.
+- **Ground:** each ring and radial is a generated flat strip (3 m steps) with a lighter kerb strip down each side, same heights as the old boxes.
+- **Map:** the phone map draws rings and radials as a chain of squares along the centre line; new district labels OLD PORT, BOULEVARD, OLD CENTRE.
+- **Budgets (unchanged from #458):** the same house meshes, LOD (detailed inside 130 m, simple to 950 m), static batching and cull distances;
+  the centre stays at roughly 70 to 100 fronts plus the quay road's plots (tests cap the Neoclassical count at 260).
+- **Not done:** the quay road's west side still has axis-aligned plots; houses are boxes turned to any angle, so the backs of fronts at the
+  inside of a bend can show a gap; no street lamps or trees along the rings; the south edge of the old centre (z 145..190) is open ground.
