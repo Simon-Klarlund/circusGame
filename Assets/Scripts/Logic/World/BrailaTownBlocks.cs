@@ -78,7 +78,9 @@ namespace CircusGame.World
 
     /// <summary>
     /// One solid building: a box body (the collider) with a roof, centred at (X, Z). Local +Z is the front and faces the
-    /// street; <see cref="Yaw"/> is 0, 90, 180 or 270 degrees, so the footprint is always axis-aligned.
+    /// street. <see cref="Yaw"/> is 0, 90, 180 or 270 degrees along the old grid, and any angle for plots along the curved streets
+    /// of the old centre (#461); <see cref="Rect"/> is then the box round the turned footprint, and <see cref="Overlaps"/> and
+    /// <see cref="DistanceTo"/> are exact.
     /// </summary>
     public readonly struct TownBuilding
     {
@@ -123,17 +125,61 @@ namespace CircusGame.World
         public int Floors => Math.Max(1, (int)Math.Round(Height / 3f));
 
         /// <summary>The unit vector the front looks along, as (x, z).</summary>
-        public (float X, float Z) Forward => ((float)Math.Round(Math.Sin(Yaw * Math.PI / 180.0)), (float)Math.Round(Math.Cos(Yaw * Math.PI / 180.0)));
+        public (float X, float Z) Forward => ((float)Math.Sin(Yaw * Math.PI / 180.0), (float)Math.Cos(Yaw * Math.PI / 180.0));
 
+        /// <summary>The ground box round the footprint (exactly the footprint when the yaw is a multiple of 90).</summary>
         public TownRect Rect
         {
             get
             {
-                var sideways = ((int)Math.Round(Yaw / 90f) & 1) == 1;
-                var halfX = (sideways ? Depth : Width) * 0.5f;
-                var halfZ = (sideways ? Width : Depth) * 0.5f;
-                return new TownRect(X - halfX, Z - halfZ, X + halfX, Z + halfZ);
+                var quarter = Yaw / 90f;
+                if (Math.Abs(quarter - Math.Round(quarter)) < 1e-3f)
+                {
+                    var sideways = ((int)Math.Round(quarter) & 1) == 1;
+                    var halfX = (sideways ? Depth : Width) * 0.5f;
+                    var halfZ = (sideways ? Width : Depth) * 0.5f;
+                    return new TownRect(X - halfX, Z - halfZ, X + halfX, Z + halfZ);
+                }
+
+                var fx = Math.Sin(Yaw * Math.PI / 180.0);
+                var fz = Math.Cos(Yaw * Math.PI / 180.0);
+                var hx = (float)(Math.Abs(Width * 0.5 * fz) + Math.Abs(Depth * 0.5 * fx));
+                var hz = (float)(Math.Abs(Width * 0.5 * fx) + Math.Abs(Depth * 0.5 * fz));
+                return new TownRect(X - hx, Z - hz, X + hx, Z + hz);
             }
+        }
+
+        // How far the turned footprint reaches along the axis (ax, az), measured from the centre.
+        double HalfAlong(double ax, double az)
+        {
+            var fx = Math.Sin(Yaw * Math.PI / 180.0);
+            var fz = Math.Cos(Yaw * Math.PI / 180.0);
+            return Math.Abs(Width * 0.5 * (fz * ax - fx * az)) + Math.Abs(Depth * 0.5 * (fx * ax + fz * az));
+        }
+
+        /// <summary>True when the two (turned) footprints share area; touching edges do not count. Separating axis test.</summary>
+        public bool Overlaps(TownBuilding other)
+        {
+            var fx = Math.Sin(Yaw * Math.PI / 180.0);
+            var fz = Math.Cos(Yaw * Math.PI / 180.0);
+            var gx = Math.Sin(other.Yaw * Math.PI / 180.0);
+            var gz = Math.Cos(other.Yaw * Math.PI / 180.0);
+            return !SeparatedOn(other, fx, fz) && !SeparatedOn(other, fz, -fx) && !SeparatedOn(other, gx, gz) && !SeparatedOn(other, gz, -gx);
+        }
+
+        bool SeparatedOn(TownBuilding other, double ax, double az) =>
+            Math.Abs((other.X - X) * ax + (other.Z - Z) * az) >= HalfAlong(ax, az) + other.HalfAlong(ax, az);
+
+        /// <summary>Distance from a point to the turned footprint; 0 inside it.</summary>
+        public float DistanceTo(float x, float z)
+        {
+            var fx = Math.Sin(Yaw * Math.PI / 180.0);
+            var fz = Math.Cos(Yaw * Math.PI / 180.0);
+            var dx = x - X;
+            var dz = z - Z;
+            var across = Math.Max(0.0, Math.Abs(dx * fz - dz * fx) - Width * 0.5);
+            var along = Math.Max(0.0, Math.Abs(dx * fx + dz * fz) - Depth * 0.5);
+            return (float)Math.Sqrt(across * across + along * along);
         }
     }
 
@@ -208,6 +254,10 @@ namespace CircusGame.World
         /// <summary>How many of <see cref="BrailaTownLayout.OuterStreets"/> are suburb lanes with plots (the rest are countryside roads).</summary>
         public const int SuburbLaneCount = 3;
 
+        // How near a crossing of the old centre's rings and radials a plot must start to be laid wide, and how near a front's turret must be to get the dome.
+        const float k_CornerReach = 14f;
+        const float k_TurretReach = 12f;
+
         const float k_FenceThickness = 0.15f;
         const float k_FrontFenceOffset = 0.6f;
         const float k_BackYard = 3f;
@@ -233,7 +283,7 @@ namespace CircusGame.World
 
         public static TownDistrict DistrictAt(float x, float z)
         {
-            if (z >= 160f && z < BrailaExpansion.CentreBox.MaxZ && x >= 25f && x <= 152f)
+            if (z >= 160f && z < BrailaExpansion.CentreBox.MaxZ && x >= BrailaExpansion.CentreBox.MinX && x <= 152f)
             {
                 return TownDistrict.Centre;
             }
@@ -246,13 +296,65 @@ namespace CircusGame.World
             return z >= 85f && x >= 25f ? TownDistrict.OldTown : TownDistrict.Suburb;
         }
 
+        /// <summary>The ground box of a straight street along x or z; any other street (a radial or an arc) gets its whole bounding box, so use <see cref="StreetRects"/> for those.</summary>
         public static TownRect StreetRect(StreetSegment street)
         {
+            if (!street.IsAxisAligned)
+            {
+                return street.Bounds;
+            }
+
             var half = street.Width * 0.5f;
             var horizontal = street.Z0 == street.Z1;
             return horizontal
                 ? new TownRect(Math.Min(street.X0, street.X1), street.Z0 - half, Math.Max(street.X0, street.X1), street.Z0 + half)
                 : new TownRect(street.X0 - half, Math.Min(street.Z0, street.Z1), street.X0 + half, Math.Max(street.Z0, street.Z1));
+        }
+
+        /// <summary>
+        /// Boxes that together cover a street: one for the old grid, a chain of boxes about 8 m long for a radial or an arc. A little bigger
+        /// than the street, never smaller, so fields, groves and axis-aligned plots keep off it.
+        /// </summary>
+        public static List<TownRect> StreetRects(StreetSegment street)
+        {
+            var list = new List<TownRect>();
+            if (street.IsAxisAligned)
+            {
+                list.Add(StreetRect(street));
+                return list;
+            }
+
+            var half = street.Width * 0.5f + 0.5f;
+            var length = street.Length;
+            var pieces = Math.Max(1, (int)Math.Ceiling(length / 8f));
+            var previous = street.At(0f);
+            for (var i = 1; i <= pieces; i++)
+            {
+                var current = street.At(length * i / pieces);
+                list.Add(new TownRect(Math.Min(previous.X, current.X) - half, Math.Min(previous.Z, current.Z) - half,
+                    Math.Max(previous.X, current.X) + half, Math.Max(previous.Z, current.Z) + half));
+                previous = current;
+            }
+
+            return list;
+        }
+
+        /// <summary>
+        /// Clearance between a (turned) building and one street's edge, measured from points every metre along the centre line, so it is never too
+        /// big by more than half a metre (it is reduced by that). Negative or near zero means the building is on the street.
+        /// </summary>
+        public static float ClearanceTo(TownBuilding b, StreetSegment street)
+        {
+            var half = street.Width * 0.5f;
+            var length = street.Length;
+            var best = float.MaxValue;
+            for (var d = 0f; d < length + 1f; d += 1f)
+            {
+                var p = street.At(d);
+                best = Math.Min(best, b.DistanceTo(p.X, p.Z) - half);
+            }
+
+            return best - 0.5f;
         }
 
         public static TownBlocks Generate(int seed = Seed)
@@ -347,17 +449,32 @@ namespace CircusGame.World
                 }
             }
 
-            /// <summary>Plots along every new centre street: neoclassical blocks in the grid north of the market, and old-town rows on the boulevard's first stretch.</summary>
+            /// <summary>
+            /// The old centre (#461): neoclassical fronts along the four rings (both sides, except the old port's square inside ring 1), then along the
+            /// radial streets, turned to face the street they stand on; then the promenade's west side up to the mill. Fronts at the crossings are wide
+            /// enough for the corner turret.
+            /// </summary>
             public void PlaceCentre(int seed)
             {
                 StartPhase(seed, BrailaExpansion.CentreBox);
                 foreach (var street in BrailaTownLayout.CentreStreets)
                 {
-                    LayStreet(street, -1, 1);
+                    if (street.Name == "Port square")
+                    {
+                        continue;
+                    }
+
+                    // Left of travel is towards the fan's centre on a ring.
+                    LayCurved(street, -1);
+                    if (street.Name != "Ring 1")
+                    {
+                        LayCurved(street, 1);
+                    }
                 }
 
                 // The promenade's west side from the old town up to the mill.
                 LayStreet(BrailaTownLayout.PortStreets[0], -1);
+                MarkCornerTurrets();
             }
 
             /// <summary>The mill, the silos and the grain elevator first, then port blocks along the quay road and the port streets.</summary>
@@ -388,7 +505,7 @@ namespace CircusGame.World
                 m_Streets.Clear();
                 foreach (var street in BrailaTownLayout.AllStreets)
                 {
-                    m_Streets.Add(StreetRect(street));
+                    m_Streets.AddRange(StreetRects(street));
                 }
             }
 
@@ -401,6 +518,146 @@ namespace CircusGame.World
                 foreach (var sign in signs)
                 {
                     LayPlots(new Frontage(horizontal, fixedCoord, from, to, sign, street.Width * 0.5f, 0f));
+                }
+            }
+
+            /// <summary>
+            /// Plots along one side of a curved or diagonal street (side +1 = left of the travel direction, -1 = right). Each front is turned to look
+            /// back at the street. Same rhythm as <see cref="LayPlots"/>: a plot that does not fit is skipped by 2 m.
+            /// </summary>
+            void LayCurved(StreetSegment street, int side)
+            {
+                var length = street.Length;
+                var s = 0f;
+                while (s < length - 5f)
+                {
+                    var start = street.At(s);
+                    var corner = BrailaTownLayout.IsNearFanJunction(start.X, start.Z, k_CornerReach);
+                    var width = corner ? Range(15.5f, 21f) : Range(14f, 22f);
+                    var depth = Range(10.5f, 12.5f);
+                    var end = Math.Min(s + width, length);
+                    if (end - s < 5f || !TryPlaceCurved(street, side, s, end, depth))
+                    {
+                        s += 2f;
+                        continue;
+                    }
+
+                    s = end;
+                }
+            }
+
+            bool TryPlaceCurved(StreetSegment street, int side, float s, float end, float depth)
+            {
+                const float setback = 1f;
+                var mid = street.At((s + end) * 0.5f);
+                var nx = -mid.TangentZ * side;
+                var nz = mid.TangentX * side;
+                var half = street.Width * 0.5f;
+                var houseWidth = end - s - 0.2f;
+
+                // On the inside of a bend the straight front edge bulges towards the street at its corners; leave room for that.
+                var bulge = 0f;
+                if (street.IsArc && side > 0)
+                {
+                    var frontRadius = Math.Max(1f, street.Radius - half - setback);
+                    bulge = houseWidth * houseWidth / (8f * frontRadius);
+                }
+
+                var across = half + setback + bulge + depth * 0.5f;
+                var yaw = (float)(Math.Atan2(-nx, -nz) * 180.0 / Math.PI);
+                if (yaw < 0f)
+                {
+                    yaw += 360f;
+                }
+
+                var x = mid.X + nx * across;
+                var z = mid.Z + nz * across;
+                if (!TurnedFits(new TownBuilding(BuildingKind.Neoclassical, x, z, houseWidth, depth, 10.8f, RoofKind.Pitched, yaw, 0, false, TownDistrict.Centre), 0.4f))
+                {
+                    return false;
+                }
+
+                var floors = m_Random.NextDouble() < 0.6 ? 3 : 4;
+                Result.Buildings.Add(new TownBuilding(BuildingKind.Neoclassical, x, z, houseWidth, depth, floors * 3.6f, RoofKind.Pitched, yaw,
+                    m_Random.Next(0, 1000), false, TownDistrict.Centre));
+                return true;
+            }
+
+            /// <summary>Like <see cref="BuildingFits"/> for a building turned to any angle: exact against streets and buildings, the box round it against the rest.</summary>
+            bool TurnedFits(TownBuilding b, float streetGap)
+            {
+                var box = b.Rect;
+                if (!InBounds(box) || box.Overlaps(s_Lot) || HitsSquare(box.Inflated(1f)) || HitsReserved(box) || HitsSpot(box.Inflated(SpotClearance)) ||
+                    StreetClearance(b) < streetGap)
+                {
+                    return false;
+                }
+
+                // A hair of air between neighbours.
+                var padded = new TownBuilding(b.Kind, b.X, b.Z, b.Width + 0.1f, b.Depth + 0.1f, b.Height, b.Roof, b.Yaw, b.Style, b.Awning, b.District);
+                foreach (var other in Result.Buildings)
+                {
+                    if (padded.Overlaps(other))
+                    {
+                        return false;
+                    }
+                }
+
+                foreach (var wall in Result.Walls)
+                {
+                    if (box.Overlaps(wall.Rect))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+            /// <summary>
+            /// Clearance between a building and the nearest street edge, from points every metre along each street's centre line (the true clearance is
+            /// at least this much). Streets that are clearly far away are skipped.
+            /// </summary>
+            static float StreetClearance(TownBuilding b)
+            {
+                var reach = (float)Math.Sqrt(b.Width * b.Width + b.Depth * b.Depth) * 0.5f;
+                var best = float.MaxValue;
+                foreach (var street in BrailaTownLayout.AllStreets)
+                {
+                    var half = street.Width * 0.5f;
+                    if (street.DistanceTo(b.X, b.Z) - half - reach > 6f)
+                    {
+                        continue;
+                    }
+
+                    best = Math.Min(best, ClearanceTo(b, street));
+                }
+
+                return best;
+            }
+
+            /// <summary>
+            /// Corner buildings (#458 style): a wide front whose front-right corner stands at a crossing of a ring and a radial gets the turret and dome
+            /// (style 7 of 8). Only the front-right corner carries one, so about half of the corners match.
+            /// </summary>
+            void MarkCornerTurrets()
+            {
+                var list = Result.Buildings;
+                for (var i = 0; i < list.Count; i++)
+                {
+                    var b = list[i];
+                    if (b.Kind != BuildingKind.Neoclassical || b.Width < 15f || b.Style % 8 == 7)
+                    {
+                        continue;
+                    }
+
+                    var (fx, fz) = b.Forward;
+                    var turretX = b.X + fz * (b.Width * 0.5f - 1.7f) + fx * (b.Depth * 0.5f);
+                    var turretZ = b.Z - fx * (b.Width * 0.5f - 1.7f) + fz * (b.Depth * 0.5f);
+                    if (BrailaTownLayout.IsNearFanJunction(turretX, turretZ, k_TurretReach))
+                    {
+                        list[i] = new TownBuilding(b.Kind, b.X, b.Z, b.Width, b.Depth, b.Height, b.Roof, b.Yaw, b.Style - b.Style % 8 + 7, b.Awning, b.District);
+                    }
                 }
             }
 
