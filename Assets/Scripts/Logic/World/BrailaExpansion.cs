@@ -58,8 +58,8 @@ namespace CircusGame.World
     {
         public const int Seed = 2301;
 
-        /// <summary>Plots of neoclassical blocks stay inside this box (x min, z min, x max, z max).</summary>
-        public static readonly TownRect CentreBox = new TownRect(26f, 145f, 146f, 534f);
+        /// <summary>Plots of neoclassical blocks stay inside this box (x min, z min, x max, z max). It reaches west past the old 26 for ring 4's outer row (#461).</summary>
+        public static readonly TownRect CentreBox = new TownRect(-22f, 145f, 146f, 534f);
 
         /// <summary>Port plots and the mill stay inside this box.</summary>
         public static readonly TownRect PortBox = new TownRect(92f, 534f, 146f, 912f);
@@ -67,8 +67,10 @@ namespace CircusGame.World
         /// <summary>The far suburb's plots stay inside this box.</summary>
         public static readonly TownRect FarSuburbBox = new TownRect(-346f, 214f, -154f, 316f);
 
-        /// <summary>The boulevard's centre line and the trees' offset from it.</summary>
-        public const float BoulevardX = 100f;
+        /// <summary>The boulevard's centre line (it runs west along this z, x 0..110, #461) and the trees' offset from it.</summary>
+        public const float BoulevardZ = BrailaTownLayout.FanZ;
+        public const float BoulevardMinX = 0f;
+        public const float BoulevardMaxX = 110f;
         public const float BoulevardTreeOffset = 7.5f;
         public const float BoulevardLampOffset = 10.4f;
 
@@ -82,8 +84,8 @@ namespace CircusGame.World
         public const float BridgeZ = 1450f;
         public const float BridgeX = 234f;
 
-        /// <summary>The boulevard's roundabouts (#449) sit on the crossings with the first, third and fifth cross street.</summary>
-        public static readonly float[] RoundaboutZ = { 190f, 350f, 510f };
+        /// <summary>The boulevard's roundabouts (#449) sit on its crossings with rings 2, 3 and 4 (x = fan centre - ring radius).</summary>
+        public static readonly float[] RoundaboutX = { BrailaTownLayout.FanX - 77f, BrailaTownLayout.FanX - 113f, BrailaTownLayout.FanX - 150f };
 
         /// <summary>The mill's brick chimney stands here; the tallest thing in Braila after the clock tower.</summary>
         public const float ChimneyX = 136f;
@@ -143,52 +145,65 @@ namespace CircusGame.World
                 list.Add(new PortProp(PortPropKind.Boat, 175.5f, z + 2f, (float)(random.NextDouble() - 0.5) * 10f, 0.6f));
             }
 
-            foreach (var z in LampStations(PromenadeMinZ + 8f, PromenadeMaxZ, 24f, true))
+            foreach (var z in LampStations(PromenadeMinZ + 8f, PromenadeMaxZ, 24f))
             {
                 list.Add(new PortProp(PortPropKind.Lamp, PromenadeLampX, z, 0f, 1f));
             }
 
-            foreach (var z in LampStations(150f, 516f, 24f, false))
+            // The boulevard runs along x now: lamps on both kerbs, clear of the crossings.
+            foreach (var x in BoulevardStations())
             {
-                list.Add(new PortProp(PortPropKind.Lamp, BoulevardX - BoulevardLampOffset, z, 0f, 1f));
-                list.Add(new PortProp(PortPropKind.Lamp, BoulevardX + BoulevardLampOffset, z + 12f, 0f, 1f));
+                list.Add(new PortProp(PortPropKind.Lamp, x, BoulevardZ - BoulevardLampOffset, 0f, 1f));
+                if (!NearCrossing(x - 8f, 5f))
+                {
+                    list.Add(new PortProp(PortPropKind.Lamp, x - 8f, BoulevardZ + BoulevardLampOffset, 0f, 1f));
+                }
             }
 
-            foreach (var z in RoundaboutZ)
+            // Flower beds between the lamps and the trees (yaw 0: a bed runs along x), alternating sides every 8 m, clear of the crossings.
+            var side = 1;
+            for (var x = BoulevardMaxX - 6f; x > BoulevardMinX + 4f; x -= 8f, side = -side)
             {
-                list.Add(new PortProp(PortPropKind.Roundabout, BoulevardX, z, 0f, 1f));
+                if (!NearCrossing(x, 6.5f))
+                {
+                    list.Add(new PortProp(PortPropKind.FlowerBed, x, BoulevardZ + side * 5.2f, 0f, 1f));
+                }
             }
 
-            // Flower beds along both rows of trees, between the lamps and clear of the crossings (yaw 90: the bed runs along z).
-            foreach (var z in LampStations(150f, 516f, 24f, false))
+            foreach (var x in RoundaboutX)
             {
-                if (!NearCrossStreet(z + 6f, 9f))
-                {
-                    list.Add(new PortProp(PortPropKind.FlowerBed, BoulevardX - 5.2f, z + 6f, 90f, 1f));
-                }
-
-                if (!NearCrossStreet(z + 18f, 9f))
-                {
-                    list.Add(new PortProp(PortPropKind.FlowerBed, BoulevardX + 5.2f, z + 18f, 90f, 1f));
-                }
+                list.Add(new PortProp(PortPropKind.Roundabout, x, BoulevardZ, 0f, 1f));
             }
 
             list.Add(new PortProp(PortPropKind.SuspensionBridge, BridgeX, BridgeZ, 0f, 1f));
             return list;
         }
 
-        // Evenly spaced stations that keep away from the cranes (promenade) or the cross streets (boulevard).
-        static List<float> LampStations(float from, float to, float spacing, bool avoidCranes)
+        // Evenly spaced lamp stations along the promenade that keep away from the cranes.
+        static List<float> LampStations(float from, float to, float spacing)
         {
             var stations = new List<float>();
             for (var z = from; z <= to; z += spacing)
             {
-                if (avoidCranes ? NearCrane(z, 8f) : NearCrossStreet(z, 5f))
+                if (!NearCrane(z, 8f))
                 {
-                    continue;
+                    stations.Add(z);
                 }
+            }
 
-                stations.Add(z);
+            return stations;
+        }
+
+        // Lamp stations on the boulevard, west from the first ring, clear of the crossings.
+        static List<float> BoulevardStations()
+        {
+            var stations = new List<float>();
+            for (var x = BoulevardMaxX - 2f; x > BoulevardMinX + 6f; x -= 16f)
+            {
+                if (!NearCrossing(x, 5f))
+                {
+                    stations.Add(x);
+                }
             }
 
             return stations;
@@ -207,11 +222,13 @@ namespace CircusGame.World
             return false;
         }
 
-        static bool NearCrossStreet(float z, float margin)
+        /// <summary>True when x on the boulevard is within a ring's width and <paramref name="margin"/> of one of the rings (a crossing).</summary>
+        static bool NearCrossing(float x, float margin)
         {
-            foreach (var street in BrailaTownLayout.CentreStreets)
+            var radius = BrailaTownLayout.FanX - x;
+            for (var i = 0; i < BrailaTownLayout.RingRadii.Length; i++)
             {
-                if (street.Z0 == street.Z1 && Math.Abs(z - street.Z0) < street.Width * 0.5f + margin)
+                if (Math.Abs(radius - BrailaTownLayout.RingRadii[i]) < BrailaTownLayout.RingWidths[i] * 0.5f + margin)
                 {
                     return true;
                 }
@@ -220,7 +237,7 @@ namespace CircusGame.World
             return false;
         }
 
-        /// <summary>Trees along the boulevard (two rows) and the promenade, in patches of about 120 m so each is culled as one mesh.</summary>
+        /// <summary>Trees along the boulevard (two rows, x 4..108) and the promenade, in patches of about 120 m so each is culled as one mesh.</summary>
         public static List<ForestPatch> TreeLines()
         {
             var random = new Random(Seed + 1);
@@ -229,18 +246,33 @@ namespace CircusGame.World
             for (var z0 = 148f; z0 < PromenadeMaxZ; z0 += chunk)
             {
                 var z1 = Math.Min(z0 + chunk, PromenadeMaxZ);
-                var patch = new ForestPatch(130f, (z0 + z1) * 0.5f, 60f);
+                var patch = new ForestPatch(PromenadeTreeX, (z0 + z1) * 0.5f, 60f);
                 for (var z = z0; z < z1; z += 9f)
                 {
-                    if (z < 520f && !NearCrossStreet(z, 4f))
-                    {
-                        patch.Trees.Add(new TownTree(BoulevardX - BoulevardTreeOffset, z, 6f + 2f * (float)random.NextDouble()));
-                        patch.Trees.Add(new TownTree(BoulevardX + BoulevardTreeOffset, z + 4.5f, 6f + 2f * (float)random.NextDouble()));
-                    }
-
                     if (!NearCrane(z, 6f))
                     {
                         patch.Trees.Add(new TownTree(PromenadeTreeX, z + 2f, 6f + 3f * (float)random.NextDouble()));
+                    }
+                }
+
+                patches.Add(patch);
+            }
+
+            // The boulevard's rows are cut into patches of 56 m along x; none grows at a crossing.
+            for (var x0 = BoulevardMinX + 4f; x0 < BoulevardMaxX; x0 += 56f)
+            {
+                var x1 = Math.Min(x0 + 56f, BoulevardMaxX);
+                var patch = new ForestPatch((x0 + x1) * 0.5f, BoulevardZ, 40f);
+                for (var x = x0; x < x1; x += 9f)
+                {
+                    if (!NearCrossing(x, 4f))
+                    {
+                        patch.Trees.Add(new TownTree(x, BoulevardZ - BoulevardTreeOffset, 6f + 2f * (float)random.NextDouble()));
+                    }
+
+                    if (!NearCrossing(x + 4.5f, 4f))
+                    {
+                        patch.Trees.Add(new TownTree(x + 4.5f, BoulevardZ + BoulevardTreeOffset, 6f + 2f * (float)random.NextDouble()));
                     }
                 }
 
@@ -254,23 +286,23 @@ namespace CircusGame.World
         public const int PavingColours = 6;
 
         /// <summary>
-        /// The boulevard's painted pavement: six lengthwise stripes across the 18 m in front of the trees, and a cream cross band every
+        /// The boulevard's painted pavement: six stripes along it across the 18 m in front of the trees, and a cream cross band every
         /// 24 m. Flat strips drawn over the cobble, no colliders.
         /// </summary>
         public static List<PavingStrip> BoulevardPaving()
         {
             var strips = new List<PavingStrip>();
-            const float from = 148f;
-            const float to = 518f;
+            const float from = 2f;
+            const float to = 108f;
             for (var i = 0; i < 6; i++)
             {
-                var x0 = BoulevardX - 9f + i * 3f;
-                strips.Add(new PavingStrip(new TownRect(x0, from, x0 + 3f, to), i % 5));
+                var z0 = BoulevardZ - 9f + i * 3f;
+                strips.Add(new PavingStrip(new TownRect(from, z0, to, z0 + 3f), i % 5));
             }
 
-            for (var z = from + 12f; z < to - 4f; z += 24f)
+            for (var x = from + 12f; x < to - 4f; x += 24f)
             {
-                strips.Add(new PavingStrip(new TownRect(BoulevardX - 9f, z, BoulevardX + 9f, z + 1.5f), 5));
+                strips.Add(new PavingStrip(new TownRect(x, BoulevardZ - 9f, x + 1.5f, BoulevardZ + 9f), 5));
             }
 
             return strips;

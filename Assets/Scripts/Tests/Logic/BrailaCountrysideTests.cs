@@ -38,9 +38,11 @@ namespace CircusGame.Tests
         {
             foreach (var street in BrailaTownLayout.AllStreets)
             {
-                var rect = BrailaTownBlocks.StreetRect(street);
-                Assert.IsTrue(Inside(s_Area, rect), street.Name);
-                Assert.LessOrEqual(rect.MaxX, BrailaTownLayout.QuayEdgeX, street.Name);
+                foreach (var rect in BrailaTownBlocks.StreetRects(street))
+                {
+                    Assert.IsTrue(Inside(s_Area, rect), street.Name);
+                    Assert.LessOrEqual(rect.MaxX, BrailaTownLayout.QuayEdgeX, street.Name);
+                }
             }
         }
 
@@ -51,7 +53,7 @@ namespace CircusGame.Tests
                 BrailaTownLayout.RoadInX + BrailaWater.CausewayHalfWidth, BrailaWater.CausewayMaxZ + 30f);
             foreach (var street in BrailaTownLayout.AllStreets)
             {
-                Assert.IsFalse(BrailaTownBlocks.StreetRect(street).Overlaps(causeway), street.Name);
+                Assert.IsFalse(BrailaTownBlocks.StreetRects(street).Any(r => r.Overlaps(causeway)), street.Name);
             }
         }
 
@@ -61,7 +63,7 @@ namespace CircusGame.Tests
             var farms = BrailaCountryside.FarmBuildings();
             Assert.GreaterOrEqual(farms.Count, 48);
             Assert.AreEqual(0, farms.Count % 4);
-            var roads = BrailaTownLayout.AllStreets.Select(BrailaTownBlocks.StreetRect).ToList();
+            var roads = BrailaTownLayout.AllStreets.SelectMany(s => BrailaTownBlocks.StreetRects(s)).ToList();
             for (var i = 0; i < farms.Count; i++)
             {
                 var rect = farms[i].Rect;

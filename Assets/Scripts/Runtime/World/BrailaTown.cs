@@ -36,6 +36,12 @@ namespace CircusGame.World
             var index = 0;
             foreach (var street in BrailaTownLayout.AllStreets)
             {
+                if (!street.IsAxisAligned)
+                {
+                    CurvedStreet(root, street, 0.02f + 0.001f * index++, palette); // rings and radials of the old centre (#461)
+                    continue;
+                }
+
                 var length = Mathf.Abs(street.X1 - street.X0) + Mathf.Abs(street.Z1 - street.Z0); // streets are axis-aligned
                 var along = Mathf.Abs(street.X1 - street.X0) > 0f;
                 var centre = new Vector3((street.X0 + street.X1) * 0.5f, 0f, (street.Z0 + street.Z1) * 0.5f);
@@ -55,6 +61,8 @@ namespace CircusGame.World
                 }
             }
 
+            CurvedStreet(root, BrailaTownLayout.PortSquare, 0.02f + 0.001f * index, palette); // the old port's square on the quay (#461)
+
             foreach (var square in BrailaTownLayout.Squares)
             {
                 Visual(root, "Street cobble square", new Vector3((square[0] + square[2]) * 0.5f, 0.015f, (square[1] + square[3]) * 0.5f),
@@ -67,6 +75,51 @@ namespace CircusGame.World
 
             BuildEastGate(root, palette);
             BuildBoundary(root, palette);
+        }
+
+        /// <summary>
+        /// A street that is not along x or z (a ring or a radial of the old centre, #461): a generated flat strip along its centre line, and a lighter
+        /// kerb strip down each side. Same heights as the boxes of the old grid, no colliders. The name keeps the "Street cobble" prefix so the cobble gets its texture.
+        /// </summary>
+        static void CurvedStreet(GameObject root, StreetSegment street, float lift, GreyboxLevel.Palette palette)
+        {
+            var half = street.Width * 0.5f;
+            var tile = street.Kind == StreetKind.Dirt ? 4f : street.Kind == StreetKind.Asphalt ? 1f : 2f; // the tiles YardDressing uses
+            Strip(root, $"Street {KindName(street.Kind)} {street.Name}", StreetStrip.Build(street, 0f, half, tile), lift + 0.02f, palette.Get(KindColor(street.Kind)));
+            if (street.Kind == StreetKind.Dirt || half < 1f)
+            {
+                return;
+            }
+
+            foreach (var sign in new[] { -1f, 1f })
+            {
+                if (street.IsArc && sign > 0f && half >= street.Radius)
+                {
+                    continue; // the old port's square reaches the fan's centre: no kerb round a point
+                }
+
+                Strip(root, $"Kerb {street.Name}", StreetStrip.Build(street, sign * (half - 0.15f), 0.15f, 2f), lift + 0.055f, palette.Get(k_Kerb));
+            }
+        }
+
+        static void Strip(GameObject root, string name, StripGeometry geometry, float y, Material material)
+        {
+            var vertices = new Vector3[geometry.VertexCount];
+            var uv = new Vector2[geometry.VertexCount];
+            for (var i = 0; i < vertices.Length; i++)
+            {
+                vertices[i] = new Vector3(geometry.X[i], y, geometry.Z[i]);
+                uv[i] = new Vector2(geometry.U[i], geometry.V[i]);
+            }
+
+            var mesh = new Mesh { name = name, vertices = vertices, uv = uv, triangles = geometry.Triangles.ToArray() };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            var part = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            part.isStatic = true;
+            part.transform.SetParent(root.transform, false);
+            part.GetComponent<MeshFilter>().sharedMesh = mesh;
+            part.GetComponent<MeshRenderer>().sharedMaterial = material;
         }
 
         /// <summary>Two posts and a banner beam over the gap that <c>GreyboxLevel</c> leaves in the lot's east fence.</summary>

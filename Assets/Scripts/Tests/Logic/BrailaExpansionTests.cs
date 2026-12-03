@@ -36,7 +36,7 @@ namespace CircusGame.Tests
                 else
                 {
                     Assert.IsTrue(BrailaWater.IsLand(prop.X, prop.Z), $"{prop.Kind} at {prop.X},{prop.Z}");
-                    // The boulevard's lamps stand on its kerb, which the street margin counts as road.
+                    // The boulevard's lamps and beds stand on its kerb and verge, which the street margin counts as road.
                     Assert.IsTrue(prop.X < 130f || !BrailaTownLayout.IsOnStreet(prop.X, prop.Z), $"{prop.Kind} at {prop.X},{prop.Z} is on a road");
                 }
             }
@@ -49,12 +49,13 @@ namespace CircusGame.Tests
         {
             var props = BrailaExpansion.Props();
             var roundabouts = props.Where(p => p.Kind == PortPropKind.Roundabout).ToList();
-            Assert.AreEqual(BrailaExpansion.RoundaboutZ.Length, roundabouts.Count);
+            Assert.AreEqual(BrailaExpansion.RoundaboutX.Length, roundabouts.Count);
             foreach (var r in roundabouts)
             {
-                Assert.AreEqual(BrailaExpansion.BoulevardX, r.X);
+                Assert.AreEqual(BrailaExpansion.BoulevardZ, r.Z);
                 Assert.IsTrue(BrailaExpansion.CentreBox.Contains(r.X, r.Z));
-                Assert.IsTrue(BrailaTownLayout.CentreStreets.Any(s => s.Z0 == s.Z1 && System.Math.Abs(s.Z0 - r.Z) < 0.01f), "on a crossing");
+                var fromFan = BrailaTownLayout.FanX - r.X;
+                Assert.IsTrue(BrailaTownLayout.RingRadii.Any(radius => System.Math.Abs(radius - fromFan) < 0.01f), "on a crossing of the boulevard and a ring");
                 foreach (var tree in BrailaExpansion.TreeLines().SelectMany(l => l.Trees))
                 {
                     var dx = tree.X - r.X;
@@ -64,10 +65,10 @@ namespace CircusGame.Tests
             }
 
             var beds = props.Where(p => p.Kind == PortPropKind.FlowerBed).ToList();
-            Assert.Greater(beds.Count, 10);
+            Assert.GreaterOrEqual(beds.Count, 5);
             foreach (var bed in beds)
             {
-                Assert.That(bed.X, Is.InRange(BrailaExpansion.BoulevardX - 6f, BrailaExpansion.BoulevardX + 6f));
+                Assert.That(bed.Z, Is.InRange(BrailaExpansion.BoulevardZ - 6f, BrailaExpansion.BoulevardZ + 6f));
                 foreach (var r in roundabouts)
                 {
                     var dx = bed.X - r.X;
@@ -92,6 +93,14 @@ namespace CircusGame.Tests
                 Assert.IsTrue(BrailaWater.IsLand(tree.X, tree.Z));
                 // The boulevard's rows grow on its verge by design; the promenade's must keep off every road.
                 Assert.IsTrue(tree.X < 130f || !BrailaTownLayout.IsOnStreet(tree.X, tree.Z), $"tree on a road at {tree.X},{tree.Z}");
+                if (tree.X < 130f)
+                {
+                    // The boulevard's trees keep out of the rings' way: a tree is never on a ring.
+                    foreach (var ring in BrailaTownLayout.CentreStreets.Where(street => street.IsArc))
+                    {
+                        Assert.Greater(ring.DistanceTo(tree.X, tree.Z), ring.Width * 0.5f, $"tree on {ring.Name} at {tree.X},{tree.Z}");
+                    }
+                }
             }
         }
 
@@ -103,10 +112,10 @@ namespace CircusGame.Tests
             foreach (var strip in strips)
             {
                 Assert.That(strip.Colour, Is.InRange(0, BrailaExpansion.PavingColours - 1));
-                Assert.GreaterOrEqual(strip.Rect.MinX, BrailaExpansion.BoulevardX - 10f);
-                Assert.LessOrEqual(strip.Rect.MaxX, BrailaExpansion.BoulevardX + 10f);
-                Assert.GreaterOrEqual(strip.Rect.MinZ, BrailaExpansion.CentreBox.MinZ);
-                Assert.LessOrEqual(strip.Rect.MaxZ, BrailaExpansion.CentreBox.MaxZ);
+                Assert.GreaterOrEqual(strip.Rect.MinZ, BrailaExpansion.BoulevardZ - 10f);
+                Assert.LessOrEqual(strip.Rect.MaxZ, BrailaExpansion.BoulevardZ + 10f);
+                Assert.GreaterOrEqual(strip.Rect.MinX, BrailaExpansion.BoulevardMinX);
+                Assert.LessOrEqual(strip.Rect.MaxX, BrailaExpansion.BoulevardMaxX);
             }
         }
     }
