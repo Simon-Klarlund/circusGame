@@ -68,9 +68,9 @@ namespace CircusGame.Night
         {
             new CaravanSlot(FactoryTarget.TobaccoShelf, -k_Wall, 0.75f, 2.0f, 0.5f, 1.5f, 0.8f),
             new CaravanSlot(FactoryTarget.BlendBowl, -k_Wall, 1.0f, 0.6f, 0.45f, 0.2f, 0.45f),
-            new CaravanSlot(FactoryTarget.CherryJar, -k_Wall, 1.07f, 0.0f, 0.3f, 0.35f, 0.3f),
-            new CaravanSlot(FactoryTarget.ChiliJar, -k_Wall, 1.07f, 1.0f, 0.3f, 0.35f, 0.3f),
-            new CaravanSlot(FactoryTarget.WizardDustJar, -k_Wall, 1.07f, 1.3f, 0.3f, 0.35f, 0.3f),
+            new CaravanSlot(FactoryTarget.CherryJar, -k_Wall, 1.08f, 0.0f, 0.3f, 0.35f, 0.3f),
+            new CaravanSlot(FactoryTarget.ChiliJar, -k_Wall, 1.08f, 1.0f, 0.3f, 0.35f, 0.3f),
+            new CaravanSlot(FactoryTarget.WizardDustJar, -k_Wall, 1.08f, 1.3f, 0.3f, 0.35f, 0.3f),
             new CaravanSlot(FactoryTarget.Workbench, k_Wall, 0.45f, 1.4f, 0.5f, 0.9f, 2.0f),
             new CaravanSlot(FactoryTarget.PackHolder, k_Wall, 0.55f, 0.15f, 0.4f, 1.1f, 0.4f),
             new CaravanSlot(FactoryTarget.RollingTable, k_Wall, 0.45f, -1.2f, 0.5f, 0.9f, 1.3f),
