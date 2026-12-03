@@ -6,10 +6,10 @@ namespace CircusGame.Tests.Logic
     public sealed class ArrivalCallTests
     {
         [Test]
-        public void Call_WaitsForTheDriveToReachTheRingPoint()
+        public void Call_RingsOnlyOnceTheDriveReachesTheRingPoint()
         {
             var call = new ArrivalCall();
-            call.Tick(true, 0.1f, 1f);
+            call.Tick(false, 1f, 1f);
             Assert.IsFalse(call.IsActive);
             call.Tick(true, ArrivalCall.RingAtProgress, 0f);
             Assert.IsTrue(call.IsRinging);
@@ -58,8 +58,8 @@ namespace CircusGame.Tests.Logic
         [Test]
         public void ArrivalDrive_IsShort()
         {
-            // The intro drive should take about a minute at the truck's 11 m/s top speed.
-            Assert.That(RoadTripTuning.ArriveRoadMeters / 11f, Is.InRange(40f, 90f));
+            // The drive through town (#496) is short, but at the truck's 11 m/s top speed it still outlasts Viorel's call.
+            Assert.That(RoadTripTuning.ArriveRoadMeters / 11f, Is.InRange(ArrivalCall.RingSeconds + ArrivalCall.LineCount * ArrivalCall.LineSeconds, 90f));
         }
     }
 }

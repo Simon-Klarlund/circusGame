@@ -188,10 +188,10 @@ namespace CircusGame.World
     /// </summary>
     public static class BrailaTownLayout
     {
-        // The old 200 x 200 m town. The area round it is the Area* box below (open world, 2 x 2 km, land plus the water ring).
+        // The old 200 x 200 m town, reaching south over the old port's fan by the river (#496). The area round it is the Area* box below.
         public const float MinX = -30f;
         public const float MaxX = 170f;
-        public const float MinZ = -30f;
+        public const float MinZ = -260f;
         public const float MaxZ = 170f;
 
         /// <summary>The whole area, 2 x 2 km: the island (<see cref="BrailaWater.LandMinX"/>..), the water ring round it and the far bank. Walkable land is only the island.</summary>
@@ -200,7 +200,7 @@ namespace CircusGame.World
         public const float AreaMinZ = -700f;
         public const float AreaMaxZ = 1300f;
 
-        /// <summary>The arrival road runs north along this x, 14 m wide, from the south edge to the lot's south gate.</summary>
+        /// <summary>The circus lane runs north along this x to the lot's south gate (the end of the drive in, #496), and the causeway is centred on it.</summary>
         public const float RoadInX = -20f;
         public const float RoadInHalfWidth = 7f;
 
@@ -241,14 +241,13 @@ namespace CircusGame.World
         {
             new StreetSegment("West lane", -70f, -20f, -70f, 120f, 5f, StreetKind.Dirt),
             new StreetSegment("Lane A west", -70f, 44f, -30f, 44f, 5f, StreetKind.Dirt),
-            new StreetSegment("Lane E", -70f, 100f, -30f, 100f, 5f, StreetKind.Dirt),
-            new StreetSegment("Field road", -70f, 120f, -70f, 430f, 5f, StreetKind.Dirt),
-            new StreetSegment("Ridge road", -70f, 430f, 30f, 430f, 5f, StreetKind.Dirt),
-            new StreetSegment("West track", -380f, 44f, -70f, 44f, 5f, StreetKind.Dirt),
-            new StreetSegment("Mill road", -380f, -250f, -380f, 44f, 5f, StreetKind.Dirt),
-            new StreetSegment("Bridle road west", -380f, -250f, -28f, -250f, 5f, StreetKind.Dirt),
-            new StreetSegment("Bridle road east", -12f, -250f, 150f, -250f, 5f, StreetKind.Dirt),
-            new StreetSegment("Danube track south", 150f, -250f, 150f, -34f, 5f, StreetKind.Dirt),
+            new StreetSegment("Lane E", -70f, 100f, 28f, 100f, 5f, StreetKind.Dirt),
+            new StreetSegment("Lane F", -70f, 140f, 14f, 140f, 5f, StreetKind.Dirt), // stops short of the church square's west row
+            new StreetSegment("Field road", -70f, 120f, -70f, 175f, 5f, StreetKind.Dirt),
+            new StreetSegment("Ridge road", -70f, 175f, 96f, 175f, 5f, StreetKind.Dirt),
+            new StreetSegment("West track", FarmRoadX, 44f, -70f, 44f, 5f, StreetKind.Dirt),
+            // The quay road south past the fan (#496); no plots along it, the fan's rings end on it.
+            new StreetSegment("Quay road south", 150f, FanZ - 100f, 150f, 14f, 8f, StreetKind.Cobble),
         };
 
         /// <summary>
@@ -256,20 +255,20 @@ namespace CircusGame.World
         /// (angles 90 to 270 degrees, measured from +x towards +z), and the radial streets fan out from it to the west.
         /// </summary>
         public const float FanX = 150f;
-        public const float FanZ = 340f;
+        public const float FanZ = -150f;
 
-        /// <summary>Radii of the four semicircular boulevards (the old port's rings). Ring 4 meets the Ridge road at (30, 430).</summary>
-        public static readonly float[] RingRadii = { 40f, 77f, 113f, 150f };
+        /// <summary>Radii of the three semicircular boulevards (the old port's rings): the town's centre, south-east of the lot, clear of a lot of 120 x 120 m (#496).</summary>
+        public static readonly float[] RingRadii = { 40f, 74f, 108f };
 
-        /// <summary>Widths of the rings: a cobbled promenade round the old port, then three asphalt boulevards.</summary>
-        public static readonly float[] RingWidths = { 10f, 9f, 9f, 9f };
+        /// <summary>Widths of the rings: a cobbled promenade round the old port, then two asphalt boulevards.</summary>
+        public static readonly float[] RingWidths = { 10f, 8f, 8f };
 
         /// <summary>The rings run from the quay road in the north (90 degrees) round the west to the quay road in the south (270 degrees).</summary>
         public const float RingStartDeg = 90f;
         public const float RingEndDeg = 270f;
 
-        /// <summary>Directions of the seven radial streets in degrees; 180 is due west, the tree-lined Boulevard.</summary>
-        public static readonly float[] RadialAngles = { 105f, 130f, 155f, 180f, 205f, 230f, 255f };
+        /// <summary>Directions of the five radial streets in degrees; 180 is due west, the tree-lined Boulevard.</summary>
+        public static readonly float[] RadialAngles = { 120f, 150f, 180f, 210f, 240f };
 
         /// <summary>The radials run between the first and the last ring.</summary>
         public const float RadialWidth = 7f;
@@ -354,34 +353,81 @@ namespace CircusGame.World
             return false;
         }
 
-        /// <summary>The Danube promenade (the quay road carried north along the river) and the port streets behind it.</summary>
+        /// <summary>The Danube promenade (the quay road carried north along the river) and the port streets behind it, just north of the old town (#496).</summary>
         public static readonly StreetSegment[] PortStreets =
         {
-            new StreetSegment("Quay road north", 150f, 130f, 150f, 900f, 8f, StreetKind.Cobble),
-            new StreetSegment("Port cross A", 96f, 780f, 150f, 780f, 6f, StreetKind.Cobble),
-            new StreetSegment("Port cross B", 96f, 860f, 150f, 860f, 6f, StreetKind.Cobble),
-            new StreetSegment("Port back road", 96f, 640f, 96f, 900f, 6f, StreetKind.Asphalt),
+            new StreetSegment("Quay road north", 150f, 130f, 150f, 360f, 8f, StreetKind.Cobble),
+            new StreetSegment("Port cross A", 96f, 320f, 150f, 320f, 6f, StreetKind.Cobble),
+            new StreetSegment("Port cross B", 96f, 350f, 150f, 350f, 6f, StreetKind.Cobble),
+            new StreetSegment("Port back road", 96f, 175f, 96f, 360f, 6f, StreetKind.Asphalt),
         };
 
-        /// <summary>The far suburb north-west of the town: three lanes with plots, and the link road down to the west track.</summary>
+        /// <summary>
+        /// The south suburb, west of the fan and south of the lot (#496): the circus road (the drive in, west from the boulevard), two lanes beside
+        /// it and two cross lanes, the circus lane up to the lot's gate among them.
+        /// </summary>
         public static readonly StreetSegment[] FarSuburbStreets =
         {
-            new StreetSegment("Far lane A", -340f, 230f, -160f, 230f, 5f, StreetKind.Dirt),
-            new StreetSegment("Far lane B", -340f, 300f, -160f, 300f, 5f, StreetKind.Dirt),
-            new StreetSegment("Far lane C", -250f, 230f, -250f, 300f, 5f, StreetKind.Dirt),
+            new StreetSegment("Circus road", FanX - RingRadii[2], FanZ, -150f, FanZ, 8f, StreetKind.Asphalt),
+            new StreetSegment("Circus lane", RoadInX, FanZ, RoadInX, LotSouthZ - 20f, 8f, StreetKind.Asphalt), // GreyboxLevel's walled lane takes over to the gate
+            new StreetSegment("South lane A", -150f, -100f, 58f, -100f, 5f, StreetKind.Dirt),
+            new StreetSegment("South lane B", -150f, -200f, 58f, -200f, 5f, StreetKind.Dirt),
+            new StreetSegment("Suburb cross west", -150f, -230f, -150f, -70f, 5f, StreetKind.Dirt),
+            new StreetSegment("Suburb cross east", -85f, -200f, -85f, -100f, 5f, StreetKind.Dirt),
         };
 
-        /// <summary>More dirt roads of the wider countryside, beside which the new farms stand.</summary>
+        /// <summary>The farm roads round the edge of town, beside which the farms stand (#496: moved in from the countryside).</summary>
         public static readonly StreetSegment[] CountryRoads =
         {
-            new StreetSegment("Suburb link", -160f, 44f, -160f, 300f, 5f, StreetKind.Dirt),
-            new StreetSegment("Far west track", -1000f, 44f, -380f, 44f, 5f, StreetKind.Dirt),
-            new StreetSegment("West bridle road", -1000f, -250f, -380f, -250f, 5f, StreetKind.Dirt),
-            new StreetSegment("Salt lake road", -1000f, -250f, -1000f, 800f, 5f, StreetKind.Dirt),
-            new StreetSegment("North ring road", -1000f, 800f, 96f, 800f, 5f, StreetKind.Dirt),
-            new StreetSegment("Field road north", -70f, 430f, -70f, 800f, 5f, StreetKind.Dirt),
-            new StreetSegment("North track", -500f, 800f, -500f, 1050f, 5f, StreetKind.Dirt),
+            new StreetSegment("West farm road", FarmRoadX, FarmRoadZ, FarmRoadX, 60f, 5f, StreetKind.Dirt),
+            new StreetSegment("South farm road", FarmRoadX, FarmRoadZ, 130f, FarmRoadZ, 5f, StreetKind.Dirt),
+            new StreetSegment("Farm link south", -150f, -230f, -150f, FarmRoadZ, 5f, StreetKind.Dirt),
         };
+
+        /// <summary>The farm roads: along x = FarmRoadX west of the town and along z = FarmRoadZ south of it.</summary>
+        public const float FarmRoadX = -220f;
+        public const float FarmRoadZ = -290f;
+
+        /// <summary>Where the circus lane meets the lot's south fence (<c>GreyboxLevel.SouthFenceZ</c>).</summary>
+        public const float LotSouthZ = -30f;
+
+        /// <summary>
+        /// The drive in (#496): the truck starts on the old port's square facing west, drives the boulevard and the circus road west, then north
+        /// up the circus lane to the lot's south gate. Corner points in order.
+        /// </summary>
+        public static readonly (float X, float Z)[] ArrivalRoute = { (FanX - 20f, FanZ), (RoadInX, FanZ), (RoadInX, LotSouthZ) };
+
+        /// <summary>
+        /// How far along <see cref="ArrivalRoute"/> a point is, measured on the leg it is nearest to. False when it is more than
+        /// <paramref name="maxSide"/> from the route.
+        /// </summary>
+        public static bool TryMeasureArrival(float x, float z, float maxSide, out float meters)
+        {
+            meters = 0f;
+            var best = maxSide;
+            var found = false;
+            var before = 0f;
+            for (var i = 0; i + 1 < ArrivalRoute.Length; i++)
+            {
+                var (ax, az) = ArrivalRoute[i];
+                var (bx, bz) = ArrivalRoute[i + 1];
+                var length = (float)Math.Sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az));
+                var t = Math.Max(0f, Math.Min(length, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / length));
+                var px = ax + (bx - ax) * t / length;
+                var pz = az + (bz - az) * t / length;
+                var side = (float)Math.Sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
+                if (side <= best)
+                {
+                    best = side;
+                    meters = before + t;
+                    found = true;
+                }
+
+                before += length;
+            }
+
+            return found;
+        }
 
         /// <summary>Every street and road: the town's, the suburb lanes and countryside roads, the new centre, the port and the far suburb.</summary>
         public static readonly StreetSegment[] AllStreets = Combine(Combine(Combine(Combine(Combine(Streets, OuterStreets), CentreStreets), PortStreets), FarSuburbStreets), CountryRoads);
@@ -415,14 +461,15 @@ namespace CircusGame.World
             new TownSpot("Truck night parking", TruckNightX, TruckNightZ, false),
             new TownSpot("East gate", EastGateX, EastGateZ, true),
             new TownSpot("Kiosk", 50f, 8f, false),
+            new TownSpot("Port square", FanX - 20f, FanZ, false),
             new TownSpot("Tavern", 110f, -10f, false),
             new TownSpot("Police station door", 90f, 18f, true),
             new TownSpot("Drop-off 1", 59f, 103f, true),
             new TownSpot("Drop-off 2", 46f, 120f, true),
             new TownSpot("Drop-off 3", 150f, 90f, true),
-            new TownSpot("Vasile", 166f, 52f, false),
+            new TownSpot("Vasile", 164f, FanZ - 12f, false),
             new TownSpot("Rodica", 66f, 108f, true),
-            new TownSpot("Petru", 108f, 98f, true),
+            new TownSpot("Petru", 126f, FanZ + 18f, false),
             new TownSpot("Fortune teller", 58f, 88f, true),
             new TownSpot("Clock tower", 100f, 128f, false),
             new TownSpot("Church", 46f, 138f, false),

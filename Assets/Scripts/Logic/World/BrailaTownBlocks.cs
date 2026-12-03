@@ -249,10 +249,10 @@ namespace CircusGame.World
         public const float BridgeDeckBottom = 4.4f;
 
         /// <summary>The new suburb lanes west of the lot (the town's extra edge): plots stay inside this box (x min, z min, x max, z max).</summary>
-        public static readonly TownRect SuburbRing = new TownRect(-106f, -24f, -31.5f, 124f);
+        public static readonly TownRect SuburbRing = new TownRect(-106f, -24f, 30f, 192f);
 
         /// <summary>How many of <see cref="BrailaTownLayout.OuterStreets"/> are suburb lanes with plots (the rest are countryside roads).</summary>
-        public const int SuburbLaneCount = 3;
+        public const int SuburbLaneCount = 6;
 
         // How near a crossing of the old centre's rings and radials a plot must start to be laid wide, and how near a front's turret must be to get the dome.
         const float k_CornerReach = 14f;
@@ -283,7 +283,8 @@ namespace CircusGame.World
 
         public static TownDistrict DistrictAt(float x, float z)
         {
-            if (z >= 160f && z < BrailaExpansion.CentreBox.MaxZ && x >= BrailaExpansion.CentreBox.MinX && x <= 152f)
+            var centre = BrailaExpansion.CentreBox;
+            if (z >= centre.MinZ && z < centre.MaxZ && x >= centre.MinX && x <= 152f)
             {
                 return TownDistrict.Centre;
             }
@@ -423,6 +424,12 @@ namespace CircusGame.World
                 {
                     m_Streets.Add(StreetRect(street));
                 }
+
+                // The outer lanes and the quay road south (#496) run up to the old town: keep its plots off them too.
+                foreach (var street in BrailaTownLayout.OuterStreets)
+                {
+                    m_Streets.Add(StreetRect(street));
+                }
             }
 
             /// <summary>Plots along the suburb lanes of the extra edge, with the same district rules as the old suburb.</summary>
@@ -467,8 +474,6 @@ namespace CircusGame.World
                     }
                 }
 
-                // The promenade's west side from the old town up to the mill.
-                LayStreet(BrailaTownLayout.PortStreets[0], -1);
                 MarkCornerTurrets();
             }
 
@@ -528,8 +533,8 @@ namespace CircusGame.World
                 {
                     var start = street.At(s);
                     var corner = BrailaTownLayout.IsNearFanJunction(start.X, start.Z, k_CornerReach);
-                    var width = corner ? Range(15.5f, 21f) : Range(14f, 22f);
-                    var depth = Range(10.5f, 12.5f);
+                    var width = corner ? Range(15.5f, 17f) : Range(11f, 16f);
+                    var depth = Range(9f, 11f);
                     var end = Math.Min(s + width, length);
                     if (end - s < 5f || !TryPlaceCurved(street, side, s, end, depth))
                     {
@@ -572,8 +577,7 @@ namespace CircusGame.World
                     return false;
                 }
 
-                var floors = m_Random.NextDouble() < 0.6 ? 3 : 4;
-                Result.Buildings.Add(new TownBuilding(BuildingKind.Neoclassical, x, z, houseWidth, depth, floors * 3.6f, RoofKind.Pitched, yaw,
+                Result.Buildings.Add(new TownBuilding(BuildingKind.Neoclassical, x, z, houseWidth, depth, 3 * 3.6f, RoofKind.Pitched, yaw,
                     m_Random.Next(0, 1000), false, TownDistrict.Centre));
                 return true;
             }
@@ -724,10 +728,11 @@ namespace CircusGame.World
                     var probeX = f.Horizontal ? t + 4f : f.Fixed + f.Sign * 6f;
                     var probeZ = f.Horizontal ? f.Fixed + f.Sign * 6f : t + 4f;
                     var district = DistrictAt(probeX, probeZ);
-                    var width = district == TownDistrict.Centre ? Range(14f, 22f) : district == TownDistrict.Port ? Range(9f, 13f) : district == TownDistrict.OldTown ? Range(6f, 9f) : Range(8f, 11f);
-                    var depth = district == TownDistrict.Centre ? Range(13f, 16f) : district == TownDistrict.Port ? Range(8f, 10f) : district == TownDistrict.OldTown ? Range(7f, 9f) : Range(6f, 7.5f);
-                    var gap = district == TownDistrict.Centre ? 0.2f : district == TownDistrict.OldTown ? 0.15f : district == TownDistrict.Port ? 1f : 1.5f;
-                    var setback = f.Setback > 0f ? f.Setback : district == TownDistrict.Suburb ? 3f : 1f;
+                    // One family of sizes (#496): 2-3 storey town houses everywhere, the neoclassical fronts only a little bigger.
+                    var width = district == TownDistrict.Centre ? Range(11f, 16f) : district == TownDistrict.Port ? Range(8f, 11f) : district == TownDistrict.OldTown ? Range(6f, 9f) : Range(7f, 10f);
+                    var depth = district == TownDistrict.Centre ? Range(9f, 11f) : district == TownDistrict.Port ? Range(8f, 10f) : district == TownDistrict.OldTown ? Range(7f, 9f) : Range(7f, 8.5f);
+                    var gap = district == TownDistrict.Centre ? 0.2f : district == TownDistrict.OldTown ? 0.15f : district == TownDistrict.Port ? 0.3f : 0.8f;
+                    var setback = f.Setback > 0f ? f.Setback : district == TownDistrict.Suburb ? 2f : 1f;
                     var plotEnd = Math.Min(t + width, f.To);
 
                     if (plotEnd - t < 5f || !TryPlace(f, t, plotEnd, depth, gap, setback, district))
@@ -759,7 +764,7 @@ namespace CircusGame.World
                 switch (district)
                 {
                     case TownDistrict.Centre:
-                        floors = m_Random.NextDouble() < 0.6 ? 3 : 4;
+                        floors = 3;
                         height = floors * 3.6f;
                         roof = RoofKind.Pitched;
                         kind = BuildingKind.Neoclassical;
@@ -772,13 +777,13 @@ namespace CircusGame.World
                         awning = m_Random.NextDouble() < 0.55;
                         break;
                     case TownDistrict.Port:
-                        floors = m_Random.NextDouble() < 0.5 ? 1 : 2;
-                        height = floors * 3.5f;
+                        floors = m_Random.NextDouble() < 0.6 ? 2 : 3;
+                        height = floors * 3.2f;
                         roof = m_Random.NextDouble() < 0.4 ? RoofKind.Pitched : RoofKind.Flat;
                         break;
                     default:
-                        floors = m_Random.NextDouble() < 0.65 ? 1 : 2;
-                        height = floors * 3f + (floors == 1 ? 0.5f : 0f);
+                        floors = m_Random.NextDouble() < 0.4 ? 1 : 2;
+                        height = floors * 3.2f + (floors == 1 ? 0.5f : 0f);
                         roof = m_Random.NextDouble() < 0.75 ? RoofKind.Pitched : RoofKind.Flat;
                         break;
                 }

@@ -16,8 +16,8 @@ namespace CircusGame.Travel
         /// <summary>The cutscene length (s). The host can skip it.</summary>
         public const float CutsceneSeconds = 24f;
 
-        /// <summary>How far the crew must drive to get into the next town (m).</summary>
-        public const float ArriveRoadMeters = 700f;
+        /// <summary>How far the crew must drive to get into the next town (m): Braila's arrival route from the port square to just short of the lot's gate (#496).</summary>
+        public const float ArriveRoadMeters = 240f;
 
         /// <summary>The longest the drive into the town may take (s).</summary>
         public const float ArriveMaxSeconds = 120f;
