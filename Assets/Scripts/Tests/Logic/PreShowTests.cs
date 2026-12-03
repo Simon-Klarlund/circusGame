@@ -206,21 +206,21 @@ namespace CircusGame.Tests
         public void ChangeIsJudgedFromWhatWasDueAndClaimsAreClamped()
         {
             var t = PreShowTuning.Default;
-            Assert.AreEqual(13, ChangeMaking.Due(20, t));
+            Assert.AreEqual(40, ChangeMaking.Due(50, t));
 
-            var fair = ChangeMaking.Judge(20, 13, t);
+            var fair = ChangeMaking.Judge(50, 40, t);
             Assert.IsFalse(fair.Noticed);
             Assert.AreEqual(0, fair.Profit);
 
-            var little = ChangeMaking.Judge(20, 10, t);
-            Assert.IsFalse(little.Noticed, "3 of 13 is under the notice share");
-            Assert.AreEqual(3, little.Profit);
+            var little = ChangeMaking.Judge(50, 30, t);
+            Assert.IsFalse(little.Noticed, "10 of 40 is under the notice share");
+            Assert.AreEqual(10, little.Profit);
 
-            var greedy = ChangeMaking.Judge(20, 5, t);
+            var greedy = ChangeMaking.Judge(50, 20, t);
             Assert.IsTrue(greedy.Noticed);
             Assert.AreEqual(0, greedy.Profit, "a noticed cheat earns nothing");
 
-            Assert.AreEqual(13, ChangeMaking.Judge(20, 200, t).Given, "never more than due");
+            Assert.AreEqual(40, ChangeMaking.Judge(50, 200, t).Given, "never more than due");
             Assert.IsFalse(ChangeMaking.Judge(5, 0, t).Noticed, "nothing due, nothing to short");
         }
 
@@ -230,7 +230,7 @@ namespace CircusGame.Tests
             var crowd = new PreShowCrowd();
             var t = crowd.Tuning;
             crowd.SetState(8, 0, 0, 0);
-            Assert.AreEqual(10, crowd.FrontNote);
+            Assert.AreEqual(20, crowd.FrontNote);
 
             Assert.IsTrue(crowd.TryMakeChange(0, out var first));
             Assert.IsTrue(first.Noticed);
@@ -239,7 +239,7 @@ namespace CircusGame.Tests
             Assert.AreEqual(-t.NoticedHypePenalty, crowd.StartHypeBonus, 1e-4);
 
             crowd.Tick(t.SellerAdmitSeconds + 0.1f, 0, true);
-            Assert.AreEqual(20, crowd.FrontNote, "the next customer pays differently");
+            Assert.AreEqual(50, crowd.FrontNote, "the next customer pays differently");
             Assert.IsTrue(crowd.TryMakeChange(0, out var second));
             Assert.AreEqual(t.WalkoutLeaves, second.WalkedOut);
             Assert.AreEqual(8 - 2 - t.WalkoutLeaves, crowd.Queue);
@@ -251,12 +251,12 @@ namespace CircusGame.Tests
         {
             var crowd = new PreShowCrowd();
             crowd.SetState(3, 0, 0, 0);
-            Assert.IsTrue(crowd.TryMakeChange(3, out var fair));
+            Assert.IsTrue(crowd.TryMakeChange(10, out var fair));
             Assert.AreEqual(1, crowd.Inside);
             Assert.IsFalse(fair.Noticed);
             crowd.Tick(crowd.Tuning.SellerAdmitSeconds + 0.1f, 0, true);
-            Assert.IsTrue(crowd.TryMakeChange(10, out var little));
-            Assert.AreEqual(3, little.Profit);
+            Assert.IsTrue(crowd.TryMakeChange(30, out var little));
+            Assert.AreEqual(10, little.Profit);
             Assert.AreEqual(2, crowd.Inside);
             Assert.AreEqual(0, crowd.NoticedCheats);
         }

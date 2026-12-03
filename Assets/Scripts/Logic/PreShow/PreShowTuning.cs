@@ -61,10 +61,10 @@ namespace CircusGame.PreShow
         public float CareMissHype = 1f;
 
         /// <summary>Price of one ticket in lei (SH-2d).</summary>
-        public int TicketPriceLei = 7;
+        public int TicketPriceLei = 10;
 
         /// <summary>The notes customers pay with, one after the other. The seller counts out the change.</summary>
-        public int[] BankNotes = { 10, 20 };
+        public int[] BankNotes = { 20, 50 };
 
         /// <summary>A customer notices short change when the shortfall is more than this share of what was due.</summary>
         public float ChangeNoticeShare = 0.35f;
