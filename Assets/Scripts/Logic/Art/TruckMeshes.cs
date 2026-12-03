@@ -114,9 +114,9 @@ namespace CircusGame.Art
                 SolidShapes.Box(p.Trim(Rgb.Steel), WallFrame.World, side * 1.15f, side * 1.4f, 0.5f, 0.54f, 3.4f, 3.95f, 0.9f, true, false);
 
                 // Mirror on an arm: the housing, and a glass face looking back along the truck.
-                SolidShapes.Beam(p.Trim(Rgb.Black), new Pt(side * 1.22f, 1.85f, 3.92f), new Pt(side * 1.5f, 1.9f, 4f), 0.035f, 1f);
-                SolidShapes.ChamferBox(p.Trim(Rgb.Black), side * 1.55f, 1.72f, 4f, 0.1f, 0.3f, 0.14f, 0.03f, 1f);
-                SolidShapes.Pane(p.Trim(new Rgb(0.72f, 0.80f, 0.82f)), BackAt(3.93f), -side * 1.55f, 1.87f, 0.08f, 0.22f, 0.004f, 1f);
+                SolidShapes.Beam(p.Trim(Rgb.Black), new Pt(side * 1.22f, 1.85f, 3.92f), new Pt(side * 1.37f, 1.9f, 4f), 0.035f, 1f);
+                SolidShapes.ChamferBox(p.Trim(Rgb.Black), side * 1.42f, 1.72f, 4f, 0.1f, 0.3f, 0.14f, 0.03f, 1f);
+                SolidShapes.Pane(p.Trim(new Rgb(0.72f, 0.80f, 0.82f)), BackAt(3.93f), -side * 1.42f, 1.87f, 0.08f, 0.22f, 0.004f, 1f);
             }
         }
 
