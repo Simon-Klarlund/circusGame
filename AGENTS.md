@@ -197,6 +197,17 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   raises top speed by 25 % and repaints the truck. Every machine reads `TruckController.Level` and
   `CanLeaveBraila` (Q36).
 - The cab on the drive (#255, AR-4, AR-4b, `CircusGame.Vehicles`): the engine-free `TruckCab` (radio channel and windows, one byte; `TruckCabTests`) is owned by the host's `TruckCabNetwork` (added by `TruckCabInstaller`); only `TruckCab.PassengerSeat` may change it (R radio, T windows, named messages `CircusGame.Vehicles.CabRequest`/`CabState`). The seat's keys (horn, radio, windows) are in the truck's chip row (`TruckController.Prompts`); the network only draws the radio/window notice. `TruckCabView` (put on the truck by the network) plays the radio from `ShowMusicSounds` and rolls a pane in each door.
+- Inside the cab (#452, `CircusGame.Art`): `CabInteriorMeshes` (Logic/Art, dotnet-tested in `CabInteriorTests`) builds the worn 1950s pickup cab as cached
+  vertex-shaded meshes (about 3k triangles): a quilted bench, a painted dashboard worn to bare metal and rust (`CabShapes.Patches`) with a chrome-framed fan-shaped red
+  speedometer, fuel and temperature dials, knobs, toggles, an ignition with a key, a radio and a glovebox with a Carpatica badge (`ManualNetwork.CanReachGlovebox` is
+  seat-based, so it works as before), door panels with window cranks and handles, a thin two-spoke wheel with a horn ring, pedals, mirror, visor, dome light, mat, and
+  dangling bits (a charm with a medallion and a fuzzy pom, a pouch, tangled wires). `TruckModel.Build` calls `TruckCabInterior.Build`, which puts the interior under
+  `Body/Interior` (a separate object, so the "Truck model" bounds do not change; `CabInteriorTests` keeps every vertex inside the cab's room `CabMinX`..`CabMaxZ` and out of the
+  driver's line of sight) and hides the #422 grey-box seats, rim, hub, spoke, column, gauge hood, pedals, gear stick and mirror (kept as the fallback; the "Steering Wheel"
+  pivot, the seat anchors, the roof, pillars, windscreen frame and `TruckCabView` panes stay). `TruckCabGauges` (local, no message) turns the needles from how far the truck
+  moved (`CabGaugeMath.EstimateSpeed`, km/h scale 0 to 60, teleports ignored) and swings the charm on a spring pushed by the acceleration. `FirstPersonHands` grips the new
+  rim (`CabInteriorMeshes.WheelRadius`). Handedness: Unity is left-handed, so lettering needs a frame whose right is `Out x Up` (`CabShapes.Tilted`/`DashFace`/`DoorInside`);
+  the older `Frames` in `VehicleParts.cs` follow the right-handed rule and may show lettering mirrored in Unity (not checked).
 - Truck styling and cargo (#79, TR-1–TR-6, `CircusGame.Vehicles`): paint (3 colours), a circus sign, string lights and a circus horn are
   `ShopItemKind.Cosmetic` items in `ShopCatalog` (prices in `TruckStyleTuning`). `TruckStyle.Resolve(CrewItems)` (Logic, dotnet-tested in
   `TruckStyleTests`) works the look out from the crew's items, which are already synced, so `TruckStyleView` (added to the truck by
