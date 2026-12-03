@@ -120,6 +120,11 @@ namespace CircusGame.Tests
                 yield return House(BuildingKind.Neoclassical, 14f, 13f, 14.4f, RoofKind.Pitched, style);
             }
 
+            yield return House(BuildingKind.Neoclassical, 18f, 14f, 10.8f, RoofKind.Pitched, 7);
+            yield return House(BuildingKind.Neoclassical, 21.5f, 16f, 14.4f, RoofKind.Pitched, 7);
+            yield return House(BuildingKind.Neoclassical, 14f, 16f, 10.8f, RoofKind.Pitched, 4);
+            yield return House(BuildingKind.Row, 12f, 9f, 9.6f, RoofKind.Pitched, 2, true);
+            yield return House(BuildingKind.House, 14f, 8f, 6f, RoofKind.Pitched, 0);
             yield return House(BuildingKind.Mill, 40f, 18f, 17f, RoofKind.Pitched, 0);
             yield return House(BuildingKind.Mill, 14f, 8f, 8f, RoofKind.Pitched, 2);
             yield return House(BuildingKind.Silo, 9f, 9f, 26f, RoofKind.Flat, 0);
@@ -140,6 +145,11 @@ namespace CircusGame.Tests
                 var parts = BuildingMeshes.Build(b);
                 var limit = IsLandmark(b.Kind) ? BuildingMeshes.LandmarkTriangles : BuildingMeshes.HouseTriangles;
                 Assert.LessOrEqual(parts.TriangleCount, limit, $"{b.Kind} {b.Width}x{b.Depth}x{b.Height} style {b.Style}");
+                var far = BuildingMeshes.BuildFar(b);
+                var farLimit = IsLandmark(b.Kind) ? BuildingMeshes.FarLandmarkTriangles : BuildingMeshes.FarHouseTriangles;
+                Assert.LessOrEqual(far.TriangleCount, farLimit, $"far {b.Kind} {b.Width}x{b.Depth}x{b.Height} style {b.Style}");
+                Assert.GreaterOrEqual(parts.TriangleCount, far.TriangleCount, $"{b.Kind} detail never has fewer triangles than far");
+                AssertSolid($"far {b.Kind} walls", far.Walls);
                 Assert.Greater(parts.Walls.TriangleCount, 0);
                 AssertSolid($"{b.Kind} walls", parts.Walls);
             }
@@ -167,8 +177,100 @@ namespace CircusGame.Tests
         [Test]
         public void TypicalHousesAreAFewHundredTriangles()
         {
-            var house = BuildingMeshes.Build(House(BuildingKind.House, 8.5f, 6.5f, 6f, RoofKind.Pitched, 1));
-            Assert.That(house.TriangleCount, Is.InRange(200, 800));
+            var b = House(BuildingKind.House, 8.5f, 6.5f, 6f, RoofKind.Pitched, 1);
+            Assert.That(BuildingMeshes.BuildFar(b).TriangleCount, Is.InRange(200, 800), "the far version keeps the old budget");
+            Assert.That(BuildingMeshes.Build(b).TriangleCount, Is.InRange(600, BuildingMeshes.HouseTriangles), "close up it has real relief");
+        }
+
+        [Test]
+        public void DetailedBuildingsHaveAtLeastTwiceTheFarTriangles()
+        {
+            foreach (var b in Samples().Where(s => BuildingMeshes.HasDetail(s.Kind)))
+            {
+                var near = BuildingMeshes.Build(b).TriangleCount;
+                var far = BuildingMeshes.BuildFar(b).TriangleCount;
+                Assert.GreaterOrEqual(near, far * 2, $"{b.Kind} {b.Width}x{b.Depth}x{b.Height} style {b.Style}: {near} vs {far}");
+            }
+
+            foreach (var b in Samples().Where(s => !BuildingMeshes.HasDetail(s.Kind)))
+            {
+                Assert.AreEqual(BuildingMeshes.BuildFar(b).TriangleCount, BuildingMeshes.Build(b).TriangleCount, b.Kind.ToString());
+            }
+        }
+
+        [Test]
+        public void NeoclassicalFrontsCarryTheirReliefAndTheTurretOnlyOnTheCornerStyle()
+        {
+            var plain = BuildingMeshes.Build(House(BuildingKind.Neoclassical, 18f, 14f, 10.8f, RoofKind.Pitched, 2));
+            var corner = BuildingMeshes.Build(House(BuildingKind.Neoclassical, 18f, 14f, 10.8f, RoofKind.Pitched, 7));
+            Assert.Greater(plain.TriangleCount, 2500, "an arcade, pilasters, balconies, cornice, dormers and seams");
+            Assert.Greater(corner.TriangleCount, plain.TriangleCount + 300, "turret and dome");
+            float Top(MeshData m) => m.Positions.Where((v, i) => i % 3 == 1).Max();
+            Assert.Greater(Top(corner.Roof), Top(plain.Roof) + 0.5f, "the dome rises above the hip roof");
+            Assert.IsTrue(BuildingFacade.HasTurret(House(BuildingKind.Neoclassical, 18f, 14f, 10.8f, RoofKind.Pitched, 15)));
+            Assert.IsFalse(BuildingFacade.HasTurret(House(BuildingKind.Neoclassical, 13.5f, 14f, 10.8f, RoofKind.Pitched, 7)), "narrow fronts have no turret");
+            Assert.IsFalse(BuildingFacade.HasTurret(House(BuildingKind.House, 18f, 14f, 10.8f, RoofKind.Pitched, 7)));
+            Assert.AreNotEqual(BuildingMeshes.Key(House(BuildingKind.Neoclassical, 18f, 14f, 10.8f, RoofKind.Pitched, 2)),
+                BuildingMeshes.Key(House(BuildingKind.Neoclassical, 18f, 14f, 10.8f, RoofKind.Pitched, 7)));
+        }
+
+        [Test]
+        public void EveryMeshPartIsFiniteWithShadesInRange()
+        {
+            foreach (var b in Samples().Where(s => !IsTallSolid(s.Kind)))
+            {
+                foreach (var parts in new[] { BuildingMeshes.Build(b), BuildingMeshes.BuildFar(b) })
+                {
+                    foreach (var m in new[] { parts.Walls, parts.Roof, parts.Trim, parts.Awning })
+                    {
+                        Assert.IsTrue(m.Positions.All(v => !float.IsNaN(v) && !float.IsInfinity(v)), b.Kind.ToString());
+                        Assert.IsTrue(m.Shades.All(v => v >= 0f && v <= 1f), b.Kind.ToString());
+                        Assert.IsTrue(m.Triangles.All(i => i >= 0 && i < m.VertexCount), b.Kind.ToString());
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void FacadePiecesAreSolidAndOutward()
+        {
+            var dome = new MeshData();
+            FacadeDetail.OnionDome(dome, 0f, 0f, 0f, 1.8f);
+            AssertSolid("Onion dome", dome);
+            Assert.That(dome.TriangleCount, Is.InRange(100, 300));
+
+            var turret = new MeshData();
+            SolidShapes.Cylinder(turret, 0f, 0f, 0f, 1.6f, 10f, 12, 0.9f);
+            AssertSolid("Cylinder", turret);
+
+            var lathe = new MeshData();
+            FacadeDetail.Lathe(lathe, 0f, 0f, 0f, new[] { (3.4f, 0f), (3.4f, 0.42f), (3f, 0.42f), (3f, 0.3f), (0f, 0.3f) }, 16, 1f);
+            AssertSolid("Lathe with a flat top", lathe);
+
+            var window = new MeshData();
+            FacadeDetail.Window(window, WallFrame.FrontWall(10f), 0f, 3f, 1.1f, 1.8f, WindowCap.Pediment, true);
+            Assert.That(window.TriangleCount, Is.InRange(100, 400));
+            var arch = new MeshData();
+            FacadeDetail.ArchedWindow(arch, WallFrame.FrontWall(10f), 0f, 0.15f, 2f, 2.9f);
+            Assert.That(arch.TriangleCount, Is.InRange(80, 200));
+            foreach (var m in new[] { window, arch })
+            {
+                Assert.IsTrue(m.Positions.Where((v, i) => i % 3 == 2).All(z => z >= 5f - 0.001f), "relief stands in front of the wall plane");
+            }
+        }
+
+        [Test]
+        public void LitWindowsFollowTheFrontAndKeepOffTheTurret()
+        {
+            var plain = House(BuildingKind.Neoclassical, 18f, 14f, 10.8f, RoofKind.Pitched, 2);
+            var corner = House(BuildingKind.Neoclassical, 18f, 14f, 10.8f, RoofKind.Pitched, 7);
+            var (floors, cols, _) = BuildingFacade.NeoBays(plain);
+            Assert.AreEqual(floors * cols, BuildingFacade.LitWindows(plain).Count, "one arch and one window per upper floor in every bay");
+            Assert.Less(BuildingFacade.LitWindows(corner).Count, BuildingFacade.LitWindows(plain).Count);
+            Assert.IsTrue(BuildingFacade.LitWindows(corner).All(w => Math.Abs(w.X - BuildingFacade.TurretX(corner)) >= 2.3f));
+            Assert.AreEqual(BuildingFacade.Windows(House(BuildingKind.House, 8.5f, 6.5f, 6f, RoofKind.Pitched, 1)).Count,
+                BuildingFacade.LitWindows(House(BuildingKind.House, 8.5f, 6.5f, 6f, RoofKind.Pitched, 1)).Count);
+            Assert.IsEmpty(BuildingFacade.LitWindows(House(BuildingKind.Church, 10f, 18f, 9f, RoofKind.Pitched, 0)));
         }
 
         [Test]
@@ -256,18 +358,19 @@ namespace CircusGame.Tests
         public void WholeTownStaysWithinTheBudget()
         {
             var blocks = BrailaTownBlocks.Generate();
-            var cache = new Dictionary<string, int>();
-            var total = 0;
+            var cache = new Dictionary<string, (int Near, int Far)>();
+            long near = 0, far = 0;
             foreach (var b in blocks.Buildings.Where(x => x.Kind != BuildingKind.ClockTower))
             {
                 var key = BuildingMeshes.Key(b);
                 if (!cache.TryGetValue(key, out var tris))
                 {
-                    tris = BuildingMeshes.Build(b).TriangleCount;
+                    tris = (BuildingMeshes.Build(b).TriangleCount, BuildingMeshes.BuildFar(b).TriangleCount);
                     cache[key] = tris;
                 }
 
-                total += tris;
+                near += tris.Near;
+                far += tris.Far;
             }
 
             var walls = 0;
@@ -277,7 +380,8 @@ namespace CircusGame.Tests
                 walls += (int)(length * (w.Kind == WallKind.Fence ? 17f : 25f));
             }
 
-            Assert.Less(total, 400000, "houses, farms and landmarks");
+            Assert.Less(far, 400000, "houses, farms and landmarks at the far LOD");
+            Assert.Less(near, 3000000, "everything at the close-up LOD (only the houses near the camera draw it)");
             Assert.Less(walls, 150000, "fences and garden walls");
             Assert.Less(cache.Count, blocks.Buildings.Count, "meshes are shared between houses of one size");
         }
