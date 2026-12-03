@@ -113,6 +113,13 @@ namespace CircusGame.Coupling
                 return;
             }
 
+            // The show's result board owns the centre of the screen until the results phase is over (#475).
+            var show = CircusGame.Show.ShowDirector.Instance;
+            if (show != null && show.Phase == CircusGame.Show.ShowPhase.Results && CircusGame.Show.ShowDirector.LastResults != null)
+            {
+                return;
+            }
+
             var state = run.State;
             var showResult = !state.LaunderOpen && Time.unscaledTime < m_ResultUntil && !string.IsNullOrEmpty(m_ResultText);
             if (!state.LaunderOpen && !showResult)
