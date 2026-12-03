@@ -59,18 +59,18 @@ namespace CircusGame.World
         public const int Seed = 2301;
 
         /// <summary>Plots of neoclassical blocks stay inside this box (x min, z min, x max, z max). It reaches west past the old 26 for ring 4's outer row (#461).</summary>
-        public static readonly TownRect CentreBox = new TownRect(-22f, 145f, 146f, 534f);
+        public static readonly TownRect CentreBox = new TownRect(24f, BrailaTownLayout.FanZ - 126f, 146f, -31f);
 
         /// <summary>Port plots and the mill stay inside this box.</summary>
-        public static readonly TownRect PortBox = new TownRect(92f, 534f, 146f, 912f);
+        public static readonly TownRect PortBox = new TownRect(92f, 172f, 146f, 366f);
 
         /// <summary>The far suburb's plots stay inside this box.</summary>
-        public static readonly TownRect FarSuburbBox = new TownRect(-346f, 214f, -154f, 316f);
+        public static readonly TownRect FarSuburbBox = new TownRect(-156f, -236f, 56f, -66f);
 
-        /// <summary>The boulevard's centre line (it runs west along this z, x 0..110, #461) and the trees' offset from it.</summary>
+        /// <summary>The boulevard's centre line (it runs west along this z from ring 1 to the last ring, #461, #496) and the trees' offset from it.</summary>
         public const float BoulevardZ = BrailaTownLayout.FanZ;
-        public const float BoulevardMinX = 0f;
-        public const float BoulevardMaxX = 110f;
+        public const float BoulevardMinX = BrailaTownLayout.FanX - 108f;
+        public const float BoulevardMaxX = BrailaTownLayout.FanX - 40f;
         public const float BoulevardTreeOffset = 7.5f;
         public const float BoulevardLampOffset = 10.4f;
 
@@ -78,43 +78,44 @@ namespace CircusGame.World
         public const float PromenadeTreeX = 158f;
         public const float PromenadeLampX = 165f;
         public const float PromenadeMinZ = 140f;
-        public const float PromenadeMaxZ = 895f;
+        public const float PromenadeMaxZ = 355f;
 
         /// <summary>The far suspension bridge: it spans the Danube here (north of the island), deck height and towers.</summary>
         public const float BridgeZ = 1450f;
         public const float BridgeX = 234f;
 
-        /// <summary>The boulevard's roundabouts (#449) sit on its crossings with rings 2, 3 and 4 (x = fan centre - ring radius).</summary>
-        public static readonly float[] RoundaboutX = { BrailaTownLayout.FanX - 77f, BrailaTownLayout.FanX - 113f, BrailaTownLayout.FanX - 150f };
+        /// <summary>The boulevard's roundabouts (#449) sit on its crossings with the rings after the first (x = fan centre - ring radius).</summary>
+        public static readonly float[] RoundaboutX = { BrailaTownLayout.FanX - BrailaTownLayout.RingRadii[1], BrailaTownLayout.FanX - BrailaTownLayout.RingRadii[2] };
 
         /// <summary>The mill's brick chimney stands here; the tallest thing in Braila after the clock tower.</summary>
         public const float ChimneyX = 136f;
-        public const float ChimneyZ = 572f;
-        public const float ChimneyHeight = 46f;
+        public const float ChimneyZ = 201f;
+        public const float ChimneyHeight = 28f;
 
         /// <summary>Crane z positions on the quay (their legs stand on x 158 and 166).</summary>
-        public static readonly float[] CraneZ = { 660f, 735f, 820f, 880f };
+        public static readonly float[] CraneZ = { 262f, 300f, 340f };
 
         /// <summary>The hand-placed buildings: the mill complex and the port's silos and grain elevator.</summary>
         public static List<TownBuilding> UniqueBuildings()
         {
             var b = new List<TownBuilding>();
             // The mill faces the quay road (east): width runs along z.
-            b.Add(new TownBuilding(BuildingKind.Mill, 118f, 556f, 40f, 18f, 17f, RoofKind.Pitched, 90f, 0, false, TownDistrict.Port));
-            b.Add(new TownBuilding(BuildingKind.Mill, 118f, 600f, 30f, 14f, 13f, RoofKind.Pitched, 90f, 1, false, TownDistrict.Port));
-            b.Add(new TownBuilding(BuildingKind.Mill, 136f, 556f, 14f, 8f, 8f, RoofKind.Pitched, 90f, 2, false, TownDistrict.Port));
+            // Heights kept near the town's houses (#496); only the chimney and the silos stand out.
+            b.Add(new TownBuilding(BuildingKind.Mill, 118f, 185f, 30f, 14f, 11f, RoofKind.Pitched, 90f, 0, false, TownDistrict.Port));
+            b.Add(new TownBuilding(BuildingKind.Mill, 118f, 220f, 24f, 12f, 9f, RoofKind.Pitched, 90f, 1, false, TownDistrict.Port));
+            b.Add(new TownBuilding(BuildingKind.Mill, 136f, 185f, 14f, 8f, 7f, RoofKind.Pitched, 90f, 2, false, TownDistrict.Port));
             b.Add(new TownBuilding(BuildingKind.MillChimney, ChimneyX, ChimneyZ, 3.4f, 3.4f, ChimneyHeight, RoofKind.Flat, 0f, 0, false, TownDistrict.Port));
 
             // Six grain silos in two rows and the elevator behind them.
-            foreach (var z in new[] { 690f, 701f })
+            foreach (var z in new[] { 260f, 271f })
             {
                 foreach (var x in new[] { 116f, 127f, 138f })
                 {
-                    b.Add(new TownBuilding(BuildingKind.Silo, x, z, 9f, 9f, 26f, RoofKind.Flat, 0f, 0, false, TownDistrict.Port));
+                    b.Add(new TownBuilding(BuildingKind.Silo, x, z, 9f, 9f, 16f, RoofKind.Flat, 0f, 0, false, TownDistrict.Port));
                 }
             }
 
-            b.Add(new TownBuilding(BuildingKind.Mill, 127f, 726f, 30f, 12f, 30f, RoofKind.Pitched, 90f, 3, false, TownDistrict.Port));
+            b.Add(new TownBuilding(BuildingKind.Mill, 127f, 292f, 26f, 11f, 14f, RoofKind.Pitched, 90f, 3, false, TownDistrict.Port));
             return b;
         }
 
@@ -129,7 +130,7 @@ namespace CircusGame.World
             }
 
             // Pontoons stick out from the quay into the river; boats lie against them. The big ones are the port's, the small ones the promenade's.
-            foreach (var z in new[] { 650f, 690f, 760f, 800f, 850f, 872f })
+            foreach (var z in new[] { 255f, 280f, 318f, 352f })
             {
                 list.Add(new PortProp(PortPropKind.Pontoon, 171.5f, z, 0f, 1f));
                 list.Add(new PortProp(PortPropKind.Boat, 176.5f, z + (float)(random.NextDouble() - 0.5) * 6f, (float)(random.NextDouble() - 0.5) * 10f, 1.1f + 0.5f * (float)random.NextDouble()));
@@ -139,7 +140,7 @@ namespace CircusGame.World
                 }
             }
 
-            foreach (var z in new[] { 240f, 330f, 420f })
+            foreach (var z in new[] { BrailaTownLayout.FanZ - 25f, BrailaTownLayout.FanZ + 25f, 160f })
             {
                 list.Add(new PortProp(PortPropKind.Pontoon, 171.5f, z, 0f, 0.6f));
                 list.Add(new PortProp(PortPropKind.Boat, 175.5f, z + 2f, (float)(random.NextDouble() - 0.5) * 10f, 0.6f));
@@ -292,8 +293,8 @@ namespace CircusGame.World
         public static List<PavingStrip> BoulevardPaving()
         {
             var strips = new List<PavingStrip>();
-            const float from = 2f;
-            const float to = 108f;
+            const float from = BoulevardMinX + 2f;
+            const float to = BoulevardMaxX - 2f;
             for (var i = 0; i < 6; i++)
             {
                 var z0 = BoulevardZ - 9f + i * 3f;

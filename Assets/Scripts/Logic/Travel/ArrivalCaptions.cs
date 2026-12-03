@@ -15,7 +15,7 @@ namespace CircusGame.Travel
         public const string Objective = "Drive to the circus lot";
 
         /// <summary>The small line under the objective while driving in.</summary>
-        public const string ObjectiveHint = "Follow the road into town. Everyone else: enjoy the view.";
+        public const string ObjectiveHint = "Drive west down the boulevard, then north up the lane to the lot. Everyone else: enjoy the view.";
 
         /// <summary>The big line when the truck reaches the lot.</summary>
         public const string ArrivedTitle = "Braila";

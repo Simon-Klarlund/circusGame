@@ -277,7 +277,7 @@ namespace CircusGame.UI
                 Box(yard.MinX, yard.MaxX, yard.MinZ, yard.MaxZ, k_Yard);
             }
 
-            var roadLength = BrailaTownLayout.MinZ - BrailaTownLayout.AreaMinZ;
+            var roadLength = BrailaWater.LandMinZ - BrailaTownLayout.AreaMinZ;
             Box(BrailaTownLayout.RoadInX - BrailaTownLayout.RoadInHalfWidth, BrailaTownLayout.RoadInX + BrailaTownLayout.RoadInHalfWidth,
                 BrailaTownLayout.AreaMinZ, BrailaTownLayout.AreaMinZ + roadLength, k_Street);
             Box(BrailaCountryside.RoadGapMinX, BrailaCountryside.RoadGapMaxX, BrailaCountryside.RoadBlockZ - 3f, BrailaCountryside.RoadBlockZ + 3f, k_RoadBlock);
