@@ -22,6 +22,12 @@ namespace CircusGame.UI
         /// <summary>True while Viorel's manual is open (LOT-2).</summary>
         public static bool ManualOpen { get; set; }
 
+        /// <summary>True while the full-screen map (M) is open (#497).</summary>
+        public static bool MapOpen { get; set; }
+
+        /// <summary>True while the build menu for the lot's decor is open (#502).</summary>
+        public static bool DecorOpen { get; set; }
+
         /// <summary>True while the host has the day board in hand to launder (L).</summary>
         public static bool DayBoardOpen { get; set; }
         /// <summary>True while the demo-end screen is up (#6).</summary>
@@ -42,6 +48,8 @@ namespace CircusGame.UI
             AbilitiesOpen = false;
             InventoryOpen = false;
             ManualOpen = false;
+            MapOpen = false;
+            DecorOpen = false;
             s_LastCloseFrame = -1;
         }
 
@@ -67,7 +75,7 @@ namespace CircusGame.UI
         public static bool RollingActive => RollingMinigame.Current != null && RollingMinigame.Current.IsActive;
 
         /// <summary>True while any panel that needs a free mouse is open.</summary>
-        public static bool AnyOpen => PhoneOpen || WardrobeOpen || DayBoardOpen || AbilitiesOpen || InventoryOpen || ManualOpen || DemoEndOpen || LobbyOpen || RollingActive;
+        public static bool AnyOpen => PhoneOpen || WardrobeOpen || DayBoardOpen || AbilitiesOpen || InventoryOpen || ManualOpen || MapOpen || DecorOpen || DemoEndOpen || LobbyOpen || RollingActive;
 
         /// <summary>Locks the mouse for first-person play unless another panel still needs it or there is no player.</summary>
         public static void RelockCursor()

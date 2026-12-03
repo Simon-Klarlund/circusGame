@@ -271,6 +271,9 @@ namespace CircusGame.Coupling
             // The crew's posters in town bring more people to every show here (SH-1, LOT-8b).
             var lot = CircusGame.Lot.LotSetupNetwork.Current;
             fillBonus += lot != null ? lot.Posters.FillBonus : 0.0;
+            // So does the crew's decor on the lot, capped (#502).
+            var decor = CircusGame.Decor.DecorNetwork.Current;
+            fillBonus += decor != null ? decor.FillBonus : 0.0;
             // The first show's audience is the people the pre-show let in (#351); later shows fill from reputation.
             var preShow = CircusGame.PreShow.PreShowNetwork.Current;
             var admitted = preShow != null ? preShow.TakeAdmittedServer() : -1;
@@ -320,6 +323,13 @@ namespace CircusGame.Coupling
             if (preShow != null)
             {
                 startHype += preShow.StartHypeBonus;
+            }
+
+            // A lot the crew has dressed gives a warmer welcome (#502).
+            var decor = CircusGame.Decor.DecorNetwork.Current;
+            if (decor != null)
+            {
+                startHype += decor.StartHype;
             }
 
             ShowDirector.Tuning.StartHype = m_State.Difficulty.ApplyStartHype(startHype);

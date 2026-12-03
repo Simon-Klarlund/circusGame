@@ -6,8 +6,8 @@ namespace CircusGame.World
     /// The water round Braila's island (#442): the Danube along the east and round the north, the salt lake in the west and the south
     /// channel (<see cref="BrailaWater"/>, engine-free and tested). Draws the water planes (no colliders), puts an invisible
     /// deep-water wall into the water half a metre out from every shore, so nobody can wade out, and builds the causeway on piers that
-    /// carries the road in over the south channel (the deck itself is the road in's asphalt, <c>RoadTripLevel</c>; the road block stands on
-    /// it). The east shore's wall is the reed bank in <c>CountrysideLevel</c>. The safety net far below still catches anything that falls.
+    /// once carried the road in over the south channel (the drive in now starts in town, #496: the causeway keeps its own deck, a barrier
+    /// at the far end, and the road block). The east shore's wall is the reed bank in <c>CountrysideLevel</c>. The safety net far below still catches anything that falls.
     /// </summary>
     static class BrailaWaterLevel
     {
@@ -79,6 +79,10 @@ namespace CircusGame.World
                     Visual(parent, "Causeway pier", new Vector3(BrailaTownLayout.RoadInX + sign * 5f, -3.4f, z), new Vector3(2.4f, 6f, 2.4f), concrete);
                 }
             }
+
+            // The deck and a barrier at the far end, where the mainland's road no longer runs on (#496).
+            GreyboxLevel.Box(parent, "Causeway deck", new Vector3(BrailaTownLayout.RoadInX, -0.21f, centreZ), new Vector3(BrailaWater.CausewayHalfWidth * 2f, 0.5f, length), concrete);
+            Blocker(parent, "Causeway end", new Vector3(BrailaTownLayout.RoadInX, k_ParapetHeight * 0.5f, BrailaWater.CausewayMinZ), new Vector3(BrailaWater.CausewayHalfWidth * 2f, k_ParapetHeight, 0.4f));
         }
 
         static void Blocker(GameObject root, string name, Vector3 position, Vector3 size)

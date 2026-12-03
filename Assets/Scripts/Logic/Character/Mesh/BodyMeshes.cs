@@ -21,9 +21,13 @@ namespace CircusGame.Character
         public const float BootHeight = 0.08f;
         public const float HeadHeight = 1.6f;
 
-        const int k_BodySegments = 12;
-        const int k_LimbSegments = 8;
-        const int k_SmallSegments = 8;
+        const int k_BodySegments = 24;
+        const int k_LimbSegments = 16;
+        const int k_SmallSegments = 12;
+
+        // Every body loft gets a smooth ring between its given rings, and twice the segments round (#472, PT3-1: 3 to 5x the polygons).
+        static MeshData Loft(IReadOnlyList<LoftRing> rings, int segments, bool capFirst = false, bool capLast = false) =>
+            RingLoft.Build(RingLoft.Subdivide(rings), segments, capFirst, capLast);
 
         // The y heights of the torso rings, from the hips up to the neck base.
         static readonly float[] k_TorsoY = { 0.60f, 0.70f, 0.82f, 0.95f, 1.08f, 1.20f, 1.30f, 1.39f, 1.46f };
@@ -73,10 +77,10 @@ namespace CircusGame.Character
 
         static float Lerp(float a, float b, float t) => a + (b - a) * t;
 
-        public static MeshData Torso(BodyBuild build) => RingLoft.Build(TorsoRings(BodyBuilds.Dims(build), 0f), k_BodySegments, true, true);
+        public static MeshData Torso(BodyBuild build) => Loft(TorsoRings(BodyBuilds.Dims(build), 0f), k_BodySegments, true, true);
 
         /// <summary>A slightly bigger copy of the torso for costumes and sleeves to wear over it.</summary>
-        public static MeshData TorsoShell(BodyBuild build) => RingLoft.Build(TorsoRings(BodyBuilds.Dims(build), 0.014f), k_BodySegments, true, true);
+        public static MeshData TorsoShell(BodyBuild build) => Loft(TorsoRings(BodyBuilds.Dims(build), 0.014f), k_BodySegments, true, true);
 
         /// <summary>The hips in trousers, between the torso and the legs.</summary>
         public static MeshData Pelvis(BodyBuild build) => Band(build, 0.58f, 0.80f, 0.012f, 0.75f);
@@ -100,14 +104,14 @@ namespace CircusGame.Character
                 rings.Add(new LoftRing(y, rx + inflate, rz + inflate, 0f, cz, shade));
             }
 
-            return RingLoft.Build(rings, k_BodySegments, true, true);
+            return Loft(rings, k_BodySegments, true, true);
         }
 
         /// <summary>Neck, from y = 0 (base, place it at 1.40) up into the head.</summary>
         public static MeshData Neck(BodyBuild build)
         {
             var r = BodyBuilds.Dims(build).NeckR;
-            return RingLoft.Build(new[]
+            return Loft(new[]
             {
                 new LoftRing(0f, r * 1.15f, r * 1.05f, 0f, 0f, 0.7f),
                 new LoftRing(0.06f, r, r, 0f, 0f, 0.8f),
@@ -119,7 +123,7 @@ namespace CircusGame.Character
         public static MeshData UpperArm(BodyBuild build)
         {
             var r = BodyBuilds.Dims(build).UpperArmR;
-            return RingLoft.Build(new[]
+            return Loft(new[]
             {
                 new LoftRing(0f, r * 0.75f, r * 0.75f, 0f, 0f, 0.8f),
                 new LoftRing(-0.08f, r, r * 0.95f, 0f, 0f, 0.85f),
@@ -133,7 +137,7 @@ namespace CircusGame.Character
         public static MeshData Forearm(BodyBuild build)
         {
             var r = BodyBuilds.Dims(build).ForearmR;
-            return RingLoft.Build(new[]
+            return Loft(new[]
             {
                 new LoftRing(0f, r * 0.7f, r * 0.7f, 0f, 0f, 0.8f),
                 new LoftRing(-0.08f, r * 0.95f, r * 0.95f, 0f, 0f, 0.85f),
@@ -147,7 +151,7 @@ namespace CircusGame.Character
         public static MeshData Cuff(BodyBuild build)
         {
             var r = BodyBuilds.Dims(build).ForearmR;
-            return RingLoft.Build(new[]
+            return Loft(new[]
             {
                 new LoftRing(-0.78f, r * 0.98f, r * 0.96f, 0f, 0f, 0.8f),
                 new LoftRing(-0.8f, r * 1.04f, r * 1.02f, 0f, 0f, 0.95f),
@@ -160,7 +164,7 @@ namespace CircusGame.Character
         public static MeshData Thigh(BodyBuild build)
         {
             var d = BodyBuilds.Dims(build);
-            return RingLoft.Build(new[]
+            return Loft(new[]
             {
                 new LoftRing(0f, d.ThighR * 0.8f, d.ThighR * 0.8f, 0f, 0f, 0.75f),
                 new LoftRing(-0.06f, d.ThighR, d.ThighR, 0f, 0f, 0.85f),
@@ -174,7 +178,7 @@ namespace CircusGame.Character
         public static MeshData Shin(BodyBuild build)
         {
             var d = BodyBuilds.Dims(build);
-            return RingLoft.Build(new[]
+            return Loft(new[]
             {
                 new LoftRing(0f, d.KneeR * 0.85f, d.KneeR * 0.85f, 0f, 0f, 0.75f),
                 new LoftRing(-0.08f, d.KneeR, d.KneeR, 0f, 0.004f, 0.9f),
@@ -188,7 +192,7 @@ namespace CircusGame.Character
         public static MeshData Boot()
         {
             // Lofted along Y and then turned so Y becomes +Z; a ring's Cz moves its centre down by Cz.
-            return RingLoft.Build(new[]
+            return Loft(new[]
             {
                 new LoftRing(-0.07f, 0.045f, 0.05f, 0f, 0.03f, 0.7f),
                 new LoftRing(-0.03f, 0.062f, 0.065f, 0f, 0.015f, 0.85f),
@@ -211,7 +215,7 @@ namespace CircusGame.Character
         /// </summary>
         public static MeshData Hand()
         {
-            var palm = RingLoft.Build(new[]
+            var palm = Loft(new[]
             {
                 new LoftRing(0.035f, 0.036f, 0.022f, 0f, 0f, 0.8f),
                 new LoftRing(0.0f, 0.052f, 0.03f, 0f, 0f, 1.0f),
@@ -219,7 +223,7 @@ namespace CircusGame.Character
                 new LoftRing(-0.105f, 0.046f, 0.022f, 0f, 0f, 0.9f),
                 new LoftRing(-0.14f, 0.028f, 0.015f, 0f, 0f, 0.95f),
             }, k_SmallSegments, true, true);
-            var thumb = RingLoft.Build(new[]
+            var thumb = Loft(new[]
             {
                 new LoftRing(0f, 0.016f, 0.016f, 0f, 0f, 0.85f),
                 new LoftRing(-0.03f, 0.019f, 0.018f, 0f, 0f, 0.95f),
@@ -245,7 +249,7 @@ namespace CircusGame.Character
         /// <summary>Skull with a jaw and a big chin plus a strong brow ridge, at head width 1 centred on the eyes' height.</summary>
         public static MeshData Head()
         {
-            var skull = RingLoft.Build(HeadRings(), k_BodySegments, true, true);
+            var skull = Loft(HeadRings(), k_BodySegments, true, true);
             var ridge = PrimitiveMeshes.RoundedBox().Scale(0.27f, 0.034f, 0.07f).Translate(0f, 0.066f, 0.123f)
                 .ScaleShade((x, y, z) => y < 0.066f ? 0.72f : 1f);
             return skull.Append(ridge);
@@ -254,7 +258,7 @@ namespace CircusGame.Character
         /// <summary>Z of the face's surface at x (metres) and y, for a head widened by <paramref name="headWidth"/>; features sit on it.</summary>
         public static float HeadSurfaceZ(float x, float y, float headWidth)
         {
-            var rings = HeadRings();
+            var rings = RingLoft.Subdivide(HeadRings()); // the same rings the skull is lofted from
             y = Math.Max(rings[rings.Length - 1].Y, Math.Min(rings[0].Y, y));
             for (var i = 0; i + 1 < rings.Length; i++)
             {
@@ -266,7 +270,7 @@ namespace CircusGame.Character
                     var cz = Lerp(rings[i].Cz, rings[i + 1].Cz, t);
                     var u = Math.Min(1f, Math.Abs(x) / rx);
                     // The loft is a polygon, so its flat faces lie a little inside the ellipse.
-                    return cz + rz * (float)Math.Sqrt(1f - u * u) * 0.97f;
+                    return cz + rz * (float)Math.Sqrt(1f - u * u) * 0.99f;
                 }
             }
 
@@ -276,7 +280,7 @@ namespace CircusGame.Character
         /// <summary>A big nose, root at the origin with the tip along +Z (about 7 cm) and drooping a little.</summary>
         public static MeshData Nose()
         {
-            return RingLoft.Build(new[]
+            return Loft(new[]
             {
                 new LoftRing(0f, 0.013f, 0.016f, 0f, 0f, 0.8f),
                 new LoftRing(0.025f, 0.016f, 0.022f, 0f, 0.005f, 0.95f),
@@ -289,7 +293,7 @@ namespace CircusGame.Character
         /// <summary>A pointy right ear (tip up and out) centred on its root; use <see cref="MeshData.Mirrored"/> for the left.</summary>
         public static MeshData Ear()
         {
-            return RingLoft.Build(new[]
+            return Loft(new[]
             {
                 new LoftRing(-0.03f, 0.012f, 0.018f, 0f, -0.006f, 0.75f),
                 new LoftRing(0f, 0.014f, 0.032f, 0f, -0.01f, 0.95f),
@@ -301,7 +305,7 @@ namespace CircusGame.Character
         /// <summary>A heavy eyebrow along X, 6.4 cm wide, about 1.5 cm thick.</summary>
         public static MeshData Brow()
         {
-            return RingLoft.Build(new[]
+            return Loft(new[]
             {
                 new LoftRing(-0.032f, 0.005f, 0.007f, -0.003f, 0f, 0.8f),
                 new LoftRing(-0.02f, 0.009f, 0.011f, -0.001f, 0f, 0.9f),
@@ -311,23 +315,13 @@ namespace CircusGame.Character
             }, k_SmallSegments, true, true).RotateZ(90f);
         }
 
-        /// <summary>A chunky beard around the chin in head coordinates (below the mouth), solid and pointed.</summary>
-        public static MeshData Beard()
-        {
-            return RingLoft.Build(new[]
-            {
-                new LoftRing(-0.09f, 0.135f, 0.125f, 0f, 0.03f, 0.85f),
-                new LoftRing(-0.125f, 0.15f, 0.15f, 0f, 0.03f, 1.0f),
-                new LoftRing(-0.16f, 0.12f, 0.13f, 0f, 0.04f, 0.9f),
-                new LoftRing(-0.21f, 0.075f, 0.085f, 0f, 0.05f, 0.8f),
-                new LoftRing(-0.245f, 0f, 0f, 0f, 0.055f, 0.7f),
-            }, k_BodySegments, true, false);
-        }
+        /// <summary>The full bearded-lady beard on cheeks, jaw and chin, hanging down the chest (see <see cref="HairMeshes.FullBeard"/>).</summary>
+        public static MeshData Beard() => HairMeshes.FullBeard();
 
         /// <summary>A big drooping moustache along X, 17 cm wide, centred on its middle.</summary>
         public static MeshData Moustache()
         {
-            return RingLoft.Build(new[]
+            return Loft(new[]
             {
                 new LoftRing(-0.085f, 0.01f, 0.012f, -0.016f, 0f, 0.8f),
                 new LoftRing(-0.06f, 0.016f, 0.02f, -0.008f, 0f, 0.9f),

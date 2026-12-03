@@ -31,6 +31,9 @@ namespace CircusGame.Economy
 
         public ShopCatalog Catalog => m_Catalog;
 
+        /// <summary>Clean lei the shop must leave in the wallet (the landlord's rent while it is owed, #490). Null means none.</summary>
+        public Func<long> ReservedClean { get; set; }
+
         /// <summary>
         /// Lets another system take effect when an item is bought, for upgrades that live elsewhere (like the truck's
         /// bigger hidden crate). <paramref name="canApply"/> is asked before paying: false means the item isn't for
@@ -82,7 +85,13 @@ namespace CircusGame.Economy
                 return PurchaseResult.LimitReached;
             }
 
-            return balance.Clean >= item.Price ? PurchaseResult.Bought : PurchaseResult.NotEnoughCleanMoney;
+            if (balance.Clean < item.Price)
+            {
+                return PurchaseResult.NotEnoughCleanMoney;
+            }
+
+            var reserved = ReservedClean?.Invoke() ?? 0;
+            return balance.Clean - item.Price >= reserved ? PurchaseResult.Bought : PurchaseResult.RentReserved;
         }
 
         /// <summary>Pays with clean money and gives the crew the item, or changes nothing and says why not.</summary>
@@ -144,6 +153,8 @@ namespace CircusGame.Economy
                     return $"Bought: {name}.";
                 case PurchaseResult.NotEnoughCleanMoney:
                     return "Not enough clean money. The shop doesn't take dirty money.";
+                case PurchaseResult.RentReserved:
+                    return "Keep the rent money: pay the landlord first.";
                 case PurchaseResult.LimitReached:
                     return $"The crew can't have any more of: {name}.";
                 case PurchaseResult.NotAvailable:

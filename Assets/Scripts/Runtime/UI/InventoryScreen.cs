@@ -253,7 +253,7 @@ namespace CircusGame.UI
             var manual = CircusGame.Manual.ManualNetwork.Current;
             if (manual != null && manual.IsOnline && manual.HasBook)
             {
-                text += "Viorel's book (M)\n";
+                text += "Viorel's book (U)\n";
             }
 
             return text.Length > 0 ? text : "Nothing yet.";

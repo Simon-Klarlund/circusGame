@@ -68,10 +68,17 @@ namespace CircusGame.Character
 
         static Mesh ToMesh(MeshData data, string name)
         {
+            var count = data.VertexCount;
+            // Some generators (port props, the clock tower) never call RecalculateNormals; without this the
+            // loop below threw and aborted ArtDressing halfway, so lights, sky and grading were never built (#470).
+            if (data.Normals.Length < count * 3)
+            {
+                data.RecalculateNormals();
+            }
+
             var positions = data.Positions;
             var normals = data.Normals;
             var shades = data.Shades;
-            var count = data.VertexCount;
             var vertices = new Vector3[count];
             var normalArray = new Vector3[count];
             var colors = new Color[count];

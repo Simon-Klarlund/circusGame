@@ -9,7 +9,7 @@ namespace CircusGame.Townsfolk
     /// Who the townsfolk are, where they stand in town and which one is "the town's NPC" (#74, NA-1, NA-2).
     /// Positions are plain x/z metres on the ground (the runtime turns them into a <c>Vector3</c>), so a dotnet
     /// test can check they stay clear of the other E spots. They stand where their story is (docs/braila-town.md,
-    /// #408): Vasile on the Danube quay, Rodica on the bakery street, Petru on the market square.
+    /// #408, #496): Vasile on the quay by the old port's square, Rodica on the bakery street, Petru on the square itself.
     /// </summary>
     public static class TownsfolkCatalog
     {
@@ -56,9 +56,9 @@ namespace CircusGame.Townsfolk
         {
             switch (npc)
             {
-                case Townsperson.Fisherman: return 166f;
+                case Townsperson.Fisherman: return 164f;
                 case Townsperson.Baker: return 66f;
-                case Townsperson.Accordionist: return 108f;
+                case Townsperson.Accordionist: return 126f;
                 default: throw new ArgumentOutOfRangeException(nameof(npc));
             }
         }
@@ -68,9 +68,9 @@ namespace CircusGame.Townsfolk
         {
             switch (npc)
             {
-                case Townsperson.Fisherman: return 52f;
+                case Townsperson.Fisherman: return BrailaTownLayout.FanZ - 12f;
                 case Townsperson.Baker: return 108f;
-                case Townsperson.Accordionist: return 98f;
+                case Townsperson.Accordionist: return BrailaTownLayout.FanZ + 18f;
                 default: throw new ArgumentOutOfRangeException(nameof(npc));
             }
         }

@@ -92,6 +92,48 @@ namespace CircusGame.Character
             return mesh;
         }
 
+        /// <summary>
+        /// Inserts a smooth ring between every two rings (#472, PT3-1): radii and centres follow a Catmull-Rom curve through the
+        /// neighbours, kept close to the two rings so creases (cuffs, soles) don't balloon; height and shade are linear.
+        /// </summary>
+        public static LoftRing[] Subdivide(IReadOnlyList<LoftRing> rings)
+        {
+            if (rings.Count < 2)
+            {
+                return new List<LoftRing>(rings).ToArray();
+            }
+
+            var result = new LoftRing[rings.Count * 2 - 1];
+            for (var i = 0; i < rings.Count; i++)
+            {
+                result[i * 2] = rings[i];
+                if (i + 1 == rings.Count)
+                {
+                    break;
+                }
+
+                LoftRing p0 = rings[Math.Max(0, i - 1)], p1 = rings[i], p2 = rings[i + 1], p3 = rings[Math.Min(rings.Count - 1, i + 2)];
+                result[i * 2 + 1] = new LoftRing(
+                    (p1.Y + p2.Y) * 0.5f,
+                    Middle(p0.Rx, p1.Rx, p2.Rx, p3.Rx),
+                    Middle(p0.Rz, p1.Rz, p2.Rz, p3.Rz),
+                    Middle(p0.Cx, p1.Cx, p2.Cx, p3.Cx, false),
+                    Middle(p0.Cz, p1.Cz, p2.Cz, p3.Cz, false),
+                    (p1.Shade + p2.Shade) * 0.5f);
+            }
+
+            return result;
+        }
+
+        // Catmull-Rom at t = 0.5, clamped near the two middle values; radii stay positive.
+        static float Middle(float a, float b, float c, float d, bool radius = true)
+        {
+            var value = (-a + 9f * b + 9f * c - d) / 16f;
+            float lo = Math.Min(b, c), hi = Math.Max(b, c), slack = 0.06f * Math.Max(Math.Abs(b), Math.Abs(c));
+            value = Math.Max(lo - slack, Math.Min(hi + slack, value));
+            return radius ? Math.Max(0f, value) : value;
+        }
+
         static void Cap(MeshData mesh, LoftRing ring, int[] ids, int segments, bool facesDown)
         {
             var centre = mesh.AddVertex(ring.Cx, ring.Y, ring.Cz, ring.Shade * 0.9f);

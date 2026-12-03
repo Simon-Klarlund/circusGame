@@ -12,7 +12,6 @@ namespace CircusGame.UI
     [DisallowMultipleComponent]
     public sealed class WalletHud : MonoBehaviour
     {
-        const float k_Width = 220f;
         const long k_TestAmount = 100;
 
         const float k_FlashSeconds = 1.2f;
@@ -65,7 +64,9 @@ namespace CircusGame.UI
             // here, so the rows are never cut off at the bottom of the screen.
             var showTestButtons = network.IsAuthority && Debug.isDebugBuild && !HudContext.Busy;
             var height = showTestButtons ? 118f : 82f;
-            var area = new Rect(UiTheme.Width - k_Width - 16f, UiTheme.Height - height - 16f, k_Width, height);
+            // Bottom-aligned in the wallet zone, which sits beside the hotbar or above it, never under the ability strip (#471).
+            var zone = UiTheme.Hud.Wallet;
+            var area = new Rect(zone.X, zone.Bottom - height, zone.Width, height);
 
             UiTheme.Panel(area);
             if (flash > 0f)

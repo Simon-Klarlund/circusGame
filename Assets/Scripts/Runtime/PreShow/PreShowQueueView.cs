@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using CircusGame.Character;
 using UnityEngine;
 
 namespace CircusGame.PreShow
 {
     /// <summary>
-    /// The people in the ticket line (SH-1, SH-3): grey-box figures that walk up the street, wait in the line the host
+    /// The people in the ticket line (SH-1, SH-3): townsfolk figures that walk up the street, wait in the line the host
     /// counts, shuffle forward and walk into the tent when let in, or run off when scared. Local only and without
     /// colliders; every machine builds the same picture from the synced <see cref="PreShowCrowd"/> numbers, and the
     /// host's pickpocket check uses the same slots (<see cref="PreShowSpots.QueueSlot"/>).
@@ -120,21 +121,9 @@ namespace CircusGame.PreShow
             var root = new GameObject("Queue person").transform;
             root.SetParent(transform, false);
             root.position = at;
-            var hue = Mathf.Repeat(m_Made++ * 0.173f, 1f);
-            var coat = Color.HSVToRGB(hue, 0.45f, 0.65f);
-            AddPart(root, PrimitiveType.Capsule, new Vector3(0f, 0.9f, 0f), new Vector3(0.55f, 0.85f, 0.55f), coat);
-            AddPart(root, PrimitiveType.Sphere, new Vector3(0f, 1.78f, 0f), new Vector3(0.38f, 0.38f, 0.38f), new Color(0.86f, 0.70f, 0.58f));
+            // Townsfolk on the same rig as the audience and customers (#477), not capsules.
+            NpcFigure.Spawn(root, "Figure", QueueLooks.For(m_Made++));
             return new Person { Root = root };
-        }
-
-        static void AddPart(Transform parent, PrimitiveType type, Vector3 localPosition, Vector3 scale, Color color)
-        {
-            var part = GameObject.CreatePrimitive(type);
-            part.transform.SetParent(parent, false);
-            part.transform.localPosition = localPosition;
-            part.transform.localScale = scale;
-            Destroy(part.GetComponent<Collider>());
-            part.GetComponent<Renderer>().material.color = color;
         }
 
         void Clear()

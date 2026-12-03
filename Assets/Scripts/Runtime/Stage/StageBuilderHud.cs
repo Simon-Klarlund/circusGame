@@ -50,8 +50,10 @@ namespace CircusGame.Stage
 
             if (!m_Tool.IsActive)
             {
-                GUI.Box(new Rect(12f, height - 42f, 220f, 30f), GUIContent.none);
-                GUI.Label(new Rect(22f, height - 38f, 200f, 24f), "Press B to build the stage", m_Label);
+                // Bottom of the notices zone, above the hotbar (#475) instead of over the bag slots.
+                var notices = UiTheme.Hud.Notices;
+                GUI.Box(new Rect(notices.X, notices.Bottom - 30f, 220f, 30f), GUIContent.none);
+                GUI.Label(new Rect(notices.X + 10f, notices.Bottom - 26f, 200f, 24f), "Press B to build the stage", m_Label);
                 return;
             }
 

@@ -10,7 +10,8 @@ namespace CircusGame.Tests
         {
             var high = GraphicsPresets.For(GraphicsQuality.High);
             Assert.AreEqual(1f, high.RenderScale);
-            Assert.AreEqual(50f, high.ShadowDistance);
+            Assert.AreEqual(80f, high.ShadowDistance);
+            Assert.AreEqual(4, high.Msaa);
             Assert.AreEqual(4, high.ShadowCascades);
             Assert.AreEqual(2048, high.ShadowResolution);
             Assert.IsTrue(high.SoftShadows);

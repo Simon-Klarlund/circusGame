@@ -94,8 +94,6 @@ namespace CircusGame.Character
         readonly Transform m_Moustache;
         readonly Transform m_Beard;
         readonly Transform m_HairCap;
-        readonly Transform m_Mohawk;
-        readonly Transform m_HairBack;
         readonly Transform m_BloodLeft;
         readonly Transform m_BloodRight;
         readonly Transform[] m_SweatDrops = new Transform[k_MaxSweatDrops];
@@ -175,9 +173,7 @@ namespace CircusGame.Character
             m_HeadBall = MeshPart(CharacterMeshCache.Get("Head", BodyMeshes.Head), "Skull", m_Head, m_Skin);
             m_EarLeft = MeshPart(CharacterMeshCache.Get("Ear:L", () => BodyMeshes.Ear().Mirrored()), "Ear L", m_Head, m_Skin);
             m_EarRight = MeshPart(CharacterMeshCache.Get("Ear:R", BodyMeshes.Ear), "Ear R", m_Head, m_Skin);
-            m_HairCap = Part(PrimitiveType.Sphere, "Hair", m_Head, m_Hair);
-            m_Mohawk = Part(PrimitiveType.Cube, "Mohawk", m_Head, m_Hair);
-            m_HairBack = Part(PrimitiveType.Cube, "Long hair", m_Head, m_Hair);
+            m_HairCap = MeshPart(CharacterMeshCache.Get("Hair:Short", () => HairMeshes.Hair(HairStyle.Short)), "Hair", m_Head, m_Hair);
 
             // The face features sit on their own pivot so a crooked face can twist them without the skull.
             m_Face = new GameObject("Face").transform;
@@ -279,18 +275,17 @@ namespace CircusGame.Character
 
             BeginPieces();
             var hatOn = look.Hat != Hat.None;
-            var hasCap = look.Hair == HairStyle.Short || look.Hair == HairStyle.Long || look.Hair == HairStyle.TopKnot
-                || look.Hair == HairStyle.Slicked || look.Hair == HairStyle.Ponytail;
-            m_HairCap.gameObject.SetActive(hasCap);
-            m_HairCap.localPosition = new Vector3(0f, look.Hair == HairStyle.Slicked ? 0.075f : 0.09f, -0.025f);
-            m_HairCap.localScale = new Vector3(0.31f * head, look.Hair == HairStyle.Slicked ? 0.2f : 0.18f, 0.3f);
-            m_Mohawk.gameObject.SetActive(look.Hair == HairStyle.Mohawk && !hatOn);
-            m_Mohawk.localPosition = new Vector3(0f, 0.17f, -0.02f);
-            m_Mohawk.localScale = new Vector3(0.04f, 0.1f, 0.26f);
-            m_HairBack.gameObject.SetActive(look.Hair == HairStyle.Long);
-            m_HairBack.localPosition = new Vector3(0f, -0.06f, -0.12f);
-            m_HairBack.localScale = new Vector3(0.3f * head, 0.32f, 0.07f);
-            ApplyExtraHair(look, head, hatOn);
+            // One real shape per style (scalp with hairline, back of the head, curls, bun, ponytail, mohawk), shared through the cache.
+            var hairMesh = look.Hair == HairStyle.Bald ? null
+                : CharacterMeshCache.Get($"Hair:{look.Hair}:{hatOn}", () => HairMeshes.Hair(look.Hair, hatOn) ?? new MeshData());
+            m_HairCap.gameObject.SetActive(hairMesh != null && hairMesh.vertexCount > 0);
+            if (hairMesh != null)
+            {
+                SetMesh(m_HairCap, hairMesh);
+            }
+
+            m_HairCap.localPosition = Vector3.zero;
+            m_HairCap.localScale = new Vector3(head, 1f, 1f);
 
             m_Face.localRotation = Quaternion.Euler(0f, 0f, look.FaceTilt);
 
@@ -311,7 +306,7 @@ namespace CircusGame.Character
 
             m_ToothGap.gameObject.SetActive(look.ToothGap);
 
-            m_Moustache.gameObject.SetActive(look.Beard == FacialHair.Moustache);
+            m_Moustache.gameObject.SetActive(look.Beard == FacialHair.Moustache || look.Beard == FacialHair.Beard);
             m_Moustache.localPosition = new Vector3(0f, -0.042f, 0.14f);
             m_Moustache.localScale = new Vector3(look.MouthWidth, 1f, 1f);
             m_Beard.gameObject.SetActive(look.Beard == FacialHair.Beard);

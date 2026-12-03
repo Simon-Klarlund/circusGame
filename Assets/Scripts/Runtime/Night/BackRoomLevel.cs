@@ -71,10 +71,7 @@ namespace CircusGame.Night
             Box(root, "Door lintel", new Vector3(k_HalfWidth, k_WallHeight - 0.4f, (k_DoorSouthZ + k_DoorNorthZ) * 0.5f),
                 new Vector3(k_WallThickness, 0.8f, k_DoorNorthZ - k_DoorSouthZ), wall);
 
-            // The caravan's wall (LOT-7): until the big top room is bought the factory works in the narrow strip east of it.
-            // CaravanLayout shows it and moves the blending and rolling stations in; it hides it again with the upgrade.
-            Box(root, "Caravan wall", new Vector3(CaravanLayout.WallX, k_WallHeight * 0.5f, midZ),
-                new Vector3(k_WallThickness, k_WallHeight, length), wall);
+            // Until the big top room is bought the blending and rolling stations stand inside the parked caravan instead (CaravanLayout).
 
             // Stations. Later stations (blending, rolling, packing) go along the south wall.
             Station(root, FactoryTarget.TobaccoShelf, "Tobacco shelf", new Vector3(-6.4f, 0.75f, 28.6f),
@@ -136,7 +133,7 @@ namespace CircusGame.Night
             Box(root, "Roof", new Vector3(0f, k_WallHeight + 0.05f, midZ),
                 new Vector3(k_HalfWidth * 2f + k_WallThickness, 0.1f, length + k_WallThickness), Get(k_Floor));
 
-            // Two warm hanging bulbs (#385, K12): one over the big room, one over the strip east of the caravan wall.
+            // Two warm hanging bulbs (#385, K12): one over the big room, one over the east half.
             // The real light sits above the bulb mesh, not at it, and stays modest, so the bulb does not bloom (#386).
             var bulbMaterial = ParticleFx.MaterialFor(Texture2D.whiteTexture);
             var bulb = bulbMaterial != null ? new Material(bulbMaterial) { name = "Back room bulb", color = k_Lamp * 1.1f } : null;

@@ -33,7 +33,7 @@ namespace CircusGame.Onboarding
                         "The show earns fame and clean ticket money. The host can launder the night's dirty money at the day board (L), but only up to the day's cap.");
                 case HintId.NightFactory:
                     return new HintText("The night",
-                        "The tent is now a factory: tobacco from the shelf, blend in the bowl, roll at the rolling table, pack 10 matching ones in the pack holder, and sell. The night earns dirty money.");
+                        "The caravan is now a factory: tobacco from the shelf, blend in the bowl, roll at the rolling table, pack 10 matching ones in the pack holder, and sell. The night earns dirty money.");
                 case HintId.Blending:
                     return new HintText("Blends",
                         "The jars give the blend flavor and effect: cherry is safe, chili and wizard dust are wilder. Good tobacco and good rolling fetch a higher price.");

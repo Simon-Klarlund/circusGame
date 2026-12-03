@@ -1,4 +1,3 @@
-using CircusGame.Intro;
 using UnityEngine;
 
 namespace CircusGame.Hire
@@ -9,14 +8,15 @@ namespace CircusGame.Hire
         /// <summary>The lot's edge she walks in from.</summary>
         public static readonly Vector3 Entrance = new Vector3(-26f, 0f, -22f);
 
-        /// <summary>Beside the truck's bed, a few metres off so E to hire doesn't clash with E (hold) to ride.</summary>
-        public static readonly Vector3 Waiting = IntroLocations.StefanByTruck;
 
         /// <summary>Where the landlord waits for his rent (LOT-4): by the lot's entrance, clear of Stefan and the truck.</summary>
         public static readonly Vector3 Landlord = Entrance + new Vector3(3.5f, 0f, 2.5f);
 
         /// <summary>The marked field where the crew parks the truck (AR-7): open ground west of where the drive ends.</summary>
         public static readonly Vector3 ParkZone = new Vector3(-21f, 0f, 5f);
+
+        /// <summary>Beside the parked truck's right side, about 3 m off so E to hire doesn't clash with E (hold) to ride (#493: it used to be 15 m away).</summary>
+        public static readonly Vector3 Waiting = ParkZone + new Vector3(4.6f, 0f, -1.6f);
 
         /// <summary>The field's turn about Y in degrees, the same as the truck's rest rotation.</summary>
         public const float ParkZoneYaw = 20f;

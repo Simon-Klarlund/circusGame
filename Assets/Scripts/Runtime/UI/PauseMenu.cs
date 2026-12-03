@@ -38,7 +38,7 @@ namespace CircusGame.UI
             new[] { "Move", "W A S D" }, new[] { "Look", "Mouse" }, new[] { "Jump", "Space" }, new[] { "Sprint", "Left Shift" },
             new[] { "Interact", "E (hold for some)" }, new[] { "Pick a bag slot", "1-6 or scroll" }, new[] { "Drop what you hold", "G" },
             new[] { "Inventory", "I" }, new[] { "Abilities wheel", "Hold X" }, new[] { "Phone (shop, map)", "Tab" },
-            new[] { "Wardrobe", "O" }, new[] { "Viorel's manual (once found)", "M" }, new[] { "Day board", "L" }, new[] { "Morning board", "N" },
+            new[] { "Wardrobe", "O" }, new[] { "Map (pins, waypoint)", "M" }, new[] { "Viorel's manual (once found)", "U" }, new[] { "Day board", "L" }, new[] { "Morning board", "N" },
             new[] { "Tips: dismiss / turn off", "F1 / F2" }, new[] { "FPS counter", "F3 or `" },
             new[] { "Truck" },
             new[] { "Drive", "W A S D, Space brakes" }, new[] { "Horn", "V" }, new[] { "Get out", "Hold E" },
@@ -51,6 +51,7 @@ namespace CircusGame.UI
             new[] { "Replay: next clip / skip", "Enter / P" },
             new[] { "Night and town" },
             new[] { "Sleep at night", "Z" }, new[] { "Pay wages (host)", "J" }, new[] { "Pay bail (jailed)", "K" },
+            new[] { "Build and decorate the lot", "0" }, new[] { "Turn a piece / take it down", "Scroll or , . / Delete" },
             new[] { "Menus" },
             new[] { "Pause menu", "Esc" }, new[] { "Fullscreen", "Alt + Enter" },
         };

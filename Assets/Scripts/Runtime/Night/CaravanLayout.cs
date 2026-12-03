@@ -4,37 +4,21 @@ using UnityEngine;
 namespace CircusGame.Night
 {
     /// <summary>
-    /// The caravan interior (LOT-7, LOT-7b): until the crew buys the big top's back room, the factory works in a narrow,
-    /// cramped slice of the grey-box room, the east strip behind a wall at x = 2.5 with the door on its east side. This
-    /// component moves the blending and rolling stations into that slice (and back when the big top room is bought),
-    /// shows the wall, and tells <see cref="CrewView"/> where the crew stands. Every machine decides from the synced
-    /// expansions, so nothing is sent. The server reads station positions from the same markers, so reach checks follow.
+    /// The caravan interior (LOT-7, #501): until the crew buys the big top's back room, the factory works inside the parked
+    /// caravan (<see cref="CircusGame.Lot.CaravanView"/>). This component moves the blending and rolling stations into it at the
+    /// engine-free <see cref="CaravanInterior"/> slots (and back to the big room when the big top room is bought), and tells
+    /// <see cref="CrewView"/> where the crew stands. While the caravan is hitched to the truck the stations are hidden and
+    /// non-solid. Every machine decides from the synced expansions and lot state, so nothing is sent. The server reads station
+    /// positions from the same markers, so reach checks follow.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CaravanLayout : MonoBehaviour
     {
-        /// <summary>X of the wall that cuts the caravan off from the rest of the room.</summary>
-        public const float WallX = 2.5f;
-
-        static readonly Dictionary<FactoryTarget, StationPose> s_Caravan = new Dictionary<FactoryTarget, StationPose>
-        {
-            { FactoryTarget.TobaccoShelf, new StationPose(new Vector3(3.3f, 0.75f, 27.3f), new Vector3(1f, 1.5f, 2.4f)) },
-            { FactoryTarget.Workbench, new StationPose(new Vector3(5.9f, 0.45f, 28.7f), new Vector3(3.6f, 0.9f, 1.4f)) },
-            { FactoryTarget.BlendBowl, new StationPose(new Vector3(3.3f, 1.0f, 23.4f), new Vector3(0.6f, 0.2f, 0.6f)) },
-            { FactoryTarget.CherryJar, new StationPose(new Vector3(3.4f, 1.07f, 22.2f), new Vector3(0.3f, 0.35f, 0.3f)) },
-            { FactoryTarget.ChiliJar, new StationPose(new Vector3(3.4f, 1.07f, 24.2f), new Vector3(0.3f, 0.35f, 0.3f)) },
-            { FactoryTarget.WizardDustJar, new StationPose(new Vector3(3.4f, 1.07f, 24.7f), new Vector3(0.3f, 0.35f, 0.3f)) },
-            { FactoryTarget.RollingTable, new StationPose(new Vector3(5.0f, 0.45f, 20.9f), new Vector3(2.4f, 0.9f, 1.2f)) },
-            { FactoryTarget.PackHolder, new StationPose(new Vector3(7.0f, 0.55f, 20.9f), new Vector3(0.8f, 1.1f, 0.8f)) },
-        };
-
-        static readonly StationPose s_BlendingTableCaravan = new StationPose(new Vector3(3.3f, 0.45f, 23.4f), new Vector3(1.2f, 0.9f, 3.2f));
-
         readonly Dictionary<FactoryTarget, StationPose> m_Big = new Dictionary<FactoryTarget, StationPose>();
         Transform m_BlendingTable;
         StationPose m_BlendingTableBig;
-        GameObject m_Wall;
         bool? m_Applied;
+        bool? m_Present;
 
         /// <summary>True while the crew still works in the caravan (the big top room is not bought). Read by <see cref="CrewView"/>.</summary>
         public static bool InCaravan { get; private set; }
@@ -45,26 +29,33 @@ namespace CircusGame.Night
             InCaravan = false;
         }
 
+        static Vector3 ToWorld(float x, float y, float z)
+        {
+            CaravanInterior.ToWorld(CaravanInterior.ParkedX, CaravanInterior.ParkedZ, CaravanInterior.ParkedYaw, x, z, out var wx, out var wz);
+            return new Vector3(wx, y, wz);
+        }
+
+        static StationPose PoseOf(CaravanSlot slot)
+        {
+            CaravanInterior.WorldSize(CaravanInterior.ParkedYaw, slot.SizeX, slot.SizeZ, out var sx, out var sz);
+            return new StationPose(ToWorld(slot.X, CaravanInterior.FloorY + slot.Y, slot.Z), new Vector3(sx, slot.SizeY, sz));
+        }
+
         /// <summary>Where a crew member stands at a post in the current stage, and which way they face.</summary>
         public static Vector3 CrewSpot(FactoryTarget post, Vector3 bigSpot, float bigYaw, out float yaw)
         {
             if (InCaravan)
             {
-                if (post == FactoryTarget.BlendBowl)
-                {
-                    yaw = 270f;
-                    return new Vector3(4.6f, 0f, 23.4f);
-                }
-
-                yaw = 180f;
-                return new Vector3(5.0f, 0f, 22.3f);
+                CaravanInterior.CrewSpot(post, out var x, out var z, out var localYaw);
+                yaw = Mathf.Repeat(CaravanInterior.ParkedYaw + localYaw, 360f);
+                return ToWorld(x, CaravanInterior.FloorY, z);
             }
 
             yaw = bigYaw;
             return bigSpot;
         }
 
-        /// <summary>Where idle crew wait: in the big room's bunks, or outside the caravan's door.</summary>
+        /// <summary>Where idle crew wait: in the big room's bunks, or beside the caravan.</summary>
         public static Vector3 BunkSpot(int slot, float halfHeight, Vector3 bigSpot)
         {
             if (!InCaravan)
@@ -72,9 +63,8 @@ namespace CircusGame.Night
                 return bigSpot;
             }
 
-            var row = slot / 4;
-            var column = slot % 4;
-            return new Vector3(10.2f + row * 1.3f, halfHeight, 21.5f + column * 1.5f);
+            CaravanInterior.BunkSpot(slot, out var x, out var z);
+            return ToWorld(x, halfHeight, z);
         }
 
         void LateUpdate()
@@ -88,7 +78,8 @@ namespace CircusGame.Night
 
             var caravan = !factory.Expansions.Has(Expansion.BigTopRoom);
             InCaravan = caravan;
-            if (m_Applied == caravan)
+            var present = !caravan || CircusGame.Lot.CaravanView.IsParked;
+            if (m_Applied == caravan && m_Present == present)
             {
                 return;
             }
@@ -98,47 +89,59 @@ namespace CircusGame.Night
                 return;
             }
 
-            foreach (var pair in s_Caravan)
+            foreach (var slot in CaravanInterior.Slots)
             {
-                if (FactoryTargetMarker.TryGet(pair.Key, out var marker))
+                if (FactoryTargetMarker.TryGet(slot.Target, out var marker))
                 {
-                    Apply(marker.transform, caravan ? pair.Value : m_Big[pair.Key]);
+                    Apply(marker.transform, caravan ? PoseOf(slot) : m_Big[slot.Target]);
+                    Show(marker.gameObject, present);
                 }
             }
 
             if (m_BlendingTable != null)
             {
-                Apply(m_BlendingTable, caravan ? s_BlendingTableCaravan : m_BlendingTableBig);
-            }
-
-            if (m_Wall != null)
-            {
-                m_Wall.SetActive(caravan);
+                Apply(m_BlendingTable, caravan ? PoseOf(CaravanInterior.BlendingTable) : m_BlendingTableBig);
+                Show(m_BlendingTable.gameObject, present);
             }
 
             m_Applied = caravan;
+            m_Present = present;
+        }
+
+        // Hitched, the stations would float at the empty parking spot: hide them and make them non-solid (triggers keep the reach bounds).
+        static void Show(GameObject station, bool visible)
+        {
+            foreach (var renderer in station.GetComponentsInChildren<Renderer>(true))
+            {
+                renderer.enabled = visible;
+            }
+
+            foreach (var c in station.GetComponents<Collider>())
+            {
+                c.isTrigger = !visible;
+            }
         }
 
         /// <summary>Remembers where the stations stand in the big room the first time they are all there.</summary>
         bool Capture()
         {
-            if (m_Big.Count == s_Caravan.Count)
+            if (m_Big.Count == CaravanInterior.Slots.Count)
             {
                 return true;
             }
 
-            foreach (var target in s_Caravan.Keys)
+            foreach (var slot in CaravanInterior.Slots)
             {
-                if (!FactoryTargetMarker.TryGet(target, out _))
+                if (!FactoryTargetMarker.TryGet(slot.Target, out _))
                 {
                     return false;
                 }
             }
 
-            foreach (var target in s_Caravan.Keys)
+            foreach (var slot in CaravanInterior.Slots)
             {
-                FactoryTargetMarker.TryGet(target, out var marker);
-                m_Big[target] = new StationPose(marker.transform.localPosition, marker.transform.localScale);
+                FactoryTargetMarker.TryGet(slot.Target, out var marker);
+                m_Big[slot.Target] = new StationPose(marker.transform.localPosition, marker.transform.localScale);
             }
 
             FactoryTargetMarker.TryGet(FactoryTarget.BlendBowl, out var bowl);
@@ -149,8 +152,6 @@ namespace CircusGame.Night
                 m_BlendingTableBig = new StationPose(m_BlendingTable.localPosition, m_BlendingTable.localScale);
             }
 
-            var wall = root != null ? root.Find("Caravan wall") : null;
-            m_Wall = wall != null ? wall.gameObject : null;
             return true;
         }
 

@@ -214,7 +214,7 @@ namespace CircusGame.World
                 });
             }
 
-            Combined(parent, name, instances, material, true);
+            Combined(parent, name, instances, Leafy(material), true);
             if (!trunks)
             {
                 return;
@@ -234,7 +234,22 @@ namespace CircusGame.World
         }
 
         // Pine or round tree, picked from the position so every client agrees.
-        static Mesh TreeMesh(float x, float z) => ((int)Mathf.Abs(x * 13f + z * 7f) & 1) == 0 ? FarBackdropMeshes.Pine : FarBackdropMeshes.Round;
+        static Mesh TreeMesh(float x, float z) => ((int)Mathf.Abs(x * 13f + z * 7f) & 1) == 0
+            ? GeneratedMeshes.Get("Tree pine", TreeMeshes.Pine)
+            : GeneratedMeshes.Get("Tree round", TreeMeshes.Round);
+
+        // The faceted trees carry a brown trunk and shaded leaves in their vertex colours (#479), which only the vertex-shade
+        // material draws; the patch's colour becomes the leaf colour.
+        static Material Leafy(Material material)
+        {
+            if (material == null)
+            {
+                return null;
+            }
+
+            var color = material.HasProperty("_BaseColor") ? material.GetColor("_BaseColor") : material.color;
+            return GeneratedMeshes.Shaded(material, color, material.name + " (faceted)");
+        }
 
         // Combines the instances into one mesh on a new object with a shared material, no shadows. A one-level LODGroup drops it
         // from view far away when cull is set.
