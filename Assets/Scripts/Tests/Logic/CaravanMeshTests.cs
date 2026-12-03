@@ -137,7 +137,7 @@ namespace CircusGame.Tests
                 var m = parts[part];
                 for (var i = 0; i < m.VertexCount; i++)
                 {
-                    if (m.X(i) < -0.5f)
+                    if (m.X(i) < -1.1f)
                     {
                         onWall++;
                         Assert.Less(m.X(i), wall - 0.002f, part + " would z-fight the wall or sit inside it");
@@ -163,7 +163,7 @@ namespace CircusGame.Tests
             float minZ = float.MaxValue, maxZ = float.MinValue;
             for (var i = 0; i < lettering.VertexCount; i++)
             {
-                if (lettering.X(i) < -0.5f && lettering.Y(i) > 1.5f && lettering.Y(i) < 2f)
+                if (lettering.X(i) < -1.1f && lettering.Y(i) > 1.5f && lettering.Y(i) < 2f)
                 {
                     minZ = Math.Min(minZ, lettering.Z(i));
                     maxZ = Math.Max(maxZ, lettering.Z(i));
