@@ -119,6 +119,12 @@ namespace CircusGame.Show
                 return;
             }
 
+            // The ladder is set up in the ring, never in the prep room (#456).
+            if (ShowArena.IsInPrepRoom(sender.transform.position))
+            {
+                return;
+            }
+
             if (LadderGeometry.HorizontalDistance(position, sender.transform.position) > 3f)
             {
                 position = sender.transform.position;
