@@ -15,7 +15,7 @@ namespace CircusGame.Art
     /// </summary>
     public static class ItemModels
     {
-        static readonly Color         static readonly Color k_Leaf = new Color(0.30f, 0.62f, 0.22f);
+        static readonly Color k_Leaf = new Color(0.30f, 0.62f, 0.22f);
         static readonly Color k_Stem = new Color(0.45f, 0.40f, 0.20f);
 
         /// <summary>Builds the model for <paramref name="item"/> under <paramref name="parent"/> and returns its root.</summary>
