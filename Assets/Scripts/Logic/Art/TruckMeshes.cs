@@ -8,7 +8,7 @@ namespace CircusGame.Art
     /// The art model of the truck (#450), the Carpatica flatbed, built from soft low-poly solids and flat decals instead of the old imported
     /// model: a bevelled cab with a chrome grille and badge, round headlights with rims, bumpers with plates, mirrors, door handles, steps,
     /// wheel arches with flared lips, tyres with tread and hub detail, and a bed with plank gaps, stakes and side boards. Everything is
-    /// looks only. It sits on the numbers of the grey-box truck (wheel centres, the cab at z 2.05 to 4.17, the bed behind it), so the colliders,
+    /// looks only. It sits on the numbers of the grey-box truck (wheel centres, the cab at z 2.05 to 4.15, the bed behind it), so the colliders,
     /// seats, cab interior, lights and styling stay where they were. Local space: +z forward, y up, ground at y = 0.
     /// </summary>
     public static class TruckMeshes
@@ -32,6 +32,26 @@ namespace CircusGame.Art
             Bed(p);
             Rear(p);
             return p.Finish();
+        }
+
+        /// <summary>
+        /// The lettering of the bought circus sign (#79) on one side (-1 left, 1 right): the crew's circus name in red capitals between two
+        /// stars, in the board's own frame (its centre is the origin, the board's outer face 2 cm out), so it turns with the crooked board.
+        /// </summary>
+        public static MeshData CircusSign(int side)
+        {
+            var m = new MeshData();
+            var f = SideAt(side, 0.02f);
+            var brand = Brands.CircusLazar;
+            m.SetTint(brand.Primary.R, brand.Primary.G, brand.Primary.B);
+            Decals.Text(m, f, brand.Name, 0f, 0.05f, 0.028f, 0.003f, 1f);
+            foreach (var u in new[] { -0.82f, 0.82f })
+            {
+                Decals.Logo(m, f, brand.Logo, u, 0.064f, 0.16f, 0.003f, 1f);
+            }
+
+            m.RecalculateNormals();
+            return m;
         }
 
         static void Wheels(VehicleParts p)
@@ -65,7 +85,8 @@ namespace CircusGame.Art
         static void Cab(VehicleParts p)
         {
             var paint = p.Paint;
-            SolidShapes.ChamferBox(paint, 0f, 0.62f, 3.11f, 2.44f, 0.96f, 2.12f, 0.1f, 0.92f);
+            // A centimetre longer than the grey-box cab at both ends, so the faces never share a plane with it.
+            SolidShapes.ChamferBox(paint, 0f, 0.62f, 3.11f, 2.44f, 0.96f, 2.14f, 0.1f, 0.92f);
             SolidShapes.ChamferBox(paint, 0f, 2.32f, 3.1f, 2.5f, 0.14f, 2.1f, 0.06f, 1f);
             SolidShapes.Box(paint, WallFrame.World, -1.1f, 1.1f, 2.3f, 2.36f, 3.95f, 4.28f, 0.95f, true, false);
             SolidShapes.Box(paint, WallFrame.World, -1.22f, 1.22f, 1.58f, 2.4f, 2f, 2.05f, 0.9f, true, false);
@@ -76,7 +97,7 @@ namespace CircusGame.Art
             }
 
             var glass = p.Trim(Rgb.Glass);
-            SolidShapes.Face(glass, new Pt(0f, 1.9f, 6f), false, 0.95f, new Pt(-1.12f, 1.6f, 4.15f), new Pt(1.12f, 1.6f, 4.15f),
+            SolidShapes.Face(glass, new Pt(0f, 1.9f, 6f), false, 0.95f, new Pt(-1.12f, 1.58f, 4.1f), new Pt(1.12f, 1.58f, 4.1f),
                 new Pt(1.1f, 2.32f, 3.96f), new Pt(-1.1f, 2.32f, 3.96f));
             SolidShapes.Pane(glass, BackAt(2f), 0f, 1.98f, 1.5f, 0.5f, 0.012f, 0.95f);
 
@@ -103,7 +124,7 @@ namespace CircusGame.Art
         // indicators, and the bumper with plate and fog lamps.
         static void Front(VehicleParts p)
         {
-            var f = FrontAt(4.17f);
+            var f = FrontAt(4.18f);
             SolidShapes.RingFrame(p.Trim(Rgb.Chrome), f, 0f, 1.13f, 1.12f, 0.5f, 0.98f, 0.38f, 0.045f, 1f);
             SolidShapes.Pane(p.Trim(Rgb.Black), f, 0f, 1.13f, 0.98f, 0.38f, 0.004f, 0.8f);
             for (var k = 0; k < 5; k++)
@@ -119,8 +140,8 @@ namespace CircusGame.Art
 
             foreach (var side in new[] { -1, 1 })
             {
-                PartShapes.Drum(p.Trim(Rgb.Chrome), f, side * 0.86f, 0.88f, 0f, 0.04f, 0.17f, 0.17f, 12, 1f, false, true);
-                PartShapes.Drum(p.Trim(Rgb.HeadGlass), f, side * 0.86f, 0.88f, 0.04f, 0.055f, 0.135f, 0.12f, 12, 1f, false, true);
+                PartShapes.Drum(p.Trim(Rgb.Chrome), f, side * 0.86f, 0.88f, 0f, 0.035f, 0.17f, 0.17f, 12, 1f, false, true);
+                PartShapes.Drum(p.Trim(Rgb.HeadGlass), f, side * 0.86f, 0.88f, 0.035f, 0.045f, 0.135f, 0.12f, 12, 1f, false, true);
                 SolidShapes.Box(p.Trim(Rgb.Amber), f, side * 1.07f - 0.03f, side * 1.07f + 0.03f, 0.83f, 0.93f, 0f, 0.02f, 1f, false, false);
             }
 
@@ -144,7 +165,7 @@ namespace CircusGame.Art
             {
                 SolidShapes.Box(paint, WallFrame.World, side * 1.14f, side * 1.27f, 1.5f, 1.58f, -4.05f, 1.77f, 1f, true, false);
                 var wall = SideAt(side, 1.2f);
-                foreach (var z in new[] { -3.9f, -2.55f, -1.2f, 0.15f, 1.5f })
+                foreach (var z in new[] { -3.9f, -2.55f, -0.25f, 0.9f, 1.5f })
                 {
                     SolidShapes.Box(paint, wall, -side * (z - 0.05f), -side * (z + 0.05f), 0.9f, 1.58f, 0f, 0.065f, 0.9f, false, false);
                 }

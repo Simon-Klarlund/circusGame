@@ -93,6 +93,15 @@ namespace CircusGame.Night
             Station(root, FactoryTarget.WizardDustJar, "Jar: wizard dust", new Vector3(-3.1f, 1.07f, 21.0f),
                 new Vector3(0.3f, 0.35f, 0.3f), Get(k_WizardDust));
 
+            // The jars and the bowl get generated models with labels (#450); the cubes stay as the stations' colliders.
+            StationModels.Dress(root.transform.Find("Blending bowl"), "bowl", ItemMeshes.Bowl, baseMaterial);
+            StationModels.Dress(root.transform.Find("Jar: cherry"), "jar cherry",
+                () => ItemMeshes.Jar(StationModels.ToRgb(k_Cherry), "CHERRY", LogoShape.Ring), baseMaterial);
+            StationModels.Dress(root.transform.Find("Jar: chili"), "jar chili",
+                () => ItemMeshes.Jar(StationModels.ToRgb(k_Chili), "CHILI", LogoShape.Diamond), baseMaterial);
+            StationModels.Dress(root.transform.Find("Jar: wizard dust"), "jar dust",
+                () => ItemMeshes.Jar(StationModels.ToRgb(k_WizardDust), "DUST", LogoShape.Star), baseMaterial);
+
             // Rolling table and pack holder along the south wall (#30).
             Station(root, FactoryTarget.RollingTable, "Rolling table", new Vector3(1f, 0.45f, 20.9f),
                 new Vector3(2.4f, 0.9f, 1.2f), Get(k_Bench));

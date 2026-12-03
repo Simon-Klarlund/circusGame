@@ -204,6 +204,23 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   circus horn from `TruckStyleView.CurrentStyle`. Fun on the drive (AR-4c, #255): `TruckRideNetwork` (added with `TruckCabNetwork` by `TruckCabInstaller`) lets seated players drink a beer (B), throw the empty can (click, a `ThrownProp`) and smoke (C); the host checks `TruckRideRules` (Logic, `TruckRideRulesTests`) and broadcasts each event as a named message. AR-4d: riders may hop off while driving and are not pulled back (`RoadTripRiders.MayHopOff`; only a teleport seats them again), and a can that reaches a traffic car (`TruckRideRules.HitsCar`, `TrafficVehicle.HitBy`) honks and wobbles it locally, free. The open cargo area for legal goods is `TruckCargo` (Logic, `TruckCargoTests`; slots from
   `TruckLevelSpec.CargoSlots`: 4 / 8), separate from the hidden crate and never illegal. `TruckCargoNetwork` owns it on the server (rolling
   paper in hands <-> cargo with Y near the bed, the crew's ladders ride along) and syncs it as named messages; `TruckCargoView` draws the goods.
+- Vehicle and item art with fictional brands (#450, `CircusGame.Art`): the engine-free meshes are in `Assets/Scripts/Logic/Art/` (dotnet-tested in
+  `VehicleItemMeshTests`). `MeshData` now also carries a vertex tint (`SetTint`, `Tints`); the Unity vertex colour is tint x shade and the
+  characters' vertex-shade material (`CharacterRig.VertexShadeShader`) multiplies it in, so logos, glass and chrome need no texture. `BlockFont`
+  (3 x 5 capitals and digits, Romanian letters fold to a base letter plus a mark pixel) and `Decals` (`Text`, `TextAround` a cylinder, `Logo` shapes
+  `LogoShape`) write lettering as merged quads standing a hair off a surface. `Brands` holds the fictional brands (no real ones): a cigarette brand per
+  blend (`ForAdditive`: Dunarea = plain, Lazar Lights = cherry, Baragan Gold = chili, Vrajitor = wizard dust), the beer Ursul Brun, the truck make
+  Carpatica, the car make Cerbul and the crew's circus Circul Lazar, with colours, pack lines and a logo shape. `PartShapes` (drums along any axis,
+  `Tyre` with alternating tread blocks, `ArchLip`) builds on `SolidShapes`. `TruckMeshes.Build()` (3.3k triangles), `CarMeshes.Sedan(plate, police)` and
+  `Van(plate)` (about 2k each) return `VehicleParts`: a Paint mesh (white tint, takes the material colour) and a Trim mesh (own vertex colours).
+  `ItemMeshes` has the cigarette, flip-top pack, cigar, seed packet, leaf, jar, bowl, beer can and stencilled crate (about 80 to 350 triangles each).
+  Runtime: `GeneratedMeshes` (cached Unity meshes and shared vertex-shade materials, reset on `SubsystemRegistration`), `TruckModel` (built by `TruckSkin`
+  in place of the imported Kenney truck, which is only the fallback; `TruckPaintSync` keeps its paint material on `TruckController.PaintColor`, so the
+  level paint and the shop's paint jobs still work; the grey-box colliders, seats, cab interior, `TruckLights`, `TruckCabView` panes and `TruckStyleView`
+  stay as they were), `TruckStyleView` adds the circus name on the bought sign (`TruckMeshes.CircusSign`), `RoadTraffic` cars and vans and the road block's
+  police car are generated, `ItemModels` builds the held and bench cigarette, pack, cigar, seed packet and leaves from `ItemMeshes`, `StationModels.Dress`
+  swaps the back room's jars and bowl for generated models (the cube keeps its collider and marker), `TruckCargoView` draws the HARTIE crate and
+  `ThrownProp` throws the Ursul Brun can. The model is looks only. Not compiled in Unity when it was written.
 - Blends on stage (#40, #42, M4-4/M4-5, SC-1–SC-5, `CircusGame.Show`): the engine-free `StageBlendEffects` turns a
   pack's blend and quality into `StageBlendModifiers` (ladder sway, speed, jump height and points, coughs, ring hype, bad
   batch); numbers in `StageBlendTuning`, shelf rules in `ShowShelf`, English text in `StageBlendTexts` (all dotnet-tested).

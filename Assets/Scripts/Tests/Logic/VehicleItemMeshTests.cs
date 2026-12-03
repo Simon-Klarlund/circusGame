@@ -313,6 +313,27 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void CircusSignLetteringFitsTheBoardAndFacesOutOnBothSides()
+        {
+            foreach (var side in new[] { -1, 1 })
+            {
+                var m = TruckMeshes.CircusSign(side);
+                AssertSane("sign " + side, m);
+                Assert.That(m.TriangleCount, Is.InRange(100, 300));
+                Bounds(m, out var minX, out var maxX, out var minY, out var maxY, out var minZ, out var maxZ);
+                Assert.That(Math.Min(minX * side, maxX * side), Is.InRange(0.02f, 0.03f), "on the board's outer face");
+                Assert.That(Math.Max(Math.Abs(minZ), Math.Abs(maxZ)), Is.InRange(0.8f, 1f), "inside the 2 m board");
+                Assert.That(minY, Is.GreaterThan(-0.25f));
+                Assert.That(maxY, Is.LessThan(0.25f));
+                var normals = m.Normals;
+                for (var i = 0; i < m.VertexCount; i++)
+                {
+                    Assert.Greater(normals[i * 3] * side, 0.99f, "lettering faces out of its side");
+                }
+            }
+        }
+
+        [Test]
         public void CarsAreWithinTheirBudgetAndPointForward()
         {
             var cars = new Dictionary<string, VehicleParts>

@@ -114,6 +114,9 @@ namespace CircusGame.Vehicles
             ApplyPaint();
         }
 
+        /// <summary>The colour the body wears now: a bought paint job, else the level's coat. The art model follows it (#450).</summary>
+        public Color PaintColor => m_HasOverride ? m_Override : m_Level >= 2 ? k_FreshPaint : k_Paint;
+
         /// <summary>A bought paint job (#79, TR-1) beats the level's own paint; <paramref name="enabled"/> false goes back to it.</summary>
         public void SetPaintOverride(bool enabled, Color color)
         {
@@ -129,7 +132,7 @@ namespace CircusGame.Vehicles
                 return;
             }
 
-            var color = m_HasOverride ? m_Override : m_Level >= 2 ? k_FreshPaint : k_Paint;
+            var color = PaintColor;
             if (m_Paint.HasProperty(k_BaseColorId))
             {
                 m_Paint.SetColor(k_BaseColorId, color);
