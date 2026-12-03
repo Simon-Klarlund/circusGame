@@ -61,7 +61,8 @@ namespace CircusGame.Tests
             Assert.IsNotNull(art.DaySky);
             Assert.AreEqual("Skybox/Procedural", art.DaySky.shader.name, art.DaySky.name);
             Assert.IsNotNull(art.NightSky);
-            Assert.AreEqual("Skybox/Cubemap", art.NightSky.shader.name, art.NightSky.name);
+            // Procedural: the rooftop_night HDRI showed a building floating above the hills (#479).
+            Assert.AreEqual("Skybox/Procedural", art.NightSky.shader.name, art.NightSky.name);
             Assert.IsNotNull(art.NightSky.GetTexture("_Tex"), art.NightSky.name);
         }
 
