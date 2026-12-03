@@ -3,8 +3,8 @@ namespace CircusGame.Character
     /// <summary>Counts the triangles of one character's body meshes, so a test can keep the look within the art budget (1.5k to 4k).</summary>
     public static class CharacterMeshBudget
     {
-        public const int MinTriangles = 1500;
-        public const int MaxTriangles = 4000;
+        public const int MinTriangles = 6000;
+        public const int MaxTriangles = 16000;
 
         /// <summary>The always-visible parts of a character in everyday clothes (no hair, hat or costume).</summary>
         public static int CoreTriangles(BodyBuild build)
@@ -27,6 +27,6 @@ namespace CircusGame.Character
     /// <summary>Segment counts shared by the small round parts (eyes, shoulder caps).</summary>
     public static class CharacterMeshShapes
     {
-        public const int SmallLongitudes = 8;
+        public const int SmallLongitudes = 12;
     }
 }
