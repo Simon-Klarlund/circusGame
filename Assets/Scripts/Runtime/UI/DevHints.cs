@@ -3,13 +3,12 @@ using UnityEngine;
 namespace CircusGame.UI
 {
     /// <summary>
-    /// The one place for developer key hints (F4, F10, F11/F12, ...): a stack in the top-left corner, clear of the
-    /// waypoint (which clamps at least 80 px from the top), the hotbar and the bottom-left cards. Callers add their line
+    /// The one place for developer key hints (F4, F10, F11/F12, ...): a stack in the HUD's dev-hint zone under the
+    /// objective (<see cref="HudLayout.DevHints"/>, four rows). Callers add their line
     /// from OnGUI after <see cref="UiTheme.BeginScaled"/>, and only in dev builds.
     /// </summary>
     public static class DevHints
     {
-        const float k_Top = 8f;
         const float k_Row = 17f;
 
         static int s_Frame = -1;
@@ -36,7 +35,13 @@ namespace CircusGame.UI
                 s_Row = 0;
             }
 
-            UiTheme.Shadowed(new Rect(12f, k_Top + s_Row * k_Row, 560f, 20f), text, UiTheme.Hint, 1f);
+            var zone = UiTheme.Hud.DevHints;
+            if ((s_Row + 1) * k_Row > zone.Height)
+            {
+                return;
+            }
+
+            UiTheme.Shadowed(new Rect(zone.X, zone.Y + s_Row * k_Row, zone.Width, 20f), text, UiTheme.Hint, 1f);
             s_Row++;
         }
     }

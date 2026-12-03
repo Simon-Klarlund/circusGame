@@ -112,8 +112,9 @@ namespace CircusGame.UI
             var bagWidth = PlayerBag.SlotCount * k_Slot + (PlayerBag.SlotCount - 1) * k_Gap;
             var abilityWidth = 3 * k_AbilitySlot + 2 * k_AbilityGap;
             var total = bagWidth + k_GroupGap + abilityWidth + (hasShowItem ? k_Slot + k_GroupGap : 0f);
-            var x = (UiTheme.Width - total) * 0.5f;
-            var y = UiTheme.Height - k_Bottom - k_Slot - 22f;
+            var zone = UiTheme.Hud.Hotbar;
+            var x = zone.X + (zone.Width - total) * 0.5f;
+            var y = zone.Bottom - k_Bottom - k_Slot - 22f;
 
             // The show's pack or ladder: not in the bag, the show hands it out and takes it back.
             if (hasShowItem)
@@ -202,12 +203,12 @@ namespace CircusGame.UI
 
             if (line != null)
             {
-                UiTheme.KeyHints(UiTheme.Width * 0.5f, UiTheme.Height - 2f, 600f, line);
+                UiTheme.KeyHints(zone.X + zone.Width * 0.5f, zone.Bottom - 2f, zone.Width, line);
             }
 
             if (!string.IsNullOrEmpty(detail))
             {
-                UiTheme.Shadowed(new Rect(UiTheme.Width * 0.5f - 300f, y - 20f, 600f, 18f), detail, m_Label, 1f);
+                UiTheme.Shadowed(new Rect(zone.X, y - 20f, zone.Width, 18f), detail, m_Label, 1f);
             }
         }
 

@@ -59,6 +59,7 @@ namespace CircusGame.UI
             s_AssetsLoaded = false;
             s_Skin = null;
             s_Logo = s_Title = s_Heading = s_Body = s_Small = s_Hint = s_Center = null;
+            s_Hud = null;
             s_SoftDot = null;
             s_KeyChip = null;
             s_CheckOff = s_CheckOn = null;
@@ -114,8 +115,25 @@ namespace CircusGame.UI
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             Width = Screen.width / scale;
             Height = Screen.height / scale;
+            if (s_Hud == null || s_HudWidth != Width || s_HudHeight != Height)
+            {
+                s_Hud = HudLayout.Compute(Width, Height);
+                s_HudWidth = Width;
+                s_HudHeight = Height;
+            }
+
             return scale;
         }
+
+        static HudLayout s_Hud;
+        static float s_HudWidth;
+        static float s_HudHeight;
+
+        /// <summary>
+        /// The zones every in-game HUD piece draws inside (#475), for the size <see cref="BeginScaled"/> last set. Call
+        /// <see cref="BeginScaled"/> first in the same OnGUI.
+        /// </summary>
+        public static HudLayout Hud => s_Hud ??= HudLayout.Compute(Width, Height);
 
         /// <summary>
         /// A rounded square for hotbar and inventory slots: dark ink with a thin paper edge, or a yellow edge when

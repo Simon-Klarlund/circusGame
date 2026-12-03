@@ -12,7 +12,6 @@ namespace CircusGame.UI
     [DisallowMultipleComponent]
     public sealed class DayNightHud : MonoBehaviour
     {
-        const float k_Width = 232f;
         const float k_ClockHeight = 68f;
 
         static readonly Color k_MoonColor = new Color(0.70f, 0.80f, 1f);
@@ -87,7 +86,8 @@ namespace CircusGame.UI
             // A compact clock (UI-14): sun or moon, the day number, how far the phase has run and the time left.
             // Sizes are worked out here instead of by GUILayout, so nothing is cut off at any UI scale.
             var height = cycle.CanSleep ? k_ClockHeight + 52f : k_ClockHeight;
-            var area = new Rect(UiTheme.Width - k_Width - 16f, 16f, k_Width, height);
+            var zone = UiTheme.Hud.Clock;
+            var area = new Rect(zone.X, zone.Y, zone.Width, height);
             UiTheme.Panel(area);
 
             var night = state.IsNight;

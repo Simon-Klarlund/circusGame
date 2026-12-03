@@ -11,7 +11,6 @@ namespace CircusGame.UI
     /// </summary>
     public static class InteractPrompt
     {
-        const float k_FirstRowOffset = 30f;
         const float k_MaxWidth = 560f;
 
         static int s_Frame = -1;
@@ -63,7 +62,7 @@ namespace CircusGame.UI
             {
                 s_Frame = Time.frameCount;
                 s_Event = current;
-                s_NextY = UiTheme.Height * 0.5f + k_FirstRowOffset;
+                s_NextY = UiTheme.Hud.Prompt.Y;
                 s_BestBefore = s_BestNow;
                 s_BestNow = int.MinValue;
             }
@@ -74,8 +73,9 @@ namespace CircusGame.UI
                 return;
             }
 
-            var centerX = UiTheme.Width * 0.5f;
-            var maxWidth = Mathf.Min(k_MaxWidth, UiTheme.Width - 40f);
+            var zone = UiTheme.Hud.Prompt;
+            var centerX = zone.X + zone.Width * 0.5f;
+            var maxWidth = Mathf.Min(k_MaxWidth, zone.Width);
             var y = s_NextY;
 
             Split(prompt, out var main, out var detail);
@@ -84,7 +84,7 @@ namespace CircusGame.UI
             var glowHeight = 30f + (string.IsNullOrEmpty(title) ? 0f : 14f) + (string.IsNullOrEmpty(detail) ? 0f : 16f);
             var previous = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.35f * previous.a);
-            GUI.DrawTexture(new Rect(centerX - 170f, y - 10f, 340f, glowHeight + 20f), UiTheme.SoftDot);
+            GUI.DrawTexture(new Rect(centerX - maxWidth * 0.5f, y - 10f, maxWidth, glowHeight + 20f), UiTheme.SoftDot);
             GUI.color = previous;
 
             if (!string.IsNullOrEmpty(title))

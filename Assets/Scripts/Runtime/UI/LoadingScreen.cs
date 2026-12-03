@@ -175,10 +175,23 @@ namespace CircusGame.UI
             }
 
             var deltaTime = Time.unscaledDeltaTime;
+
+            // Start-up (#495): the town dresses itself over the first seconds, a step per frame, so the card is up at once.
+            if (ArtDressing.Building)
+            {
+                if (!m_Loading)
+                {
+                    Begin(string.Empty);
+                    m_Alpha = 1f;
+                }
+
+                m_Status = $"Building Braila {Mathf.RoundToInt(ArtDressing.BuildProgress * 100f)}%";
+            }
+
             if (m_Loading)
             {
                 var elapsed = Time.unscaledTime - m_LoadingSince;
-                var ready = m_WaitingForScene ? false :
+                var ready = m_WaitingForScene || ArtDressing.Building ? false :
                     state == SessionState.Offline || (state != SessionState.Connecting && FirstPersonPlayer.Local != null);
                 if ((ready && elapsed >= k_MinSeconds) || elapsed > k_GiveUpSeconds)
                 {
@@ -209,6 +222,11 @@ namespace CircusGame.UI
 
             UiTheme.Apply();
             GUI.depth = -1000;
+            if (ArtDressing.Building)
+            {
+                // Eat clicks so the menu under the card can't be used before the town stands.
+                GUI.Button(new Rect(0f, 0f, Screen.width, Screen.height), GUIContent.none, GUIStyle.none);
+            }
 
             UiTheme.BeginScaled();
             var width = UiTheme.Width;
