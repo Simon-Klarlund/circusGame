@@ -86,10 +86,16 @@ namespace CircusGame.Art
         /// <summary>0 to 1: how much of the opening's dusk look is laid over the clock's (set by the opening mood).</summary>
         public static float DuskBlend { get; set; }
 
+        /// <summary>0 to 1: "lights down" for a show (#477): darkens the grade in daylight so the spotlight reads. Set by <see cref="ShowSpotlight"/>.</summary>
+        public static float ShowDim { get; set; }
+
+        const float k_ShowDimExposure = 1.1f;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
             DuskBlend = 0f;
+            ShowDim = 0f;
         }
 
         void Update()
@@ -113,9 +119,9 @@ namespace CircusGame.Art
             m_WhiteBalance.temperature.Override(values.Temperature);
             m_Colour.saturation.Override(values.Saturation);
             m_Colour.contrast.Override(values.Contrast);
-            m_Colour.postExposure.Override(values.Exposure);
+            m_Colour.postExposure.Override(values.Exposure - k_ShowDimExposure * ShowDim);
             m_Bloom.intensity.Override(values.Bloom);
-            m_Vignette.intensity.Override(values.Vignette);
+            m_Vignette.intensity.Override(Mathf.Min(0.6f, values.Vignette + 0.2f * ShowDim));
 
             var highlights = Color.Lerp(Color.Lerp(k_Neutral, k_GoldenHighlights, look.Golden), k_LampHighlights, look.Night);
             m_SplitToning.highlights.Override(highlights);

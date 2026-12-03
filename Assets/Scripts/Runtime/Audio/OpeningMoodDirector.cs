@@ -16,6 +16,7 @@ namespace CircusGame.Audio
     {
         AudioSource m_Radio;
         float m_Level;
+        float m_RadioLevel;
 
         void Awake()
         {
@@ -39,8 +40,10 @@ namespace CircusGame.Audio
             var wanted = OpeningMood.IsWanted(arriving, !HireNetwork.PhonesUnlocked);
             m_Level = OpeningMood.Step(m_Level, wanted, Time.unscaledDeltaTime);
             ScreenGrade.DuskBlend = m_Level * OpeningMood.DuskStrength;
+            // The tune belongs to the drive only (#507): it fades out when the drive ends, while the dusk light stays until the phones are out.
+            m_RadioLevel = OpeningMood.Step(m_RadioLevel, arriving, Time.unscaledDeltaTime);
 
-            if (m_Level <= 0f)
+            if (m_RadioLevel <= 0f)
             {
                 if (m_Radio.isPlaying)
                 {
@@ -56,7 +59,7 @@ namespace CircusGame.Audio
                 m_Radio.Play();
             }
 
-            m_Radio.volume = OpeningMood.RadioVolume * m_Level;
+            m_Radio.volume = OpeningMood.RadioVolume * m_RadioLevel;
         }
     }
 }

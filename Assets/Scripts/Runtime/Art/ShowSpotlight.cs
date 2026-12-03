@@ -88,6 +88,11 @@ namespace CircusGame.Art
             return mesh;
         }
 
+        void OnDisable()
+        {
+            ScreenGrade.ShowDim = 0f;
+        }
+
         void Update()
         {
             var director = ShowDirector.Instance;
@@ -99,6 +104,7 @@ namespace CircusGame.Art
             }
 
             m_Level = Mathf.MoveTowards(m_Level, target, Time.deltaTime / k_FadeSeconds);
+            ScreenGrade.ShowDim = m_Level;
             var on = m_Level > 0.001f;
             m_Light.enabled = on;
             m_Light.intensity = k_Intensity * m_Level;
