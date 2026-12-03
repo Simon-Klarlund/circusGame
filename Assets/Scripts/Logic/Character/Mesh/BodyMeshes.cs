@@ -315,18 +315,8 @@ namespace CircusGame.Character
             }, k_SmallSegments, true, true).RotateZ(90f);
         }
 
-        /// <summary>A chunky beard around the chin in head coordinates (below the mouth), solid and pointed.</summary>
-        public static MeshData Beard()
-        {
-            return Loft(new[]
-            {
-                new LoftRing(-0.09f, 0.135f, 0.125f, 0f, 0.03f, 0.85f),
-                new LoftRing(-0.125f, 0.15f, 0.15f, 0f, 0.03f, 1.0f),
-                new LoftRing(-0.16f, 0.12f, 0.13f, 0f, 0.04f, 0.9f),
-                new LoftRing(-0.21f, 0.075f, 0.085f, 0f, 0.05f, 0.8f),
-                new LoftRing(-0.245f, 0f, 0f, 0f, 0.055f, 0.7f),
-            }, k_BodySegments, true, false);
-        }
+        /// <summary>The full bearded-lady beard on cheeks, jaw and chin, hanging down the chest (see <see cref="HairMeshes.FullBeard"/>).</summary>
+        public static MeshData Beard() => HairMeshes.FullBeard();
 
         /// <summary>A big drooping moustache along X, 17 cm wide, centred on its middle.</summary>
         public static MeshData Moustache()

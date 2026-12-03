@@ -219,46 +219,6 @@ namespace CircusGame.Character
             return (cz - rz) * scale;
         }
 
-        /// <summary>The newer hair styles (CU-1), built from spheres and capsules around the skull.</summary>
-        void ApplyExtraHair(CharacterLook look, float head, bool hatOn)
-        {
-            switch (look.Hair)
-            {
-                case HairStyle.Curly:
-                    // A cloud of curls round the top and back, leaving the face free. Under a hat only the low ring shows.
-                    if (!hatOn)
-                    {
-                        Place(Piece("Curl top", PrimitiveType.Sphere, m_Head, m_Hair), new Vector3(0f, 0.14f, -0.02f), new Vector3(0.24f * head, 0.16f, 0.24f));
-                    }
-
-                    for (var i = 0; i < 6; i++)
-                    {
-                        var angle = (55f + 50f * i) * Mathf.Deg2Rad;
-                        Place(Piece($"Curl {i}", PrimitiveType.Sphere, m_Head, m_Hair),
-                            new Vector3(Mathf.Sin(angle) * 0.13f * head, 0.07f, Mathf.Cos(angle) * 0.12f), Vector3.one * 0.12f);
-                    }
-
-                    break;
-                case HairStyle.TopKnot:
-                    if (!hatOn)
-                    {
-                        Place(Piece("Top knot", PrimitiveType.Sphere, m_Head, m_Hair), new Vector3(0f, 0.2f, -0.04f), Vector3.one * 0.09f);
-                    }
-
-                    break;
-                case HairStyle.Slicked:
-                    // A shiny quiff swept to one side.
-                    Place(Piece("Quiff", PrimitiveType.Sphere, m_Head, m_Hair), new Vector3(-0.045f * head, 0.145f, 0.07f),
-                        new Vector3(0.14f, 0.05f, 0.09f), new Vector3(0f, 0f, 12f));
-                    break;
-                case HairStyle.Ponytail:
-                    Place(Piece("Ponytail tie", PrimitiveType.Sphere, m_Head, m_Hair), new Vector3(0f, 0.06f, -0.15f), Vector3.one * 0.055f);
-                    Place(Piece("Ponytail", PrimitiveType.Capsule, m_Head, m_Hair), new Vector3(0f, -0.05f, -0.175f),
-                        new Vector3(0.05f, 0.09f, 0.05f), new Vector3(18f, 0f, 0f));
-                    break;
-            }
-        }
-
         /// <summary>The newer beards (CU-1).</summary>
         void ApplyExtraBeard(CharacterLook look, float head, float mouth)
         {

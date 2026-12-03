@@ -121,5 +121,57 @@ namespace CircusGame.Tests
 
             Assert.Greater(parts[CaravanPart.Inner].TriangleCount, 0);
         }
+
+        [Test]
+        public void NameAndClownAreOnTheOuterSideOfTheWallNotInsideOrInTheSkin()
+        {
+            // #508: the painted Circul Lazar and the clown sit on the -X wall, just outside the wall's outer face (x = -HalfWidth) and
+            // never inside the room or the inner skin, so they neither vanish nor fight the wall.
+            var parts = CaravanMeshes.Build();
+            var lettering = parts[CaravanPart.PaintYellow];
+            var wall = -CaravanMeshes.HalfWidth;
+            var onWall = 0;
+            foreach (var part in new[] { CaravanPart.PaintWhite, CaravanPart.PaintBlue, CaravanPart.PaintRed, CaravanPart.PaintYellow, CaravanPart.PaintPink,
+                CaravanPart.PaintBlack, CaravanPart.PaintGrey })
+            {
+                var m = parts[part];
+                for (var i = 0; i < m.VertexCount; i++)
+                {
+                    if (m.X(i) < -1.1f)
+                    {
+                        onWall++;
+                        Assert.Less(m.X(i), wall - 0.002f, part + " would z-fight the wall or sit inside it");
+                        Assert.Greater(m.X(i), wall - 0.15f, part + " floats too far off the wall");
+                        Assert.That(m.Z(i), Is.InRange(-CaravanMeshes.HalfLength, CaravanMeshes.HalfLength), part + " runs past the wagon");
+                        Assert.That(m.Y(i), Is.InRange(CaravanMeshes.FloorY, CaravanMeshes.EaveY), part + " off the wall's height");
+                    }
+                }
+            }
+
+            Assert.Greater(onWall, 200, "the lettering and the clown are built");
+
+            // The inner skin lies inside the outer face, so nothing painted can be behind it.
+            var inner = parts[CaravanPart.Inner];
+            for (var i = 0; i < inner.VertexCount; i++)
+            {
+                Assert.Greater(inner.X(i), wall + CaravanMeshes.WallThick - 0.001f, "the skin is inside the wall");
+            }
+
+            // The clown's hair (grey) and pink cheeks only exist on that wall; the name's yellow and white letters read from +Z (the viewer's left) to -Z.
+            Assert.Greater(parts[CaravanPart.PaintGrey].TriangleCount, 0);
+            Assert.Greater(parts[CaravanPart.PaintPink].TriangleCount, 0);
+            float minZ = float.MaxValue, maxZ = float.MinValue;
+            for (var i = 0; i < lettering.VertexCount; i++)
+            {
+                if (lettering.X(i) < -1.1f && lettering.Y(i) > 1.5f && lettering.Y(i) < 2f)
+                {
+                    minZ = Math.Min(minZ, lettering.Z(i));
+                    maxZ = Math.Max(maxZ, lettering.Z(i));
+                }
+            }
+
+            Assert.That(minZ, Is.InRange(0.3f, 0.75f), "'Circul' ends near z 0.6 (its last letter, on the viewer's right)");
+            Assert.That(maxZ, Is.InRange(2.2f, 2.5f), "and starts near z 2.3 (its first letter, on the viewer's left)");
+        }
     }
 }

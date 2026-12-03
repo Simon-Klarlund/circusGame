@@ -81,6 +81,127 @@ namespace CircusGame.Art
             return Done(m);
         }
 
+
+        /// <summary>
+        /// The rolling-paper booklet (#468), 10 x 6 cm lying flat with its spine at -x: a pad of papers with its edge lines, a front and back
+        /// cover in the brand's blue, a spine, a loose gummed sheet pulled out at +x, and the logo and "Foiță Dunărea" on the cover.
+        /// </summary>
+        public static MeshData RollingPapers()
+        {
+            var m = new MeshData();
+            var brand = Brands.RollingPapers;
+            SolidShapes.ChamferBox(Tint(m, k_Paper), 0f, -0.009f, 0f, 0.098f, 0.014f, 0.058f, 0.002f, 0.95f);
+            for (var i = 0; i < 4; i++)
+            {
+                SolidShapes.Box(Tint(m, k_Paper.Scaled(0.88f)), WallFrame.World, -0.049f, 0.049f, -0.0075f + i * 0.0032f, -0.0066f + i * 0.0032f, 0.0292f, 0.0302f, 0.9f, true, true);
+            }
+
+            SolidShapes.ChamferBox(Tint(m, brand.Primary), 0f, 0.005f, 0f, 0.1f, 0.004f, 0.06f, 0.0012f, 1f);
+            SolidShapes.ChamferBox(Tint(m, brand.Primary.Scaled(0.8f)), 0f, -0.0125f, 0f, 0.1f, 0.0035f, 0.06f, 0.0012f, 0.85f);
+            SolidShapes.ChamferBox(Tint(m, Rgb.Red), -0.0505f, -0.0125f, 0f, 0.003f, 0.0215f, 0.06f, 0.001f, 0.9f);
+            // The top sheet slid out to the right, a gummed strip on it.
+            SolidShapes.ChamferBox(Tint(m, k_Paper), 0.06f, 0.0042f, -0.004f, 0.045f, 0.0012f, 0.05f, 0.0004f, 1f);
+            SolidShapes.Box(Tint(m, Rgb.Gold.Scaled(0.9f)), WallFrame.World, 0.068f, 0.082f, 0.0054f, 0.0057f, -0.027f, 0.021f, 1f, true, false);
+
+            var top = PartShapes.AlongY;
+            Decals.Logo(Tint(m, brand.Accent), top, brand.Logo, 0f, 0.013f, 0.022f, 0.0092f, 1f);
+            Tint(m, brand.Secondary);
+            for (var i = 0; i < brand.Lines.Length; i++)
+            {
+                Decals.Text(m, top, brand.Lines[i], 0f, -0.002f - i * 0.011f, 0.0019f, 0.0092f, 1f);
+            }
+
+            return Done(m);
+        }
+
+        /// <summary>A pinch of dried tobacco, about 9 cm wide: crumpled flakes heaped into a mound with a few stems, in <paramref name="colour"/>.</summary>
+        public static MeshData DriedClump(Rgb colour)
+        {
+            var m = new MeshData();
+            Mound(m, colour, 0f, 0.09f, 0.03f, 16, 0.02f, 0.03f);
+            var stem = new Rgb(0.45f, 0.36f, 0.18f);
+            Tint(m, stem);
+            for (var i = 0; i < 4; i++)
+            {
+                var a = i * 1.7f + 0.4f;
+                var r = 0.03f + 0.01f * (i % 2);
+                SolidShapes.Beam(m, new Pt((float)Math.Cos(a) * r, 0.014f, (float)Math.Sin(a) * r),
+                    new Pt((float)Math.Cos(a + 0.5f) * (r + 0.03f), 0.022f + 0.006f * i, (float)Math.Sin(a + 0.5f) * (r + 0.03f)), 0.004f, 0.9f);
+            }
+
+            return Done(m);
+        }
+
+        /// <summary>A drawstring pouch for a blend, 11 cm tall: a bulging cloth body cinched at the neck with a cord, a frilled mouth, two cord ends and tobacco heaped in the top.</summary>
+        public static MeshData Pouch(Rgb cord)
+        {
+            var m = new MeshData();
+            var cloth = new Rgb(0.50f, 0.37f, 0.22f);
+            m.Append(RingLoft.Build(new[]
+            {
+                new LoftRing(-0.062f, 0f, 0f, 0f, 0f, 0.7f),
+                new LoftRing(-0.056f, 0.032f, 0.024f, 0f, 0f, 0.75f),
+                new LoftRing(-0.035f, 0.054f, 0.038f, 0f, 0f, 0.9f),
+                new LoftRing(-0.005f, 0.06f, 0.042f, 0f, 0f, 1f),
+                new LoftRing(0.025f, 0.05f, 0.036f, 0f, 0f, 0.95f),
+                new LoftRing(0.045f, 0.03f, 0.022f, 0f, 0f, 0.85f),
+                new LoftRing(0.052f, 0.026f, 0.02f, 0f, 0f, 0.8f),
+                new LoftRing(0.064f, 0.04f, 0.03f, 0f, 0f, 0.95f),
+                new LoftRing(0.07f, 0.042f, 0.032f, 0f, 0f, 0.9f),
+            }, 14, false, true).TintAll(cloth.R, cloth.G, cloth.B));
+            m.Append(RingLoft.Build(new[]
+            {
+                new LoftRing(0.044f, 0.0335f, 0.0255f, 0f, 0f, 0.9f),
+                new LoftRing(0.0525f, 0.0335f, 0.0255f, 0f, 0f, 1f),
+            }, 12, true, true).TintAll(cord.R, cord.G, cord.B));
+            Tint(m, cord);
+            SolidShapes.Beam(m, new Pt(0.03f, 0.05f, 0.022f), new Pt(0.05f, 0.012f, 0.04f), 0.005f, 0.95f);
+            SolidShapes.Beam(m, new Pt(0.024f, 0.049f, 0.026f), new Pt(0.016f, 0.01f, 0.046f), 0.005f, 0.9f);
+            Mound(m, new Rgb(0.45f, 0.30f, 0.16f), 0.07f, 0.055f, 0.022f, 7, 0.014f, 0.018f);
+            return Done(m);
+        }
+
+        // Flakes heaped in a dome of radius `radius`, its base at `baseY`, `peak` high; deterministic.
+        static void Mound(MeshData m, Rgb colour, float baseY, float width, float peak, int count, float minFlake, float maxFlake)
+        {
+            var dark = new Rgb(0.25f, 0.16f, 0.08f);
+            var radius = width * 0.5f;
+            for (var i = 0; i < count; i++)
+            {
+                var d = (float)Math.Sqrt((i + 0.5f) / count) * radius * 0.85f;
+                var a = i * 2.39996f; // golden angle spreads them evenly
+                float x = (float)Math.Cos(a) * d, z = (float)Math.Sin(a) * d;
+                var y = baseY + peak * (1f - d * d / (radius * radius));
+                var size = minFlake + (maxFlake - minFlake) * ((i * 7) % 5) / 4f;
+                Flake(m, colour.Lerp(dark, 0.4f * ((i * 3) % 5) / 4f), x, y, z, size, a * 1.7f, size * 0.55f);
+            }
+        }
+
+        // One crumpled flake: an uneven 6-gon with a raised middle and a lowered one under it (24 triangles), turned by yaw.
+        static void Flake(MeshData m, Rgb colour, float cx, float cy, float cz, float size, float yaw, float rise)
+        {
+            Tint(m, colour);
+            float cs = (float)Math.Cos(yaw), sn = (float)Math.Sin(yaw);
+            var rim = new Pt[6];
+            for (var k = 0; k < 6; k++)
+            {
+                var a = k * (float)Math.PI / 3f;
+                var r = size * (0.7f + 0.3f * (((k * 5) % 3) / 2f));
+                float lx = (float)Math.Cos(a) * r, lz = (float)Math.Sin(a) * r * 0.7f;
+                rim[k] = new Pt(cx + lx * cs - lz * sn, cy + (k % 2 == 0 ? 0f : rise * 0.2f), cz + lx * sn + lz * cs);
+            }
+
+            var top = new Pt(cx, cy + rise, cz);
+            var bottom = new Pt(cx, cy - rise * 0.4f, cz);
+            var inside = new Pt(cx, cy + rise * 0.15f, cz);
+            for (var k = 0; k < 6; k++)
+            {
+                var n = (k + 1) % 6;
+                SolidShapes.Face(m, inside, true, 0.95f + 0.05f * (k % 2), top, rim[k], rim[n]);
+                SolidShapes.Face(m, inside, true, 0.6f, bottom, rim[n], rim[k]);
+            }
+        }
+
         /// <summary>A seed packet 7 x 10 x 1.2 cm, front towards -z: a cream label with a sprout and the word for seeds.</summary>
         public static MeshData SeedPacket()
         {
