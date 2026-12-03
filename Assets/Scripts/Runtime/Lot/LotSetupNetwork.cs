@@ -44,6 +44,7 @@ namespace CircusGame.Lot
         readonly List<ulong> m_Scratch = new List<ulong>();
         readonly LotItemState[] m_StateScratch = new LotItemState[LotSetup.ItemCount];
         readonly ulong[] m_CarrierScratch = new ulong[LotSetup.ItemCount];
+        readonly byte[] m_PegScratch = new byte[LotSetup.PegCorners];
 
         NetworkManager m_NetworkManager;
         LobbyNetwork m_Lobby;
@@ -66,7 +67,7 @@ namespace CircusGame.Lot
         public bool IsHost => IsOnline && m_NetworkManager.IsServer;
         public ulong LocalClientId => IsOnline ? m_NetworkManager.LocalClientId : ulong.MaxValue;
 
-        /// <summary>How many players are raising the tent right now (sent by the host).</summary>
+        /// <summary>How many players are raising (or spreading) the tent right now (sent by the host).</summary>
         public int Workers { get; private set; }
 
         /// <summary>Raised on every machine when the state changes. The argument is the step before the change.</summary>
@@ -257,7 +258,7 @@ namespace CircusGame.Lot
             // Anyone who hit the beat lately counts as one more worker with the same share as someone holding E (#260),
             // but only while at least one player holds the mast; Setup.RaiseRate caps the total at MaxWorkers.
             var effective = m_Workers.Count;
-            if (effective > 0)
+            if (effective > 0 && m_Setup.Step == LotStep.RaiseTent)
             {
                 m_Pegs.ActiveClients(BeatClock, m_Hammerers);
                 foreach (var hammerer in m_Hammerers)
@@ -275,7 +276,21 @@ namespace CircusGame.Lot
                 m_ProgressDirty = true;
             }
 
-            if (effective > 0 && m_Setup.Step == LotStep.RaiseTent)
+            if (effective > 0 && m_Setup.Step == LotStep.SpreadTent)
+            {
+                // Spreading the folded tent out (#451): hold E at the spot, more hands are faster. Hammering doesn't count here.
+                if (m_Setup.Spread(effective, deltaTime))
+                {
+                    m_Workers.Clear();
+                    Workers = 0;
+                    changed = true;
+                }
+                else
+                {
+                    m_ProgressDirty = true;
+                }
+            }
+            else if (effective > 0 && m_Setup.Step == LotStep.RaiseTent)
             {
                 if (m_Setup.Raise(effective, deltaTime))
                 {
@@ -388,9 +403,18 @@ namespace CircusGame.Lot
                     break;
 
                 case RequestKind.Hammer:
-                    if (m_Setup.Step == LotStep.RaiseTent && CanWork(clientId))
+                    if (before == LotStep.RaiseTent && CanWork(clientId))
                     {
                         m_Pegs.Hit(clientId, value / 255f, BeatClock);
+                    }
+                    else if (before == LotStep.DrivePegs && !player.IsSeated && !m_Setup.CarriedBy(clientId).HasValue)
+                    {
+                        // A corner peg (#451): the host picks the open corner the player stands at and judges the click on its own beat clock.
+                        var corner = LotSpots.NearestOpenPeg(position, m_Setup);
+                        if (corner >= 0 && m_Pegs.Hit(clientId, value / 255f, BeatClock) && m_Setup.TryHammerPeg(corner))
+                        {
+                            Commit(before);
+                        }
                     }
 
                     return;
@@ -522,7 +546,8 @@ namespace CircusGame.Lot
 
         void SendStateTo(ulong clientId)
         {
-            var size = sizeof(bool) + sizeof(float) + sizeof(byte) + LotSetup.ItemCount * (sizeof(byte) + sizeof(ulong)) + 2 * sizeof(byte);
+            var size = sizeof(bool) + sizeof(float) + sizeof(byte) + LotSetup.ItemCount * (sizeof(byte) + sizeof(ulong)) + 2 * sizeof(byte)
+                + sizeof(float) + LotSetup.PegCorners * sizeof(byte);
             var writer = new FastBufferWriter(size, Allocator.Temp);
             using (writer)
             {
@@ -537,6 +562,13 @@ namespace CircusGame.Lot
 
                 writer.WriteValueSafe((byte)Mathf.Clamp(m_Posters.Left, 0, 255));
                 writer.WriteValueSafe(m_Posters.HungMask);
+
+                // Appended at the end (#451): how far the tent is spread and each corner peg's knocks.
+                writer.WriteValueSafe(m_Setup.SpreadProgress);
+                for (var i = 0; i < LotSetup.PegCorners; i++)
+                {
+                    writer.WriteValueSafe((byte)m_Setup.PegHits(i));
+                }
 
                 m_NetworkManager.CustomMessagingManager.SendNamedMessage(k_StateMessage, clientId, writer, NetworkDelivery.ReliableSequenced);
             }
@@ -563,9 +595,15 @@ namespace CircusGame.Lot
             reader.ReadValueSafe(out byte postersLeft);
             reader.ReadValueSafe(out byte postersHung);
             m_Posters.SetState(postersLeft, postersHung);
+            reader.ReadValueSafe(out float spread);
+            for (var i = 0; i < LotSetup.PegCorners; i++)
+            {
+                reader.ReadValueSafe(out byte hits);
+                m_PegScratch[i] = hits;
+            }
 
             var before = m_Setup.Step;
-            m_Setup.SetState(active, progress, m_StateScratch, m_CarrierScratch);
+            m_Setup.SetState(active, progress, m_StateScratch, m_CarrierScratch, spread, m_PegScratch);
             Workers = workers;
             Changed?.Invoke(before);
         }

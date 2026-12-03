@@ -7,5 +7,11 @@ namespace CircusGame.Lot
         RaiseTent = 1,
         UnpackGear = 2,
         Done = 3,
+
+        /// <summary>The tent lies on its spot, folded: the crew spreads it out (#451).</summary>
+        SpreadTent = 4,
+
+        /// <summary>The canvas is spread: a peg is hammered in at each of the four corners (#451).</summary>
+        DrivePegs = 5,
     }
 }
