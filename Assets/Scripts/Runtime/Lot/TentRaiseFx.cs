@@ -29,6 +29,8 @@ namespace CircusGame.Lot
 
         static readonly Color k_Dust = new Color(0.72f, 0.60f, 0.44f, 0.6f);
 
+        readonly int[] m_PegHits = new int[LotSetup.PegCorners];
+
         LotSetupNetwork m_Network;
         LotSetupInteractor m_Interactor;
         ArtLibrary m_Art;
@@ -133,7 +135,7 @@ namespace CircusGame.Lot
 
         void OnGUI()
         {
-            if (m_Network == null || m_Interactor == null || !m_Interactor.PromptIsRaise)
+            if (m_Network == null || m_Interactor == null || !m_Interactor.ShowsBeat)
             {
                 return;
             }
@@ -155,7 +157,7 @@ namespace CircusGame.Lot
             GUI.color = previous;
 
             m_BeatStyle ??= UiTheme.HudStyle(13, UiTheme.Paper, TextAnchor.MiddleCenter);
-            UiTheme.Shadowed(new Rect(centre.x - 180f, centre.y + 26f, 360f, 20f), perfect ? "Bang on the beat!" : LotSetupTexts.HammerHint, m_BeatStyle, 1f);
+            UiTheme.Shadowed(new Rect(centre.x - 180f, centre.y + 26f, 360f, 20f), perfect ? "Bang on the beat!" : m_Interactor.PromptIsPeg ? LotSetupTexts.PegHint : LotSetupTexts.HammerHint, m_BeatStyle, 1f);
         }
 
         void Hit()
@@ -171,8 +173,28 @@ namespace CircusGame.Lot
             }
         }
 
+        /// <summary>A knock the host counted on a corner peg (#451): a thud and dust at the peg on every machine; a driven peg puffs bigger.</summary>
+        void PegFeedback()
+        {
+            var setup = m_Network.Setup;
+            for (var i = 0; i < LotSetup.PegCorners; i++)
+            {
+                var hits = setup.PegHits(i);
+                // Only a single new knock: a late joiner's or the debug finish's jump to a full set stays quiet.
+                if (hits == m_PegHits[i] + 1 && m_Network.IsOnline)
+                {
+                    var at = LotSpots.PegCorner(i, setup.Tuning);
+                    SpatialSound.PlayAt(LotSounds.PegHit, at, 0.8f, 3f, 40f, Random.Range(0.9f, 1.1f));
+                    Dust(at, setup.PegDriven(i) ? 12 : 6, setup.PegDriven(i) ? 1f : 0.6f);
+                }
+
+                m_PegHits[i] = hits;
+            }
+        }
+
         void OnChanged(LotStep before)
         {
+            PegFeedback();
             if (before != LotStep.RaiseTent || m_Network.Setup.Step == LotStep.RaiseTent || !m_Network.Setup.TentUp)
             {
                 return;
