@@ -61,6 +61,8 @@ namespace CircusGame.World
                 }
             }
 
+            CurvedStreet(root, BrailaTownLayout.PortSquare, 0.02f + 0.001f * index, palette); // the old port's square on the quay (#461)
+
             foreach (var square in BrailaTownLayout.Squares)
             {
                 Visual(root, "Street cobble square", new Vector3((square[0] + square[2]) * 0.5f, 0.015f, (square[1] + square[3]) * 0.5f),

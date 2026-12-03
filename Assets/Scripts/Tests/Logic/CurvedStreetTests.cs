@@ -78,6 +78,29 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void ThePortSquareIsOpenGroundThatStopsAtTheQuayRoad()
+        {
+            Assert.IsTrue(BrailaTownLayout.IsOnStreet(BrailaTownLayout.FanX - 25f, BrailaTownLayout.FanZ + 5f));
+            Assert.IsTrue(BrailaTownLayout.IsWalkable(BrailaTownLayout.FanX - 25f, BrailaTownLayout.FanZ + 5f));
+            Assert.IsFalse(BrailaTownLayout.IsOnStreet(165f, BrailaTownLayout.FanZ), "the promenade east of the quay road is not part of the square");
+            Assert.IsFalse(BrailaTownLayout.AllStreets.Any(s => s.Name == "Port square"));
+
+            // No house stands on it, and the ground strip is a half disc: its edge is at the radius.
+            foreach (var b in BrailaTownBlocks.Generate().Buildings)
+            {
+                Assert.Greater(b.DistanceTo(BrailaTownLayout.FanX, BrailaTownLayout.FanZ), BrailaTownLayout.PortSquareRadius, $"{b.Kind} at {b.X},{b.Z}");
+            }
+
+            var strip = StreetStrip.Build(BrailaTownLayout.PortSquare, 0f, BrailaTownLayout.PortSquare.Width * 0.5f, 2f);
+            for (var i = 0; i < strip.VertexCount; i += 2)
+            {
+                var edge = (float)Math.Sqrt((strip.X[i] - BrailaTownLayout.FanX) * (strip.X[i] - BrailaTownLayout.FanX) + (strip.Z[i] - BrailaTownLayout.FanZ) * (strip.Z[i] - BrailaTownLayout.FanZ));
+                Assert.AreEqual(BrailaTownLayout.PortSquareRadius, edge, 0.01f);
+                Assert.LessOrEqual(strip.X[i], BrailaTownLayout.FanX + 0.01f);
+            }
+        }
+
+        [Test]
         public void TheFanHasFourRingsAndSevenRadialsAroundTheQuay()
         {
             var arcs = BrailaTownLayout.CentreStreets.Where(s => s.IsArc && s.Name.StartsWith("Ring")).ToList();
@@ -114,7 +137,7 @@ namespace CircusGame.Tests
                 Assert.GreaterOrEqual(street.Bounds.MinZ, BrailaTownLayout.MaxZ, street.Name + " stays north of the old town box");
             }
 
-            Assert.IsFalse(BrailaExpansion.CentreBox.Overlaps(new TownRect(BrailaTownLayout.MinX, BrailaTownLayout.MinZ, BrailaTownLayout.MaxX, BrailaTownLayout.MaxZ)));
+            Assert.GreaterOrEqual(BrailaTownLayout.PortSquare.Bounds.MinZ, BrailaTownLayout.MaxZ);
         }
 
         [Test]
@@ -139,6 +162,8 @@ namespace CircusGame.Tests
                 {
                     Assert.Greater(street.DistanceTo(x, z), street.Width * 0.5f, $"{name} is on {street.Name}");
                 }
+
+                Assert.IsFalse(BrailaTownLayout.IsInPortSquare(x, z, 0f), $"{name} is on the port square");
             }
         }
 

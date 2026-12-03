@@ -459,11 +459,6 @@ namespace CircusGame.World
                 StartPhase(seed, BrailaExpansion.CentreBox);
                 foreach (var street in BrailaTownLayout.CentreStreets)
                 {
-                    if (street.Name == "Port square")
-                    {
-                        continue;
-                    }
-
                     // Left of travel is towards the fan's centre on a ring.
                     LayCurved(street, -1);
                     if (street.Name != "Ring 1")
@@ -866,6 +861,15 @@ namespace CircusGame.World
 
             static bool HitsSquare(TownRect r)
             {
+                // The old port's square (a half disc on the quay): the box's nearest point to the fan's centre is inside it.
+                var nearX = Math.Max(r.MinX, Math.Min(BrailaTownLayout.FanX, r.MaxX));
+                var nearZ = Math.Max(r.MinZ, Math.Min(BrailaTownLayout.FanZ, r.MaxZ));
+                if ((nearX - BrailaTownLayout.FanX) * (nearX - BrailaTownLayout.FanX) + (nearZ - BrailaTownLayout.FanZ) * (nearZ - BrailaTownLayout.FanZ)
+                    < BrailaTownLayout.PortSquareRadius * BrailaTownLayout.PortSquareRadius)
+                {
+                    return true;
+                }
+
                 foreach (var square in BrailaTownLayout.Squares)
                 {
                     if (r.Overlaps(new TownRect(square[0], square[1], square[2], square[3])))

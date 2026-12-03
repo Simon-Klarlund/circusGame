@@ -279,7 +279,17 @@ namespace CircusGame.World
         public const float PortSquareRadius = 35f;
 
         /// <summary>
-        /// The old centre's extension north of the market (2 km world, #461): the old port's square on the quay, four semicircular boulevards round it
+        /// The old port's square as a thick arc (centre line radius 17.5, 35 m wide) for the ground mesh and the map. It is not in <see cref="AllStreets"/>:
+        /// its round ends would reach over the quay road into the river, so <see cref="IsInPortSquare"/> is the test, and it stops at the quay road.
+        /// </summary>
+        public static readonly StreetSegment PortSquare = StreetSegment.Arc("Port square", FanX, FanZ, PortSquareRadius * 0.5f, RingStartDeg, RingEndDeg, PortSquareRadius, StreetKind.Cobble);
+
+        /// <summary>True on the old port's square (west of the quay road) or within <paramref name="margin"/> of it.</summary>
+        public static bool IsInPortSquare(float x, float z, float margin) =>
+            x <= FanX + 0.01f && (x - FanX) * (x - FanX) + (z - FanZ) * (z - FanZ) <= (PortSquareRadius + margin) * (PortSquareRadius + margin);
+
+        /// <summary>
+        /// The old centre's extension north of the market (2 km world, #461): four semicircular boulevards round the old port's square on the quay
         /// (<see cref="RingRadii"/>) and seven radial streets fanning out west, one of them the 20 m pedestrian Boulevard along z = 340 (x 0..110).
         /// Real Braila is laid out like this round its old port. Blocks of neoclassical fronts fill the wedges.
         /// </summary>
@@ -287,10 +297,7 @@ namespace CircusGame.World
 
         static StreetSegment[] BuildCentre()
         {
-            var list = new System.Collections.Generic.List<StreetSegment>
-            {
-                StreetSegment.Arc("Port square", FanX, FanZ, PortSquareRadius * 0.5f, RingStartDeg, RingEndDeg, PortSquareRadius, StreetKind.Cobble),
-            };
+            var list = new System.Collections.Generic.List<StreetSegment>();
             for (var i = 0; i < RingRadii.Length; i++)
             {
                 list.Add(StreetSegment.Arc($"Ring {i + 1}", FanX, FanZ, RingRadii[i], RingStartDeg, RingEndDeg, RingWidths[i], i == 0 ? StreetKind.Cobble : StreetKind.Asphalt));
@@ -456,6 +463,11 @@ namespace CircusGame.World
         /// <summary>True when the point is on a street (within its half width plus <see cref="StreetMargin"/>) or in a square.</summary>
         public static bool IsOnStreet(float x, float z)
         {
+            if (IsInPortSquare(x, z, StreetMargin))
+            {
+                return true;
+            }
+
             foreach (var street in AllStreets)
             {
                 if (street.DistanceTo(x, z) <= street.Width * 0.5f + StreetMargin)

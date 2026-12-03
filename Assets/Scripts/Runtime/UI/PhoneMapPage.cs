@@ -99,14 +99,7 @@ namespace CircusGame.UI
             {
                 if (!street.IsAxisAligned)
                 {
-                    // Rings and radials of the old centre (#461): squares of the street's width along the centre line, close enough to read as a curve.
-                    var step = Mathf.Max(3f, street.Width * 0.6f);
-                    for (var d = 0f; d < street.Length + step * 0.5f; d += step)
-                    {
-                        var p = street.At(d);
-                        DrawRect(area, p.X, p.Z, street.Width, street.Width, k_Street);
-                    }
-
+                    DrawCurved(area, street);
                     continue;
                 }
 
@@ -114,6 +107,7 @@ namespace CircusGame.UI
                 DrawRect(area, (r.MinX + r.MaxX) * 0.5f, (r.MinZ + r.MaxZ) * 0.5f, r.MaxX - r.MinX, r.MaxZ - r.MinZ, k_Street);
             }
 
+            DrawCurved(area, BrailaTownLayout.PortSquare);
             foreach (var square in BrailaTownLayout.Squares)
             {
                 DrawRect(area, (square[0] + square[2]) * 0.5f, (square[1] + square[3]) * 0.5f, square[2] - square[0], square[3] - square[1], k_Square);
@@ -234,6 +228,17 @@ namespace CircusGame.UI
             }
 
             GUILayout.Label("Tap a place on the map to set a waypoint; tap it again to clear it. Small pale dots are poster boards (green when hung). The dots are the players. The police bear only shows up when one of you is close to it.", UiTheme.Small);
+        }
+
+        // Rings and radials of the old centre (#461): squares of the street's width along the centre line, close enough to read as a curve.
+        static void DrawCurved(Rect area, StreetSegment street)
+        {
+            var step = Mathf.Clamp(street.Width * 0.6f, 3f, 8f);
+            for (var d = 0f; d < street.Length + step * 0.5f; d += step)
+            {
+                var p = street.At(d);
+                DrawRect(area, p.X, p.Z, street.Width, street.Width, k_Street);
+            }
         }
 
         static void Fill(Rect rect, Color color)

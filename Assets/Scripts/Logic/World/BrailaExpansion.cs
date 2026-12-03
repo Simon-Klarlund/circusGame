@@ -150,7 +150,7 @@ namespace CircusGame.World
                 list.Add(new PortProp(PortPropKind.Lamp, PromenadeLampX, z, 0f, 1f));
             }
 
-            // The boulevard runs along x now: lamps on both kerbs, flower beds between the lamps and the trees, all clear of the crossings (yaw 0: a bed runs along x).
+            // The boulevard runs along x now: lamps on both kerbs, clear of the crossings.
             foreach (var x in BoulevardStations())
             {
                 list.Add(new PortProp(PortPropKind.Lamp, x, BoulevardZ - BoulevardLampOffset, 0f, 1f));
@@ -158,15 +158,15 @@ namespace CircusGame.World
                 {
                     list.Add(new PortProp(PortPropKind.Lamp, x - 8f, BoulevardZ + BoulevardLampOffset, 0f, 1f));
                 }
+            }
 
-                if (!NearCrossing(x - 4f, 6.5f))
+            // Flower beds between the lamps and the trees (yaw 0: a bed runs along x), alternating sides every 8 m, clear of the crossings.
+            var side = 1;
+            for (var x = BoulevardMaxX - 6f; x > BoulevardMinX + 4f; x -= 8f, side = -side)
+            {
+                if (!NearCrossing(x, 6.5f))
                 {
-                    list.Add(new PortProp(PortPropKind.FlowerBed, x - 4f, BoulevardZ - 5.2f, 0f, 1f));
-                }
-
-                if (!NearCrossing(x - 12f, 6.5f))
-                {
-                    list.Add(new PortProp(PortPropKind.FlowerBed, x - 12f, BoulevardZ + 5.2f, 0f, 1f));
+                    list.Add(new PortProp(PortPropKind.FlowerBed, x, BoulevardZ + side * 5.2f, 0f, 1f));
                 }
             }
 
