@@ -16,9 +16,6 @@ namespace CircusGame.UI
         const float k_HoldSeconds = 2.4f;
         const float k_FadeSeconds = 0.5f;
         const float k_SlideSeconds = 0.35f;
-        const float k_ObjectiveTop = 14f;
-        const float k_ObjectiveRow = 34f;
-        const float k_EdgeMargin = 44f;
         const float k_NearMeters = 50f;
 
         sealed class ObjectiveState
@@ -155,22 +152,35 @@ namespace CircusGame.UI
 
             var t = Mathf.Clamp01((Time.unscaledTime - state.Since) / k_SlideSeconds);
             var eased = 1f - (1f - t) * (1f - t);
-            var y = k_ObjectiveTop + s_Row * k_ObjectiveRow - (1f - eased) * 24f;
-            s_Row++;
+            // One objective zone, left of the clock (#475): long text wraps to two rows and drops to a smaller size
+            // instead of running under the DAY panel. shortcut: a second source in the same frame is not drawn; the
+            // callers are mutually exclusive, so upgrade when two objectives must show together.
+            if (s_Row++ > 0)
+            {
+                return;
+            }
 
-            s_ObjectiveStyle ??= new GUIStyle(UiTheme.Heading) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            var zone = UiTheme.Hud.Objective;
+            s_ObjectiveStyle ??= new GUIStyle(UiTheme.Heading) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
+            var line = "◆  " + text;
+            s_ObjectiveStyle.fontSize = 17;
+            if (s_ObjectiveStyle.CalcHeight(new GUIContent(line), zone.Width) > zone.Height)
+            {
+                s_ObjectiveStyle.fontSize = 14;
+            }
+
             var previous = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, eased);
-            UiTheme.Shadowed(new Rect(0f, y, UiTheme.Width, 30f), "◆  " + text, s_ObjectiveStyle);
+            UiTheme.Shadowed(new Rect(zone.X, zone.Y - (1f - eased) * 24f, zone.Width, zone.Height), line, s_ObjectiveStyle);
             GUI.color = previous;
         }
 
         /// <summary>
         /// Draws the waypoint marker (a diamond and the distance in metres) over <paramref name="world"/>. It moves
         /// smoothly, stays inside the screen edge, and points to the nearer side when the target is behind the camera.
-        /// Call from OnGUI after <see cref="UiTheme.BeginScaled"/>. <paramref name="topInset"/> keeps it below the objective lines.
+        /// Call from OnGUI after <see cref="UiTheme.BeginScaled"/>.  It stays inside <see cref="HudLayout.WaypointArea"/>: below the objective, above the hotbar.
         /// </summary>
-        public static void Waypoint(string source, Vector3 world, float topInset = 80f)
+        public static void Waypoint(string source, Vector3 world)
         {
             if (Event.current == null || Event.current.type != EventType.Repaint)
             {
@@ -191,13 +201,15 @@ namespace CircusGame.UI
             {
                 // Behind the camera the projection is mirrored: pin to the bottom edge on the side the target is on.
                 var local = camera.transform.InverseTransformPoint(world);
-                x = local.x >= 0f ? UiTheme.Width - k_EdgeMargin : k_EdgeMargin;
-                y = UiTheme.Height - k_EdgeMargin;
+                x = local.x >= 0f ? UiTheme.Width : 0f;
+                y = UiTheme.Height;
             }
 
+            // The marker is about 60 px wide and 40 px tall around its point, so keep that inside the area.
+            var area = UiTheme.Hud.WaypointArea;
             var target = new Vector2(
-                Mathf.Clamp(x, k_EdgeMargin, UiTheme.Width - k_EdgeMargin),
-                Mathf.Clamp(y, topInset + k_EdgeMargin * 0.5f, UiTheme.Height - k_EdgeMargin));
+                Mathf.Clamp(x, area.X + 30f, area.Right - 30f),
+                Mathf.Clamp(y, area.Y + 24f, area.Bottom - 20f));
             if (!s_Markers.TryGetValue(source, out var shown))
             {
                 shown = target;
@@ -247,7 +259,8 @@ namespace CircusGame.UI
             var scale = 1f + 0.5f * (1f - pop) * (1f - pop);
             var rise = (1f - fadeOut) * -18f;
 
-            var band = new Rect(0f, UiTheme.Height * 0.26f + rise, UiTheme.Width, 74f);
+            var zone = UiTheme.Hud.Banner;
+            var band = new Rect(zone.X, zone.Y + rise, zone.Width, zone.Height);
             var pivot = new Vector2(UiTheme.Width * 0.5f, band.center.y);
             var matrix = GUI.matrix;
             GUIUtility.ScaleAroundPivot(new Vector2(scale, scale), pivot);
