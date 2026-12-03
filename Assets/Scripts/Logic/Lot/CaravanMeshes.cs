@@ -135,14 +135,18 @@ namespace CircusGame.Lot
         {
             var strokes = CaravanLettering.Layout(text, height);
             var thick = CaravanLettering.Thickness(height);
+            // A mirrored frame runs u right to left for the viewer: reverse the text inside its own span so it reads left to right and stays put.
+            var flip = f.IsMirrored;
+            var span = CaravanLettering.Width(text, height);
+            float X(float x) => u + (flip ? span - x : x);
             foreach (var s in strokes)
             {
-                Stroke(outline, f, u + s.X0, v + s.Y0, u + s.X1, v + s.Y1, thick + 0.06f, w, outlineShade);
+                Stroke(outline, f, X(s.X0), v + s.Y0, X(s.X1), v + s.Y1, thick + 0.06f, w, outlineShade);
             }
 
             foreach (var s in strokes)
             {
-                Stroke(fill, f, u + s.X0, v + s.Y0, u + s.X1, v + s.Y1, thick, w + 0.005f, fillShade);
+                Stroke(fill, f, X(s.X0), v + s.Y0, X(s.X1), v + s.Y1, thick, w + 0.005f, fillShade);
             }
         }
 
@@ -393,7 +397,7 @@ namespace CircusGame.Lot
             }
         }
 
-        // ---- the name and the clown, on the -X wall (u runs along +Z, so text reads left to right for anyone walking by) ----
+        // ---- the name and the clown, on the -X wall (the left frame's u runs along +Z, which is right to left for the viewer, so `Letters` reverses the text in its span) ----
 
         static void Lettering(Dictionary<CaravanPart, MeshData> parts)
         {

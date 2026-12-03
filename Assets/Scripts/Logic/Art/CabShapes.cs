@@ -26,7 +26,8 @@ namespace CircusGame.Art
     /// <remarks>
     /// Handedness: Unity is left-handed, so for a viewer looking at a face from outside, the viewer's right is <c>Out x Up</c>. The frames
     /// here follow that, so lettering made with <see cref="Decals.Text"/> reads left to right for the person in the cab. (The older frames in
-    /// <see cref="Frames"/> use the right-handed rule; they only matter for lettering.)
+    /// <see cref="Frames"/> use the right-handed rule; <see cref="Decals"/> and the caravan lettering detect that through
+    /// <see cref="WallFrame.IsMirrored"/> and read correctly on both.)
     /// </remarks>
     public static class CabShapes
     {

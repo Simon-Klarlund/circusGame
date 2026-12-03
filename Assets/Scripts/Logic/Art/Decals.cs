@@ -40,6 +40,12 @@ namespace CircusGame.Art
                 return 0;
             }
 
+            if (f.IsMirrored)
+            {
+                f = f.Readable;
+                u = -u;
+            }
+
             var left = u - BlockFont.WidthInPixels(text) * px * 0.5f;
             for (var i = 0; i < text.Length; i++)
             {
@@ -122,11 +128,11 @@ namespace CircusGame.Art
             return quads;
         }
 
-        // One pixel on a cylinder: the viewer's right is the direction of falling angle, so column k sits at facing - k * step.
+        // One pixel on a cylinder: the viewer's right is the direction of rising angle (Out x Up in Unity), so column k sits at facing + k * step.
         static void Cell(MeshData m, float cx, float cz, float r, float facing, float column, float step, float top, float px, float shade)
         {
-            var a0 = facing - column * step;
-            var a1 = facing - (column + 1f) * step;
+            var a0 = facing + column * step;
+            var a1 = facing + (column + 1f) * step;
             Pt P(float a, float y) => new Pt(cx + (float)Math.Cos(a) * r, y, cz + (float)Math.Sin(a) * r);
             SolidShapes.Face(m, new Pt(cx, top - px * 0.5f, cz), true, shade, P(a0, top - px), P(a1, top - px), P(a1, top), P(a0, top));
         }
@@ -134,6 +140,12 @@ namespace CircusGame.Art
         /// <summary>A brand logo centred on (u, v), about <paramref name="size"/> metres across, at height <paramref name="w"/>.</summary>
         public static void Logo(MeshData m, WallFrame f, LogoShape shape, float u, float v, float size, float w, float shade)
         {
+            if (f.IsMirrored)
+            {
+                f = f.Readable;
+                u = -u;
+            }
+
             void Poly(params float[] uv)
             {
                 var pts = new Pt[uv.Length / 2];

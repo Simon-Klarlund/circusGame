@@ -38,6 +38,16 @@ namespace CircusGame.World
 
         public Pt At(float u, float v, float w) => Origin + Right * u + Up * v + Out * w;
 
+        /// <summary>
+        /// True when <see cref="Right"/> is not the viewer's right. Unity is left-handed, so a viewer outside a face sees Out x Up on their
+        /// right; the wall frames in this file and <c>Frames</c> use the opposite rule, so u runs right to left for the viewer. Their
+        /// placements are kept (callers compute u from world positions); lettering and logos call <see cref="Readable"/> instead.
+        /// </summary>
+        public bool IsMirrored => Right.X * (Out.Y * Up.Z - Out.Z * Up.Y) + Right.Y * (Out.Z * Up.X - Out.X * Up.Z) + Right.Z * (Out.X * Up.Y - Out.Y * Up.X) < 0f;
+
+        /// <summary>This frame with u running along the viewer's right (same origin, up and out). Negate every u you pass when <see cref="IsMirrored"/>.</summary>
+        public WallFrame Readable => IsMirrored ? new WallFrame(Origin, Right * -1f, Up, Out) : this;
+
         /// <summary>Plain world axes, ground at y = 0 (the frame of a free-standing box).</summary>
         public static readonly WallFrame World = new WallFrame(new Pt(0f, 0f, 0f), new Pt(1f, 0f, 0f), new Pt(0f, 1f, 0f), new Pt(0f, 0f, 1f));
 
