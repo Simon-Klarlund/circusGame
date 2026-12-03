@@ -9,7 +9,7 @@ namespace CircusGame.Manual
     /// <summary>
     /// Viorel's manual as a flip book (LOT-2): a crumpled, greasy paper page with an angry heading, a scribbled doodle
     /// and a few lines, five pages at most. Opens with a tap of E at the glovebox (passenger seat or the passenger door)
-    /// and, once the crew has found it, with M anywhere. A/D, the arrow keys or a click flip pages; M or Esc closes.
+    /// and, once the crew has found it, with U anywhere (M is the map). A/D, the arrow keys or a click flip pages; U or Esc closes.
     /// Local only; the doodles are drawn with IMGUI lines and dots, so the book needs no art files.
     /// </summary>
     [DisallowMultipleComponent]
@@ -53,7 +53,7 @@ namespace CircusGame.Manual
 
         void Awake()
         {
-            m_Toggle = new InputAction("ViorelManual", InputActionType.Button, "<Keyboard>/m");
+            m_Toggle = new InputAction("ViorelManual", InputActionType.Button, "<Keyboard>/u");
             m_Close = new InputAction("ViorelManualClose", InputActionType.Button, "<Keyboard>/escape");
             m_Next = new InputAction("ViorelManualNext", InputActionType.Button, "<Keyboard>/d");
             m_Next.AddBinding("<Keyboard>/rightArrow");
@@ -228,7 +228,7 @@ namespace CircusGame.Manual
             }
 
             UiTheme.KeyHints(UiTheme.Width * 0.5f, page.yMax + 30f, 560f,
-                $"A / D: Turn page ({m_Page + 1}/{ViorelManual.PageCount}) · M: Close");
+                $"A / D: Turn page ({m_Page + 1}/{ViorelManual.PageCount}) · U: Close");
         }
 
         void DrawPage(Rect page, ManualPage content)

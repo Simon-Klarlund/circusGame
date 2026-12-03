@@ -13,7 +13,7 @@ namespace CircusGame.Manual
     /// Viorel's manual (LOT-2) over the network: one crew flag, "the book has been found in the glovebox". A new game
     /// from the lobby (not <c>-skipintro</c>) starts without it; the first player to open the glovebox (from the
     /// passenger seat or at the cab's passenger door) finds it, and from then on everyone has it in their inventory and
-    /// can open it with M. Sessions that skip the lobby start with the book. The host decides and syncs the flag as a
+    /// can open it with U. Sessions that skip the lobby start with the book. The host decides and syncs the flag as a
     /// named message; reading the book is local. <see cref="ManualInstaller"/> adds it after the scene loads.
     /// </summary>
     [DisallowMultipleComponent]
