@@ -149,5 +149,80 @@ namespace CircusGame.Tests
             Assert.IsFalse(MapVisibility.BearVisible(bear, far, MapTuning.BearVisibleRange));
             Assert.IsFalse(MapVisibility.BearVisible(bear, null, MapTuning.BearVisibleRange));
         }
+
+        [Test]
+        public void ViewKeepsTheGroundUnderTheCursorWhenZooming()
+        {
+            var view = new MapView(-1500f, 500f, -700f, 1300f);
+            view.Resize(800f, 600f);
+            view.CentreOn(0f, 100f, 400f);
+            var x = view.ToWorldX(600f);
+            var z = view.ToWorldZ(100f);
+            view.ZoomAt(600f, 100f, 1.5f);
+            Assert.AreEqual(x, view.ToWorldX(600f), 0.01f);
+            Assert.AreEqual(z, view.ToWorldZ(100f), 0.01f);
+        }
+
+        [Test]
+        public void ViewNeverLeavesThePlayArea()
+        {
+            var view = new MapView(-1500f, 500f, -700f, 1300f);
+            view.Resize(800f, 600f);
+            view.ZoomAt(0f, 0f, 1000f);
+            Assert.AreEqual(MapView.MaxScale, view.Scale, 1e-4f);
+            view.Pan(-1e6f, 1e6f);
+            Assert.LessOrEqual(view.ToWorldX(800f), 500.01f);
+            Assert.GreaterOrEqual(view.ToWorldZ(600f), -700.01f);
+            view.ZoomAt(400f, 300f, 0.0001f);
+            Assert.AreEqual(view.MinScale, view.Scale, 1e-6f);
+            Assert.AreEqual(-500f, view.CenterX, 1e-3f);
+            Assert.AreEqual(100f, view.ToScreenX(-1500f), 1e-2f);
+        }
+
+        [Test]
+        public void OverlappingOrClippedLabelsDropTheLessImportantOne()
+        {
+            var boxes = new[]
+            {
+                new MapLabelBox(10f, 10f, 60f, 18f, 10),
+                new MapLabelBox(40f, 12f, 60f, 18f, 90),
+                new MapLabelBox(300f, 10f, 60f, 18f, 5),
+                new MapLabelBox(-8f, 100f, 60f, 18f, 99),
+            };
+            var visible = new bool[4];
+            MapLabels.Pick(boxes, 400f, 300f, visible);
+            Assert.AreEqual(new[] { false, true, true, false }, visible);
+        }
+
+        [Test]
+        public void PinsToggleOnAndOffAndStopAtTheLimit()
+        {
+            var pins = new MapPins();
+            Assert.IsTrue(pins.Toggle(10f, 10f, 5f));
+            Assert.AreEqual(1, pins.Count);
+            Assert.IsTrue(pins.Toggle(12f, 11f, 5f)); // near the first one: removes it
+            Assert.AreEqual(0, pins.Count);
+            for (var i = 0; i < MapPins.Max; i++)
+            {
+                pins.Toggle(i * 100f, 0f, 5f);
+            }
+
+            Assert.IsFalse(pins.Toggle(5000f, 0f, 5f));
+            Assert.AreEqual(MapPins.Max, pins.Count);
+        }
+
+        [Test]
+        public void FreeWaypointClearsOnArrivalAndPlacesAreFoundByDistance()
+        {
+            var nav = new MapNavigation();
+            nav.SetPoint(100f, 100f);
+            Assert.AreEqual(-1, nav.Selected);
+            Assert.IsFalse(nav.UpdateReached(130f, 100f));
+            Assert.IsTrue(nav.UpdateReached(103f, 100f));
+            Assert.IsFalse(nav.HasTarget);
+            var lot = TownMap.Places[0];
+            Assert.AreEqual(0, TownMap.PickNear(lot.X + 1f, lot.Z, 3f, false));
+            Assert.AreEqual(-1, TownMap.PickNear(lot.X + 400f, lot.Z + 400f, 3f, false));
+        }
     }
 }

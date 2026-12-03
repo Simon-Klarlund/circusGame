@@ -131,18 +131,76 @@ namespace CircusGame.World
             return best;
         }
 
-        
+
+        /// <summary>Index of the place nearest (x, z) within <paramref name="radius"/> metres, or -1. Night hides the townsfolk.</summary>
+        public static int PickNear(float x, float z, float radius, bool isNight)
+        {
+            var best = -1;
+            var bestSq = radius * radius;
+            for (var i = 0; i < Places.Length; i++)
+            {
+                if (isNight && Places[i].DayOnly)
+                {
+                    continue;
+                }
+
+                var dx = Places[i].X - x;
+                var dz = Places[i].Z - z;
+                var d = dx * dx + dz * dz;
+                if (d <= bestSq)
+                {
+                    best = i;
+                    bestSq = d;
+                }
+            }
+
+            return best;
+        }
     }
 
-    /// <summary>The place the player sent the waypoint to from the phone map. Local only: tapping it again, or getting there, clears it.</summary>
+    /// <summary>
+    /// The waypoint the player set from the map (phone or full screen): a named place or any free point. Local only:
+    /// tapping the same place again, or getting there, clears it.
+    /// </summary>
     public sealed class MapNavigation
     {
-        /// <summary>Index into <see cref="TownMap.Places"/>, or -1 for none.</summary>
+        /// <summary>Index into <see cref="TownMap.Places"/>, or -1 for none (a free point has no place).</summary>
         public int Selected { get; private set; } = -1;
 
-        public void Tap(int place) => Selected = place == Selected ? -1 : place;
+        public bool HasTarget { get; private set; }
 
-        public void Clear() => Selected = -1;
+        public float TargetX { get; private set; }
+
+        public float TargetZ { get; private set; }
+
+        public void Tap(int place)
+        {
+            if (place == Selected)
+            {
+                Clear();
+                return;
+            }
+
+            Selected = place;
+            HasTarget = true;
+            TargetX = TownMap.Places[place].X;
+            TargetZ = TownMap.Places[place].Z;
+        }
+
+        /// <summary>A waypoint on bare ground.</summary>
+        public void SetPoint(float x, float z)
+        {
+            Selected = -1;
+            HasTarget = true;
+            TargetX = x;
+            TargetZ = z;
+        }
+
+        public void Clear()
+        {
+            Selected = -1;
+            HasTarget = false;
+        }
 
         /// <summary>Townsfolk go home at night, so a waypoint to one is dropped then. True when it just cleared.</summary>
         public bool ClearIfGoneHome(bool isNight)
@@ -152,27 +210,26 @@ namespace CircusGame.World
                 return false;
             }
 
-            Selected = -1;
+            Clear();
             return true;
         }
 
-        /// <summary>Clears the selection once the player stands within <see cref="TownMap.ReachMetres"/> of it. True when it just cleared.</summary>
+        /// <summary>Clears the waypoint once the player stands within <see cref="TownMap.ReachMetres"/> of it. True when it just cleared.</summary>
         public bool UpdateReached(float x, float z)
         {
-            if (Selected < 0)
+            if (!HasTarget)
             {
                 return false;
             }
 
-            var place = TownMap.Places[Selected];
-            var dx = place.X - x;
-            var dz = place.Z - z;
+            var dx = TargetX - x;
+            var dz = TargetZ - z;
             if (dx * dx + dz * dz > TownMap.ReachMetres * TownMap.ReachMetres)
             {
                 return false;
             }
 
-            Selected = -1;
+            Clear();
             return true;
         }
     }
