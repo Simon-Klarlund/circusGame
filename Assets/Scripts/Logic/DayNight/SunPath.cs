@@ -18,9 +18,9 @@ namespace CircusGame.DayNight
 
         public const float DuskIntensity = 0.45f;
         public const float MoonLowIntensity = 0.08f;
-        public const float MoonHighIntensity = 0.2f;
+        public const float MoonHighIntensity = 0.3f;
         public const float DuskAmbient = 0.6f;
-        public const float NightAmbient = 0.35f;
+        public const float NightAmbient = 0.55f;
 
         public SunPath(float elevation, float heading, float intensity, float ambient, float moonBlend, float dayArc)
         {

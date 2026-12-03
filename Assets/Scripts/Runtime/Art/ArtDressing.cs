@@ -87,6 +87,7 @@ namespace CircusGame.Art
                 () => BrailaLandmarks.Build(palette),
                 () => LotDressing.Build(),
                 () => PropDressing.Apply(art, palette),
+                () => ArenaDressing.Apply(),
                 () => gameObject.AddComponent<SkyAtmosphere>().Initialize(art, palette),
                 () => gameObject.AddComponent<ScreenGrade>().Initialize(palette),
                 () => gameObject.AddComponent<DustMotes>().Initialize(art, palette),

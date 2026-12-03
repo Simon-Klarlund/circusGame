@@ -17,6 +17,11 @@ namespace CircusGame.Art
         static readonly Color k_Wood = new Color(0.95f, 0.85f, 0.72f);
         static readonly Color k_Room = new Color(0.85f, 0.72f, 0.60f);
 
+        // One mud texture, three grounds (#479): packed earth on the lot, dry grass between the old town's streets, green meadow outside.
+        static readonly Color k_PackedEarth = new Color(0.95f, 0.80f, 0.62f);
+        static readonly Color k_TownGrass = new Color(0.78f, 0.80f, 0.52f);
+        static readonly Color k_Meadow = new Color(0.58f, 0.74f, 0.42f);
+
         /// <summary>Dresses whatever of the yard and arena exists. Returns how many parts got a texture.</summary>
         public static int Apply(ArtLibrary art, CityPalette palette)
         {
@@ -29,7 +34,13 @@ namespace CircusGame.Art
             var yard = Root("Greybox");
             if (yard != null)
             {
-                count += SurfaceSkin.ApplyByName(yard, "Ground", art.DryMud, palette.Dust, 5f);
+                count += SurfaceSkin.ApplyByName(yard, "Ground", art.DryMud, k_TownGrass * palette.Dust, 5f);
+                foreach (var side in new[] { "Ground west", "Ground south", "Ground north" })
+                {
+                    count += SurfaceSkin.ApplyByName(yard, side, art.DryMud, k_Meadow * palette.Dust, 7f);
+                }
+
+                count += LotEarth(yard, art, palette);
                 count += SurfaceSkin.ApplyByName(yard, "Street cobble", art.Cobblestone, new Color(0.9f, 0.88f, 0.84f), 2f, 0.2f);
                 count += SurfaceSkin.ApplyByName(yard, "Street dirt", art.DryMud, palette.Dust, 4f);
                 count += SurfaceSkin.ApplyByName(yard, "Wall", art.CorrugatedIron, k_Fence, 2.5f, 0.3f);
@@ -71,6 +82,38 @@ namespace CircusGame.Art
             }
 
             return count;
+        }
+
+        /// <summary>
+        /// A thin slab of packed earth over the lot (the fenced 60 x 60 m yard). It has no collider and sits 8 mm above the ground, under
+        /// the ring floor, the parking field and the street strips, so nothing else moves.
+        /// </summary>
+        static int LotEarth(Transform yard, ArtLibrary art, CityPalette palette)
+        {
+            if (art.DryMud == null || yard.Find("Lot earth") != null)
+            {
+                return 0;
+            }
+
+            var ground = yard.Find("Ground");
+            var template = ground != null ? ground.GetComponent<MeshRenderer>() : null;
+            if (template == null)
+            {
+                return 0;
+            }
+
+            var slab = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            slab.name = "Lot earth";
+            Object.Destroy(slab.GetComponent<Collider>());
+            slab.transform.SetParent(yard, false);
+            const float size = World.GreyboxLevel.YardHalf * 2f;
+            slab.transform.localPosition = new Vector3(0f, 0.004f, 0f);
+            slab.transform.localScale = new Vector3(size, 0.008f, size);
+            var renderer = slab.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = template.sharedMaterial;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            SurfaceSkin.Apply(renderer, art.DryMud, k_PackedEarth * palette.Dust, 3.5f, 0.1f);
+            return 1;
         }
 
         static Transform Root(string name)
