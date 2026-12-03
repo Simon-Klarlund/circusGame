@@ -6,6 +6,18 @@ namespace CircusGame.Lot
         /// <summary>Seconds one player needs to raise the tent alone.</summary>
         public float TentRaiseSeconds = 30f;
 
+        /// <summary>Seconds one player needs to spread the folded tent out on the ground (#451); helpers speed it up like the raise.</summary>
+        public float SpreadSeconds = 6f;
+
+        /// <summary>Good knocks on the beat that drive one corner peg all the way in (#451).</summary>
+        public int PegHitsNeeded = 4;
+
+        /// <summary>How far each corner peg stands from the tent spot along both axes (the corners of a square inside the pole ring).</summary>
+        public float PegCornerOffset = 9.9f;
+
+        /// <summary>How close to a corner peg a player must stand to hammer it.</summary>
+        public float PegReach = 3f;
+
         /// <summary>How much each extra helper adds to the raising speed (0.6 = four players are 2.8 times as fast).</summary>
         public float HelperShare = 0.6f;
 

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using CircusGame.Character;
 using CircusGame.DayNight;
 using CircusGame.Vehicles;
 using UnityEngine;
@@ -24,15 +26,34 @@ namespace CircusGame.Lot
         const float k_HitchedBehind = 8f;
         const float k_Follow = 8f;
 
-        static readonly Color k_Body = new Color(0.86f, 0.80f, 0.66f);
-        static readonly Color k_Stripe = new Color(0.78f, 0.30f, 0.26f);
         static readonly Color k_Window = new Color(0.55f, 0.72f, 0.82f);
-        static readonly Color k_Tyre = new Color(0.12f, 0.12f, 0.12f);
-        static readonly Color k_Door = new Color(0.32f, 0.2f, 0.12f);
         static readonly Color k_Lamplight = new Color(1f, 0.78f, 0.45f);
+        static readonly int k_BaseColor = Shader.PropertyToID("_BaseColor");
+        static readonly int k_Smoothness = Shader.PropertyToID("_Smoothness");
+
+        // One shared vertex-shade material per part and colour (#453); the shapes are in the engine-free CaravanMeshes.
+        static readonly Dictionary<CaravanPart, Material> s_Materials = new Dictionary<CaravanPart, Material>();
+
+        static readonly Dictionary<CaravanPart, Color> s_Colours = new Dictionary<CaravanPart, Color>
+        {
+            [CaravanPart.Body] = new Color(0.66f, 0.24f, 0.18f), [CaravanPart.Trim] = new Color(0.86f, 0.78f, 0.55f),
+            [CaravanPart.Roof] = new Color(0.62f, 0.6f, 0.52f), [CaravanPart.Rust] = new Color(0.4f, 0.22f, 0.12f),
+            [CaravanPart.Wood] = new Color(0.42f, 0.28f, 0.17f), [CaravanPart.Metal] = new Color(0.28f, 0.28f, 0.3f),
+            [CaravanPart.Tyre] = new Color(0.1f, 0.1f, 0.1f), [CaravanPart.Curtain] = new Color(0.75f, 0.5f, 0.25f),
+            [CaravanPart.Jacks] = new Color(0.35f, 0.35f, 0.37f), [CaravanPart.PaintWhite] = new Color(0.9f, 0.88f, 0.8f),
+            [CaravanPart.PaintRed] = new Color(0.75f, 0.15f, 0.12f), [CaravanPart.PaintBlue] = new Color(0.12f, 0.25f, 0.6f),
+            [CaravanPart.PaintYellow] = new Color(0.92f, 0.75f, 0.2f), [CaravanPart.PaintPink] = new Color(0.88f, 0.5f, 0.55f),
+            [CaravanPart.PaintBlack] = new Color(0.07f, 0.06f, 0.07f), [CaravanPart.PaintGrey] = new Color(0.68f, 0.68f, 0.66f),
+        };
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            s_Materials.Clear();
+        }
 
         Transform m_Root;
-        Material m_Material;
+        GameObject m_Jacks;
         Material m_Glow;
         Light m_DoorLight;
         bool? m_Night;
@@ -64,10 +85,12 @@ namespace CircusGame.Lot
                 m_Root.SetPositionAndRotation(
                     far ? target : Vector3.Lerp(m_Root.position, target, Mathf.Clamp01(Time.deltaTime * k_Follow)),
                     Quaternion.Euler(0f, yaw, 0f));
+                m_Jacks.SetActive(false);
             }
             else
             {
                 m_Root.SetPositionAndRotation(ParkedSpot, Quaternion.Euler(0f, k_ParkedYaw, 0f));
+                m_Jacks.SetActive(true); // the stabiliser legs are only down once it stands unhitched
             }
         }
 
@@ -112,20 +135,30 @@ namespace CircusGame.Lot
 
         void Build()
         {
-            var shader = Shader.Find("Universal Render Pipeline/Lit");
-            m_Material = shader != null ? new Material(shader) : null;
             m_Root = new GameObject("Caravan").transform;
-            Piece("Body", PrimitiveType.Cube, new Vector3(0f, 1.5f, 0f), new Vector3(2.4f, 2.2f, 5.2f), k_Body);
-            Piece("Stripe", PrimitiveType.Cube, new Vector3(0f, 1.2f, 0f), new Vector3(2.44f, 0.3f, 5.24f), k_Stripe);
-            Piece("Roof", PrimitiveType.Cube, new Vector3(0f, 2.7f, 0f), new Vector3(2.2f, 0.25f, 5f), k_Stripe);
             // Windows and the door lamp are unlit, so they glow at night instead of going dark with the yard.
             var unlit = Shader.Find("Universal Render Pipeline/Unlit");
             m_Glow = unlit != null ? new Material(unlit) : null;
-            Piece("Window", PrimitiveType.Cube, new Vector3(1.22f, 1.8f, 0.4f), new Vector3(0.05f, 0.7f, 1.2f), k_Window, null, m_Glow);
-            Piece("Window", PrimitiveType.Cube, new Vector3(-1.22f, 1.8f, 0.4f), new Vector3(0.05f, 0.7f, 1.2f), k_Window, null, m_Glow);
-            // The door faces east (local), which is the back room once parked, with a lamp over it.
-            Piece("Door", PrimitiveType.Cube, new Vector3(1.22f, 1.4f, -1.6f), new Vector3(0.06f, 1.8f, 0.85f), k_Door);
-            Piece("Door lamp", PrimitiveType.Sphere, new Vector3(1.32f, 2.45f, -1.6f), Vector3.one * 0.2f, k_Lamplight, null, m_Glow);
+            foreach (var pair in CaravanMeshes.Build())
+            {
+                var part = pair.Key;
+                var data = pair.Value;
+                var piece = new GameObject(part.ToString(), typeof(MeshFilter), typeof(MeshRenderer));
+                piece.transform.SetParent(m_Root, false);
+                piece.GetComponent<MeshFilter>().sharedMesh = CharacterMeshCache.Get("Caravan:" + part, () => data);
+                var glows = part == CaravanPart.Glass || part == CaravanPart.Lamp;
+                var material = glows && m_Glow != null ? m_Glow : MaterialFor(part);
+                if (material != null)
+                {
+                    piece.GetComponent<MeshRenderer>().sharedMaterial = material;
+                }
+
+                if (part == CaravanPart.Jacks)
+                {
+                    m_Jacks = piece;
+                }
+            }
+
             m_DoorLight = new GameObject("Door light").AddComponent<Light>();
             m_DoorLight.transform.SetParent(m_Root, false);
             m_DoorLight.transform.localPosition = new Vector3(1.9f, 2.2f, -1.6f);
@@ -135,34 +168,42 @@ namespace CircusGame.Lot
             m_DoorLight.intensity = 1.6f;
             m_DoorLight.shadows = LightShadows.None;
             m_DoorLight.enabled = false;
-            Piece("Drawbar", PrimitiveType.Cube, new Vector3(0f, 0.55f, 3.2f), new Vector3(0.15f, 0.15f, 1.4f), k_Tyre);
-            Piece("Wheel", PrimitiveType.Cylinder, new Vector3(1.25f, 0.5f, -0.5f), new Vector3(1f, 0.12f, 1f), k_Tyre, Quaternion.Euler(0f, 0f, 90f));
-            Piece("Wheel", PrimitiveType.Cylinder, new Vector3(-1.25f, 0.5f, -0.5f), new Vector3(1f, 0.12f, 1f), k_Tyre, Quaternion.Euler(0f, 0f, 90f));
         }
 
-        void Piece(string name, PrimitiveType type, Vector3 position, Vector3 scale, Color color, Quaternion? rotation = null, Material material = null)
+        static Material MaterialFor(CaravanPart part)
         {
-            var piece = GameObject.CreatePrimitive(type);
-            piece.name = name;
-            Destroy(piece.GetComponent<Collider>());
-            piece.transform.SetParent(m_Root, false);
-            piece.transform.localPosition = position;
-            piece.transform.localRotation = rotation ?? Quaternion.identity;
-            piece.transform.localScale = scale;
-            var renderer = piece.GetComponent<Renderer>();
-            if ((material ?? m_Material) != null)
+            if (s_Materials.TryGetValue(part, out var material) && material != null)
             {
-                renderer.sharedMaterial = material ?? m_Material;
+                return material;
             }
 
-            if (material != null)
+            var greybox = GameObject.Find("Greybox");
+            var renderer = greybox != null ? greybox.GetComponentInChildren<Renderer>() : null;
+            var source = renderer != null ? renderer.sharedMaterial : null; // a bare primitive material has no URP shader in a player build
+            if (source == null)
             {
-                return; // shared glow material: its colour switches with the night, so no per-piece block
+                return null;
             }
 
-            var block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", color);
-            renderer.SetPropertyBlock(block);
+            material = new Material(source) { name = "Caravan " + part };
+            var shaded = CharacterRig.VertexShadeShader;
+            if (shaded != null)
+            {
+                material.shader = shaded; // multiplies the mesh's vertex shade in: panels, grime, creases
+            }
+
+            if (material.HasProperty(k_BaseColor))
+            {
+                material.SetColor(k_BaseColor, s_Colours[part]);
+            }
+
+            if (material.HasProperty(k_Smoothness))
+            {
+                material.SetFloat(k_Smoothness, 0.1f);
+            }
+
+            s_Materials[part] = material;
+            return material;
         }
     }
 }

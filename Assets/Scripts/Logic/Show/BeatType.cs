@@ -4,7 +4,9 @@ namespace CircusGame.Show
     public enum BeatType : byte
     {
         PlaceLadder,
-        HoldLadder,
+        /// <summary>Stefan holds the ladder while the performers climb to the top (PT-10; was "hold the ladder").</summary>
+        ClimbLadder,
+        /// <summary>No longer in the act (PT-10): Stefan stays at the foot of the ladder. Kept so the values stay the same.</summary>
         GrabBeard,
         FreeAct,
         SmokeRing,

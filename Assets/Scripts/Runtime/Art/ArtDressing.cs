@@ -71,7 +71,13 @@ namespace CircusGame.Art
             gameObject.AddComponent<ShowSpotlight>().Initialize();
             gameObject.AddComponent<FlagWind>().Initialize();
             gameObject.AddComponent<CrowFlock>();
+
+            // Magenta guard (#456): once now and once after the other installers have built their parts.
+            RepairMaterials();
+            Invoke(nameof(RepairMaterials), 3f);
         }
+
+        void RepairMaterials() => MaterialGuard.Repair(BrailaLandmarks.FindGreyboxMaterial());
 
         void Update()
         {

@@ -44,20 +44,17 @@ namespace CircusGame.Show
                 return;
             }
 
-            var stefanOnLadder = m_ActHasLadder.Value && m_Phase.Value == ShowPhase.Act &&
-                                 (m_StefanPose.Value == StefanPose.Climb || m_StefanPose.Value == StefanPose.OnTop ||
-                                  m_StefanPose.Value == StefanPose.BeardDown);
-            var playersOnTop = CountPlayersOnTop();
+            var stefanHolds = m_ActHasLadder.Value && m_Phase.Value == ShowPhase.Act && m_StefanPose.Value == StefanPose.HoldLadder;
+            var load = CountPlayersOnTop() + CountClimbers();
             var sway = m_LadderSway.Value;
 
-            if (!stefanOnLadder && playersOnTop == 0)
+            if (load == 0)
             {
                 m_SwayVelocity = 0f;
                 m_LadderSway.Value = Mathf.MoveTowards(sway, 0f, 20f * deltaTime);
                 return;
             }
 
-            var climbing = m_StefanPose.Value == StefanPose.Climb;
             var holders = CountHolders();
 
             m_SwayNoiseTimer -= deltaTime;
@@ -67,9 +64,11 @@ namespace CircusGame.Show
                 m_SwayNoise = Random.Range(-1f, 1f);
             }
 
-            var instability = climbing ? 1.3f : 0.5f;
-            var noise = (holders > 0 ? 12f : climbing ? 30f : 8f + 4f * playersOnTop) * LadderBlendSwayFactor();
-            var holderPush = 0f;
+            // PT-10: Stefan's grip keeps it mostly upright; it still wobbles (gasps) and can go over with two up top or a
+            // bad blend. Numbers picked with a quick simulation: about 1 % falls per 20 s with one performer on top.
+            const float instability = 0.5f;
+            var noise = (10f + 4f * load) * LadderBlendSwayFactor();
+            var holderPush = stefanHolds ? Mathf.Clamp(sway / 10f, -1f, 1f) * k_StefanGrip : 0f;
             foreach (var participant in ShowParticipant.All)
             {
                 if (IsHolding(participant))
@@ -91,11 +90,11 @@ namespace CircusGame.Show
 
             if (Mathf.Abs(sway) > LadderGeometry.FallAngle)
             {
-                LadderFell(stefanOnLadder);
+                LadderFell(stefanHolds);
             }
         }
 
-        void LadderFell(bool stefanWasOnIt)
+        void LadderFell(bool stefanHeldIt)
         {
             m_LadderMode.Value = LadderMode.Fallen;
             m_SwayVelocity = 0f;
@@ -106,11 +105,10 @@ namespace CircusGame.Show
                 return;
             }
 
-            if (stefanWasOnIt)
+            if (stefanHeldIt)
             {
-                var side = Quaternion.Euler(0f, m_LadderYaw.Value, 0f) * new Vector3(Mathf.Sign(m_LadderSway.Value) * -1.5f, 0f, -1f);
-                StefanAt(m_LadderPosition.Value + side, StefanPose.ArmsUp);
-                ApplyFail(FailType.LadderFell, "The ladder fell! Stefan lands with arms raised, as if it was planned.", LadderFallVictim());
+                m_StefanPose.Value = StefanPose.ArmsUp;
+                ApplyFail(FailType.LadderFell, "The ladder slips out of Stefan's hands! She throws her arms up, as if it was planned.", LadderFallVictim());
             }
             else
             {
@@ -157,6 +155,23 @@ namespace CircusGame.Show
         {
             return m_LadderMode.Value == LadderMode.Standing &&
                    LadderGeometry.IsOnTop(participant.transform.position, m_LadderPosition.Value, m_LadderYaw.Value, m_LadderSway.Value);
+        }
+
+        /// <summary>Performers on the rungs on their way up (they load the ladder like someone on top).</summary>
+        int CountClimbers()
+        {
+            var count = 0;
+            foreach (var participant in ShowParticipant.All)
+            {
+                var feet = participant.transform.position;
+                if (participant.Role == PerformerRole.Performer && feet.y > 0.4f && !IsOnTop(participant) &&
+                    LadderGeometry.IsInClimbZone(feet, m_LadderPosition.Value, m_LadderYaw.Value, m_LadderSway.Value))
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         int CountHolders()
@@ -210,81 +225,22 @@ namespace CircusGame.Show
 
         void StefanAt(Vector3 position, StefanPose pose)
         {
-            m_StefanRidesLadder = false;
-            m_StefanQuickClimb = false;
             position.y = 0f;
             m_StefanPosition.Value = position;
             m_StefanPose.Value = pose;
             FaceStefan(ShowArena.AudienceCenter - position);
         }
 
-        void PutStefanOnTop(StefanPose pose)
-        {
-            var alreadyOnTop = m_StefanRidesLadder && !m_StefanQuickClimb &&
-                               (m_StefanPose.Value == StefanPose.OnTop || m_StefanPose.Value == StefanPose.BeardDown);
-            m_StefanRidesLadder = true;
-
-            if (alreadyOnTop || m_LadderMode.Value != LadderMode.Standing)
-            {
-                m_StefanQuickClimb = false;
-                m_StefanPosition.Value = StefanTopPosition();
-                m_StefanYaw.Value = m_LadderYaw.Value + 180f;
-                m_StefanPose.Value = pose;
-                return;
-            }
-
-            // Playtest 2: Stefan used to pop straight back onto the top of the ladder. He now climbs up quickly
-            // from the foot instead (see UpdateStefanOnLadder).
-            m_StefanQuickClimb = true;
-            m_StefanPoseAfterClimb = pose;
-            m_StefanClimb = 0f;
-            m_StefanPose.Value = StefanPose.Climb;
-        }
-
         /// <summary>
-        /// Keeps Stefan on the ladder while it sways (playtest 2: he floated in the air next to a swaying ladder) and
-        /// runs his quick climbs back up. The slow climb in the hold-the-ladder beat is driven by UpdateHoldLadder.
+        /// PT-10: Stefan stands at the side of the ladder's foot and holds it, out of the way of the climbing face (−Z)
+        /// and of a jump off the platform (+Z).
         /// </summary>
-        void UpdateStefanOnLadder(float deltaTime)
+        void StefanHoldsLadder()
         {
-            if (!m_StefanRidesLadder || m_LadderMode.Value != LadderMode.Standing)
-            {
-                return;
-            }
-
-            var pose = m_StefanPose.Value;
-            if (pose == StefanPose.Climb && m_StefanQuickClimb)
-            {
-                m_StefanClimb = Mathf.Min(1f, m_StefanClimb + deltaTime / k_StefanQuickClimbSeconds);
-                m_StefanPosition.Value = StefanClimbPosition(m_StefanClimb);
-                m_StefanYaw.Value = m_LadderYaw.Value;
-                if (m_StefanClimb >= 1f)
-                {
-                    m_StefanQuickClimb = false;
-                    m_StefanYaw.Value = m_LadderYaw.Value + 180f;
-                    m_StefanPose.Value = m_StefanPoseAfterClimb;
-                }
-            }
-            else if (pose == StefanPose.OnTop || pose == StefanPose.BeardDown)
-            {
-                // Only send a new position when it really moved, to keep network traffic down.
-                var top = StefanTopPosition();
-                if ((top - m_StefanPosition.Value).sqrMagnitude > 0.0004f)
-                {
-                    m_StefanPosition.Value = top;
-                }
-            }
-        }
-
-        Vector3 StefanTopPosition()
-        {
-            return LadderTop + Quaternion.Euler(0f, m_LadderYaw.Value, 0f) * new Vector3(0.55f, 0f, -0.3f);
-        }
-
-        Vector3 StefanClimbPosition(float progress)
-        {
-            var basePosition = m_LadderPosition.Value + Quaternion.Euler(0f, m_LadderYaw.Value, 0f) * new Vector3(0f, 0f, -0.4f);
-            return Vector3.Lerp(basePosition, StefanTopPosition(), progress);
+            var rotation = Quaternion.Euler(0f, m_LadderYaw.Value, 0f);
+            m_StefanPosition.Value = m_LadderPosition.Value + rotation * new Vector3(0.75f, 0f, -0.1f);
+            m_StefanYaw.Value = m_LadderYaw.Value - 90f;
+            m_StefanPose.Value = StefanPose.HoldLadder;
         }
 
         void FaceStefan(Vector3 direction)

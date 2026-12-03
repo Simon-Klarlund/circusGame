@@ -32,17 +32,16 @@ namespace CircusGame.Show
             switch (Type)
             {
                 case BeatType.PlaceLadder: return trick == TrickType.LadderPlaced;
-                case BeatType.HoldLadder: return trick == TrickType.HoldSteady;
                 case BeatType.GrabBeard: return trick == TrickType.GrabBeard;
-                case BeatType.SmokeRing: return trick == TrickType.SmokeRing;
+                case BeatType.SmokeRing: return trick == TrickType.SmokeRing || trick == TrickType.SmokeDive;
                 case BeatType.Jump:
                     return trick == TrickType.JumpFromLadder || trick == TrickType.Flip || trick == TrickType.Landing ||
-                           trick == TrickType.TrampolineBounce;
+                           trick == TrickType.TrampolineBounce || trick == TrickType.SmokeDive;
                 case BeatType.Bow: return trick == TrickType.Bow;
                 case BeatType.BeardLift: return trick == TrickType.GrabBeard || trick == TrickType.Flip || trick == TrickType.Landing;
                 case BeatType.FreeAct:
                     return trick == TrickType.Pose || trick == TrickType.JumpFromLadder || trick == TrickType.Flip ||
-                           trick == TrickType.Landing || trick == TrickType.SmokeRing || trick == TrickType.Bow ||
+                           trick == TrickType.Landing || trick == TrickType.SmokeRing || trick == TrickType.SmokeDive || trick == TrickType.Bow ||
                            CircusGame.Stage.StageTricks.IsStageTrick(trick) || StageComboTuning.IsCombo(trick);
                 case BeatType.StageAct:
                     return trick == TrickType.JumpFromLadder || trick == TrickType.Flip || trick == TrickType.Landing ||

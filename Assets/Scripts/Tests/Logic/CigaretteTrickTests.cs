@@ -100,6 +100,23 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void JumpingThroughYourOwnRingIsASmokeDiveOncePerRing()
+        {
+            // Ring blown from the top of the ladder (mouth 4 m), forward along +Z.
+            var tracker = new CigaretteTrickTracker();
+            Judge(tracker, Shot(0, y: 4f, feetY: 2.4f));
+            var hoop = SmokeRingFlight.HoopAt(Shot(0, y: 4f), 1f).Value;
+
+            Assert.IsFalse(tracker.TryDive(0.1, 0f, 2.4f, 0.2f), "standing in it as you blow");
+            Assert.IsFalse(tracker.TryDive(1.0, 2f, hoop.CenterY - 1f, hoop.CenterZ), "beside the ring");
+            Assert.IsFalse(tracker.TryDive(1.0, 0f, 0f, hoop.CenterZ), "walking on the floor");
+            Assert.IsTrue(tracker.TryDive(1.0, 0f, hoop.CenterY - 1f, hoop.CenterZ));
+            Assert.IsFalse(tracker.TryDive(1.1, 0f, hoop.CenterY - 1f, hoop.CenterZ), "only once per ring");
+            Assert.IsFalse(new CigaretteTrickTracker().TryDive(1.0, 0f, 2f, 1f), "no ring blown");
+            Assert.IsFalse(tracker.TryDive(SmokeRingFlight.Lifetime + 0.1, 0f, 3f, 2f));
+        }
+
+        [Test]
         public void ResetForgetsThePreviousRing()
         {
             var tracker = new CigaretteTrickTracker();

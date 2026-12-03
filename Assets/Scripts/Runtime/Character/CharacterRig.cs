@@ -662,7 +662,7 @@ namespace CircusGame.Character
                     s_LookedForShader = true;
                     var flat = Array.IndexOf(Environment.GetCommandLineArgs(), "-flatcharacters") >= 0;
                     var shader = flat ? null : Shader.Find("Universal Render Pipeline/Particles/Lit");
-                    s_VertexShadeShader = shader != null && shader.isSupported ? shader : null;
+                    s_VertexShadeShader = CircusGame.Art.MaterialGuard.UsableOrNull(shader);
                 }
 
                 return s_VertexShadeShader;

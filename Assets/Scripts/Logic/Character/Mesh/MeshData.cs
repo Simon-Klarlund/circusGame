@@ -12,6 +12,8 @@ namespace CircusGame.Character
     {
         readonly List<float> m_Positions = new List<float>();
         readonly List<float> m_Shades = new List<float>();
+        readonly List<float> m_Tints = new List<float>();
+        float m_TintR = 1f, m_TintG = 1f, m_TintB = 1f;
         readonly List<int> m_Triangles = new List<int>();
         float[] m_Normals = new float[0];
 
@@ -29,12 +31,31 @@ namespace CircusGame.Character
 
         public int[] Triangles => m_Triangles.ToArray();
 
+        /// <summary>r, g, b per vertex (0 to 1), the colour the vertex was added with; white unless <see cref="SetTint"/> was used. Multiplied with the shade.</summary>
+        public float[] Tints => m_Tints.ToArray();
+
+        /// <summary>Sets the colour of every vertex added from now on (vehicles and items paint logos and trim this way).</summary>
+        public MeshData SetTint(float r, float g, float b)
+        {
+            m_TintR = r;
+            m_TintG = g;
+            m_TintB = b;
+            return this;
+        }
+
+        public float TintR(int i) => m_Tints[i * 3];
+        public float TintG(int i) => m_Tints[i * 3 + 1];
+        public float TintB(int i) => m_Tints[i * 3 + 2];
+
         public int AddVertex(float x, float y, float z, float shade = 0.9f)
         {
             m_Positions.Add(x);
             m_Positions.Add(y);
             m_Positions.Add(z);
             m_Shades.Add(shade);
+            m_Tints.Add(m_TintR);
+            m_Tints.Add(m_TintG);
+            m_Tints.Add(m_TintB);
             return VertexCount - 1;
         }
 
@@ -163,6 +184,7 @@ namespace CircusGame.Character
             var offset = VertexCount;
             m_Positions.AddRange(other.m_Positions);
             m_Shades.AddRange(other.m_Shades);
+            m_Tints.AddRange(other.m_Tints);
             foreach (var index in other.m_Triangles)
             {
                 m_Triangles.Add(index + offset);

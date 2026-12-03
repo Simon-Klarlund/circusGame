@@ -318,6 +318,9 @@ namespace CircusGame.Vehicles
         /// <summary>Looks only, on every machine: a bought paint job (#79) beats the level's paint. Called by <see cref="TruckStyleView"/>.</summary>
         public void SetPaintOverride(bool enabled, Color color) => m_Body?.SetPaintOverride(enabled, color);
 
+        /// <summary>The colour of the truck's paint now, for the art model to follow (#450).</summary>
+        public Color PaintColor => m_Body != null ? m_Body.PaintColor : Color.white;
+
         /// <summary>The cab's steering wheel, for the driver's hands (null until the body is built).</summary>
         public Transform SteeringWheel => m_Body?.SteeringWheel;
 

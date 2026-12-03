@@ -42,11 +42,11 @@ namespace CircusGame.Show
                         Prompt = "Only the host can start the show";
                     }
                 }
-                else if (Near(position, ShowArena.PerformerSign, 1.6f))
+                else if (Near(position, ShowArena.PerformerSign, k_SignReach))
                 {
                     Set(isPerformer ? "E: Stop being a performer" : "E: Become a performer (max 2)", ShowInteraction.ChoosePerformer);
                 }
-                else if (Near(position, ShowArena.JudgeSign, 1.6f))
+                else if (Near(position, ShowArena.JudgeSign, k_SignReach))
                 {
                     Set(Role == PerformerRole.Judge ? "E: Stop being a judge" : "E: Become a judge", ShowInteraction.ChooseJudge);
                 }
@@ -82,26 +82,13 @@ namespace CircusGame.Show
 
             var carrying = director.LadderMode == LadderMode.Carried && director.LadderCarrier == OwnerClientId;
             var beat = director.CurrentBeat;
-            var beardBeat = beat != null && (beat.Type == BeatType.GrabBeard || beat.Type == BeatType.BeardLift);
+            var beardBeat = beat != null && beat.Type == BeatType.BeardLift;
 
             if (beardBeat && director.StefanPose == StefanPose.BeardDown &&
                 LadderGeometry.HorizontalDistance(position, director.StefanPosition) <= 2.6f &&
                 position.y < TrickDetector.LadderHeight)
             {
                 Set("E: Grab the beard!", ShowInteraction.GrabBeard);
-                return;
-            }
-
-            if (carrying)
-            {
-                Prompt = "E: Set the ladder up here";
-                m_PromptPlacesLadder = true;
-                return;
-            }
-
-            if (director.LadderMode == LadderMode.InRack && Near(position, ShowArena.LadderRack, k_Reach + 0.4f))
-            {
-                Set("E: Take the ladder", ShowInteraction.TakeLadder);
                 return;
             }
 
@@ -123,6 +110,28 @@ namespace CircusGame.Show
                 return;
             }
 
+            if (carrying)
+            {
+                // Only in the ring (#456): in the prep room it would drop the ladder at the rack. The one prompt also replaces the pickup toast.
+                if (ShowArena.IsInRing(position))
+                {
+                    Prompt = "E: Set the ladder up here";
+                    m_PromptPlacesLadder = true;
+                }
+                else
+                {
+                    Prompt = "Carry the ladder through the door to the ring";
+                }
+
+                return;
+            }
+
+            if (director.LadderMode == LadderMode.InRack && Near(position, ShowArena.LadderRack, k_Reach + 0.4f))
+            {
+                Set("E: Take the ladder", ShowInteraction.TakeLadder);
+                return;
+            }
+
             var nearLadder = LadderGeometry.HorizontalDistance(position, director.LadderPosition) <= k_Reach &&
                              position.y < 1.5f;
             if (!nearLadder)
@@ -136,9 +145,11 @@ namespace CircusGame.Show
             }
             else if (director.LadderMode == LadderMode.Standing)
             {
-                var loaded = director.StefanPose == StefanPose.Climb || director.StefanPose == StefanPose.OnTop ||
-                             director.StefanPose == StefanPose.BeardDown || IsAnyoneOnTop(director);
-                if (loaded || (beat != null && beat.Type == BeatType.HoldLadder))
+                if (director.StefanPose == StefanPose.HoldLadder)
+                {
+                    Prompt = "Stefan holds the ladder. Walk into it with W to climb";
+                }
+                else if (IsAnyoneOnTop(director))
                 {
                     Prompt = "Hold E: hold the ladder, counter the sway with the mouse";
                     m_PromptHolds = true;
@@ -149,6 +160,9 @@ namespace CircusGame.Show
                 }
             }
         }
+
+        // Reaches the board behind the pad too, so the prompt shows when you walk up to the sign from any side (#456).
+        const float k_SignReach = 2.6f;
 
         const string k_SmokeHelp = "You have cigarettes. Hold left click to drag, release to blow a smoke ring";
 

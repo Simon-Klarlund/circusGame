@@ -18,11 +18,13 @@ namespace CircusGame.Lot
             }
         }
 
-        public static string Objective(LotStep step, int gearPlaced, int gearTotal)
+        public static string Objective(LotStep step, int gearPlaced, int gearTotal, int pegsDriven = 0, int pegTotal = LotSetup.PegCorners)
         {
             switch (step)
             {
                 case LotStep.CarryTent: return "Carry the tent from the truck to the tent spot";
+                case LotStep.SpreadTent: return "Spread the tent out on the ground";
+                case LotStep.DrivePegs: return $"Hammer a peg into each corner ({pegsDriven}/{pegTotal})";
                 case LotStep.RaiseTent: return "Raise the big top together";
                 case LotStep.UnpackGear: return $"Unpack the circus from the truck ({gearPlaced}/{gearTotal})";
                 default: return null;
@@ -34,6 +36,8 @@ namespace CircusGame.Lot
             switch (step)
             {
                 case LotStep.CarryTent:
+                case LotStep.SpreadTent:
+                case LotStep.DrivePegs:
                 case LotStep.RaiseTent: return "There is no tent yet. Raise the big top first.";
                 case LotStep.UnpackGear: return "The circus is still packed. Unpack the truck first.";
                 default: return null;
@@ -47,6 +51,12 @@ namespace CircusGame.Lot
         /// <summary>The peg minigame's hint (#260): a click on the beat counts as one more worker.</summary>
         public const string HammerHint = "Click on the beat: counts as another pair of hands";
 
+        public const string SpreadPrompt = "Hold E: Spread the tent out (more hands are faster)";
+
+        /// <summary>The corner peg prompt; the count after it becomes the detail line.</summary>
+        public static string PegPrompt(int hits, int needed) => $"Click on the beat to hammer the peg in ({hits}/{needed})";
+
+        public const string PegHint = "Click on the beat: the peg sinks one notch";
         public const string RaisePrompt = "Hold E: Raise the tent (more hands are faster)";
         public const string GearNeedsTent = "Raise the tent before you unpack the rest.";
         public static string CarryHint(LotItem item)

@@ -35,7 +35,6 @@ namespace CircusGame.Show
             m_BeatGoalReached = false;
             m_BeatEndsEarlyAt = -1;
             m_CymbalPlayed = false;
-            m_HoldTickTimer = 0f;
 
             if (beat.CymbalAtSeconds > 0f)
             {
@@ -51,17 +50,7 @@ namespace CircusGame.Show
                 case BeatType.PlaceLadder:
                     StefanAt(ShowArena.StefanRingSpot, StefanPose.Idle);
                     break;
-                case BeatType.HoldLadder:
-                    EnsureLadderStanding();
-                    m_StefanClimb = 0f;
-                    m_StefanQuickClimb = false;
-                    m_StefanRidesLadder = true;
-                    m_StefanPose.Value = StefanPose.Climb;
-                    break;
-                case BeatType.GrabBeard:
-                    EnsureLadderStanding();
-                    PutStefanOnTop(StefanPose.BeardDown);
-                    break;
+                case BeatType.ClimbLadder:
                 case BeatType.FreeAct:
                 case BeatType.StageAct:
                 case BeatType.SmokeRing:
@@ -74,7 +63,11 @@ namespace CircusGame.Show
                     if (m_ActHasLadder.Value)
                     {
                         EnsureLadderStanding();
-                        PutStefanOnTop(StefanPose.OnTop);
+                        StefanHoldsLadder();
+                        if (beat.Type == BeatType.Jump)
+                        {
+                            BoostPerformersToTop("Stefan shoves {0} back up for the big jump!");
+                        }
                     }
                     else
                     {
@@ -124,21 +117,14 @@ namespace CircusGame.Show
                 AnnounceRpc("Stefan grumpily raises the ladder again.");
                 if (beat.Type == BeatType.PlaceLadder)
                 {
-                    // Stefan put it on the spot himself: that is not "ladder placed" for the performers.
+                    // Stefan put it on the spot herself: that is not "ladder placed" for the performers.
                     EndBeat();
                     return;
                 }
 
-                if (beat.Type == BeatType.HoldLadder)
+                if (beat.Type != BeatType.Bow)
                 {
-                    PutStefanOnTop(StefanPose.OnTop);
-                    EndBeat();
-                    return;
-                }
-
-                if (beat.Type != BeatType.PlaceLadder && beat.Type != BeatType.Bow)
-                {
-                    PutStefanOnTop(beat.Type == BeatType.GrabBeard ? StefanPose.BeardDown : StefanPose.OnTop);
+                    StefanHoldsLadder();
                 }
             }
 
@@ -156,10 +142,13 @@ namespace CircusGame.Show
 
                     break;
 
-                case BeatType.HoldLadder:
-                    UpdateHoldLadder(deltaTime);
-                    if (ServerBeat != beat)
+                case BeatType.ClimbLadder:
+                    var climber = FirstPerformerOnTop();
+                    if (climber != null)
                     {
+                        ReactionRpc(CrowdReaction.Applause);
+                        AnnounceRpc($"{climber.DisplayName} is on top! Stefan holds the ladder steady.");
+                        EndBeat();
                         return;
                     }
 
@@ -183,12 +172,15 @@ namespace CircusGame.Show
             switch (beat.Type)
             {
                 case BeatType.PlaceLadder:
-                    ApplyFail(FailType.LadderNotPlaced, "The ladder never went up. Stefan sets it up himself and sighs at the crowd.");
+                    ApplyFail(FailType.LadderNotPlaced, "The ladder never went up. Stefan sets it up herself and sighs at the crowd.");
                     StandLadder(ShowArena.LadderSpot, 0f);
                     m_StefanPose.Value = StefanPose.Grumpy;
                     break;
 
-                case BeatType.GrabBeard:
+                case BeatType.ClimbLadder:
+                    BoostPerformersToTop("Stefan sighs and shoves {0} up the ladder.");
+                    break;
+
                 case BeatType.BeardLift:
                     if (!m_BeatGoalReached)
                     {
@@ -201,12 +193,6 @@ namespace CircusGame.Show
                             var away = nearest.transform.position - m_StefanPosition.Value;
                             away.y = 0f;
                             nearest.LaunchRpc(away.normalized * 6f + Vector3.up * 2f);
-                            // Stefan still hauls them up so the jump beat later can run. Only onto a standing
-                            // ladder: the top of a fallen one is in mid-air.
-                            if (beat.Type == BeatType.GrabBeard && m_LadderMode.Value == LadderMode.Standing)
-                            {
-                                nearest.TeleportRpc(LadderTop + Vector3.up * 0.1f, m_LadderYaw.Value + 180f);
-                            }
                         }
                     }
 
@@ -216,32 +202,39 @@ namespace CircusGame.Show
             EndBeat();
         }
 
-        void UpdateHoldLadder(float deltaTime)
+        ShowParticipant FirstPerformerOnTop()
         {
-            if (m_LadderMode.Value != LadderMode.Standing || m_StefanPose.Value != StefanPose.Climb)
+            foreach (var participant in ShowParticipant.All)
+            {
+                if (participant.Role == PerformerRole.Performer && IsOnTop(participant))
+                {
+                    return participant;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Puts every performer who is not on top of the standing ladder onto it (PT-10), side by side.</summary>
+        void BoostPerformersToTop(string announcement)
+        {
+            if (m_LadderMode.Value != LadderMode.Standing)
             {
                 return;
             }
 
-            m_StefanClimb = Mathf.Min(1f, m_StefanClimb + deltaTime / k_StefanClimbSeconds);
-            m_StefanPosition.Value = StefanClimbPosition(m_StefanClimb);
-            m_StefanYaw.Value = m_LadderYaw.Value;
-
-            m_HoldTickTimer += deltaTime;
-            if (m_HoldTickTimer >= 1f)
+            var index = 0;
+            foreach (var participant in ShowParticipant.All)
             {
-                m_HoldTickTimer -= 1f;
-                if (CountHolders() > 0 && Mathf.Abs(m_LadderSway.Value) < 8f)
+                if (participant.Role != PerformerRole.Performer || IsOnTop(participant) ||
+                    CircusGame.Police.PoliceJail.IsJailed(participant.OwnerClientId))
                 {
-                    ApplyTrick(TrickType.HoldSteady, 1f);
+                    continue;
                 }
-            }
 
-            if (m_StefanClimb >= 1f)
-            {
-                PutStefanOnTop(StefanPose.OnTop);
-                ReactionRpc(CrowdReaction.Applause);
-                EndBeat();
+                var side = Quaternion.Euler(0f, m_LadderYaw.Value, 0f) * new Vector3((index++ % 2 == 0 ? -0.2f : 0.2f), 0f, 0f);
+                participant.TeleportRpc(LadderTop + side + Vector3.up * 0.1f, m_LadderYaw.Value + 180f);
+                AnnounceRpc(string.Format(announcement, participant.DisplayName));
             }
         }
 

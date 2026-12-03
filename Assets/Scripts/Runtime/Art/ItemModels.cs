@@ -7,17 +7,15 @@ namespace CircusGame.Art
 {
     /// <summary>
     /// Small low-poly models for the night items (GFX-22, Peter: "graphics on items too"): a cigarette with filter and
-    /// ember, a pack with a coloured lid and a gold star, a banded cigar, a rolling paper booklet, a clump of dried
+    /// ember, a flip-top pack in its blend's brand, a banded cigar, a rolling paper booklet, a clump of dried
     /// leaf, a seed packet, a bunch of fresh leaves and a drawstring pouch for a blend. They replace the single coloured
-    /// box that carried every item. Each model lies along local +z with its middle at the origin, is built from shared
-    /// tinted primitives (no colliders, no shadows) and is sized in real metres, so a caller can scale it for a view.
+    /// box that carried every item. The cigarette, pack, cigar, seed packet and leaves are generated meshes with brand logos
+    /// (<see cref="ItemMeshes"/>, #450); the rest are shared tinted primitives. Each model lies along local +z with its middle at the
+    /// origin, has no colliders and no shadows, and is sized in real metres, so a caller can scale it for a view.
     /// </summary>
     public static class ItemModels
     {
         static readonly Color k_Paper = new Color(0.95f, 0.94f, 0.90f);
-        static readonly Color k_Filter = new Color(0.86f, 0.64f, 0.32f);
-        static readonly Color k_Ember = new Color(0.92f, 0.34f, 0.10f);
-        static readonly Color k_Gold = new Color(0.95f, 0.72f, 0.22f);
         static readonly Color k_Red = new Color(0.70f, 0.15f, 0.13f);
         static readonly Color k_Leaf = new Color(0.30f, 0.62f, 0.22f);
         static readonly Color k_Stem = new Color(0.45f, 0.40f, 0.20f);
@@ -32,13 +30,13 @@ namespace CircusGame.Art
             switch (item.Kind)
             {
                 case NightItemKind.Cigarette:
-                    Cigarette(root.transform, baseMaterial, accent);
+                    GeneratedPart(root.transform, baseMaterial, $"Cigarette {item.Additive}", () => ItemMeshes.Cigarette(item.Additive));
                     break;
                 case NightItemKind.Pack:
-                    Pack(root.transform, baseMaterial, accent);
+                    GeneratedPart(root.transform, baseMaterial, $"Pack {item.Additive}", () => ItemMeshes.Pack(item.Additive));
                     break;
                 case NightItemKind.Cigar:
-                    Cigar(root.transform, baseMaterial);
+                    GeneratedPart(root.transform, baseMaterial, "Cigar", ItemMeshes.Cigar);
                     break;
                 case NightItemKind.RollingPaper:
                     Booklet(root.transform, baseMaterial);
@@ -47,7 +45,7 @@ namespace CircusGame.Art
                     Clump(root.transform, baseMaterial, accent, 6, 0.045f);
                     break;
                 case NightItemKind.Seed:
-                    SeedPacket(root.transform, baseMaterial, accent);
+                    GeneratedPart(root.transform, baseMaterial, "Seed packet", ItemMeshes.SeedPacket);
                     break;
                 case NightItemKind.FreshLeaves:
                     Leaves(root.transform, baseMaterial);
@@ -61,39 +59,6 @@ namespace CircusGame.Art
             }
 
             return root;
-        }
-
-        static void Cigarette(Transform root, Material material, Color band)
-        {
-            const float length = 0.16f;
-            const float radius = 0.0045f;
-            Along(root, "Paper", material, -0.02f, length * 0.78f, radius, k_Paper);
-            Along(root, "Filter", material, length * 0.5f - 0.02f, length * 0.22f, radius * 1.02f, k_Filter);
-
-            // A thin band of the blend's colour between paper and filter, so the additive can be told apart in the hand.
-            Along(root, "Band", material, length * 0.5f - 0.036f, 0.006f, radius * 1.12f, band);
-            Part(PrimitiveType.Sphere, "Ember", root, material, new Vector3(0f, 0f, -length * 0.5f - 0.02f + 0.001f),
-                new Vector3(radius * 2f, radius * 2f, 0.006f), Vector3.zero, k_Ember);
-        }
-
-        static void Pack(Transform root, Material material, Color lid)
-        {
-            Part(PrimitiveType.Cube, "Pack", root, material, Vector3.zero, new Vector3(0.1f, 0.14f, 0.04f), Vector3.zero, k_Paper);
-            Part(PrimitiveType.Cube, "Pack lid", root, material, new Vector3(0f, 0.055f, 0f), new Vector3(0.102f, 0.04f, 0.042f), Vector3.zero, lid);
-            Part(PrimitiveType.Cube, "Pack stripe", root, material, new Vector3(0f, -0.012f, -0.0205f), new Vector3(0.1f, 0.03f, 0.002f), Vector3.zero, k_Red);
-
-            // A small gold diamond standing in for the brand star.
-            Part(PrimitiveType.Cube, "Pack star", root, material, new Vector3(0f, -0.012f, -0.0225f), new Vector3(0.022f, 0.022f, 0.002f),
-                new Vector3(0f, 0f, 45f), k_Gold);
-        }
-
-        static void Cigar(Transform root, Material material)
-        {
-            var leaf = new Color(0.36f, 0.22f, 0.11f);
-            Along(root, "Cigar body", material, 0f, 0.2f, 0.016f, leaf);
-            Along(root, "Cigar tip", material, 0.095f, 0.03f, 0.011f, new Color(0.26f, 0.15f, 0.07f));
-            Along(root, "Cigar band", material, -0.03f, 0.03f, 0.0175f, k_Red);
-            Along(root, "Cigar band gold", material, -0.03f, 0.008f, 0.018f, k_Gold);
         }
 
         static void Booklet(Transform root, Material material)
@@ -119,23 +84,15 @@ namespace CircusGame.Art
             }
         }
 
-        static void SeedPacket(Transform root, Material material, Color colour)
-        {
-            Part(PrimitiveType.Cube, "Packet", root, material, Vector3.zero, new Vector3(0.07f, 0.1f, 0.012f), Vector3.zero, colour);
-            Part(PrimitiveType.Cube, "Packet label", root, material, new Vector3(0f, -0.005f, -0.0068f), new Vector3(0.05f, 0.05f, 0.002f), Vector3.zero, k_Paper);
-
-            // The sprout on the label.
-            Part(PrimitiveType.Sphere, "Sprout", root, material, new Vector3(0f, -0.002f, -0.0085f), new Vector3(0.022f, 0.012f, 0.004f), new Vector3(0f, 0f, 20f), k_Leaf);
-            Part(PrimitiveType.Cube, "Sprout stem", root, material, new Vector3(0f, -0.016f, -0.0085f), new Vector3(0.004f, 0.026f, 0.003f), Vector3.zero, k_Stem);
-        }
-
         static void Leaves(Transform root, Material material)
         {
             for (var i = 0; i < 3; i++)
             {
                 var yaw = (i - 1) * 28f;
-                Part(PrimitiveType.Sphere, "Leaf", root, material, new Vector3((i - 1) * 0.03f, 0.01f * i, 0f), new Vector3(0.07f, 0.012f, 0.18f),
-                    new Vector3(0f, yaw, 0f), Color.Lerp(k_Leaf, new Color(0.40f, 0.70f, 0.28f), i * 0.3f));
+                var shade = Color.Lerp(k_Leaf, new Color(0.40f, 0.70f, 0.28f), i * 0.3f);
+                var leaf = GeneratedPart(root, material, $"Leaf {i}", () => ItemMeshes.Leaf(new Rgb(shade.r, shade.g, shade.b)));
+                leaf.localPosition = new Vector3((i - 1) * 0.03f, 0.01f * i, 0.02f);
+                leaf.localRotation = Quaternion.Euler(0f, yaw, 0f);
             }
 
             Along(root, "Leaf stems", material, -0.09f, 0.1f, 0.006f, k_Stem);
@@ -149,6 +106,14 @@ namespace CircusGame.Art
 
             // Tobacco bulging out of the top.
             Clump(Make(root, "Tobacco", new Vector3(0f, 0.068f, 0f)), material, new Color(0.45f, 0.30f, 0.16f), 4, 0.03f);
+        }
+
+        /// <summary>A generated mesh (cached by <paramref name="key"/>) as a part of the model: vertex-shade material, no shadows.</summary>
+        static Transform GeneratedPart(Transform root, Material baseMaterial, string key, System.Func<CircusGame.Character.MeshData> build)
+        {
+            var mesh = GeneratedMeshes.Get("item " + key, build);
+            var part = GeneratedMeshes.Part(key, root, mesh, GeneratedMeshes.Shaded(baseMaterial, Color.white, "Vehicle vertex shade"), false);
+            return part.transform;
         }
 
         static Transform Make(Transform parent, string name, Vector3 position)

@@ -138,6 +138,13 @@ namespace CircusGame.Show
                     armLeft = -30f;
                     armRight = -30f;
                     break;
+                case StefanPose.HoldLadder:
+                    // Both hands forward on the rail, leaning in a little; she shakes with the effort.
+                    bodyTilt = 12f;
+                    bodyShake = Mathf.Sin(time * 9f) * 1.5f;
+                    armLeft = 75f;
+                    armRight = 75f;
+                    break;
                 case StefanPose.Grumpy:
                     bodyShake = Mathf.Sin(time * 20f) * 4f;
                     armLeft = 35f;

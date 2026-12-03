@@ -1,3 +1,4 @@
+using CircusGame.Vehicles;
 using UnityEngine;
 
 namespace CircusGame.Art
@@ -46,7 +47,7 @@ namespace CircusGame.Art
         public void Dress(ArtLibrary art)
         {
             var body = transform.Find("Body");
-            if (m_Dressed || art == null || art.Truck == null || body == null)
+            if (m_Dressed || art == null || body == null)
             {
                 return;
             }
@@ -69,6 +70,12 @@ namespace CircusGame.Art
             SurfaceSkin.ApplyByName(body, "Chassis", art.RustyMetal, Color.white, 1.5f, 0.25f);
             SurfaceSkin.ApplyByName(body, "Cab ", art.RustyPaint, k_Panel, 1f, 0.2f);
             SurfaceSkin.ApplyByName(body, "Dashboard", art.RustyPaint, k_Panel, 0.8f, 0.2f);
+
+            // The generated Carpatica model (#450) replaces the imported one; the imported model is only the fallback if there is no material.
+            if (TruckModel.Build(body, GetComponent<TruckController>()))
+            {
+                return;
+            }
 
             var model = ModelPlacer.Place(art.Truck, body, "Truck model", Vector3.zero, 0f, ModelHeight, out var size);
             if (model != null)

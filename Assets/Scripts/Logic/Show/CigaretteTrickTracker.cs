@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace CircusGame.Show
@@ -12,10 +13,12 @@ namespace CircusGame.Show
         SmokeRingShot m_Previous;
         bool m_HasPrevious;
         double m_LastStefanHop = double.NegativeInfinity;
+        bool m_Dived;
 
         public void Reset()
         {
             m_HasPrevious = false;
+            m_Dived = false;
             m_LastStefanHop = double.NegativeInfinity;
         }
 
@@ -66,6 +69,43 @@ namespace CircusGame.Show
 
             m_Previous = shot;
             m_HasPrevious = true;
+            m_Dived = false;
+        }
+
+        /// <summary>
+        /// True once per ring when the performer's body (feet at <paramref name="feetY"/>, off the floor) passes through
+        /// their own last smoke ring while it still flies (PT-10, the smoke dive). The server calls it every tick for
+        /// performers who are not standing on the ladder.
+        /// </summary>
+        public bool TryDive(double now, float x, float feetY, float z)
+        {
+            if (!m_HasPrevious || m_Dived || feetY < CigaretteTrickTuning.DiveMinFeetY)
+            {
+                return false;
+            }
+
+            var age = (float)(now - m_Previous.Time);
+            var ring = SmokeRingFlight.HoopAt(m_Previous, age);
+            if (age < CigaretteTrickTuning.DiveMinRingAge || !ring.HasValue)
+            {
+                return false;
+            }
+
+            var hoop = ring.Value;
+            // The body is a vertical segment; take its point nearest the ring's centre.
+            var y = Math.Max(feetY, Math.Min(feetY + CigaretteTrickTuning.BodyHeight, hoop.CenterY));
+            var dx = x - hoop.CenterX;
+            var dy = y - hoop.CenterY;
+            var dz = z - hoop.CenterZ;
+            var plane = dx * hoop.NormalX + dy * hoop.NormalY + dz * hoop.NormalZ;
+            var reach = hoop.Radius + CigaretteTrickTuning.DiveMargin;
+            if (Math.Abs(plane) > CigaretteTrickTuning.DivePlaneDistance || dx * dx + dy * dy + dz * dz - plane * plane > reach * reach)
+            {
+                return false;
+            }
+
+            m_Dived = true;
+            return true;
         }
     }
 }

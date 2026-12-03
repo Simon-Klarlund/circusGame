@@ -39,7 +39,15 @@ namespace CircusGame.Tests
             {
                 foreach (var street in BrailaTownLayout.AllStreets)
                 {
-                    Assert.IsFalse(building.Rect.Overlaps(BrailaTownBlocks.StreetRect(street)), $"{building.Kind} at {building.X},{building.Z} on {street.Name}");
+                    if (IsTurned(building) || !street.IsAxisAligned)
+                    {
+                        // A turned building or a curved street: measured from the street's edge, exactly (never off by more than half a metre, on the safe side).
+                        Assert.GreaterOrEqual(BrailaTownBlocks.ClearanceTo(building, street), -0.01f, $"{building.Kind} at {building.X},{building.Z} on {street.Name}");
+                    }
+                    else
+                    {
+                        Assert.IsFalse(building.Rect.Overlaps(BrailaTownBlocks.StreetRect(street)), $"{building.Kind} at {building.X},{building.Z} on {street.Name}");
+                    }
                 }
             }
         }
@@ -64,7 +72,13 @@ namespace CircusGame.Tests
             {
                 for (var j = i + 1; j < buildings.Count; j++)
                 {
-                    Assert.IsFalse(buildings[i].Rect.Overlaps(buildings[j].Rect), $"{buildings[i].Kind} {i} and {buildings[j].Kind} {j}");
+                    if (!buildings[i].Rect.Overlaps(buildings[j].Rect))
+                    {
+                        continue;
+                    }
+
+                    // The boxes round turned buildings overlap more than the buildings do: ask the exact test.
+                    Assert.IsFalse(buildings[i].Overlaps(buildings[j]), $"{buildings[i].Kind} {i} and {buildings[j].Kind} {j}");
                 }
             }
         }
@@ -93,15 +107,12 @@ namespace CircusGame.Tests
             var blocks = BrailaTownBlocks.Generate();
             foreach (var street in BrailaTownLayout.AllStreets)
             {
-                var length = Math.Abs(street.X1 - street.X0) + Math.Abs(street.Z1 - street.Z0);
-                for (var d = 0f; d <= length; d += 1f)
+                for (var d = 0f; d <= street.Length; d += 1f)
                 {
-                    var t = length <= 0f ? 0f : d / length;
-                    var x = street.X0 + (street.X1 - street.X0) * t;
-                    var z = street.Z0 + (street.Z1 - street.Z0) * t;
+                    var (x, z, _, _) = street.At(d);
                     foreach (var building in blocks.Buildings)
                     {
-                        Assert.IsFalse(building.Rect.Inflated(0.5f).Contains(x, z), $"{street.Name} blocked by {building.Kind} at {x},{z}");
+                        Assert.Greater(building.DistanceTo(x, z), 0.5f, $"{street.Name} blocked by {building.Kind} at {x},{z}");
                     }
 
                     foreach (var wall in blocks.Walls)
@@ -199,6 +210,53 @@ namespace CircusGame.Tests
                     Assert.IsFalse(building.Rect.Overlaps(body.Rect), $"{building.Kind} at {building.X},{building.Z} is in {body.Name}");
                 }
             }
+        }
+
+        static bool IsTurned(TownBuilding b) => Math.Abs(b.Yaw / 90f - Math.Round(b.Yaw / 90f)) > 1e-3;
+
+        [Test]
+        public void TheOldCentreHasTurnedFrontsAlongTheRingsAndRadials()
+        {
+            var centre = BrailaTownBlocks.Generate().Buildings.Where(b => b.Kind == BuildingKind.Neoclassical).ToList();
+            Assert.GreaterOrEqual(centre.Count(IsTurned), 40, "fronts at an angle");
+            Assert.LessOrEqual(centre.Count, 260, "the budget: the old centre stays a few hundred fronts");
+
+            // A front looks back at the street it stands on: half a metre out of its front is within a few metres of a ring or radial.
+            foreach (var building in centre.Where(IsTurned))
+            {
+                var (fx, fz) = building.Forward;
+                var x = building.X + fx * (building.Depth * 0.5f + 0.5f);
+                var z = building.Z + fz * (building.Depth * 0.5f + 0.5f);
+                Assert.Less(BrailaTownLayout.CentreStreets.Min(street => street.DistanceTo(x, z)), 9f, $"front at {building.X},{building.Z} faces away from the streets");
+            }
+        }
+
+        [Test]
+        public void CornersAtTheCrossingsGetTheTurret()
+        {
+            var turrets = BrailaTownBlocks.Generate().Buildings.Where(BuildingFacade.HasTurret).ToList();
+            var atCrossings = turrets.Count(b =>
+            {
+                var (fx, fz) = b.Forward;
+                return BrailaTownLayout.IsNearFanJunction(b.X + fz * (b.Width * 0.5f - 1.7f) + fx * (b.Depth * 0.5f), b.Z - fx * (b.Width * 0.5f - 1.7f) + fz * (b.Depth * 0.5f), 12f);
+            });
+            Assert.GreaterOrEqual(atCrossings, 8, "domed corner buildings at ring and radial crossings");
+        }
+
+        [Test]
+        public void TurnedBuildingsMeasureExactly()
+        {
+            var b = new TownBuilding(BuildingKind.Neoclassical, 10f, 20f, 20f, 10f, 10f, RoofKind.Pitched, 45f, 0, false, TownDistrict.Centre);
+            Assert.AreEqual(0f, b.DistanceTo(10f, 20f), 0.001f);
+            // Its front looks along (sin 45, cos 45): half the depth out along that is the front edge.
+            var edge = (X: 10f + 5f * (float)Math.Sin(Math.PI / 4), Z: 20f + 5f * (float)Math.Cos(Math.PI / 4));
+            Assert.AreEqual(0f, b.DistanceTo(edge.X, edge.Z), 0.001f);
+            Assert.AreEqual(3f, b.DistanceTo(edge.X + 3f * (float)Math.Sin(Math.PI / 4), edge.Z + 3f * (float)Math.Cos(Math.PI / 4)), 0.001f);
+
+            var neighbour = new TownBuilding(BuildingKind.Neoclassical, 10f + 14f, 20f, 20f, 10f, 10f, RoofKind.Pitched, 0f, 0, false, TownDistrict.Centre);
+            Assert.IsTrue(b.Overlaps(neighbour), "the 45 degree box reaches 14 m sideways");
+            var far = new TownBuilding(BuildingKind.Neoclassical, 10f + 30f, 20f, 20f, 10f, 10f, RoofKind.Pitched, 0f, 0, false, TownDistrict.Centre);
+            Assert.IsFalse(b.Overlaps(far));
         }
 
         static void AssertNear(System.Collections.Generic.IReadOnlyList<TownBuilding> buildings, BuildingKind kind, float x, float z)

@@ -1,4 +1,5 @@
 using System;
+using CircusGame.Art;
 using CircusGame.Player;
 using UnityEngine;
 
@@ -34,6 +35,11 @@ namespace CircusGame.Show
                 go.GetComponent<Renderer>().sharedMaterial = material;
             }
 
+            if (kind != ThrowableKind.Tomato)
+            {
+                DressAsCan(go, material);
+            }
+
             var body = go.AddComponent<Rigidbody>();
             body.mass = 0.3f;
             body.linearVelocity = velocity;
@@ -46,6 +52,25 @@ namespace CircusGame.Show
             prop.m_OnHit = onHit;
             prop.m_Body = body;
             return prop;
+        }
+
+        // The thrown bottle is an Ursul Brun beer can (#450): its generated mesh, a bit bigger so it reads in flight, and a collider of its size.
+        static void DressAsCan(GameObject go, Material material)
+        {
+            var shaded = GeneratedMeshes.Shaded(material, Color.white, "Vehicle vertex shade");
+            if (shaded == null)
+            {
+                return;
+            }
+
+            go.GetComponent<MeshFilter>().sharedMesh = GeneratedMeshes.Get("item beer can", ItemMeshes.BeerCan);
+            go.GetComponent<Renderer>().sharedMaterial = shaded;
+            go.transform.localScale = Vector3.one * 1.5f;
+            if (go.TryGetComponent<CapsuleCollider>(out var capsule))
+            {
+                capsule.radius = 0.034f;
+                capsule.height = 0.12f;
+            }
         }
 
         /// <summary>Velocity that lands at the target after the given time, under normal gravity.</summary>

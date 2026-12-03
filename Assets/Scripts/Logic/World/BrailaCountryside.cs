@@ -153,7 +153,10 @@ namespace CircusGame.World
             };
             foreach (var street in BrailaTownLayout.AllStreets)
             {
-                list.Add(BrailaTownBlocks.StreetRect(street).Inflated(6f));
+                foreach (var rect in BrailaTownBlocks.StreetRects(street))
+                {
+                    list.Add(rect.Inflated(6f));
+                }
             }
 
             foreach (var yard in FarmYards())

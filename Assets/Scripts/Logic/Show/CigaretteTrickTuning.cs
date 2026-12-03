@@ -30,6 +30,16 @@ namespace CircusGame.Show
         /// <summary>The same performer can only get Stefan to hop this often.</summary>
         public const float StefanHopCooldownSeconds = 8f;
 
+        /// <summary>
+        /// Smoke dive (PT-10): the body (feet to head) must come this close to your own ring's plane and centre. The
+        /// ring must be at least the minimum age, so standing in it as you blow does not count.
+        /// </summary>
+        public const float DivePlaneDistance = 0.5f;
+        public const float DiveMargin = 0.45f;
+        public const float DiveMinRingAge = 0.35f;
+        public const float DiveMinFeetY = 0.5f;
+        public const float BodyHeight = 1.8f;
+
         public static bool IsCigaretteTrick(TrickType trick)
         {
             switch (trick)
@@ -38,6 +48,7 @@ namespace CircusGame.Show
                 case TrickType.DoubleRing:
                 case TrickType.SmokeFromTop:
                 case TrickType.StefanHop:
+                case TrickType.SmokeDive:
                     return true;
                 default:
                     return false;
@@ -53,6 +64,7 @@ namespace CircusGame.Show
                 case TrickType.DoubleRing: return 9f;
                 case TrickType.SmokeFromTop: return 7f;
                 case TrickType.StefanHop: return 11f;
+                case TrickType.SmokeDive: return 14f;
                 default: return 0f;
             }
         }
