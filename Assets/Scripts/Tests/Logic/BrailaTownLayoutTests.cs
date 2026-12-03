@@ -130,5 +130,42 @@ namespace CircusGame.Tests
             var church = System.Linq.Enumerable.First(blocks.Buildings, b => b.Kind == BuildingKind.Church);
             Assert.IsFalse(church.Rect.Contains(marker.X, marker.Z));
         }
+
+        [Test]
+        public void TheArrivalRouteGoesWestFromThePortSquareThenNorthToTheLotAndIsMeasuredAlongIt()
+        {
+            var route = BrailaTownLayout.ArrivalRoute;
+            Assert.IsTrue(BrailaTownLayout.IsInPortSquare(route[0].X, route[0].Z, 0f), "starts on the port square");
+            Assert.AreEqual(route[0].Z, route[1].Z, "first leg runs west");
+            Assert.Less(route[1].X, route[0].X);
+            Assert.AreEqual(route[1].X, route[2].X, "second leg runs north");
+            Assert.Greater(route[2].Z, route[1].Z);
+            var first = route[0].X - route[1].X;
+            var total = first + route[2].Z - route[1].Z;
+            Assert.Less(Travel.RoadTripTuning.ArriveRoadMeters, total, "the trip ends before the gate");
+
+            Assert.IsTrue(BrailaTownLayout.TryMeasureArrival(route[0].X, route[0].Z, 40f, out var m));
+            Assert.AreEqual(0f, m, 0.01f);
+            Assert.IsTrue(BrailaTownLayout.TryMeasureArrival(route[0].X - 50f, route[0].Z + 3f, 40f, out m));
+            Assert.AreEqual(50f, m, 0.01f);
+            Assert.IsTrue(BrailaTownLayout.TryMeasureArrival(route[1].X - 2f, route[1].Z + 30f, 40f, out m), "on the second leg");
+            Assert.AreEqual(first + 30f, m, 0.01f);
+            Assert.IsFalse(BrailaTownLayout.TryMeasureArrival(0f, 300f, 40f, out _), "far off the route");
+
+            // The whole route runs on streets, so the truck never has to cross a house.
+            for (var i = 0; i + 1 < route.Length; i++)
+            {
+                for (var t = 0f; t <= 1f; t += 0.02f)
+                {
+                    var x = route[i].X + (route[i + 1].X - route[i].X) * t;
+                    var z = route[i].Z + (route[i + 1].Z - route[i].Z) * t;
+                    Assert.IsTrue(BrailaTownLayout.IsOnStreet(x, z) || z > BrailaTownLayout.LotSouthZ - 21f, $"off the street at {x},{z}");
+                    foreach (var b in BrailaTownBlocks.Generate().Buildings)
+                    {
+                        Assert.Greater(b.DistanceTo(x, z), 2f, $"{b.Kind} at {b.X},{b.Z} blocks the drive at {x},{z}");
+                    }
+                }
+            }
+        }
     }
 }

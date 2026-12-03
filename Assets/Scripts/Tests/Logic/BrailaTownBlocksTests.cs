@@ -142,7 +142,8 @@ namespace CircusGame.Tests
         public void TheSuburbRingGrowsPlotsOnlyInsideItsBox()
         {
             var ring = BrailaTownBlocks.SuburbRing;
-            var inRing = BrailaTownBlocks.Generate().Buildings.Where(b => b.Rect.MaxX <= BrailaTownLayout.MinX && b.Rect.MinX > -150f).ToList();
+            // The south suburb (#496) lies west of the lot too, but south of the ring's box.
+            var inRing = BrailaTownBlocks.Generate().Buildings.Where(b => b.Rect.MaxX <= BrailaTownLayout.MinX && b.Rect.MinX > -150f && b.Rect.MinZ >= ring.MinZ - 2f).ToList();
             Assert.GreaterOrEqual(inRing.Count(b => b.Kind == BuildingKind.House), 8);
             foreach (var building in inRing)
             {

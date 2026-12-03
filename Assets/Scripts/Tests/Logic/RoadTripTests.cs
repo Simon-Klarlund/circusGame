@@ -123,12 +123,12 @@ namespace CircusGame.Tests
         [Test]
         public void Tuning_FitsTheDesign()
         {
-            // K3: 2 to 5 minutes out, about 1 minute in (AR-8), at the truck's top speed of 11 m/s.
+            // K3: 2 to 5 minutes out; in, a short drive through Braila's streets (#496), at the truck's top speed of 11 m/s.
             const float topSpeed = 11f;
             var outMinutes = RoadTripTuning.LeaveRoadMeters / topSpeed / 60f;
             var inMinutes = RoadTripTuning.ArriveRoadMeters / topSpeed / 60f;
             Assert.That(outMinutes, Is.InRange(2f, 5f));
-            Assert.That(inMinutes, Is.InRange(0.75f, 1.5f));
+            Assert.That(inMinutes, Is.InRange(0.3f, 1.5f));
             Assert.That(RoadTripTuning.LeaveMaxSeconds, Is.LessThanOrEqualTo(300f));
         }
 
