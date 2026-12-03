@@ -120,11 +120,7 @@ namespace CircusGame.Travel
             }
 
             GreyboxShapes.Part(PrimitiveType.Cube, "Back wall", root, new Vector3(0f, 2f, -42f), new Vector3(k_RoadWidth + 2f, 4f, 1f), kerb, keepCollider: true);
-            if (intoBraila)
-            {
-                Span(root, "Lane ground", 0f, -0.21f, fieldEnd, length, 2f * GreyboxLevel.GateHalfWidth, 0.5f, asphalt); // wall to wall, no gap to fall through
-            }
-            else
+            if (!intoBraila)
             {
                 GreyboxShapes.Part(PrimitiveType.Cube, "End wall", root, new Vector3(0f, 2f, length - 40f), new Vector3(k_RoadWidth + 2f, 4f, 1f), kerb, keepCollider: true);
             }

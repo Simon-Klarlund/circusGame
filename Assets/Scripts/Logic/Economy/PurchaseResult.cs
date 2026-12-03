@@ -11,5 +11,7 @@ namespace CircusGame.Economy
         LimitReached,
         /// <summary>No session, or the host isn't ready yet.</summary>
         NotAvailable,
+        /// <summary>The purchase would eat into the landlord's rent, which is paid first (#490).</summary>
+        RentReserved,
     }
 }

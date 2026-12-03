@@ -1,3 +1,4 @@
+using CircusGame.Economy;
 using CircusGame.Player;
 using CircusGame.Police;
 using CircusGame.UI;
@@ -94,7 +95,14 @@ namespace CircusGame.Hire
             }
             else if (m_CanPay && m_Interact.WasPressedThisFrame())
             {
-                network.RequestPayRent();
+                if (CanAffordRent())
+                {
+                    network.RequestPayRent();
+                }
+                else
+                {
+                    UiTheme.PlayError();
+                }
             }
         }
 
@@ -127,9 +135,18 @@ namespace CircusGame.Hire
             var objective = hire.Phase == HirePhase.Done && rentDue ? HireTexts.RentObjective : HireTexts.Objective(hire.Phase);
             MissionHud.Objective("hire", objective);
 
+            // #493: every step of the scene points at where to go.
             if (hire.Phase == HirePhase.Pending)
             {
                 MissionHud.Waypoint("hire", HireSpots.ParkZone);
+            }
+            else if (hire.Phase == HirePhase.Walking || hire.Phase == HirePhase.Waiting)
+            {
+                MissionHud.Waypoint("hire", HireSpots.Waiting);
+            }
+            else if (rentDue && hire.Phase == HirePhase.Done)
+            {
+                MissionHud.Waypoint("hire", HireSpots.Landlord);
             }
 
             DrawStefan(network);
@@ -144,8 +161,15 @@ namespace CircusGame.Hire
             }
             else if (m_CanPay)
             {
-                InteractPrompt.Draw(HireTexts.PayPrompt, HireTexts.LandlordTitle, -1f, 10);
+                InteractPrompt.Draw(CanAffordRent() ? HireTexts.PayPrompt : HireTexts.RentShort, HireTexts.LandlordTitle, -1f, 10);
             }
+        }
+
+        /// <summary>False when the synced wallet holds less clean money than the rent (#490); an unknown balance counts as enough.</summary>
+        static bool CanAffordRent()
+        {
+            var wallet = SharedWalletNetwork.Current;
+            return wallet == null || !wallet.HasBalance || wallet.Balance.Clean >= HireTuning.RentLei;
         }
 
         void DrawLine(Vector3 world, string line)
@@ -164,8 +188,10 @@ namespace CircusGame.Hire
 
             var screen = camera.WorldToScreenPoint(world);
             var x = screen.x / UiTheme.ScaleFactor;
-            var y = (Screen.height - screen.y) / UiTheme.ScaleFactor;
-            UiTheme.Backed(new Rect(x - 180f, MissionHud.BelowBanner(y - 4f, 54f), 360f, 54f), line, m_LineStyle);
+            // Up close the head is above the screen: keep the bubble below the objective line and on screen (#493).
+            var y = Mathf.Clamp((Screen.height - screen.y) / UiTheme.ScaleFactor, 100f, UiTheme.Height - 170f);
+            var left = Mathf.Clamp(x - 180f, 10f, UiTheme.Width - 370f);
+            UiTheme.Backed(new Rect(left, MissionHud.BelowBanner(y - 4f, 54f), 360f, 54f), line, m_LineStyle);
         }
 
         void DrawStefan(HireNetwork network)
@@ -183,14 +209,11 @@ namespace CircusGame.Hire
                 return;
             }
 
-            var screen = camera.WorldToScreenPoint(world);
-            var x = screen.x / UiTheme.ScaleFactor;
-            var y = (Screen.height - screen.y) / UiTheme.ScaleFactor;
             // The sign in her hand already says what she wants, so no HUD copy of it (#365).
             var line = HireTexts.StefanLine(network.Hire.Phase);
-            if (!string.IsNullOrEmpty(line) && toPoint.magnitude < 9f)
+            if (!string.IsNullOrEmpty(line))
             {
-                UiTheme.Backed(new Rect(x - 180f, MissionHud.BelowBanner(y - 4f, 54f), 360f, 54f), line, m_LineStyle);
+                DrawLine(world, line);
             }
         }
     }

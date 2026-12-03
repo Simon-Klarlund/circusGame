@@ -22,7 +22,10 @@ namespace CircusGame.Economy
         const string k_ItemsMessage = "CircusGame.Economy.CrewItems";
         const int k_MaxMessageBytes = 8192;
 
-        readonly PhoneShop m_Shop = new PhoneShop(ShopCatalog.CreateBraila());
+        readonly PhoneShop m_Shop = new PhoneShop(ShopCatalog.CreateBraila())
+        {
+            ReservedClean = () => CircusGame.Hire.HireNetwork.Current != null && CircusGame.Hire.HireNetwork.Current.Rent.IsOwed ? CircusGame.Hire.HireTuning.RentLei : 0L,
+        };
         readonly CrewItems m_Items = new CrewItems();
 
         NetworkManager m_NetworkManager;

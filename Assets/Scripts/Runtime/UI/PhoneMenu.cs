@@ -279,7 +279,7 @@ namespace CircusGame.UI
                 var check = shop.Check(item.Id);
                 var previous = GUI.enabled;
                 GUI.enabled = check == PurchaseResult.Bought;
-                var label = check == PurchaseResult.LimitReached ? (item.MaxCount == 1 ? "Owned" : "Full") : "Buy";
+                var label = check == PurchaseResult.LimitReached ? (item.MaxCount == 1 ? "Owned" : "Full") : check == PurchaseResult.RentReserved ? "Rent first" : "Buy";
                 if (GUILayout.Button(label, GUILayout.Width(64f), GUILayout.Height(32f)))
                 {
                     shop.RequestBuy(item.Id);

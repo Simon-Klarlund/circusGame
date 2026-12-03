@@ -22,6 +22,13 @@ namespace CircusGame.Show
         /// </summary>
         public static int PresentCount()
         {
+            // The benches stay empty while the lot is being set up and the posters are not all hung, the same gate as the pre-show's start (#473, HV-7).
+            var lot = CircusGame.Lot.LotSetupNetwork.Current;
+            if (lot != null && lot.IsOnline && (lot.Setup.IsActive || lot.Posters.Left > 0))
+            {
+                return 0;
+            }
+
             var preShow = CircusGame.PreShow.PreShowNetwork.Current;
             return preShow != null && (preShow.IsActive || (preShow.IsFinished && preShow.Crowd.Inside > 0))
                 ? preShow.Crowd.Inside : int.MaxValue;
