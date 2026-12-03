@@ -13,7 +13,7 @@ namespace CircusGame.Settings
 
         public static readonly string[] Labels = { "Low", "Medium", "High", "Ultra" };
 
-        /// <summary>High matches the PC URP asset as it was before the settings existed, so nothing changes by default.</summary>
+        /// <summary>High is the default and matches the PC URP asset (MSAA, shadow distance), so the Editor and the build look the same.</summary>
         public static GraphicsProfile For(GraphicsQuality quality)
         {
             switch (quality)
@@ -21,11 +21,12 @@ namespace CircusGame.Settings
                 case GraphicsQuality.Low:
                     return new GraphicsProfile(0.75f, 1, 25f, 1, 1024, false, false, 0.7f);
                 case GraphicsQuality.Medium:
-                    return new GraphicsProfile(1f, 1, 35f, 2, 1024, false, false, 1f);
+                    return new GraphicsProfile(1f, 2, 40f, 2, 1024, false, false, 1f);
                 case GraphicsQuality.Ultra:
-                    return new GraphicsProfile(1f, 4, 80f, 4, 4096, true, true, 2f);
+                    return new GraphicsProfile(1f, 8, 120f, 4, 4096, true, true, 2f);
                 default:
-                    return new GraphicsProfile(1f, 1, 50f, 4, 2048, true, true, 1f);
+                    // 4x MSAA and 80 m shadows (#479): low-poly edges looked jagged and the town beyond 50 m was flat. Frame time was ~4 ms.
+                    return new GraphicsProfile(1f, 4, 80f, 4, 2048, true, true, 1.5f);
             }
         }
 
