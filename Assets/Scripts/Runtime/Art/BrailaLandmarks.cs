@@ -68,7 +68,7 @@ namespace CircusGame.Art
             ModelPlacer.Tint(go, colour);
         }
 
-        static Material FindGreyboxMaterial()
+        internal static Material FindGreyboxMaterial()
         {
             var greybox = GameObject.Find("Greybox");
             var renderer = greybox != null ? greybox.GetComponentInChildren<Renderer>() : null;

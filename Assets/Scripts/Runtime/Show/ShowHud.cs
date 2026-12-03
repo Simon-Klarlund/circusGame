@@ -93,10 +93,13 @@ namespace CircusGame.Show
             DrawSplat(width, height);
             DrawCrosshair(width, height, local);
             // Only near the ring or during a show (UI-13): not in the truck, not while the lot is being unpacked.
-            if (HudContext.ShowsShowHud)
+            // Not over the replay's "Highlights · Clip x of y" counter (#456).
+            if (HudContext.ShowsShowHud && !ShowReplayNetwork.IsPlaying)
             {
                 DrawStatus(director, local, height);
             }
+
+            DrawPrepTimer(director, local, width);
 
             DrawFeed(width);
             DrawBottom(director, local, width, height);
@@ -111,6 +114,19 @@ namespace CircusGame.Show
             {
                 DrawHypeMeter(director, width);
             }
+        }
+
+        // The prep room has a clock (#456): without it a detour ends with the crew pulled into the ring without tools.
+        void DrawPrepTimer(ShowDirector director, ShowParticipant local, float screenWidth)
+        {
+            if (director.Phase != ShowPhase.PrepRoom || local.Role == PerformerRole.None || director.SecondsLeft <= 0f)
+            {
+                return;
+            }
+
+            var seconds = Mathf.CeilToInt(director.SecondsLeft);
+            var text = local.Role == PerformerRole.Performer ? $"Prep room: {seconds} s left" : $"Show starts in {seconds} s";
+            UiTheme.Backed(new Rect(screenWidth * 0.5f - 180f, 120f, 360f, 30f), text, m_Big);
         }
 
         void DrawStatus(ShowDirector director, ShowParticipant local, float screenHeight)

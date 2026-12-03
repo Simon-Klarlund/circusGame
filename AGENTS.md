@@ -505,6 +505,8 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   Drop-off pay is `BasePrice` x `CustomerDefinition.RiskFactor` (`SalePricing.BakerRiskFactor` 1.5, `ChurchRiskFactor` 1.25, `BridgeRiskFactor` 1.0); the bear's beat
   (`PoliceTuning.PatrolRoute`) covers the bakery and never the bridge. The phone map (`MapTuning`) still shows only the yard until #411.
 
+- Magenta guard (#456): `MaterialGuard` (Runtime/Art, called at the end of `ArtDressing.Initialize` and again 3 s later) swaps every renderer material whose shader is null, unsupported or the error shader (and every empty slot) for a copy of the grey-box material in the same colour; `MaterialGuard.UsableOrNull` is how `CharacterRig.VertexShadeShader` vets a `Shader.Find` result. New runtime-made materials should start from the grey-box material, not `new Material(Shader.Find(...))`.
+
 ## Design decisions
 
 `docs/decision-tree.md` lists every design decision (decided, open or waiting; demo or later).
