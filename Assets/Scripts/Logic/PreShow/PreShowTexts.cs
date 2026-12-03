@@ -25,10 +25,10 @@ namespace CircusGame.PreShow
         {
             switch (role)
             {
-                case PreShowRole.TicketSeller: return "E: Hand over the change (Left/Right: count it out)";
-                case PreShowRole.Barker: return "E: Shout when the marker hits the target (Left/Right: pick a shout)";
-                case PreShowRole.Kiosk: return "E: Sell a snack";
-                case PreShowRole.Helper: return "E: Care for the beard when the marker hits the target (Left/Right: pick the tool)";
+                case PreShowRole.TicketSeller: return "E: Hand over the change (Left/Right: count it out. Hold E: quit this job)";
+                case PreShowRole.Barker: return "E: Shout when the marker hits the target (Left/Right: pick a shout. Hold E: quit this job)";
+                case PreShowRole.Kiosk: return "E: Sell a snack (Hold E: quit this job)";
+                case PreShowRole.Helper: return "E: Care for the beard when the marker hits the target (Left/Right: pick the tool. Hold E: quit this job)";
                 default: return null;
             }
         }
