@@ -21,7 +21,7 @@ namespace CircusGame.World
         public static readonly Vector3 TruckPosition = new Vector3(-12f, 0f, -4f);
         public static readonly Quaternion TruckRotation = Quaternion.Euler(0f, 20f, 0f);
 
-        /// <summary>X of the gate in the lot's south fence, where the road in from the fields arrives (CH-4c).</summary>
+        /// <summary>X of the gate in the lot's south fence, where the drive in arrives up the circus lane (CH-4c, #496).</summary>
         public const float GateX = -20f;
 
         /// <summary>Half the gate's width: wide enough for the road and its kerbs.</summary>
@@ -30,7 +30,7 @@ namespace CircusGame.World
         /// <summary>Z of the lot's south fence.</summary>
         public const float SouthFenceZ = -k_YardSize * 0.5f;
 
-        /// <summary>Z where the fenced lane from the gate meets the field fence and the open road.</summary>
+        /// <summary>Z where the fenced lane from the gate meets the town's circus lane.</summary>
         public const float LaneEndZ = -50f;
 
         const float k_YardSize = 60f;

@@ -300,7 +300,7 @@ namespace CircusGame.Travel
                     break;
                 case RoadTripPhase.Finished:
                     // The demo end says "Bliv i Braila lidt endnu", so the crew is taken home before it shows (VJ-6).
-                    // The arrival (CH-3, CH-4c) is already on the road into Braila: the truck stays put and the crew
+                    // The arrival (CH-3, CH-4c, #496) is already in Braila's streets: the truck stays put and the crew
                     // drives through the lot's gate to the parking field themselves.
                     if (truck != null && truck.IsSpawned)
                     {
@@ -328,7 +328,7 @@ namespace CircusGame.Travel
             if (truck != null && truck.IsSpawned)
             {
                 PullBackStragglers(truck, 0f, false, true);
-                truck.TeleportTo(RoadTripLevel.StartPosition(arriving), RoadTripLevel.RoadYaw);
+                truck.TeleportTo(RoadTripLevel.StartPosition(arriving), RoadTripLevel.StartYaw(arriving));
             }
         }
 

@@ -65,23 +65,26 @@ namespace CircusGame.World
 
         const float k_CellSize = 80f;
 
-        /// <summary>Farms beside the dirt roads: origin of the farmhouse and the yaw its front looks along (towards the road).</summary>
+        /// <summary>
+        /// Farms beside the farm roads round the edge of town (#496): origin of the farmhouse and the yaw its front looks along (towards the road).
+        /// The west road's farms stand on both sides every 60 m; the south road's stand on its north side.
+        /// </summary>
         static readonly float[][] s_Farms =
         {
-            new[] { -200f, 56f, 180f },
-            new[] { -300f, 32f, 0f },
-            new[] { -368f, -120f, 270f },
-            new[] { -200f, -238f, 180f },
-            new[] { -58f, 250f, 270f },
-            new[] { 138f, -150f, 90f },
-            new[] { -988f, 150f, 270f },
-            new[] { -1012f, 400f, 90f },
-            new[] { -988f, 650f, 270f },
-            new[] { -700f, 788f, 0f },
-            new[] { -300f, 812f, 180f },
-            new[] { -488f, 950f, 270f },
-            new[] { -700f, -238f, 180f },
-            new[] { -58f, 650f, 270f },
+            new[] { -210f, -220f, 270f },
+            new[] { -230f, -220f, 90f },
+            new[] { -210f, -160f, 270f },
+            new[] { -230f, -160f, 90f },
+            new[] { -210f, -100f, 270f },
+            new[] { -230f, -100f, 90f },
+            new[] { -210f, -40f, 270f },
+            new[] { -230f, -40f, 90f },
+            new[] { -210f, 20f, 270f },
+            new[] { -230f, 20f, 90f },
+            new[] { -175f, -280f, 180f },
+            new[] { -115f, -280f, 180f },
+            new[] { -55f, -280f, 180f },
+            new[] { 5f, -280f, 180f },
         };
 
         /// <summary>The playable ground fields and groves may use: the island less the shore band and the promenade side.</summary>
@@ -136,10 +139,7 @@ namespace CircusGame.World
             return yards;
         }
 
-        /// <summary>The ground the road in covers (and a verge): fields, groves and farms keep off it.</summary>
-        public static TownRect RoadInCorridor => new TownRect(BrailaTownLayout.RoadInX - 60f, BrailaTownLayout.AreaMinZ - 100f, BrailaTownLayout.RoadInX + 60f, BrailaTownLayout.MinZ);
-
-        /// <summary>Boxes that fields and groves must not touch: the town and its extra edge, the new centre, port and far suburb, every road, the road in and the farms.</summary>
+        /// <summary>Boxes that fields and groves must not touch: the town and its extra edge, the new centre, port and far suburb, every road and the farms.</summary>
         public static List<TownRect> Blockers()
         {
             var list = new List<TownRect>
@@ -149,7 +149,6 @@ namespace CircusGame.World
                 BrailaExpansion.CentreBox.Inflated(12f),
                 BrailaExpansion.PortBox.Inflated(12f),
                 BrailaExpansion.FarSuburbBox.Inflated(12f),
-                RoadInCorridor,
             };
             foreach (var street in BrailaTownLayout.AllStreets)
             {

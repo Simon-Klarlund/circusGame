@@ -69,7 +69,7 @@ namespace CircusGame.Tests
                 var rect = farms[i].Rect;
                 Assert.IsTrue(Inside(BrailaCountryside.Inner, rect), $"farm building {i}");
                 Assert.IsFalse(roads.Any(r => rect.Inflated(1f).Overlaps(r)), $"farm building {i} is on a road");
-                Assert.IsFalse(rect.Overlaps(BrailaCountryside.RoadInCorridor), $"farm building {i} is on the road in");
+                Assert.IsFalse(rect.Overlaps(BrailaExpansion.FarSuburbBox) || rect.Overlaps(BrailaExpansion.CentreBox), $"farm building {i} is in the suburb or the centre");
                 Assert.IsFalse(rect.Overlaps(new TownRect(-32f, -32f, 170f, 172f)), $"farm building {i} is in the town");
                 for (var j = i + 1; j < farms.Count; j++)
                 {

@@ -383,7 +383,7 @@ namespace CircusGame.Tests
 
             Assert.Less(far, 400000, "houses, farms and landmarks at the far LOD");
             Assert.Less(near, 3000000, "everything at the close-up LOD (only the houses near the camera draw it)");
-            Assert.Less(walls, 150000, "fences and garden walls");
+            Assert.Less(walls, 175000, "fences and garden walls (more suburb gardens since #496)");
             Assert.Less(cache.Count, blocks.Buildings.Count, "meshes are shared between houses of one size");
         }
     }

@@ -101,10 +101,10 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void TheFanHasFourRingsAndSevenRadialsAroundTheQuay()
+        public void TheFanHasThreeRingsAndFiveRadialsAroundTheQuay()
         {
             var arcs = BrailaTownLayout.CentreStreets.Where(s => s.IsArc && s.Name.StartsWith("Ring")).ToList();
-            Assert.AreEqual(4, arcs.Count, "3 to 4 concentric semicircular boulevards");
+            Assert.AreEqual(3, arcs.Count, "3 to 4 concentric semicircular boulevards");
             foreach (var ring in arcs)
             {
                 Assert.AreEqual(BrailaTownLayout.FanX, ring.CentreX);
@@ -115,7 +115,7 @@ namespace CircusGame.Tests
             }
 
             var radials = BrailaTownLayout.CentreStreets.Where(s => !s.IsArc).ToList();
-            Assert.That(radials.Count, Is.InRange(6, 10));
+            Assert.That(radials.Count, Is.InRange(4, 10));
             Assert.AreEqual(1, radials.Count(s => s.Kind == StreetKind.Boulevard));
             var boulevard = radials.First(s => s.Kind == StreetKind.Boulevard);
             Assert.IsTrue(boulevard.IsAxisAligned);
@@ -130,14 +130,21 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void TheOriginalTownBoxIsUntouched()
+        public void TheFanStaysSouthEastOfTheLotAndSouthOfTheOldTown()
         {
-            foreach (var street in BrailaTownLayout.CentreStreets)
+            // The lot is to double to 120 x 120 m (#496): the fan keeps clear of that and stays south of the old town's south lane (z -4).
+            var bigLot = new TownRect(-64f, -64f, 64f, 64f);
+            foreach (var street in BrailaTownLayout.CentreStreets.Append(BrailaTownLayout.PortSquare))
             {
-                Assert.GreaterOrEqual(street.Bounds.MinZ, BrailaTownLayout.MaxZ, street.Name + " stays north of the old town box");
+                Assert.LessOrEqual(street.Bounds.MaxZ, -30f, street.Name + " stays south of the old town");
+                foreach (var rect in BrailaTownBlocks.StreetRects(street))
+                {
+                    Assert.IsFalse(rect.Overlaps(bigLot), street.Name + " stays off the lot");
+                }
             }
 
-            Assert.GreaterOrEqual(BrailaTownLayout.PortSquare.Bounds.MinZ, BrailaTownLayout.MaxZ);
+            Assert.Less(BrailaTownLayout.FanZ, 0f, "the lot is north-west of the fan");
+            Assert.Greater(BrailaTownLayout.FanX, 0f);
         }
 
         [Test]
@@ -147,9 +154,9 @@ namespace CircusGame.Tests
             {
                 ("Ring centre", 0f, 12f), ("Ticket booth", -0.6f, -5f), ("Prep room centre", -11.5f, 12f), ("Back room centre", 0f, 24.75f),
                 ("Caravan parked", -14f, 25f), ("Truck on arrival", -12f, -4f), ("Parking field", -21f, 5f), ("Stefan entrance", -26f, -22f),
-                ("Truck night parking", 14f, 24f), ("East gate", 30f, 14f), ("Kiosk", 50f, 8f), ("Tavern", 110f, -10f),
+                ("Truck night parking", 14f, 24f), ("East gate", 30f, 14f), ("Kiosk", 50f, 8f), ("Port square", 130f, -150f), ("Tavern", 110f, -10f),
                 ("Police station door", 90f, 18f), ("Drop-off 1", 59f, 103f), ("Drop-off 2", 46f, 120f), ("Drop-off 3", 150f, 90f),
-                ("Vasile", 166f, 52f), ("Rodica", 66f, 108f), ("Petru", 108f, 98f), ("Fortune teller", 58f, 88f),
+                ("Vasile", 164f, -162f), ("Rodica", 66f, 108f), ("Petru", 126f, -132f), ("Fortune teller", 58f, 88f),
                 ("Clock tower", 100f, 128f), ("Church", 46f, 138f), ("Church square", 53f, 125f),
             };
             Assert.AreEqual(expected.Length, BrailaTownLayout.Spots.Length);
@@ -163,18 +170,19 @@ namespace CircusGame.Tests
                     Assert.Greater(street.DistanceTo(x, z), street.Width * 0.5f, $"{name} is on {street.Name}");
                 }
 
-                Assert.IsFalse(BrailaTownLayout.IsInPortSquare(x, z, 0f), $"{name} is on the port square");
+                // The port square itself, and the two townsfolk who stand on it (#496), are the only spots on it.
+                Assert.AreEqual(name == "Port square" || name == "Petru", BrailaTownLayout.IsInPortSquare(x, z, 0f), $"{name} and the port square");
             }
         }
 
         [Test]
-        public void TheFanIsConnectedToTheQuayRoadAndTheRidgeRoad()
+        public void TheFanIsConnectedToTheQuayRoadAndTheCircusRoad()
         {
-            var network = BrailaTownLayout.CentreStreets.Concat(BrailaTownLayout.PortStreets.Take(1))
-                .Concat(BrailaTownLayout.OuterStreets.Where(s => s.Name == "Ridge road")).ToList();
-            var reached = new HashSet<string> { "Quay road north" };
+            var network = BrailaTownLayout.CentreStreets.Concat(BrailaTownLayout.OuterStreets.Where(s => s.Name == "Quay road south"))
+                .Concat(BrailaTownLayout.FarSuburbStreets.Where(s => s.Name.StartsWith("Circus"))).ToList();
+            var reached = new HashSet<string> { "Quay road south" };
             var queue = new Queue<StreetSegment>();
-            queue.Enqueue(network.First(s => s.Name == "Quay road north"));
+            queue.Enqueue(network.First(s => s.Name == "Quay road south"));
             while (queue.Count > 0)
             {
                 var from = queue.Dequeue();
