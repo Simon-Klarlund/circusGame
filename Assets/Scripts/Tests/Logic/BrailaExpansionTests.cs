@@ -45,6 +45,44 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void RoundaboutsAndFlowerBedsStayOnTheBoulevardAndOffTheTreesAndLamps()
+        {
+            var props = BrailaExpansion.Props();
+            var roundabouts = props.Where(p => p.Kind == PortPropKind.Roundabout).ToList();
+            Assert.AreEqual(BrailaExpansion.RoundaboutZ.Length, roundabouts.Count);
+            foreach (var r in roundabouts)
+            {
+                Assert.AreEqual(BrailaExpansion.BoulevardX, r.X);
+                Assert.IsTrue(BrailaExpansion.CentreBox.Contains(r.X, r.Z));
+                Assert.IsTrue(BrailaTownLayout.CentreStreets.Any(s => s.Z0 == s.Z1 && System.Math.Abs(s.Z0 - r.Z) < 0.01f), "on a crossing");
+                foreach (var tree in BrailaExpansion.TreeLines().SelectMany(l => l.Trees))
+                {
+                    var dx = tree.X - r.X;
+                    var dz = tree.Z - r.Z;
+                    Assert.Greater(dx * dx + dz * dz, PortMeshes.RoundaboutRadius * PortMeshes.RoundaboutRadius, $"tree at {tree.X},{tree.Z} inside a roundabout");
+                }
+            }
+
+            var beds = props.Where(p => p.Kind == PortPropKind.FlowerBed).ToList();
+            Assert.Greater(beds.Count, 10);
+            foreach (var bed in beds)
+            {
+                Assert.That(bed.X, Is.InRange(BrailaExpansion.BoulevardX - 6f, BrailaExpansion.BoulevardX + 6f));
+                foreach (var r in roundabouts)
+                {
+                    var dx = bed.X - r.X;
+                    var dz = bed.Z - r.Z;
+                    Assert.Greater(dx * dx + dz * dz, (PortMeshes.RoundaboutRadius + 2f) * (PortMeshes.RoundaboutRadius + 2f), $"bed at {bed.X},{bed.Z} touches a roundabout");
+                }
+
+                foreach (var tree in BrailaExpansion.TreeLines().SelectMany(l => l.Trees))
+                {
+                    Assert.Greater((tree.X - bed.X) * (tree.X - bed.X) + (tree.Z - bed.Z) * (tree.Z - bed.Z), 2.2f * 2.2f, $"bed at {bed.X},{bed.Z} on a tree");
+                }
+            }
+        }
+
+        [Test]
         public void AvenueTreesStandOnLandOffTheRoads()
         {
             var lines = BrailaExpansion.TreeLines();
