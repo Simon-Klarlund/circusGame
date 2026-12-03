@@ -160,7 +160,11 @@ namespace CircusGame.UI
             {
                 var height = (k_Slot - k_AbilityGap) * 0.5f;
                 var rect = new Rect(x + (i % 3) * (k_AbilitySlot + k_AbilityGap), y + (i / 3) * (height + k_AbilityGap), k_AbilitySlot, height);
-                m_WideSlot.Draw(rect, false, false, false, false);
+                // GUIStyle.Draw throws outside Repaint, and OnGUI also runs for Layout and input events (#471).
+                if (Event.current.type == EventType.Repaint)
+                {
+                    m_WideSlot.Draw(rect, false, false, false, false);
+                }
                 var ability = inventory != null ? inventory.Get(i) : null;
                 if (ability == null)
                 {
