@@ -34,9 +34,6 @@ namespace CircusGame.Art
                 count += SurfaceSkin.ApplyByName(yard, "Street dirt", art.DryMud, palette.Dust, 4f);
                 count += SurfaceSkin.ApplyByName(yard, "Wall", art.CorrugatedIron, k_Fence, 2.5f, 0.3f);
                 count += SurfaceSkin.ApplyByName(yard, "Crate", art.WeatheredPlanks, k_Wood, 1f);
-                count += SurfaceSkin.ApplyByName(yard, "Platform", art.Planks, k_Wood, 2f);
-                count += SurfaceSkin.ApplyByName(yard, "Ramp", art.Planks, k_Wood, 2f);
-                count += SurfaceSkin.ApplyByName(yard, "Step", art.Planks, k_Wood, 1f);
             }
 
             var arena = Root("Show Arena");
