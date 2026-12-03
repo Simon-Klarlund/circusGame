@@ -726,6 +726,19 @@ Peters feedback 1. dec. 2026 ca. kl. 23 (dansk tid) med skærmbilleder af HUD'en
 | AR-9 | Køreturen ind til pladsen får bygninger og liv langs vejen: forstadshuse, en tankstation, marker, hegn, lygtepæle og kendetegnene fra AR-6, så man kører *ind i* Braila i stedet for på en tom grå slette. Byen må stadig være "tomme huse" (LOT-8). (Peter) | Besluttet | Demo |
 | AD5 | Peters `circus inspo.pdf` bruges som stemningsreference (farver, telt, lyskæder, omrejsende cirkus). Stilen forbliver low-poly med bløde kanter (AD1): "det skal ikke være perfekt, det skal være polygons". (Peter) | Besluttet | Demo |
 
+### 11 Playtest 3 Dec 2026 (Unity Editor through the Unity MCP)
+
+Local playtest of `main` (5752de8) on Peter's PC with Peter watching. The findings are issues #470 to #477; the decisions and open questions from it are below.
+
+| Ref | Beslutning | Status | Hvornår |
+|---|---|---|---|
+| PT3-1 | Peter 3 Dec 2026 (#472): characters get roughly **3 to 5 times as many polygons** as the GFX-31 bodies (about 6k to 15k triangles instead of 1.5k to 4k for the always-visible parts), so heads, faces and hair stop looking boxy. Raises the budget in `CharacterMeshBudget`; the audience's simplified seated figures stay cheap. | Decided (Peter) | Demo |
+| PT3-2 | Peter 3 Dec 2026 (#475): the HUD gets a design pass. Apart from overlaps on small screens it "isn't very nice"; inspiration from **https://interfaceingame.com/** (Hades, Armello, It Takes Two, Stray, Don't Starve, Dishonored 2, Stardew Valley; browse by element, e.g. `?elements=quest`). Direction: fixed HUD zones with one message queue, less box and more print (poster red, print yellow, torn paper), diegetic pieces where they fit (watch, cigar box, ticket stub), a small card-like objective tracker. Refines HUD-2; the concrete layout is still open. | Decided (Peter), details open | Demo |
+| PT3-3 | Peter 3 Dec 2026: the landlord's tall top hat going past the top of the screen is intended. | Decided (Peter) | Demo |
+| PT3-4 | Open (#473): should the raised big top have canvas walls (or a skirt)? Today it is a roof on poles, so the show plays in daylight and "Lights down" changes nothing. | Open | Demo |
+| PT3-5 | Open (#477): one ticket price. The ticket seller charges 7 lei (SH-2d, `PreShowTuning`) while the result pays 10 lei a seat (`CouplingTuning`). Which one, and is the booth or the result the place that pays? | Open | Demo |
+| PT3-6 | Open (#476): how "the caravan is the back room" (LOT-7, LOT-7c) should look. The stations stand in a strip of the old back-room building while the caravan is parked outside it, under the big top's canopy edge. | Open | Demo |
+
 ## Afstemning med repoet
 
 Afgjort af Peter 30. nov. 2026:
