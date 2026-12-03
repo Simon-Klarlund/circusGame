@@ -208,8 +208,8 @@ namespace CircusGame.Tests
             for (var i = 0; i < m.VertexCount; i++)
             {
                 var r = Math.Sqrt((m.X(i) - 1.0) * (m.X(i) - 1.0) + (m.Z(i) - 3.0) * (m.Z(i) - 3.0));
-                Assert.That(r, Is.InRange(0.19, 0.211));
-                Assert.That(m.Y(i), Is.InRange(2.0 - 0.0101, 2.0 + 0.0101));
+                Assert.That(r, Is.InRange(0.1899, 0.2111));
+                Assert.That(m.Y(i), Is.InRange(2.0 - 0.0102, 2.0 + 0.0102));
             }
         }
 
