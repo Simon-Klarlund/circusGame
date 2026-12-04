@@ -20,7 +20,7 @@ namespace CircusGame.World
             new Color(0.90f, 0.84f, 0.70f), // cream cross bands
         };
 
-        static readonly Color k_Leaves = new Color(0.30f, 0.42f, 0.22f);
+        static readonly Color k_Leaves = new Color(0.40f, 0.57f, 0.27f);
 
         public static void Build(GameObject root, GreyboxLevel.Palette palette)
         {
