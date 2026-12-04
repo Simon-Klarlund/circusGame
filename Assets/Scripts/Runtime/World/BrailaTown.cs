@@ -1,3 +1,5 @@
+using CircusGame.Art;
+using CircusGame.Decor;
 using UnityEngine;
 
 namespace CircusGame.World
@@ -166,16 +168,32 @@ namespace CircusGame.World
             part.GetComponent<MeshRenderer>().sharedMaterial = material;
         }
 
-        /// <summary>Two posts and a banner beam over the gap that <c>GreyboxLevel</c> leaves in the lot's east fence.</summary>
+        /// <summary>
+        /// The town's way into the lot (#534): the painted "Circul Lazar" arch the crew can also build (<see cref="DecorMeshes"/>), 1.8 times its size so it
+        /// spans the 8 m gap, turned to face along x. Only its two posts are solid.
+        /// </summary>
         static void BuildEastGate(GameObject root, GreyboxLevel.Palette palette)
         {
-            var post = palette.Get(new Color(0.40f, 0.40f, 0.42f));
+            const float scale = 1.8f;
             var x = BrailaTownLayout.EastGateX;
             var z = BrailaTownLayout.EastGateZ;
             var half = BrailaTownLayout.EastGateHalfWidth;
-            GreyboxLevel.Box(root, "Gate post east (south)", new Vector3(x, 2f, z - half), new Vector3(1.2f, 4f, 1.2f), post);
-            GreyboxLevel.Box(root, "Gate post east (north)", new Vector3(x, 2f, z + half), new Vector3(1.2f, 4f, 1.2f), post);
-            Visual(root, "Gate beam east", new Vector3(x, 4.3f, z), new Vector3(0.6f, 0.6f, half * 2f + 1.2f), post);
+            var gate = new GameObject("Gate east", typeof(MeshFilter), typeof(MeshRenderer));
+            gate.isStatic = true;
+            gate.transform.SetParent(root.transform, false);
+            gate.transform.localPosition = new Vector3(x, 0f, z);
+            gate.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            gate.transform.localScale = Vector3.one * scale;
+            gate.GetComponent<MeshFilter>().sharedMesh = GeneratedMeshes.Get("decor.EntranceGate.body", () => DecorMeshes.Build(DecorKind.EntranceGate).Body);
+            gate.GetComponent<MeshRenderer>().sharedMaterial = GeneratedMeshes.Shaded(palette.Get(Color.white), Color.white, "East gate");
+
+            foreach (var side in new[] { -1f, 1f })
+            {
+                var post = new GameObject("Gate post east", typeof(BoxCollider));
+                post.transform.SetParent(root.transform, false);
+                post.transform.localPosition = new Vector3(x, 3.2f, z + side * half);
+                post.GetComponent<BoxCollider>().size = new Vector3(0.9f, 6.4f, 0.9f);
+            }
         }
 
         /// <summary>
