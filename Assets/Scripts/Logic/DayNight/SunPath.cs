@@ -8,7 +8,7 @@ namespace CircusGame.DayNight
     /// </summary>
     public readonly struct SunPath
     {
-        public const float LowElevation = 4f;
+        public const float LowElevation = 9f;
         public const float NoonElevation = 60f;
         public const float MoonElevation = 35f;
 
@@ -16,10 +16,10 @@ namespace CircusGame.DayNight
         public const float DayStartHeading = -80f;
         public const float DayEndHeading = 80f;
 
-        public const float DuskIntensity = 0.45f;
+        public const float DuskIntensity = 0.65f; // #527: the first minutes of day 1 were nearly black in the shade
         public const float MoonLowIntensity = 0.08f;
         public const float MoonHighIntensity = 0.3f;
-        public const float DuskAmbient = 0.6f;
+        public const float DuskAmbient = 0.95f;
         public const float NightAmbient = 0.55f;
 
         public SunPath(float elevation, float heading, float intensity, float ambient, float moonBlend, float dayArc)

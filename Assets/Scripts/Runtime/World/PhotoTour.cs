@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.IO;
 using CircusGame.Art;
+using CircusGame.Character;
+using CircusGame.DayNight;
 using CircusGame.Player;
 using UnityEngine;
 
@@ -11,7 +13,7 @@ namespace CircusGame.World
     /// The <c>-phototour</c> launch switch, for playtest screenshots: once the town is built it renders the local player's camera at every
     /// <see cref="PhotoTourSpots"/> place, in eight directions at eye height and once from above, into JPGs in a <c>PhotoTour</c> folder next
     /// to the build's data folder, then quits. It renders to a texture, so no HUD shows, and the player never moves.
-    /// Run it with <c>-host -skipintro -phototour</c>.
+    /// Run it with <c>-host -skipintro -phototour</c>; <c>-phototime 0.4</c> sets the time of day first (0 dawn, 1 dusk, default 0.4).
     /// </summary>
     sealed class PhotoTour : MonoBehaviour
     {
@@ -38,6 +40,18 @@ namespace CircusGame.World
 
             yield return new WaitForSeconds(4f); // the magenta guard's second pass runs 3 s after the build
 
+            var time = Array.IndexOf(Environment.GetCommandLineArgs(), "-phototime");
+            var progress = time >= 0 && time + 1 < Environment.GetCommandLineArgs().Length
+                && double.TryParse(Environment.GetCommandLineArgs()[time + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var p) ? p : 0.4;
+            DayNightCycle.Current?.JumpToDayOne(progress);
+            var hands = FindAnyObjectByType<FirstPersonHands>();
+            if (hands != null)
+            {
+                hands.Hidden = true;
+            }
+
+            yield return new WaitForSeconds(1f); // the sky, fog and hands follow over a few frames
+
             var folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "PhotoTour"));
             Directory.CreateDirectory(folder);
             Debug.Log($"Photo tour: writing to {folder}");
@@ -50,7 +64,7 @@ namespace CircusGame.World
             {
                 var spot = spots[i];
                 var ground = Physics.Raycast(new Vector3(spot.X, 200f, spot.Z), Vector3.down, out var hit, 400f, Physics.DefaultRaycastLayers,
-                    QueryTriggerInteraction.Ignore) ? hit.point.y : 0f;
+                    QueryTriggerInteraction.Ignore) && hit.point.y < 4f ? hit.point.y : 0f; // a roof or bridge over the spot: stand on the ground
                 var prefix = $"{i + 1:00}-{Safe(spot.Name)}";
                 for (var yaw = 0; yaw < 360; yaw += 45)
                 {
