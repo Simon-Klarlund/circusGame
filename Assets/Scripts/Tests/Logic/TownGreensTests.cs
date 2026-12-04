@@ -106,6 +106,37 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void ThePortSquareGetsAMonumentBenchesLampsAndTreesClearOfTheDriveAndPetru()
+        {
+            var petru = System.Linq.Enumerable.First(BrailaTownLayout.Spots, s => s.Name == "Petru");
+            var onSquare = 0;
+            foreach (var prop in s_Greens.Props)
+            {
+                if (!BrailaTownLayout.IsInPortSquare(prop.X, prop.Z, 0f))
+                {
+                    continue;
+                }
+
+                onSquare++;
+                var reach = prop.Kind == PortPropKind.Roundabout ? PortMeshes.RoundaboutRadius * prop.Scale : 1f;
+                Assert.Greater(System.Math.Abs(prop.Z - BrailaTownLayout.FanZ), reach + 4f, $"{prop.Kind} at {prop.X},{prop.Z} is in the drive in");
+                Assert.Greater(System.Math.Sqrt((prop.X - petru.X) * (prop.X - petru.X) + (prop.Z - petru.Z) * (prop.Z - petru.Z)), reach + 2f, $"{prop.Kind} on Petru");
+            }
+
+            Assert.GreaterOrEqual(onSquare, 13, "monument, 6 benches and 6 lamps");
+            foreach (var patch in s_Greens.Trees)
+            {
+                foreach (var tree in patch.Trees)
+                {
+                    if (BrailaTownLayout.IsInPortSquare(tree.X, tree.Z, 0f))
+                    {
+                        Assert.Greater(System.Math.Abs(tree.Z - BrailaTownLayout.FanZ), 6f, "tree in the drive in");
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void TheSameTownEveryTime()
         {
             var again = TownGreens.Generate(BrailaTownBlocks.Generate());
