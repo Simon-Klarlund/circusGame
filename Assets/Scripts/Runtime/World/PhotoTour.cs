@@ -1,0 +1,101 @@
+using System;
+using System.Collections;
+using System.IO;
+using CircusGame.Art;
+using CircusGame.Player;
+using UnityEngine;
+
+namespace CircusGame.World
+{
+    /// <summary>
+    /// The <c>-phototour</c> launch switch, for playtest screenshots: once the town is built it renders the local player's camera at every
+    /// <see cref="PhotoTourSpots"/> place, in eight directions at eye height and once from above, into JPGs in a <c>PhotoTour</c> folder next
+    /// to the build's data folder, then quits. It renders to a texture, so no HUD shows, and the player never moves.
+    /// Run it with <c>-host -skipintro -phototour</c>.
+    /// </summary>
+    sealed class PhotoTour : MonoBehaviour
+    {
+        const int k_Width = 1600;
+        const int k_Height = 900;
+        const float k_EyeHeight = 1.7f;
+        const float k_HighUp = 22f;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Install()
+        {
+            if (Array.Exists(Environment.GetCommandLineArgs(), a => string.Equals(a, "-phototour", StringComparison.OrdinalIgnoreCase)))
+            {
+                DontDestroyOnLoad(new GameObject("Photo tour").AddComponent<PhotoTour>().gameObject);
+            }
+        }
+
+        IEnumerator Start()
+        {
+            while (ArtDressing.Building || FirstPersonPlayer.Local == null || FirstPersonPlayer.Local.ViewCamera == null)
+            {
+                yield return null;
+            }
+
+            yield return new WaitForSeconds(4f); // the magenta guard's second pass runs 3 s after the build
+
+            var folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "PhotoTour"));
+            Directory.CreateDirectory(folder);
+            Debug.Log($"Photo tour: writing to {folder}");
+
+            var camera = FirstPersonPlayer.Local.ViewCamera;
+            var target = new RenderTexture(k_Width, k_Height, 24);
+            var pixels = new Texture2D(k_Width, k_Height, TextureFormat.RGB24, false);
+            var spots = PhotoTourSpots.All();
+            for (var i = 0; i < spots.Count; i++)
+            {
+                var spot = spots[i];
+                var ground = Physics.Raycast(new Vector3(spot.X, 200f, spot.Z), Vector3.down, out var hit, 400f, Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore) ? hit.point.y : 0f;
+                var prefix = $"{i + 1:00}-{Safe(spot.Name)}";
+                for (var yaw = 0; yaw < 360; yaw += 45)
+                {
+                    Shoot(camera, target, pixels, new Vector3(spot.X, ground + k_EyeHeight, spot.Z), Quaternion.Euler(0f, yaw, 0f), Path.Combine(folder, $"{prefix}-yaw{yaw:000}.jpg"));
+                    yield return null;
+                }
+
+                Shoot(camera, target, pixels, new Vector3(spot.X, ground + k_HighUp, spot.Z - 18f), Quaternion.Euler(40f, 0f, 0f), Path.Combine(folder, $"{prefix}-above.jpg"));
+                yield return null;
+            }
+
+            camera.targetTexture = null;
+            Destroy(target);
+            Debug.Log($"Photo tour: {spots.Count} places done");
+            Application.Quit();
+        }
+
+        // Renders the camera from a pose for one frame and puts it back where it was.
+        static void Shoot(Camera camera, RenderTexture target, Texture2D pixels, Vector3 position, Quaternion rotation, string path)
+        {
+            var view = camera.transform;
+            var oldPosition = view.position;
+            var oldRotation = view.rotation;
+            view.SetPositionAndRotation(position, rotation);
+            camera.targetTexture = target;
+            camera.Render();
+            var previous = RenderTexture.active;
+            RenderTexture.active = target;
+            pixels.ReadPixels(new Rect(0, 0, k_Width, k_Height), 0, 0);
+            pixels.Apply();
+            RenderTexture.active = previous;
+            camera.targetTexture = null;
+            view.SetPositionAndRotation(oldPosition, oldRotation);
+            File.WriteAllBytes(path, pixels.EncodeToJPG(85));
+        }
+
+        static string Safe(string name)
+        {
+            var chars = name.ToCharArray();
+            for (var i = 0; i < chars.Length; i++)
+            {
+                chars[i] = char.IsLetterOrDigit(chars[i]) ? char.ToLowerInvariant(chars[i]) : '-';
+            }
+
+            return new string(chars);
+        }
+    }
+}
