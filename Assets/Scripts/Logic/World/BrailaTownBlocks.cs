@@ -278,6 +278,20 @@ namespace CircusGame.World
             new TownRect(160f, 44f, 168f, 60f),
         };
 
+        /// <summary>True when the box touches ground that a plan piece keeps free (police station, easter-egg houses, poster boards, bridge, quay).</summary>
+        public static bool IsReserved(TownRect rect)
+        {
+            foreach (var reserved in s_Reserved)
+            {
+                if (reserved.Overlaps(rect))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Spots that belong to a building the plan puts there, so a unique piece may stand on them.</summary>
         public static bool IsBuildingSpot(string spotName) => spotName == "Kiosk" || spotName == "Tavern" || spotName == "Church" || spotName == "Clock tower";
 

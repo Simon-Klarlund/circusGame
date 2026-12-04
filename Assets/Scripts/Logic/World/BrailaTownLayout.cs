@@ -229,7 +229,7 @@ namespace CircusGame.World
             new StreetSegment("Alley A1 (north)", 60f, 44f, 60f, 86f, 3f, StreetKind.Dirt),
             new StreetSegment("Alley A2", 130f, 14f, 130f, 80f, 3f, StreetKind.Dirt),
             new StreetSegment("Bakery street", 45f, 104f, 80f, 104f, 5f, StreetKind.Cobble),
-            new StreetSegment("South-east lane", 45f, -4f, 120f, -4f, 5f, StreetKind.Dirt),
+            new StreetSegment("South-east lane", 45f, -4f, 150f, -4f, 5f, StreetKind.Dirt), // runs on to the quay road, no dead end
             new StreetSegment("South-east lane link", 96f, -4f, 96f, 14f, 5f, StreetKind.Dirt),
         };
 
@@ -239,15 +239,15 @@ namespace CircusGame.World
         /// </summary>
         public static readonly StreetSegment[] OuterStreets =
         {
-            new StreetSegment("West lane", -70f, -20f, -70f, 120f, 5f, StreetKind.Dirt),
+            new StreetSegment("West lane", -70f, -100f, -70f, 120f, 5f, StreetKind.Dirt), // down to south lane A, so the west suburb joins the south one
             new StreetSegment("Lane A west", -70f, 44f, -30f, 44f, 5f, StreetKind.Dirt),
-            new StreetSegment("Lane E", -70f, 100f, 28f, 100f, 5f, StreetKind.Dirt),
+            new StreetSegment("Lane E", -70f, 100f, 45f, 100f, 5f, StreetKind.Dirt), // on to Lane B
             new StreetSegment("Lane F", -70f, 140f, 14f, 140f, 5f, StreetKind.Dirt), // stops short of the church square's west row
             new StreetSegment("Field road", -70f, 120f, -70f, 175f, 5f, StreetKind.Dirt),
             new StreetSegment("Ridge road", -70f, 175f, 96f, 175f, 5f, StreetKind.Dirt),
             new StreetSegment("West track", FarmRoadX, 44f, -70f, 44f, 5f, StreetKind.Dirt),
             // The quay road south past the fan (#496); no plots along it, the fan's rings end on it.
-            new StreetSegment("Quay road south", 150f, FanZ - 100f, 150f, 14f, 8f, StreetKind.Cobble),
+            new StreetSegment("Quay road south", 150f, FarmRoadZ, 150f, 14f, 8f, StreetKind.Cobble), // down to the south farm road, so the fan's rings and the farms join
         };
 
         /// <summary>
@@ -360,6 +360,7 @@ namespace CircusGame.World
             new StreetSegment("Port cross A", 96f, 320f, 150f, 320f, 6f, StreetKind.Cobble),
             new StreetSegment("Port cross B", 96f, 350f, 150f, 350f, 6f, StreetKind.Cobble),
             new StreetSegment("Port back road", 96f, 175f, 96f, 360f, 6f, StreetKind.Asphalt),
+            new StreetSegment("Port end", 96f, 360f, 150f, 360f, 6f, StreetKind.Cobble), // closes the port's grid at its north end
         };
 
         /// <summary>
@@ -372,7 +373,7 @@ namespace CircusGame.World
             new StreetSegment("Circus lane", RoadInX, FanZ, RoadInX, LotSouthZ - 20f, 8f, StreetKind.Asphalt), // GreyboxLevel's walled lane takes over to the gate
             new StreetSegment("South lane A", -150f, -100f, 58f, -100f, 5f, StreetKind.Dirt),
             new StreetSegment("South lane B", -150f, -200f, 58f, -200f, 5f, StreetKind.Dirt),
-            new StreetSegment("Suburb cross west", -150f, -230f, -150f, -70f, 5f, StreetKind.Dirt),
+            new StreetSegment("Suburb cross west", -150f, -230f, -150f, 44f, 5f, StreetKind.Dirt), // up to the west track
             new StreetSegment("Suburb cross east", -85f, -200f, -85f, -100f, 5f, StreetKind.Dirt),
         };
 
@@ -380,7 +381,7 @@ namespace CircusGame.World
         public static readonly StreetSegment[] CountryRoads =
         {
             new StreetSegment("West farm road", FarmRoadX, FarmRoadZ, FarmRoadX, 60f, 5f, StreetKind.Dirt),
-            new StreetSegment("South farm road", FarmRoadX, FarmRoadZ, 130f, FarmRoadZ, 5f, StreetKind.Dirt),
+            new StreetSegment("South farm road", FarmRoadX, FarmRoadZ, FanX, FarmRoadZ, 5f, StreetKind.Dirt),
             new StreetSegment("Farm link south", -150f, -230f, -150f, FarmRoadZ, 5f, StreetKind.Dirt),
         };
 

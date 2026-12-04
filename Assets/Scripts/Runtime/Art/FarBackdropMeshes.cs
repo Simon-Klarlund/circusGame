@@ -11,6 +11,7 @@ namespace CircusGame.Art
         static Mesh s_Roof;
         static Mesh s_Pine;
         static Mesh s_Round;
+        static Mesh s_Mound;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -20,6 +21,7 @@ namespace CircusGame.Art
             s_Roof = null;
             s_Pine = null;
             s_Round = null;
+            s_Mound = null;
         }
 
         /// <summary>Radius 1, height 1: a two-tier pine on a thin trunk, 7 sides.</summary>
@@ -30,6 +32,9 @@ namespace CircusGame.Art
 
         /// <summary>Radius 1, height 1: a soft hill.</summary>
         public static Mesh Dome => s_Dome != null ? s_Dome : s_Dome = Revolve(new[] { 1f, 0.92f, 0.7f, 0.38f, 0f }, new[] { 0f, 0.38f, 0.7f, 0.92f, 1f }, 12, "Far hill");
+
+        /// <summary>Radius 1, height 1: a low rounded mound with a soft foot, for the town's park hills (walkable once flattened by its scale).</summary>
+        public static Mesh Mound => s_Mound != null ? s_Mound : s_Mound = Revolve(new[] { 1f, 0.8f, 0.55f, 0.3f, 0f }, new[] { 0f, 0.22f, 0.62f, 0.9f, 1f }, 16, "Park hill");
 
         /// <summary>Radius 1, height 1: a narrow two-tier cone, six sides.</summary>
         public static Mesh Poplar => s_Poplar != null ? s_Poplar : s_Poplar = Revolve(new[] { 0.6f, 1f, 0.55f, 0f }, new[] { 0f, 0.3f, 0.75f, 1f }, 6, "Far poplar");

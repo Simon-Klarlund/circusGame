@@ -17,7 +17,7 @@ namespace CircusGame.Art
     /// places that have a job (back room, easter-egg houses, police station) are built elsewhere. A fixed seed gives
     /// every client the same town. Tinted materials come from <see cref="ModelPlacer.Tint"/>, so they are shared.
     /// </summary>
-    public static class BrailaHouses
+    public static partial class BrailaHouses
     {
         static readonly Color k_Wood = new Color(0.55f, 0.42f, 0.30f);
         static readonly Color k_Plaster = new Color(0.78f, 0.74f, 0.66f);
@@ -53,6 +53,9 @@ namespace CircusGame.Art
         /// <summary>The buildings that were built, for night windows and chimney smoke. Empty until <see cref="Build"/> runs.</summary>
         public static IReadOnlyList<TownBuilding> Placed { get; private set; } = Array.Empty<TownBuilding>();
 
+        /// <summary>Every street and port prop that was built (the expansion's and <see cref="TownGreens"/>'), for the lamps' night glow.</summary>
+        public static IReadOnlyList<PortProp> PlacedProps { get; private set; } = Array.Empty<PortProp>();
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
@@ -61,6 +64,7 @@ namespace CircusGame.Art
             s_Parts.Clear();
             s_FarParts.Clear();
             Placed = Array.Empty<TownBuilding>();
+            PlacedProps = Array.Empty<PortProp>();
         }
 
         public static GameObject Build(ArtLibrary art, CityPalette palette)
@@ -84,7 +88,12 @@ namespace CircusGame.Art
             }
 
             BuildBridge(root.transform, palette);
-            BuildProps(root.transform, palette);
+            var greens = TownGreens.Generate(blocks);
+            var props = BrailaExpansion.Props();
+            props.AddRange(greens.Props);
+            PlacedProps = props;
+            BuildGreens(root.transform, greens, palette);
+            BuildProps(root.transform, props, palette);
 
             s_Parts.Clear(); // the Unity meshes stay in the cache; the engine-free data is not needed any more
             s_FarParts.Clear();
@@ -181,9 +190,8 @@ namespace CircusGame.Art
         }
 
         // Cranes, pontoons, boats, street lamps and the far suspension bridge (#442): one cached mesh per kind and part, tinted, with the cranes' legs solid.
-        static void BuildProps(Transform parent, CityPalette palette)
+        static void BuildProps(Transform parent, List<PortProp> props, CityPalette palette)
         {
-            var props = BrailaExpansion.Props();
             var group = new GameObject("Port and street props").transform;
             group.SetParent(parent, false);
             var built = new Dictionary<PortPropKind, PortPropParts>();
@@ -217,6 +225,7 @@ namespace CircusGame.Art
                 // The roundabout's obelisk has no collider: it stands on the boulevard's centre line, which the drive in follows (#509).
 
                 DistanceCull.Apply(go, go.GetComponentsInChildren<MeshRenderer>(), prop.Kind == PortPropKind.SuspensionBridge ? 2000f : prop.Kind == PortPropKind.Lamp ? 400f
+                    : prop.Kind == PortPropKind.FlowerPot || prop.Kind == PortPropKind.Bench ? 150f
                     : prop.Kind == PortPropKind.FlowerBed || prop.Kind == PortPropKind.Roundabout ? 450f : k_HouseCullDistance);
             }
         }
@@ -231,6 +240,8 @@ namespace CircusGame.Art
                 case PortPropKind.Lamp: return accent ? new Color(0.95f, 0.85f, 0.60f) : new Color(0.20f, 0.24f, 0.22f);
                 case PortPropKind.Roundabout:
                 case PortPropKind.FlowerBed: return accent ? new Color(0.86f, 0.34f, 0.42f) : new Color(0.80f, 0.76f, 0.68f);
+                case PortPropKind.FlowerPot: return accent ? new Color(0.90f, 0.45f, 0.30f) : new Color(0.68f, 0.36f, 0.24f);
+                case PortPropKind.Bench: return accent ? new Color(0.18f, 0.20f, 0.19f) : new Color(0.55f, 0.38f, 0.24f);
                 default: return accent ? new Color(0.45f, 0.50f, 0.55f) : new Color(0.62f, 0.66f, 0.70f);
             }
         }
