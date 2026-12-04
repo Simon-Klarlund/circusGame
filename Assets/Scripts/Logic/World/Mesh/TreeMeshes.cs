@@ -14,9 +14,15 @@ namespace CircusGame.World
         /// <summary>Most triangles one tree may have; a grove has thousands of them.</summary>
         public const int MaxTriangles = 170;
 
+        public const float RoundWidthFactor = 0.6f;
+        public const float PineWidthFactor = 0.3f;
+
         const float k_TrunkR = 0.55f, k_TrunkG = 0.38f, k_TrunkB = 0.24f;
 
-        /// <summary>A round leafy tree: a trunk, two short branches and five overlapping leaf clumps.</summary>
+        /// <summary>
+        /// A round leafy tree: a trunk, two short branches and five overlapping leaf clumps. Its crown is wider than a pine's, so the level scales it
+        /// sideways by <see cref="RoundWidthFactor"/> of its height (a pine by <see cref="PineWidthFactor"/>); squeezed like a pine it read as a dark crystal (#528).
+        /// </summary>
         public static MeshData Round()
         {
             var mesh = new MeshData();
@@ -26,11 +32,11 @@ namespace CircusGame.World
             Prism(mesh, 0f, 0.4f, 0f, 0.035f, -0.24f, 0.55f, -0.12f, 0.025f, 4, 0.7f);
 
             mesh.SetTint(1f, 1f, 1f);
-            Clump(mesh, 0f, 0.62f, 0f, 0.42f, 0.42f, 0.80f, 1);
-            Clump(mesh, 0.42f, 0.52f, 0.08f, 0.34f, 0.3f, 0.72f, 2);
-            Clump(mesh, -0.38f, 0.55f, -0.16f, 0.36f, 0.32f, 0.74f, 3);
-            Clump(mesh, 0.06f, 0.56f, 0.4f, 0.32f, 0.3f, 0.76f, 4);
-            Clump(mesh, -0.12f, 0.74f, 0.14f, 0.3f, 0.16f, 0.95f, 5);
+            Clump(mesh, 0f, 0.62f, 0f, 0.42f, 0.6f, 0.9f, 1);
+            Clump(mesh, 0.42f, 0.52f, 0.08f, 0.34f, 0.55f, 0.85f, 2);
+            Clump(mesh, -0.38f, 0.55f, -0.16f, 0.36f, 0.55f, 0.85f, 3);
+            Clump(mesh, 0.06f, 0.56f, 0.4f, 0.32f, 0.55f, 0.88f, 4);
+            Clump(mesh, -0.12f, 0.74f, 0.14f, 0.3f, 0.6f, 1f, 5);
             return mesh;
         }
 

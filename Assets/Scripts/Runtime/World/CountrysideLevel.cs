@@ -206,11 +206,13 @@ namespace CircusGame.World
             var instances = new List<CombineInstance>(patch.Trees.Count);
             foreach (var tree in patch.Trees)
             {
+                var pine = IsPine(tree.X, tree.Z);
+                var width = tree.Height * (pine ? TreeMeshes.PineWidthFactor : TreeMeshes.RoundWidthFactor);
                 instances.Add(new CombineInstance
                 {
-                    mesh = TreeMesh(tree.X, tree.Z),
+                    mesh = pine ? GeneratedMeshes.Get("Tree pine", TreeMeshes.Pine) : GeneratedMeshes.Get("Tree round", TreeMeshes.Round),
                     transform = Matrix4x4.TRS(new Vector3(tree.X, 0f, tree.Z), Quaternion.Euler(0f, (tree.X * 37f + tree.Z * 11f) % 360f, 0f),
-                        new Vector3(tree.Height * 0.3f, tree.Height, tree.Height * 0.3f)),
+                        new Vector3(width, tree.Height, width)),
                 });
             }
 
@@ -234,9 +236,7 @@ namespace CircusGame.World
         }
 
         // Pine or round tree, picked from the position so every client agrees.
-        static Mesh TreeMesh(float x, float z) => ((int)Mathf.Abs(x * 13f + z * 7f) & 1) == 0
-            ? GeneratedMeshes.Get("Tree pine", TreeMeshes.Pine)
-            : GeneratedMeshes.Get("Tree round", TreeMeshes.Round);
+        static bool IsPine(float x, float z) => ((int)Mathf.Abs(x * 13f + z * 7f) & 1) == 0;
 
         // The faceted trees carry a brown trunk and shaded leaves in their vertex colours (#479), which only the vertex-shade
         // material draws; the patch's colour becomes the leaf colour.

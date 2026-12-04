@@ -7,7 +7,7 @@ namespace CircusGame.Art
     {
         static readonly Color k_Lawn = new Color(0.42f, 0.56f, 0.30f);
         static readonly Color k_HillGrass = new Color(0.46f, 0.60f, 0.32f);
-        static readonly Color k_ParkLeaves = new Color(0.32f, 0.46f, 0.24f);
+        static readonly Color k_ParkLeaves = new Color(0.42f, 0.60f, 0.28f);
 
         // Lawns and hills join the houses' static batch; the park trees are already one combined mesh per patch, so they live outside it.
         static void BuildGreens(Transform parent, TownGreenContent greens, CityPalette palette)
