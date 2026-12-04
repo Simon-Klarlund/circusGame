@@ -25,8 +25,9 @@ namespace CircusGame.World
         /// <summary>
         /// A strip of the street from <paramref name="offset"/> - <paramref name="halfWidth"/> to <paramref name="offset"/> + <paramref name="halfWidth"/> across it
         /// (positive = left of the travel direction). Texture u runs along the street and v across it, both in tiles of <paramref name="metresPerTile"/>.
+        /// A step whose middle point <paramref name="skip"/> (x, z) answers true is left out (a kerb stops at a crossing, #531).
         /// </summary>
-        public static StripGeometry Build(StreetSegment street, float offset, float halfWidth, float metresPerTile)
+        public static StripGeometry Build(StreetSegment street, float offset, float halfWidth, float metresPerTile, Func<float, float, bool> skip = null)
         {
             var geometry = new StripGeometry();
             var length = street.Length;
@@ -57,6 +58,11 @@ namespace CircusGame.World
                 var leftNow = 2 * i + 1;
                 var rightNext = 2 * i + 2;
                 var leftNext = 2 * i + 3;
+                if (skip != null && skip((geometry.X[rightNow] + geometry.X[leftNext]) * 0.5f, (geometry.Z[rightNow] + geometry.Z[leftNext]) * 0.5f))
+                {
+                    continue;
+                }
+
                 geometry.Triangles.Add(rightNow);
                 geometry.Triangles.Add(leftNow);
                 geometry.Triangles.Add(rightNext);
