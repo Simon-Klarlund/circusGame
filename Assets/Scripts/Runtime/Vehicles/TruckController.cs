@@ -48,6 +48,7 @@ namespace CircusGame.Vehicles
         readonly NetworkVariable<int> m_LevelValue = new NetworkVariable<int>(1);
         readonly FirstPersonPlayer[] m_SeatedPlayers = new FirstPersonPlayer[TruckLayout.SeatCount];
         readonly RaycastHit[] m_Hits = new RaycastHit[k_MaxHits];
+        readonly Collider[] m_Colliders = new Collider[k_MaxHits];
 
         TruckSeats m_Seats;
         TruckStash m_Stash;

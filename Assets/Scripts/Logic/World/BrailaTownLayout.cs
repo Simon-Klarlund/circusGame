@@ -412,7 +412,15 @@ namespace CircusGame.World
                 var (ax, az) = ArrivalRoute[i];
                 var (bx, bz) = ArrivalRoute[i + 1];
                 var length = (float)Math.Sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az));
-                var t = Math.Max(0f, Math.Min(length, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / length));
+                var raw = ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / length;
+                if (i > 0 && raw < 0f)
+                {
+                    // Not past the corner yet: overshooting the turn must not count as progress up the next leg (#509).
+                    before += length;
+                    continue;
+                }
+
+                var t = Math.Max(0f, Math.Min(length, raw));
                 var px = ax + (bx - ax) * t / length;
                 var pz = az + (bz - az) * t / length;
                 var side = (float)Math.Sqrt((x - px) * (x - px) + (z - pz) * (z - pz));

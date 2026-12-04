@@ -151,6 +151,8 @@ namespace CircusGame.Tests
             Assert.IsTrue(BrailaTownLayout.TryMeasureArrival(route[1].X - 2f, route[1].Z + 30f, 40f, out m), "on the second leg");
             Assert.AreEqual(first + 30f, m, 0.01f);
             Assert.IsFalse(BrailaTownLayout.TryMeasureArrival(0f, 300f, 40f, out _), "far off the route");
+            Assert.IsTrue(BrailaTownLayout.TryMeasureArrival(route[1].X - 30f, route[1].Z, 40f, out m), "overshooting the turn");
+            Assert.AreEqual(first, m, 0.01f, "overshoot counts only up to the corner");
 
             // The whole route runs on streets, so the truck never has to cross a house.
             for (var i = 0; i + 1 < route.Length; i++)
