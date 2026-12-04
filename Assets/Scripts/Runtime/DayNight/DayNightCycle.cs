@@ -272,6 +272,19 @@ namespace CircusGame.DayNight
             return true;
         }
 
+        /// <summary>Server only (photo tour): jumps everyone to <paramref name="progress"/> (0 dawn, 1 dusk) of day 1.</summary>
+        public bool JumpToDayOne(double progress)
+        {
+            if (!RestartDayOne())
+            {
+                return false;
+            }
+
+            m_Offset += progress * m_Clock.DaySeconds;
+            BroadcastState();
+            return true;
+        }
+
         /// <summary>Server only. Jumps everyone to the next morning once all connected players sleep.</summary>
         bool TrySkipNightIfEveryoneSleeps()
         {
