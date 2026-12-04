@@ -589,6 +589,13 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   Drop-off pay is `BasePrice` x `CustomerDefinition.RiskFactor` (`SalePricing.BakerRiskFactor` 1.5, `ChurchRiskFactor` 1.25, `BridgeRiskFactor` 1.0); the bear's beat
   (`PoliceTuning.PatrolRoute`) covers the bakery and never the bridge. The phone map (`MapTuning`) still shows only the yard until #411.
 
+- Town greens and street life (`TownGreens`, Logic/World, dotnet-tested in `TownGreensTests`): every 8 m cell of open ground in the town boxes (off streets,
+  squares, buildings, walls, the lot, plan spots and `BrailaTownBlocks.IsReserved` ground) is a lawn; a 3 x 3 block of open cells gets a low walkable `TownHill`
+  (height / radius at most 0.25, `FarBackdropMeshes.Mound` with a `MeshCollider`) with a few trees round it, other cells a tree, a `PortPropKind.Bench` or a
+  flower bed. About half the houses, rows, bakery and tavern get two `PortPropKind.FlowerPot`s by the door, and every street (not the boulevard) gets a lamp every
+  30 m clear of crossings. `BrailaHouses.Greens.cs` draws it; `BrailaHouses.PlacedProps` (expansion props + greens) is what `TownWindows` lights at night. Benches
+  and pots have no colliders, like the flower beds. Street ends that meet another street are drawn half a width longer (`BrailaTown`, no corner notches), and
+  `BrailaTownLayoutTests.EveryStreetIsConnectedToTheLotByOtherStreets` keeps the road network in one piece.
 - Magenta guard (#456): `MaterialGuard` (Runtime/Art, called at the end of `ArtDressing.Initialize` and again 3 s later) swaps every renderer material whose shader is null, unsupported or the error shader (and every empty slot) for a copy of the grey-box material in the same colour; `MaterialGuard.UsableOrNull` is how `CharacterRig.VertexShadeShader` vets a `Shader.Find` result. New runtime-made materials should start from the grey-box material, not `new Material(Shader.Find(...))`.
 
 ## Design decisions

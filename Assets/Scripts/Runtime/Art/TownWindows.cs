@@ -89,7 +89,7 @@ namespace CircusGame.Art
                 pool = new Material(baseMaterial) { name = "Lamp pool", color = new Color(1f, 0.74f, 0.4f, 0.55f) };
             }
 
-            foreach (var prop in BrailaExpansion.Props())
+            foreach (var prop in BrailaHouses.PlacedProps)
             {
                 if (prop.Kind != PortPropKind.Lamp)
                 {

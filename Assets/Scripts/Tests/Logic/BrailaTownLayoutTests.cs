@@ -169,5 +169,100 @@ namespace CircusGame.Tests
                 }
             }
         }
+
+        [Test]
+        public void EveryStreetIsConnectedToTheLotByOtherStreets()
+        {
+            // Nodes: every street, the squares, the port square and the lot (its gates open onto the lanes round it).
+            var streets = BrailaTownLayout.AllStreets;
+            var reached = new bool[streets.Length];
+            var frontier = new System.Collections.Generic.Queue<int>();
+            for (var i = 0; i < streets.Length; i++)
+            {
+                if (Touches(streets[i], (x, z) => x >= -31f && x <= 31f && z >= -31f && z <= 31f))
+                {
+                    reached[i] = true;
+                    frontier.Enqueue(i);
+                }
+            }
+
+            while (frontier.Count > 0)
+            {
+                var a = streets[frontier.Dequeue()];
+                for (var j = 0; j < streets.Length; j++)
+                {
+                    var b = streets[j];
+                    if (!reached[j] && (Touches(a, (x, z) => b.DistanceTo(x, z) <= b.Width * 0.5f + 0.5f)
+                        || (Touches(a, InSquareOrPort) && Touches(b, InSquareOrPort) && SameOpenGround(a, b))))
+                    {
+                        reached[j] = true;
+                        frontier.Enqueue(j);
+                    }
+                }
+            }
+
+            var cut = new System.Collections.Generic.List<string>();
+            for (var i = 0; i < streets.Length; i++)
+            {
+                if (!reached[i])
+                {
+                    cut.Add(streets[i].Name);
+                }
+            }
+
+            Assert.IsEmpty(cut, "cut off: " + string.Join(", ", cut));
+        }
+
+        static bool InSquareOrPort(float x, float z) => SquareAt(x, z) >= 0;
+
+        static int SquareAt(float x, float z)
+        {
+            if (BrailaTownLayout.IsInPortSquare(x, z, 0.5f))
+            {
+                return 99;
+            }
+
+            for (var i = 0; i < BrailaTownLayout.Squares.Length; i++)
+            {
+                var q = BrailaTownLayout.Squares[i];
+                if (x >= q[0] - 0.5f && x <= q[2] + 0.5f && z >= q[1] - 0.5f && z <= q[3] + 0.5f)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        static bool SameOpenGround(StreetSegment a, StreetSegment b)
+        {
+            for (var d = 0f; d <= a.Length; d += 1f)
+            {
+                var (x, z, _, _) = a.At(d);
+                var square = SquareAt(x, z);
+                if (square >= 0 && Touches(b, (bx, bz) => SquareAt(bx, bz) == square))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Samples the street's whole surface (centre line and both edges) every metre.
+        static bool Touches(StreetSegment s, System.Func<float, float, bool> test)
+        {
+            for (var d = 0f; d <= s.Length + 0.5f; d += 1f)
+            {
+                var (x, z, tx, tz) = s.At(d);
+                var h = s.Width * 0.5f;
+                if (test(x, z) || test(x - tz * h, z + tx * h) || test(x + tz * h, z - tx * h))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 }

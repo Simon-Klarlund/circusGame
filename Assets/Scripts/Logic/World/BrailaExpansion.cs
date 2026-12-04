@@ -13,6 +13,12 @@ namespace CircusGame.World
         SuspensionBridge,
         Roundabout,
         FlowerBed,
+
+        /// <summary>A clay pot of flowers by a front door (<see cref="TownGreens"/>).</summary>
+        FlowerPot,
+
+        /// <summary>A wooden park bench on iron legs, facing local +z.</summary>
+        Bench,
     }
 
     /// <summary>A static prop of the waterfront or the streets: kind, ground position, yaw in degrees and a size factor.</summary>

@@ -34,6 +34,15 @@ their numbers.
   the size. What stands on that ground today (Lane A, part of Lane B, the kiosk, the owl house, two poster boards, the west suburb ring's
   east end) moves then.
 
+## Connected streets and greens (Simon, 5 Dec 2026)
+
+- **No dead-end streets in town:** the South-east lane runs on to the quay road (x 150), the West lane goes south to South lane A (z -100), Lane E runs
+  on to Lane B (x 45), the Suburb cross west goes north to the West track (z 44), the quay road south runs down to the south farm road (z -290) and
+  the farm road east to it, and a new Port end street (z 360, x 96..150) closes the port's grid. Alleys A1 and A2, Lane F (church row) and the
+  West farm road stay dead ends on purpose.
+- **Greens:** open ground between houses is lawn; bigger patches are little parks with a low hill, trees, benches and flower beds. Houses get
+  flower pots by the door and the streets get lamps (`TownGreens`).
+
 ## Districts (CH-4e)
 
 - **The lot** (x -30..30, z -30..30, fenced): front yard in the south half (ticket booth, poster boards, truck on

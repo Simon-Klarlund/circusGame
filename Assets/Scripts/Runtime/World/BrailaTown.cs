@@ -45,6 +45,12 @@ namespace CircusGame.World
                 var length = Mathf.Abs(street.X1 - street.X0) + Mathf.Abs(street.Z1 - street.Z0); // streets are axis-aligned
                 var along = Mathf.Abs(street.X1 - street.X0) > 0f;
                 var centre = new Vector3((street.X0 + street.X1) * 0.5f, 0f, (street.Z0 + street.Z1) * 0.5f);
+                var dir = new Vector3(street.X1 - street.X0, 0f, street.Z1 - street.Z0).normalized;
+                // An end that meets another street runs on by half its width, so corners and T-crossings have no missing notch.
+                var startCap = JoinsAnother(street, street.X0, street.Z0) ? street.Width * 0.5f : 0f;
+                var endCap = JoinsAnother(street, street.X1, street.Z1) ? street.Width * 0.5f : 0f;
+                length += startCap + endCap;
+                centre += dir * ((endCap - startCap) * 0.5f);
                 var lift = 0.02f + 0.001f * index++; // each street a hair higher so crossings don't flicker
                 var size = along ? new Vector3(length, 0.04f, street.Width) : new Vector3(street.Width, 0.04f, length);
                 Visual(root, $"Street {KindName(street.Kind)} {street.Name}", centre + Vector3.up * lift, size, palette.Get(KindColor(street.Kind)));
@@ -63,6 +69,11 @@ namespace CircusGame.World
 
             CurvedStreet(root, BrailaTownLayout.PortSquare, 0.02f + 0.001f * index, palette); // the old port's square on the quay (#461)
 
+            // The last stretch of the circus lane up to the lot's south gate: the fenced lane's walls are gone (#500), so its road is drawn here.
+            var laneLength = BrailaTownLayout.LotSouthZ - GreyboxLevel.LaneEndZ;
+            Visual(root, "Street asphalt Gate lane", new Vector3(BrailaTownLayout.RoadInX, 0.02f, GreyboxLevel.LaneEndZ + laneLength * 0.5f),
+                new Vector3(8f, 0.04f, laneLength), palette.Get(k_Asphalt));
+
             foreach (var square in BrailaTownLayout.Squares)
             {
                 Visual(root, "Street cobble square", new Vector3((square[0] + square[2]) * 0.5f, 0.015f, (square[1] + square[3]) * 0.5f),
@@ -75,6 +86,19 @@ namespace CircusGame.World
 
             BuildEastGate(root, palette);
             BuildBoundary(root, palette);
+        }
+
+        static bool JoinsAnother(StreetSegment street, float x, float z)
+        {
+            foreach (var other in BrailaTownLayout.AllStreets)
+            {
+                if (other.Name != street.Name && other.DistanceTo(x, z) <= other.Width * 0.5f + 0.5f)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

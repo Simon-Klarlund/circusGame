@@ -36,6 +36,8 @@ namespace CircusGame.World
                 case PortPropKind.Lamp: return Lamp();
                 case PortPropKind.Roundabout: return Roundabout();
                 case PortPropKind.FlowerBed: return FlowerBed();
+                case PortPropKind.FlowerPot: return FlowerPot();
+                case PortPropKind.Bench: return Bench();
                 default: return Bridge();
             }
         }
@@ -183,6 +185,47 @@ namespace CircusGame.World
                 {
                     SolidShapes.Cone(p.Accent, -1.5f + i * 0.5f + row * 0.25f, 0.26f, -0.2f + row * 0.4f, 0.2f, 0.45f, 5, 0.95f);
                 }
+            }
+
+            return p;
+        }
+
+        // A clay pot by a door, 0.5 m across: tapered pot and soil rim (Main), a mound of leaves and five flower heads (Accent).
+        static PortPropParts FlowerPot()
+        {
+            var p = new PortPropParts();
+            SolidShapes.Cone(p.Main, 0f, 0f, 0f, 0.2f, 0.12f, 8, 0.75f);
+            SolidShapes.Cylinder(p.Main, 0f, 0.08f, 0f, 0.24f, 0.36f, 8, 0.9f);
+            SolidShapes.Cylinder(p.Main, 0f, 0.42f, 0f, 0.27f, 0.06f, 8, 0.95f);
+            SolidShapes.Cone(p.Accent, 0f, 0.44f, 0f, 0.26f, 0.32f, 7, 0.7f);
+            for (var i = 0; i < 5; i++)
+            {
+                var a = i * Math.PI * 2.0 / 5.0;
+                SolidShapes.Cone(p.Accent, (float)Math.Cos(a) * 0.14f, 0.6f, (float)Math.Sin(a) * 0.14f, 0.08f, 0.14f, 5, 1f);
+            }
+
+            return p;
+        }
+
+        // A park bench 1.8 m long along x, facing +z: iron legs and armrests (Accent), wooden seat slats and back slats (Main).
+        static PortPropParts Bench()
+        {
+            var p = new PortPropParts();
+            foreach (var x in new[] { -0.8f, 0.8f })
+            {
+                SolidShapes.Block(p.Accent, x, 0f, 0f, 0.08f, 0.42f, 0.45f, 0.6f);
+                SolidShapes.Block(p.Accent, x, 0.42f, -0.2f, 0.08f, 0.45f, 0.06f, 0.6f);
+                SolidShapes.Block(p.Accent, x, 0.6f, 0.02f, 0.08f, 0.05f, 0.42f, 0.65f);
+            }
+
+            for (var i = 0; i < 3; i++)
+            {
+                SolidShapes.Block(p.Main, 0f, 0.42f, -0.14f + i * 0.15f, 1.8f, 0.04f, 0.12f, 0.9f - i * 0.04f);
+            }
+
+            for (var i = 0; i < 2; i++)
+            {
+                SolidShapes.Block(p.Main, 0f, 0.58f + i * 0.17f, -0.22f, 1.8f, 0.11f, 0.04f, 0.85f);
             }
 
             return p;
