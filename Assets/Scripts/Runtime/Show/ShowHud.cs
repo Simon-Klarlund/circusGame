@@ -126,7 +126,7 @@ namespace CircusGame.Show
 
             var seconds = Mathf.CeilToInt(director.SecondsLeft);
             var text = local.Role == PerformerRole.Performer ? $"Prep room: {seconds} s left" : $"Show starts in {seconds} s";
-            UiTheme.Backed(new Rect(screenWidth * 0.5f - 180f, 120f, 360f, 30f), text, m_Big);
+            UiTheme.Backed(new Rect(screenWidth * 0.5f - 180f, UiTheme.Hud.Banner.Y + 4f, 360f, 30f), text, m_Big);
         }
 
         void DrawStatus(ShowDirector director, ShowParticipant local, float screenHeight)
@@ -192,7 +192,9 @@ namespace CircusGame.Show
 
                 lines.AppendLine($"Performers picked: {performers}/{ShowRules.MaxPerformers}");
                 // Playtest: the hint stayed after a role was picked.
+                // After the day's show the start is locked (M4-8): say why instead of sending players to the button.
                 lines.AppendLine(local.Role == PerformerRole.None ? "Walk up to the signs by the ring to pick a role."
+                    : !string.IsNullOrEmpty(ShowDirector.StartLock) ? ShowDirector.StartLock
                     : "Start the show at the red button by the ring.");
             }
 
@@ -202,14 +204,20 @@ namespace CircusGame.Show
             var heading = newline >= 0 ? text.Substring(0, newline) : text;
             var body = newline >= 0 ? text.Substring(newline + 1).TrimEnd() : string.Empty;
             var headingStyle = UiTheme.Heading;
-            var size = m_Small.CalcHeight(new GUIContent(body), 316f);
+            var size = m_Small.CalcHeight(new GUIContent(body), UiTheme.Hud.Notices.Width - 24f);
             // #349: the heading font's line is taller than a fixed 26 px row and clipped its top; size the row from the font.
-            var headingHeight = Mathf.Max(30f, headingStyle.CalcHeight(new GUIContent(heading), 316f) + 4f);
-            // Below the connection HUD (top left); the day/night HUD sits top right. Clamped so it fits small windows.
-            var area = new Rect(12f, 84f, 340f, Mathf.Min(headingHeight + size + 22f, screenHeight - 96f));
+            var headingHeight = Mathf.Max(30f, headingStyle.CalcHeight(new GUIContent(heading), UiTheme.Hud.Notices.Width - 24f) + 4f);
+            // The notices zone (#475): bottom of the left column, above the "Press B" note. Clipped to the zone, so it never
+            // reaches the objective, the banner or the hotbar.
+            var zone = UiTheme.Hud.Notices;
+            var maxHeight = zone.Height - 36f;
+            var area = new Rect(zone.X, zone.Bottom - 36f - Mathf.Min(headingHeight + size + 22f, maxHeight), zone.Width,
+                Mathf.Min(headingHeight + size + 22f, maxHeight));
             UiTheme.Panel(area);
-            GUI.Label(new Rect(area.x + 12f, area.y + 8f, area.width - 24f, headingHeight), heading, headingStyle);
-            GUI.Label(new Rect(area.x + 12f, area.y + 8f + headingHeight, area.width - 24f, size + 4f), body, m_Small);
+            GUI.BeginGroup(area);
+            GUI.Label(new Rect(12f, 8f, area.width - 24f, headingHeight), heading, headingStyle);
+            GUI.Label(new Rect(12f, 8f + headingHeight, area.width - 24f, size + 4f), body, m_Small);
+            GUI.EndGroup();
         }
 
         void DrawFeed(float screenWidth)
@@ -235,7 +243,7 @@ namespace CircusGame.Show
                 m_Feed[0] = (m_Feed[0].text, now);
             }
 
-            UiTheme.Backed(new Rect(screenWidth * 0.5f - 320f, 172f, 640f, 26f), m_Feed[0].text, m_Medium);
+            UiTheme.Backed(new Rect(screenWidth * 0.5f - 320f, UiTheme.Hud.Banner.Y + 40f, 640f, 26f), m_Feed[0].text, m_Medium);
         }
 
         void DrawBottom(ShowDirector director, ShowParticipant local, float screenWidth, float screenHeight)
@@ -395,7 +403,6 @@ namespace CircusGame.Show
             GUI.DrawTexture(new Rect(0f, 0f, screenWidth, screenHeight), Texture2D.whiteTexture);
             GUI.color = previous;
 
-            UiTheme.Panel(area);
             UiTheme.Panel(area);
 
             var title = results.Success ? "SUCCESSFUL SHOW!" : "The crowd went home ...";

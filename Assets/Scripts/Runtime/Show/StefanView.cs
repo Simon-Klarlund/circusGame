@@ -134,7 +134,7 @@ namespace CircusGame.Show
                     armRight = 170f;
                     break;
                 case StefanPose.Bow:
-                    bodyTilt = 45f;
+                    bodyTilt = 30f;
                     armLeft = -30f;
                     armRight = -30f;
                     break;
@@ -153,6 +153,8 @@ namespace CircusGame.Show
             }
 
             m_Body.localRotation = Quaternion.Euler(bodyTilt, bodyShake, 0f);
+            // #477: the tilt pivots at the feet, so the boots (about 0.25 m long) would dip under the floor in a deep bow.
+            m_Body.localPosition = Vector3.up * (0.25f * Mathf.Sin(bodyTilt * Mathf.Deg2Rad));
             // Positive angles raise the arms forwards and up; the rig bends the elbows.
             var blend = 10f * Time.deltaTime;
             m_ArmLeft = Mathf.Lerp(m_ArmLeft, armLeft, blend);

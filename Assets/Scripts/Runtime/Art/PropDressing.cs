@@ -41,10 +41,10 @@ namespace CircusGame.Art
             return placed;
         }
 
-        /// <summary>The crew camps between the truck (-12, -4) and the south-west corner.</summary>
+        /// <summary>The crew camps south of the truck (-12, -4), east of the arrival lane (x -24..-16) so the truck never drives through the fire (#494).</summary>
         static void Camp(ArtLibrary art, Transform root, Color dust)
         {
-            var fire = new Vector3(-19f, 0f, -15f);
+            var fire = new Vector3(-10f, 0f, -15f);
             Put(art, PropNames.Campfire, root, fire, 0f, 0.5f, dust);
             for (var i = 0; i < 3; i++)
             {
@@ -56,9 +56,9 @@ namespace CircusGame.Art
 
             Put(art, PropNames.LogStack, root, new Vector3(-23.5f, 0f, -12f), 80f, 1.1f, dust);
             Put(art, PropNames.CanvasTent, root, new Vector3(-24f, 0f, -21f), 35f, 2.4f, dust);
-            Put(art, PropNames.CanvasTent, root, new Vector3(-17.5f, 0f, -23.5f), -10f, 2.2f, dust);
-            Put(art, PropNames.Bucket, root, new Vector3(-21.2f, 0f, -16.8f), 0f, 0.4f, dust);
-            Put(art, PropNames.Radio, root, new Vector3(-16.8f, 0f, -14.2f), 200f, 0.35f, dust);
+            Put(art, PropNames.CanvasTent, root, new Vector3(-11f, 0f, -23.5f), -10f, 2.2f, dust);
+            Put(art, PropNames.Bucket, root, new Vector3(-12.2f, 0f, -16.8f), 0f, 0.4f, dust);
+            Put(art, PropNames.Radio, root, new Vector3(-7.8f, 0f, -14.2f), 200f, 0.35f, dust);
             Put(art, PropNames.Signpost, root, new Vector3(-6f, 0f, -26f), 15f, 2.2f, dust);
         }
 

@@ -250,6 +250,14 @@ namespace CircusGame.Night
         /// The bunks: a row of four along the west wall of the back room and a second row a step further in. The hired
         /// crew fill them in id order (<paramref name="slot"/>), so Stefan always has the first bunk.
         /// </summary>
+        /// <summary>Where Stefan ends up when the hire scene is over (her bunk, on the ground), so she can walk there (#473).</summary>
+        internal static Vector3 StefanRestSpot()
+        {
+            var spot = BunkSpot(0, CrewId.Stefan);
+            spot.y = 0f;
+            return spot;
+        }
+
         static Vector3 BunkSpot(int slot, CrewId id)
         {
             var row = slot / 4;

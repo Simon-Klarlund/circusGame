@@ -224,7 +224,7 @@ namespace CircusGame.World
 
                 foreach (var side in new[] { -1f, 1f })
                 {
-                    SolidShapes.Beam(p.Accent, new Pt(side * BridgeHalfSpan, BridgeTowerTop, z), new Pt(side * 95f, BridgeDeckTop, z), 0.5f, 0.85f);
+                    SolidShapes.Beam(p.Accent, new Pt(side * BridgeHalfSpan, BridgeTowerTop, z), new Pt(side * 90f, BridgeDeckTop, z), 0.5f, 0.85f); // ends on the deck's end, not in the air (#494)
                 }
 
                 for (var x = -48f; x <= 48f; x += 8f)
