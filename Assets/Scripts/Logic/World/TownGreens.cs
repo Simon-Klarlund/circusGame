@@ -153,6 +153,7 @@ namespace CircusGame.World
             }
 
             content.Trees.AddRange(patches.Values);
+            AddPortSquare(content);
             AddFlowerPots(blocks, content, random);
             AddLamps(blocks, content);
             return content;
@@ -316,6 +317,41 @@ namespace CircusGame.World
 
             return patch;
         }
+
+        /// <summary>The monument on the old port's square (#532): the boulevard's obelisk on its round flower bed, smaller, south of the drive in.</summary>
+        public static readonly (float X, float Z) PortMonument = (BrailaTownLayout.FanX - 18f, BrailaTownLayout.FanZ - 20f);
+        public const float PortMonumentScale = 0.6f;
+
+        // The port square was a bare cobble field: a monument with benches round it, lamps round the edge and a few trees, all clear of the drive
+        // in (along z = FanZ) and of Petru's spot.
+        static void AddPortSquare(TownGreenContent content)
+        {
+            var (mx, mz) = PortMonument;
+            content.Props.Add(new PortProp(PortPropKind.Roundabout, mx, mz, 0f, PortMonumentScale));
+            for (var i = 0; i < 6; i++)
+            {
+                var a = i * Math.PI / 3.0;
+                var x = mx + (float)Math.Cos(a) * 7.5f;
+                var z = mz + (float)Math.Sin(a) * 7.5f;
+                content.Props.Add(new PortProp(PortPropKind.Bench, x, z, (float)(Math.Atan2(mx - x, mz - z) * 180.0 / Math.PI), 1f));
+            }
+
+            foreach (var angle in new[] { 100f, 130f, 160f, 200f, 230f, 260f })
+            {
+                content.Props.Add(new PortProp(PortPropKind.Lamp, FanPoint(angle, 31f).X, FanPoint(angle, 31f).Z, 0f, 1f));
+            }
+
+            var trees = new ForestPatch(BrailaTownLayout.FanX - 20f, BrailaTownLayout.FanZ, 30f);
+            foreach (var angle in new[] { 120f, 205f, 250f })
+            {
+                trees.Trees.Add(new TownTree(FanPoint(angle, 22f).X, FanPoint(angle, 22f).Z, 7f));
+            }
+
+            content.Trees.Add(trees);
+        }
+
+        static (float X, float Z) FanPoint(float angleDeg, float radius) =>
+            (BrailaTownLayout.FanX + radius * (float)Math.Cos(angleDeg * Math.PI / 180.0), BrailaTownLayout.FanZ + radius * (float)Math.Sin(angleDeg * Math.PI / 180.0));
 
         static float FacingStreet(float x, float z) =>
             BrailaTownLayout.TryFaceNearestStreet(x, z, 40f, out var dx, out var dz) ? (float)(Math.Atan2(dx, dz) * 180.0 / Math.PI) : 0f;
