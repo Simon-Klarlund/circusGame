@@ -57,13 +57,7 @@ namespace CircusGame.World
 
                 if (street.Kind != StreetKind.Dirt)
                 {
-                    var side = street.Width * 0.5f - 0.15f;
-                    var kerbSize = along ? new Vector3(length, 0.05f, 0.3f) : new Vector3(0.3f, 0.05f, length);
-                    foreach (var sign in new[] { -1f, 1f })
-                    {
-                        var offset = along ? new Vector3(0f, 0f, sign * side) : new Vector3(sign * side, 0f, 0f);
-                        Visual(root, $"Kerb {street.Name}", centre + offset + Vector3.up * (lift + 0.03f), kerbSize, palette.Get(k_Kerb));
-                    }
+                    Kerbs(root, street, lift, palette);
                 }
             }
 
@@ -115,6 +109,13 @@ namespace CircusGame.World
                 return;
             }
 
+            Kerbs(root, street, lift, palette);
+        }
+
+        // A light strip down each side that stops where it would cross another street or the port square (#531).
+        static void Kerbs(GameObject root, StreetSegment street, float lift, GreyboxLevel.Palette palette)
+        {
+            var half = street.Width * 0.5f;
             foreach (var sign in new[] { -1f, 1f })
             {
                 if (street.IsArc && sign > 0f && half >= street.Radius)
@@ -122,8 +123,27 @@ namespace CircusGame.World
                     continue; // the old port's square reaches the fan's centre: no kerb round a point
                 }
 
-                Strip(root, $"Kerb {street.Name}", StreetStrip.Build(street, sign * (half - 0.15f), 0.15f, 2f), lift + 0.055f, palette.Get(k_Kerb));
+                Strip(root, $"Kerb {street.Name}", StreetStrip.Build(street, sign * (half - 0.15f), 0.15f, 2f, (x, z) => InsideAnother(street, x, z)),
+                    lift + 0.055f, palette.Get(k_Kerb));
             }
+        }
+
+        static bool InsideAnother(StreetSegment street, float x, float z)
+        {
+            if (street.Name != BrailaTownLayout.PortSquare.Name && BrailaTownLayout.IsInPortSquare(x, z, 0f))
+            {
+                return true;
+            }
+
+            foreach (var other in BrailaTownLayout.AllStreets)
+            {
+                if (other.Name != street.Name && other.DistanceTo(x, z) < other.Width * 0.5f)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         static void Strip(GameObject root, string name, StripGeometry geometry, float y, Material material)

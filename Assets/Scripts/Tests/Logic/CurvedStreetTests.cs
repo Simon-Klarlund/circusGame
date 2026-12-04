@@ -273,5 +273,20 @@ namespace CircusGame.Tests
 
             return false;
         }
+
+        [Test]
+        public void AKerbStripLeavesOutTheStepsTheSkipRuleNames()
+        {
+            var street = new StreetSegment("Test", 0f, 0f, 30f, 0f, 8f, StreetKind.Asphalt);
+            var whole = StreetStrip.Build(street, 3.85f, 0.15f, 2f);
+            var cut = StreetStrip.Build(street, 3.85f, 0.15f, 2f, (x, z) => x > 10f && x < 20f);
+            Assert.AreEqual(whole.VertexCount, cut.VertexCount);
+            Assert.Less(cut.Triangles.Count, whole.Triangles.Count);
+            for (var t = 0; t < cut.Triangles.Count; t++)
+            {
+                var x = cut.X[cut.Triangles[t]];
+                Assert.IsFalse(x > 12.5f && x < 17.5f, "no kerb left in the middle of the crossing");
+            }
+        }
     }
 }
