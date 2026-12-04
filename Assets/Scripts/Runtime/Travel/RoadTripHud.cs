@@ -70,17 +70,19 @@ namespace CircusGame.Travel
         }
 
         /// <summary>
-        /// The arrival cutscene (CH-3) shows the town, not the truck: a slow crane shot from high over the river side down
-        /// towards the empty lot, ending near the menu's overview spot.
+        /// The arrival cutscene (CH-3) shows the town, not the truck: it starts high over the lot ("this is where you're going"), then
+        /// swings south-east and comes down behind the truck on the port square, looking west over the square, the fan and the Boulevard
+        /// with the river behind (#510).
         /// </summary>
         void PlaceCityFlyover(float t)
         {
             var eased = Mathf.SmoothStep(0f, 1f, t);
-            var target = World.GreyboxLevel.OverviewCameraTarget;
-            var start = target + new Vector3(-110f, 70f, -150f);
-            var end = World.GreyboxLevel.OverviewCameraPosition + new Vector3(-6f, 6f, -10f);
+            var lot = World.GreyboxLevel.OverviewCameraTarget;
+            var square = RoadTripLevel.ArriveStart;
+            var start = lot + new Vector3(-70f, 55f, -70f);
+            var end = square + new Vector3(32f, 14f, 0f);
             var position = Vector3.Lerp(start, end, eased);
-            var look = Vector3.Lerp(target + new Vector3(30f, 0f, 60f), target, eased);
+            var look = Vector3.Lerp(lot, square + new Vector3(-70f, 2f, 0f), eased);
             m_CameraObject.transform.SetPositionAndRotation(position, Quaternion.LookRotation(look - position));
         }
 

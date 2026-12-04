@@ -56,6 +56,12 @@ namespace CircusGame.Vehicles
 
         bool IsBlocked(Quaternion rotation, Vector3 move)
         {
+            // The sweep below only translates the box, so turning in place could swing the cab into a wall (#511): refuse a pose that newly overlaps.
+            if (OverlapsSolid(transform.position + move, rotation) && !OverlapsSolid(transform.position, transform.rotation))
+            {
+                return true;
+            }
+
             var length = move.magnitude;
             if (length < 1e-5f)
             {
@@ -77,6 +83,24 @@ namespace CircusGame.Vehicles
                 }
 
                 return true;
+            }
+
+            return false;
+        }
+
+        bool OverlapsSolid(Vector3 position, Quaternion rotation)
+        {
+            // Ground-level slabs sit under the body box's bottom face, so shrink it a little to ignore the road.
+            var half = TruckLayout.BodyHalfExtents - new Vector3(0.02f, 0.02f, 0.02f);
+            var count = Physics.OverlapBoxNonAlloc(position + rotation * TruckLayout.BodyCenter, half, m_Colliders, rotation,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+            {
+                var other = m_Colliders[i];
+                if (other != null && !IsOwnCollider(other) && !(other is CharacterController))
+                {
+                    return true;
+                }
             }
 
             return false;

@@ -214,13 +214,7 @@ namespace CircusGame.Art
                     }
                 }
 
-                if (prop.Kind == PortPropKind.Roundabout)
-                {
-                    // Only the obelisk is solid: the paving and the flower bed can be walked over.
-                    var obelisk = go.AddComponent<BoxCollider>();
-                    obelisk.center = new Vector3(0f, 2.4f, 0f);
-                    obelisk.size = new Vector3(1.6f, 4.8f, 1.6f);
-                }
+                // The roundabout's obelisk has no collider: it stands on the boulevard's centre line, which the drive in follows (#509).
 
                 DistanceCull.Apply(go, go.GetComponentsInChildren<MeshRenderer>(), prop.Kind == PortPropKind.SuspensionBridge ? 2000f : prop.Kind == PortPropKind.Lamp ? 400f
                     : prop.Kind == PortPropKind.FlowerBed || prop.Kind == PortPropKind.Roundabout ? 450f : k_HouseCullDistance);
