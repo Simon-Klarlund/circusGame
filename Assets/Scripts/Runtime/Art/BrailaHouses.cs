@@ -92,7 +92,7 @@ namespace CircusGame.Art
             var props = BrailaExpansion.Props();
             props.AddRange(greens.Props);
             PlacedProps = props;
-            BuildGreens(root.transform, greens, palette);
+            BuildGreens(root.transform, greens, art, palette);
             BuildProps(root.transform, props, palette);
 
             s_Parts.Clear(); // the Unity meshes stay in the cache; the engine-free data is not needed any more
