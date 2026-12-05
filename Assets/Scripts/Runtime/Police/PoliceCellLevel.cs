@@ -121,6 +121,13 @@ namespace CircusGame.Police
             GeneratedMeshes.Part("Sign lettering", station.transform, letters, GeneratedMeshes.Shaded(baseMaterial, Color.white, "Sign letters"), false)
                 .transform.localPosition = new Vector3(doorX, 3.3f, front - 0.06f);
 
+            // Unlit, so the globe itself glows: the lit material showed a black ball inside its own light at night (night tour 28).
+            var glowBase = ParticleFx.MaterialFor(Texture2D.whiteTexture);
+            if (glowBase != null)
+            {
+                lampMaterial = new Material(glowBase) { name = "Station lamp glow", color = new Color(0.45f, 0.65f, 1f) };
+            }
+
             var lamp = GreyboxShapes.Part(PrimitiveType.Sphere, "Blue lamp", station.transform, new Vector3(doorX + 1.6f, 2.8f, front - 0.2f), new Vector3(0.4f, 0.4f, 0.4f), lampMaterial, keepCollider: false);
             var light = lamp.AddComponent<Light>();
             light.type = LightType.Point;
