@@ -109,9 +109,9 @@ namespace CircusGame.Tests
             {
                 Assert.AreEqual(BrailaTownLayout.FanX, ring.CentreX);
                 Assert.AreEqual(BrailaTownLayout.FanZ, ring.CentreZ);
-                Assert.AreEqual(180f, ring.EndDeg - ring.StartDeg, 0.001f, "a semicircle");
-                Assert.AreEqual(BrailaTownLayout.FanX, ring.X0, 0.01f, "ends on the quay road");
-                Assert.AreEqual(BrailaTownLayout.FanX, ring.X1, 0.01f);
+                Assert.AreEqual(180f, ring.EndDeg - ring.StartDeg, 25f, "a semicircle, less the bit under the quay road");
+                Assert.AreEqual(BrailaTownLayout.FanX - 4f, ring.X0, 0.01f, "ends at the quay road's west kerb, not over its cobbles");
+                Assert.AreEqual(BrailaTownLayout.FanX - 4f, ring.X1, 0.01f);
             }
 
             var radials = BrailaTownLayout.CentreStreets.Where(s => !s.IsArc).ToList();
@@ -122,8 +122,8 @@ namespace CircusGame.Tests
             Assert.AreEqual(20f, boulevard.Width);
             foreach (var radial in radials)
             {
-                // Every radial starts on the first ring and ends on the last, pointing away from the fan's centre.
-                Assert.AreEqual(BrailaTownLayout.RingRadii[0], Distance(radial.X0, radial.Z0, BrailaTownLayout.FanX, BrailaTownLayout.FanZ), 0.05f, radial.Name);
+                // Every radial starts on the first ring (the asphalt ones at its outer kerb) and ends on the last, pointing away from the fan's centre.
+                Assert.AreEqual(BrailaTownLayout.RingRadii[0] + (radial.Kind == StreetKind.Boulevard ? 0f : BrailaTownLayout.RingWidths[0] * 0.5f), Distance(radial.X0, radial.Z0, BrailaTownLayout.FanX, BrailaTownLayout.FanZ), 0.05f, radial.Name);
                 Assert.AreEqual(BrailaTownLayout.RingRadii[BrailaTownLayout.RingRadii.Length - 1], Distance(radial.X1, radial.Z1, BrailaTownLayout.FanX, BrailaTownLayout.FanZ), 0.05f, radial.Name);
                 Assert.Less(radial.X1, BrailaTownLayout.FanX, radial.Name + " fans out to the west");
             }
@@ -286,6 +286,70 @@ namespace CircusGame.Tests
             {
                 var x = cut.X[cut.Triangles[t]];
                 Assert.IsFalse(x > 12.5f && x < 17.5f, "no kerb left in the middle of the crossing");
+            }
+        }
+
+        [Test]
+        public void NoRadialOrRingIsDrawnOverAnotherSurface()
+        {
+            // Rings and radials are drawn above every grid street (BrailaTown.CurvedStreet), so their ends must stop at a kerb, not on another
+            // surface (road tour 1: the rings' asphalt on the quay's cobbles, the radials' asphalt on ring 1).
+            foreach (var street in BrailaTownLayout.CentreStreets)
+            {
+                if (street.IsAxisAligned)
+                {
+                    continue;
+                }
+
+                foreach (var end in new[] { street.At(0f), street.At(street.Length) })
+                {
+                    foreach (var other in BrailaTownLayout.AllStreets)
+                    {
+                        if (other.Name != street.Name && other.Kind != street.Kind && other.Kind != StreetKind.Dirt)
+                        {
+                            Assert.GreaterOrEqual(other.DistanceTo(end.X, end.Z), other.Width * 0.5f - 0.05f, street.Name + " ends on " + other.Name);
+                        }
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void NoStreetEndRunsOnPastTheStreetItJoins()
+        {
+            // BrailaTown runs a grid street's end on by EndCap where it meets another street; the cap must stay on that street and not poke out
+            // beyond its far side onto the grass (the police door's dirt patch, tour 5).
+            foreach (var street in BrailaTownLayout.AllStreets)
+            {
+                if (!street.IsAxisAligned)
+                {
+                    continue;
+                }
+
+                var ends = new[] { (P: street.At(0f), Sign: -1f), (P: street.At(street.Length), Sign: 1f) };
+                foreach (var (p, sign) in ends)
+                {
+                    var cap = BrailaTownLayout.EndCap(street, p.X, p.Z);
+                    if (cap <= 0f)
+                    {
+                        continue;
+                    }
+
+                    var capX = p.X + p.TangentX * sign * (cap - 0.05f);
+                    var capZ = p.Z + p.TangentZ * sign * (cap - 0.05f);
+                    var covered = BrailaTownLayout.IsInPortSquare(capX, capZ, 0.1f);
+                    foreach (var other in BrailaTownLayout.AllStreets)
+                    {
+                        covered |= other.Name != street.Name && other.DistanceTo(capX, capZ) <= other.Width * 0.5f + 0.1f;
+                    }
+
+                    foreach (var square in BrailaTownLayout.Squares)
+                    {
+                        covered |= capX >= square[0] - 0.1f && capX <= square[2] + 0.1f && capZ >= square[1] - 0.1f && capZ <= square[3] + 0.1f;
+                    }
+
+                    Assert.IsTrue(covered, $"{street.Name} runs on past the street it joins at {capX:0.0}, {capZ:0.0}");
+                }
             }
         }
     }

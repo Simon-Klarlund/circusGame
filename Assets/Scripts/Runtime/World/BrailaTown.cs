@@ -23,6 +23,7 @@ namespace CircusGame.World
         static readonly Color k_Cobble = new Color(0.55f, 0.52f, 0.48f);
         static readonly Color k_Dirt = new Color(0.50f, 0.42f, 0.32f);
         static readonly Color k_Kerb = new Color(0.72f, 0.70f, 0.66f);
+        static readonly Color k_Stone = new Color(0.62f, 0.58f, 0.52f);
         static readonly Color k_Marking = new Color(0.85f, 0.80f, 0.55f);
 
         public static void Build(GameObject root, GreyboxLevel.Palette palette)
@@ -51,9 +52,9 @@ namespace CircusGame.World
                 var along = Mathf.Abs(street.X1 - street.X0) > 0f;
                 var centre = new Vector3((street.X0 + street.X1) * 0.5f, 0f, (street.Z0 + street.Z1) * 0.5f);
                 var dir = new Vector3(street.X1 - street.X0, 0f, street.Z1 - street.Z0).normalized;
-                // An end that meets another street runs on by half its width, so corners and T-crossings have no missing notch.
-                var startCap = JoinsAnother(street, street.X0, street.Z0) ? street.Width * 0.5f : 0f;
-                var endCap = JoinsAnother(street, street.X1, street.Z1) ? street.Width * 0.5f : 0f;
+                // An end that meets another street runs on to that street's far kerb, so corners and T-crossings have no missing notch.
+                var startCap = BrailaTownLayout.EndCap(street, street.X0, street.Z0);
+                var endCap = BrailaTownLayout.EndCap(street, street.X1, street.Z1);
                 length += startCap + endCap;
                 centre += dir * ((endCap - startCap) * 0.5f);
                 var lift = 0.02f + 0.001f * index++; // each street a hair higher so crossings don't flicker
@@ -79,6 +80,11 @@ namespace CircusGame.World
                 }
             }
 
+            foreach (var street in BrailaTownLayout.AllStreets)
+            {
+                Stones(root, street, palette);
+            }
+
             CurvedStreet(root, BrailaTownLayout.PortSquare, 0.02f + 0.001f * index, palette); // the old port's square on the quay (#461)
 
             // The circus lane stops 1.5 m short of the lot (BrailaTownLayout); this patch closes the gap to the lot's edge.
@@ -100,17 +106,39 @@ namespace CircusGame.World
             BuildBoundary(root, palette);
         }
 
-        static bool JoinsAnother(StreetSegment street, float x, float z)
+        /// <summary>A dirt lane's pebbles and edge stones (PathStones) as one combined mesh, no colliders, culled far away.</summary>
+        static void Stones(GameObject root, StreetSegment street, GreyboxLevel.Palette palette)
         {
-            foreach (var other in BrailaTownLayout.AllStreets)
+            var stones = PathStones.Along(street);
+            if (stones.Count == 0)
             {
-                if (other.Name != street.Name && other.DistanceTo(x, z) <= other.Width * 0.5f + 0.5f)
-                {
-                    return true;
-                }
+                return;
             }
 
-            return false;
+            var rock = GeneratedMeshes.Get("Path stone", PathStones.Rock);
+            var instances = new CombineInstance[stones.Count];
+            for (var i = 0; i < stones.Count; i++)
+            {
+                var stone = stones[i];
+                // Sunk a little and flattened, so it lies in the dirt instead of sitting on it.
+                instances[i] = new CombineInstance
+                {
+                    mesh = rock,
+                    transform = Matrix4x4.TRS(new Vector3(stone.X, -stone.Size * 0.15f, stone.Z), Quaternion.Euler(0f, stone.Yaw, 0f),
+                        new Vector3(stone.Size, stone.Size * 0.55f, stone.Size * 0.8f)),
+                };
+            }
+
+            var go = new GameObject("Path stones " + street.Name);
+            go.isStatic = true;
+            go.transform.SetParent(root.transform, false);
+            var mesh = new Mesh { name = go.name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.CombineMeshes(instances, true, true);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = GeneratedMeshes.Shaded(palette.Get(k_Kerb), k_Stone, "Path stone");
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            DistanceCull.Apply(go, new Renderer[] { renderer }, 160f);
         }
 
         /// <summary>
