@@ -238,6 +238,21 @@ namespace CircusGame.Art
                 position.y = y;
                 AddQuad(root, position, rotation, random, materials, width, height);
             }
+
+            // The back windows too: parks and lanes look at the backs (#596).
+            var back = new Vector3(b.X, 0f, b.Z) - forward * (b.Depth * 0.5f + 0.03f);
+            var backRotation = Quaternion.LookRotation(forward, Vector3.up);
+            foreach (var (x, y, width, height) in BuildingFacade.LitBackWindows(b))
+            {
+                if (random.NextDouble() > share)
+                {
+                    continue;
+                }
+
+                var position = back - right * x;
+                position.y = y;
+                AddQuad(root, position, backRotation, random, materials, width, height);
+            }
         }
 
         void AddQuad(Transform root, Vector3 position, Quaternion rotation, System.Random random, Material[] materials, float width, float height)
