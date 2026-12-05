@@ -25,7 +25,8 @@ namespace CircusGame.World
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
         {
-            if (Array.Exists(Environment.GetCommandLineArgs(), a => string.Equals(a, "-phototour", StringComparison.OrdinalIgnoreCase)))
+            if (Array.Exists(Environment.GetCommandLineArgs(), a => string.Equals(a, "-phototour", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(a, "-roadtour", StringComparison.OrdinalIgnoreCase)))
             {
                 DontDestroyOnLoad(new GameObject("Photo tour").AddComponent<PhotoTour>().gameObject);
             }
@@ -65,7 +66,10 @@ namespace CircusGame.World
             var camera = FirstPersonPlayer.Local.ViewCamera;
             var target = new RenderTexture(k_Width, k_Height, 24);
             var pixels = new Texture2D(k_Width, k_Height, TextureFormat.RGB24, false);
-            var spots = PhotoTourSpots.All();
+            // -roadtour: every crossing, street end and a point every 60 m, to check the roads for overlaps.
+            var spots = Array.Exists(Environment.GetCommandLineArgs(), a => string.Equals(a, "-roadtour", StringComparison.OrdinalIgnoreCase))
+                ? PhotoTourSpots.Roads()
+                : PhotoTourSpots.All();
             for (var i = 0; i < spots.Count; i++)
             {
                 var spot = spots[i];
