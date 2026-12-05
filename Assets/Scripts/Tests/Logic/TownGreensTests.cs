@@ -94,7 +94,7 @@ namespace CircusGame.Tests
                 {
                     foreach (var b in s_Blocks.Buildings)
                     {
-                        Assert.Greater(b.DistanceTo(tree.X, tree.Z), 0.5f, $"tree in a {b.Kind} at {tree.X},{tree.Z}");
+                        Assert.Greater(b.DistanceTo(tree.X, tree.Z), 1.5f, $"tree crown in a {b.Kind} at {tree.X},{tree.Z}");
                     }
 
                     foreach (var street in BrailaTownLayout.AllStreets)
