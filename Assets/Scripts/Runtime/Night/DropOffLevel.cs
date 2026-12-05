@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CircusGame.Character;
+using CircusGame.Art;
 using UnityEngine;
 
 namespace CircusGame.Night
@@ -73,7 +74,7 @@ namespace CircusGame.Night
 
             if (CustomerDefinition.All.Count > 2)
             {
-                BuildBridge(root, k_Spots[2], Get);
+                BuildBridge(root, k_Spots[2], Get, baseMaterial);
             }
 
             return root;
@@ -83,7 +84,7 @@ namespace CircusGame.Night
         /// Dresses the dock worker's spot (#390): crates, a barrel and bollards with a rope. The bridge itself and the water are
         /// the town's (BrailaHouses, BrailaTown). Pure dressing, no colliders, so it never blocks the E spot.
         /// </summary>
-        static void BuildBridge(GameObject root, Vector3 spot, System.Func<Color, Material> get)
+        static void BuildBridge(GameObject root, Vector3 spot, System.Func<Color, Material> get, Material baseMaterial)
         {
             var bridge = new GameObject("Dock bridge");
             bridge.transform.SetParent(root.transform, false);
@@ -103,10 +104,25 @@ namespace CircusGame.Night
                 }
             }
 
+            // The generated slatted crate (ItemMeshes.Crate, 60 x 40 x 60 cm, centred) stretched to each box; a flat cube read as a plain block up close.
+            var shaded = GeneratedMeshes.Shaded(baseMaterial, Color.white, "Vehicle vertex shade");
+            void Crate(string name, float dx, float y, float dz, Vector3 size)
+            {
+                if (shaded == null)
+                {
+                    Part(PrimitiveType.Cube, name, dx, y, dz, size, k_Crate);
+                    return;
+                }
+
+                var crate = GeneratedMeshes.Part(name, bridge.transform, GeneratedMeshes.Get("item dock crate", () => ItemMeshes.Crate("MARFA")), shaded);
+                crate.transform.localPosition = new Vector3(spot.x + dx, y, spot.z + dz);
+                crate.transform.localScale = new Vector3(size.x / 0.6f, size.y / 0.4f, size.z / 0.6f);
+            }
+
             // Crates, a barrel, bollards and a rope between them.
-            Part(PrimitiveType.Cube, "Crate 1", 0.5f, 0.4f, -3.2f, new Vector3(0.8f, 0.8f, 0.8f), k_Crate);
-            Part(PrimitiveType.Cube, "Crate 2", 0.5f, 1.15f, -3.2f, new Vector3(0.6f, 0.7f, 0.6f), k_Crate);
-            Part(PrimitiveType.Cube, "Crate 3", 0.4f, 0.35f, 3.6f, new Vector3(0.7f, 0.7f, 0.7f), k_Crate);
+            Crate("Crate 1", 0.5f, 0.4f, -3.2f, new Vector3(0.8f, 0.8f, 0.8f));
+            Crate("Crate 2", 0.5f, 1.15f, -3.2f, new Vector3(0.6f, 0.7f, 0.6f));
+            Crate("Crate 3", 0.4f, 0.35f, 3.6f, new Vector3(0.7f, 0.7f, 0.7f));
             Part(PrimitiveType.Cylinder, "Barrel", 0.6f, 0.45f, 4.6f, new Vector3(0.6f, 0.45f, 0.6f), k_Barrel);
             Part(PrimitiveType.Cylinder, "Bollard 1", 0.8f, 0.3f, -1.5f, new Vector3(0.25f, 0.3f, 0.25f), k_Barrel);
             Part(PrimitiveType.Cylinder, "Bollard 2", 0.8f, 0.3f, 1.5f, new Vector3(0.25f, 0.3f, 0.25f), k_Barrel);
