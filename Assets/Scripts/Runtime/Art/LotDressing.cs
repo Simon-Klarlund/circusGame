@@ -70,14 +70,23 @@ namespace CircusGame.Art
             Piece(lamp, PrimitiveType.Cylinder, "Pole", new Vector3(0f, 2.2f, 0f), new Vector3(0.14f, 2.2f, 0.14f), k_Metal, 0.2f);
             Piece(lamp, PrimitiveType.Cube, "Arm", new Vector3(0.35f, 4.35f, 0f), new Vector3(0.8f, 0.08f, 0.08f), k_Metal, 0.2f);
             Piece(lamp, PrimitiveType.Cube, "Shade", new Vector3(0.7f, 4.4f, 0f), new Vector3(0.5f, 0.1f, 0.5f), k_Metal, 0.2f);
-            Piece(lamp, PrimitiveType.Sphere, "Bulb", new Vector3(0.7f, 4.25f, 0f), Vector3.one * 0.28f, k_Bulb * 0.8f, 0.1f);
+            var bulb = Piece(lamp, PrimitiveType.Sphere, "Bulb", new Vector3(0.7f, 4.25f, 0f), Vector3.one * 0.28f, k_Bulb * 0.8f, 0.1f);
+            // Unlit, so the bulb glows: lit, it was a dark ball on a dark post at night (night tour 29).
+            var glow = ParticleFx.MaterialFor(Texture2D.whiteTexture);
+            if (glow != null)
+            {
+                var renderer = bulb.GetComponent<Renderer>();
+                renderer.SetPropertyBlock(null);
+                renderer.sharedMaterial = new Material(glow) { name = "Lot lamp bulb", color = new Color(1f, 0.85f, 0.55f) };
+            }
+
             var light = new GameObject("Lamp light").AddComponent<Light>();
             light.transform.SetParent(lamp, false);
             light.transform.localPosition = new Vector3(0.7f, 3.4f, 0f);
             light.type = LightType.Point;
             light.color = new Color(1f, 0.78f, 0.5f);
-            light.range = 12f;
-            light.intensity = 1.4f;
+            light.range = 14f;
+            light.intensity = 2.5f;
             light.shadows = LightShadows.None;
             light.enabled = false;
             lamp.gameObject.AddComponent<LampAtNight>().Light = light;
