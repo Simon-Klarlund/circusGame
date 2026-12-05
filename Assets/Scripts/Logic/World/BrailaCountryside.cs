@@ -210,6 +210,44 @@ namespace CircusGame.World
             return patch;
         }
 
+        /// <summary>
+        /// Tree rows along the west track, the west farm road and the farm link (#533: the plain between the town and the farms was bare grass).
+        /// One patch per track; a tree every 12 m on alternating sides, 7 m off the centre line, skipped on a road, in a field, in a farm yard or
+        /// within 5 m of a building.
+        /// </summary>
+        public static List<ForestPatch> TrackTrees()
+        {
+            var random = new Random(Seed + 11);
+            var fields = Generate().Fields;
+            var yards = FarmYards();
+            var buildings = BrailaTownBlocks.Generate().Buildings;
+            var patches = new List<ForestPatch>();
+            foreach (var name in new[] { "West track", "West farm road", "Farm link south" })
+            {
+                var track = Array.Find(BrailaTownLayout.AllStreets, s => s.Name == name);
+                var length = track.Length;
+                var (mx, mz, _, _) = track.At(length * 0.5f);
+                var patch = new ForestPatch(mx, mz, length * 0.5f + 8f);
+                var side = 1f;
+                for (var d = 6f; d < length - 6f; d += 12f)
+                {
+                    var (px, pz, tx, tz) = track.At(d + (float)random.NextDouble() * 3f);
+                    side = -side;
+                    var x = px - tz * 7f * side;
+                    var z = pz + tx * 7f * side;
+                    if (BrailaWater.IsLand(x, z) && !BrailaTownLayout.IsOnStreet(x, z) && !fields.Exists(f => f.Rect.Contains(x, z)) &&
+                        !yards.Exists(y => y.Inflated(3f).Contains(x, z)) && !buildings.Exists(b => b.DistanceTo(x, z) < 5f))
+                    {
+                        patch.Trees.Add(new TownTree(x, z, 7f + (float)random.NextDouble() * 3f));
+                    }
+                }
+
+                patches.Add(patch);
+            }
+
+            return patches;
+        }
+
         // Trees every 9 m along a shore, in chunks of 250 m. alongZ: the line runs along z at x = fixedCoord; otherwise along x at z = fixedCoord.
         static void ShoreLine(List<ForestPatch> patches, Random random, bool alongZ, float fixedCoord, float from, float to)
         {

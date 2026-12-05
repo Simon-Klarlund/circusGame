@@ -75,6 +75,11 @@ namespace CircusGame.World
             }
 
             BuildPatch(groves, BrailaCountryside.RoadsideTrees(), "South road trees", leaves[0], true);
+            var tracks = BrailaCountryside.TrackTrees();
+            for (var i = 0; i < tracks.Count; i++)
+            {
+                BuildPatch(groves, tracks[i], $"Track trees {i}", leaves[(i + 1) % leaves.Length], true);
+            }
             BuildBank(root);
             BrailaWaterLevel.Build(root, palette);
             BrailaExpansionLevel.Build(root, palette);
