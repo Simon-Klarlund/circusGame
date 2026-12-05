@@ -30,15 +30,16 @@ namespace CircusGame.Art
 
             // Flat land out to the far clip (from the arrival flyover the town floated on the sky photo's ground, #346), in pieces cut
             // round the water so no ground lies under a lake or the river; the island has its own ground.
-            var pieces = BrailaWater.GroundPieces(k_GroundExtent);
-            for (var i = 0; i < pieces.Count; i++)
-            {
-                Ground(root, art, palette, "Outskirts ground " + i, pieces[i]);
-            }
-
             var greybox = GameObject.Find("Greybox");
             var renderer = greybox != null ? greybox.GetComponentInChildren<Renderer>() : null;
             var baseMaterial = renderer != null ? renderer.sharedMaterial : null;
+
+            var pieces = BrailaWater.GroundPieces(k_GroundExtent);
+            for (var i = 0; i < pieces.Count; i++)
+            {
+                Ground(root, art, palette, "Outskirts ground " + i, pieces[i], baseMaterial);
+            }
+
             if (baseMaterial == null)
             {
                 return root;
@@ -86,7 +87,7 @@ namespace CircusGame.Art
             return root;
         }
 
-        static void Ground(GameObject root, ArtLibrary art, CityPalette palette, string name, TownRect rect)
+        static void Ground(GameObject root, ArtLibrary art, CityPalette palette, string name, TownRect rect, Material baseMaterial)
         {
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = name;
@@ -94,6 +95,11 @@ namespace CircusGame.Art
             ground.transform.SetParent(root.transform, false);
             ground.transform.localPosition = new Vector3((rect.MinX + rect.MaxX) * 0.5f, k_GroundY, (rect.MinZ + rect.MaxZ) * 0.5f);
             ground.transform.localScale = new Vector3((rect.MaxX - rect.MinX) / 10f, 1f, (rect.MaxZ - rect.MinZ) / 10f);
+            if (baseMaterial != null)
+            {
+                ground.GetComponent<MeshRenderer>().sharedMaterial = baseMaterial; // the primitive's default material isn't in a player build
+            }
+
             SurfaceSkin.Apply(ground.GetComponent<MeshRenderer>(), art.DryMud, palette.Dust, 0.5f); // tiling reads the scale; a plane is 10 m, so 5 m tiles
         }
 
