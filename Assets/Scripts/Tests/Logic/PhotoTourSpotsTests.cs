@@ -27,5 +27,26 @@ namespace CircusGame.Tests
                 }
             }
         }
+
+        [Test]
+        public void TheRoadTourStandsOnEveryStreetAndAtEveryEnd()
+        {
+            var spots = PhotoTourSpots.Roads();
+            foreach (var street in BrailaTownLayout.AllStreets)
+            {
+                foreach (var d in new[] { 0f, street.Length })
+                {
+                    var p = street.At(d);
+                    if (!BrailaTownLayout.IsWalkable(p.X, p.Z))
+                    {
+                        continue;
+                    }
+
+                    Assert.IsTrue(spots.Exists(s => (s.X - p.X) * (s.X - p.X) + (s.Z - p.Z) * (s.Z - p.Z) < 40f * 40f), street.Name + " end at " + p.X + "," + p.Z);
+                }
+            }
+
+            TestContext.Progress.WriteLine("ROADSPOTS " + spots.Count);
+        }
     }
 }
