@@ -170,6 +170,12 @@ namespace CircusGame.World
         /// Willows along every shore of the island: the west lake, the north channel, the south channel (leaving the causeway's approach open) and
         /// the Danube bank outside the quay stretch (which has its own promenade). A few long strips, combined into one mesh each.
         /// </summary>
+        /// <summary>The quay stretch the east shore's willows leave free: the fan's quay south of the old town (#496) up to the port's promenade.</summary>
+        public const float ShoreTownMinZ = BrailaTownLayout.FanZ - 131f;
+
+        /// <summary>See <see cref="ShoreTownMinZ"/>.</summary>
+        public const float ShoreTownMaxZ = BrailaExpansion.PromenadeMaxZ + 25f;
+
         public static List<ForestPatch> ShoreTrees()
         {
             var random = new Random(Seed + 6);
@@ -195,7 +201,7 @@ namespace CircusGame.World
                     var across = fixedCoord + (float)random.NextDouble() * 4f;
                     var tx = alongZ ? across : along;
                     var tz = alongZ ? along : across;
-                    var inTown = alongZ && across > 150f && tz > BrailaTownLayout.MinZ - 5f && tz < BrailaExpansion.PromenadeMaxZ + 25f;
+                    var inTown = alongZ && across > 150f && tz > ShoreTownMinZ && tz < ShoreTownMaxZ;
                     var atCauseway = !alongZ && Math.Abs(tx - BrailaTownLayout.RoadInX) < 22f && tz < BrailaWater.LandMinZ + 20f;
                     if (inTown || atCauseway)
                     {
