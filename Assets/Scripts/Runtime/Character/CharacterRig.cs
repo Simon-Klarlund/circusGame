@@ -656,7 +656,13 @@ namespace CircusGame.Character
                 {
                     s_LookedForShader = true;
                     var flat = Array.IndexOf(Environment.GetCommandLineArgs(), "-flatcharacters") >= 0;
+                    // Resources/VertexShade.mat is what pulls the shader into a player build; Shader.Find alone found nothing there.
                     var shader = flat ? null : Shader.Find("Universal Render Pipeline/Particles/Lit");
+                    if (shader == null && !flat)
+                    {
+                        var holder = Resources.Load<Material>("VertexShade");
+                        shader = holder != null ? holder.shader : null;
+                    }
                     s_VertexShadeShader = CircusGame.Art.MaterialGuard.UsableOrNull(shader);
                 }
 
