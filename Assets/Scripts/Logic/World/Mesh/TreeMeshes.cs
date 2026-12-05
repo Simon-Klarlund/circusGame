@@ -27,7 +27,7 @@ namespace CircusGame.World
         {
             var mesh = new MeshData();
             mesh.SetTint(k_TrunkR, k_TrunkG, k_TrunkB);
-            Prism(mesh, 0f, 0f, 0f, 0.09f, 0f, 0f, 0.5f, 0.06f, 5, 0.7f);
+            Prism(mesh, 0f, 0f, 0f, 0.09f, 0f, 0.5f, 0f, 0.06f, 5, 0.7f); // up along y: (0, 0, 0.5) laid the trunk flat on the ground
             Prism(mesh, 0f, 0.36f, 0f, 0.035f, 0.28f, 0.52f, 0.05f, 0.025f, 4, 0.7f);
             Prism(mesh, 0f, 0.4f, 0f, 0.035f, -0.24f, 0.55f, -0.12f, 0.025f, 4, 0.7f);
 
@@ -45,7 +45,7 @@ namespace CircusGame.World
         {
             var mesh = new MeshData();
             mesh.SetTint(k_TrunkR, k_TrunkG, k_TrunkB);
-            Prism(mesh, 0f, 0f, 0f, 0.07f, 0f, 0f, 0.3f, 0.05f, 5, 0.7f);
+            Prism(mesh, 0f, 0f, 0f, 0.07f, 0f, 0.3f, 0f, 0.05f, 5, 0.7f);
 
             mesh.SetTint(1f, 1f, 1f);
             Tier(mesh, 0.16f, 0.52f, 1f, 0.70f, 0.3f);
