@@ -57,6 +57,13 @@ namespace CircusGame.World
                 length += startCap + endCap;
                 centre += dir * ((endCap - startCap) * 0.5f);
                 var lift = 0.02f + 0.001f * index++; // each street a hair higher so crossings don't flicker
+                if (street.Kind == StreetKind.Dirt)
+                {
+                    // A band below every paved street's lift (those start at 0.02), so a dirt lane's end cap doesn't paint over the asphalt it
+                    // joins (tour 20, police door); dirt lanes still step a hair apart among themselves.
+                    lift = 0.012f + 0.00005f * index;
+                }
+
                 // Length always on local x: SurfaceSkin.Tiling puts the longest side on the texture's u, which is the top face's x, so a street
                 // scaled along z had its cobbles smeared into stripes.
                 var part = Visual(root, $"Street {KindName(street.Kind)} {street.Name}", centre + Vector3.up * lift, new Vector3(length, 0.04f, street.Width),
