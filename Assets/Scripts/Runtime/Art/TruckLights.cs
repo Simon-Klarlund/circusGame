@@ -144,7 +144,9 @@ namespace CircusGame.Art
 
         void Refresh()
         {
-            var on = ScreenGrade.CurrentLook().Night > k_OnAtNight;
+            // Only while someone drives: a truck parked by the tent lit the lot with two hard white pools all night (night photo tour).
+            var truck = GetComponent<CircusGame.Vehicles.TruckController>();
+            var on = ScreenGrade.CurrentLook().Night > k_OnAtNight && (truck == null || truck.HasDriver);
             if (m_On == on)
             {
                 return;
