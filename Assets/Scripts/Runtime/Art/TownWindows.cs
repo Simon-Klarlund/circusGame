@@ -23,9 +23,10 @@ namespace CircusGame.Art
 
         static readonly Color[] k_Warm =
         {
-            new Color(1f, 0.78f, 0.45f) * 1.7f,
-            new Color(1f, 0.68f, 0.35f) * 1.5f,
-            new Color(1f, 0.88f, 0.62f) * 1.6f,
+            // Deep orange and only a little over 1: brighter ones bleached to blue-white up close under the night grade (night photo tour).
+            new Color(1f, 0.62f, 0.28f) * 1.25f,
+            new Color(1f, 0.55f, 0.22f) * 1.15f,
+            new Color(1f, 0.72f, 0.40f) * 1.2f,
         };
 
         const float k_FlickerDepth = 0.14f;
