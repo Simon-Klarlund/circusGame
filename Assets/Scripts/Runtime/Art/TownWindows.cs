@@ -80,6 +80,13 @@ namespace CircusGame.Art
         }
 
         // Cast-iron street lamps (#449): a warm glow at the lantern and a soft pool of light on the ground, both on from dusk to dawn.
+        static readonly (Vector3 Local, float Size)[] k_Lanterns =
+        {
+            (new Vector3(0f, 4.4f, 0f), 0.6f),
+            (new Vector3(-0.78f, 3.95f, 0f), 0.3f),
+            (new Vector3(0.78f, 3.95f, 0f), 0.3f),
+        };
+
         void AddLamps(Transform root, Material[] materials)
         {
             var glow = GlowTexture();
@@ -97,17 +104,23 @@ namespace CircusGame.Art
                     continue;
                 }
 
-                var bulb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                bulb.name = "Lamp glow";
-                Destroy(bulb.GetComponent<Collider>());
-                bulb.transform.SetParent(root, false);
-                bulb.transform.position = new Vector3(prop.X, PortMeshes.LampLanternHeight, prop.Z);
-                bulb.transform.localScale = Vector3.one * 0.4f;
-                var bulbRenderer = bulb.GetComponent<MeshRenderer>();
-                bulbRenderer.sharedMaterial = materials[0];
-                bulbRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                bulbRenderer.receiveShadows = false;
-                m_Windows.Add((bulbRenderer, 0.05f));
+                // One globe per lantern of PortMeshes.Lamp (the big one on top, two on the arms), a little bigger than the lantern box so the
+                // glow shows through its sides; a single small sphere at the centre sat inside the box and the lamps stayed dark (night tour 12).
+                var lamp = Matrix4x4.TRS(new Vector3(prop.X, 0f, prop.Z), Quaternion.Euler(0f, prop.Yaw, 0f), Vector3.one * prop.Scale);
+                foreach (var (local, size) in k_Lanterns)
+                {
+                    var bulb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    bulb.name = "Lamp glow";
+                    Destroy(bulb.GetComponent<Collider>());
+                    bulb.transform.SetParent(root, false);
+                    bulb.transform.position = lamp.MultiplyPoint3x4(local);
+                    bulb.transform.localScale = Vector3.one * (size * prop.Scale);
+                    var bulbRenderer = bulb.GetComponent<MeshRenderer>();
+                    bulbRenderer.sharedMaterial = materials[0];
+                    bulbRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    bulbRenderer.receiveShadows = false;
+                    m_Windows.Add((bulbRenderer, 0.05f));
+                }
 
                 if (pool == null)
                 {
