@@ -29,16 +29,18 @@ namespace CircusGame.World
         public static List<PhotoSpot> All()
         {
             var list = new List<PhotoSpot>();
+            var blocks = BrailaTownBlocks.Generate();
             foreach (var spot in BrailaTownLayout.Spots)
             {
-                TryAdd(list, spot.Name, spot.X, spot.Z);
+                // Some plan spots (tavern, church) are the building itself: shoot from the nearest street instead of from inside its walls.
+                var (x, z) = Inside(blocks, spot.X, spot.Z) ? NearestStreetPoint(spot.X, spot.Z) : (spot.X, spot.Z);
+                TryAdd(list, spot.Name, x, z, blocks);
             }
 
-            var blocks = BrailaTownBlocks.Generate();
             var hills = TownGreens.Generate(blocks).Hills;
             for (var i = 0; i < hills.Count; i++)
             {
-                TryAdd(list, "Park hill " + (i + 1), hills[i].X, hills[i].Z);
+                TryAdd(list, "Park hill " + (i + 1), hills[i].X, hills[i].Z, blocks);
             }
 
             foreach (var along in new[] { 0.5f, 0.2f, 0.8f })
@@ -53,7 +55,37 @@ namespace CircusGame.World
             return list;
         }
 
-        static void TryAdd(List<PhotoSpot> list, string name, float x, float z, TownBlocks blocks = null)
+        static bool Inside(TownBlocks blocks, float x, float z)
+        {
+            foreach (var b in blocks.Buildings)
+            {
+                if (b.DistanceTo(x, z) < 1f)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        static (float X, float Z) NearestStreetPoint(float x, float z)
+        {
+            var best = (x, z);
+            var bestDistance = float.MaxValue;
+            foreach (var street in BrailaTownLayout.AllStreets)
+            {
+                var distance = street.DistanceTo(x, z);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = street.NearestPoint(x, z);
+                }
+            }
+
+            return best;
+        }
+
+        static void TryAdd(List<PhotoSpot> list, string name, float x, float z, TownBlocks blocks)
         {
             if (list.Count >= Count || !BrailaTownLayout.IsWalkable(x, z))
             {
@@ -68,15 +100,9 @@ namespace CircusGame.World
                 }
             }
 
-            if (blocks != null)
+            if (Inside(blocks, x, z))
             {
-                foreach (var b in blocks.Buildings)
-                {
-                    if (b.DistanceTo(x, z) < 1f)
-                    {
-                        return;
-                    }
-                }
+                return;
             }
 
             list.Add(new PhotoSpot(name, x, z));
