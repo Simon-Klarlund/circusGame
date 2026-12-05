@@ -46,6 +46,13 @@ namespace CircusGame.World
                 FacadeDetail.Window(p.Trim, f, x, y, 0.9f, 1.2f, cap, shutters);
             }
 
+            // The same rows on the back, plain: parks, lanes and farm roads look at the backs, which were blank walls (photo tour 23, park hill 9).
+            var back = WallFrame.BackWall(q.Depth);
+            foreach (var (x, y) in BuildingFacade.Windows(q))
+            {
+                FacadeDetail.Window(p.Trim, back, x, y, 0.9f, 1.2f, WindowCap.Plain);
+            }
+
             for (var floor = 1; floor < q.Floors; floor++)
             {
                 SolidShapes.Box(p.Trim, f, -q.Width * 0.5f, q.Width * 0.5f, 3f * floor - 0.07f, 3f * floor + 0.07f, 0f, 0.1f, 0.9f, false, false);
