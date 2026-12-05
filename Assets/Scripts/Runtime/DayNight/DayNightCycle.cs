@@ -532,8 +532,12 @@ namespace CircusGame.DayNight
             var sunColour = Color.Lerp(k_DuskColor, m_SunColor, path.DayArc);
             m_Sun.color = Color.Lerp(sunColour, k_MoonColor, path.MoonBlend);
             m_Sun.intensity = m_SunIntensity * path.Intensity;
-            RenderSettings.ambientIntensity = m_AmbientIntensity * path.Ambient;
+            RenderSettings.ambientIntensity = m_AmbientIntensity * path.Ambient * Mathf.Lerp(k_DayAmbientBoost, 1f, path.MoonBlend);
         }
+
+        // The day sky's ambient probe is only about 0.22 against a sun of about 2 (photo tour log), so every wall turned from the sun was
+        // nearly black (#527). By night the moon and the night sky keep their own tuned balance.
+        const float k_DayAmbientBoost = 2.2f;
 
         void RestoreLighting()
         {
