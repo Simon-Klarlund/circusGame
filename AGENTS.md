@@ -592,7 +592,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
 - Town greens and street life (`TownGreens`, Logic/World, dotnet-tested in `TownGreensTests`): every 8 m cell of open ground in the town boxes (off streets,
   squares, buildings, walls, the lot, plan spots and `BrailaTownBlocks.IsReserved` ground) is a lawn; a 3 x 3 block of open cells gets a low walkable `TownHill`
   (height / radius at most 0.25, `FarBackdropMeshes.Mound` with a `MeshCollider`) with a few trees round it, other cells a tree, a `PortPropKind.Bench` or a
-  flower bed. About half the houses, rows, bakery and tavern get two `PortPropKind.FlowerPot`s by the door, and every street (not the boulevard) gets a lamp every
+  flower bed (`AddLaneLife` adds trees and benches along the dirt lanes, `AddPortSquare` a monument, benches, lamps and trees on the port square; suburb fronts are a fence, a low wall or open, picked from the plot's position). About half the houses, rows, bakery and tavern get two `PortPropKind.FlowerPot`s by the door, and every street (not the boulevard) gets a lamp every
   30 m clear of crossings. `BrailaHouses.Greens.cs` draws it; `BrailaHouses.PlacedProps` (expansion props + greens) is what `TownWindows` lights at night. Benches
   and pots have no colliders, like the flower beds. Street ends that meet another street are drawn half a width longer (`BrailaTown`, no corner notches), and
   `BrailaTownLayoutTests.EveryStreetIsConnectedToTheLotByOtherStreets` keeps the road network in one piece.
