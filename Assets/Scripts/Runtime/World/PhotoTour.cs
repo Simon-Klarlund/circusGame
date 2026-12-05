@@ -55,6 +55,12 @@ namespace CircusGame.World
             var folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "PhotoTour"));
             Directory.CreateDirectory(folder);
             Debug.Log($"Photo tour: writing to {folder}");
+            // The light the shots were taken in, to tell a dark ambient from a dark material when reading them.
+            var probe = RenderSettings.ambientProbe;
+            var sun = RenderSettings.sun;
+            Debug.Log($"Photo tour light: ambient {RenderSettings.ambientMode} x{RenderSettings.ambientIntensity:0.00}, probe L0 " +
+                $"({probe[0, 0]:0.00}, {probe[1, 0]:0.00}, {probe[2, 0]:0.00}), skybox {(RenderSettings.skybox != null ? RenderSettings.skybox.name : "none")}, " +
+                $"sun {(sun != null ? $"{sun.intensity:0.00} {sun.transform.eulerAngles}" : "none")}, vertex shade {(Character.CharacterRig.VertexShadeShader != null)}");
 
             var camera = FirstPersonPlayer.Local.ViewCamera;
             var target = new RenderTexture(k_Width, k_Height, 24);
