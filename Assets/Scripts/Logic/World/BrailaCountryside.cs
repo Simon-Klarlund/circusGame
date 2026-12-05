@@ -252,44 +252,64 @@ namespace CircusGame.World
                     var u1 = (float)random.NextDouble();
                     var u2 = (float)random.NextDouble();
                     var u3 = (float)random.NextDouble();
-                    var cell = new TownRect(x0 + 4f, z0 + 4f, x0 + k_CellSize - 4f, z0 + k_CellSize - 4f);
-                    if (roll >= 0.85 || !Inside(Inner, cell) || Hits(blockers, cell))
+                    if (roll >= 0.85)
                     {
                         continue;
                     }
 
-                    var cx = x0 + k_CellSize * 0.5f;
-                    var cz = z0 + k_CellSize * 0.5f;
-                    if (roll < 0.55)
+                    // A road or farm yard through the cell used to leave all of it bare (tour 14, west track); then each free quarter gets a half-size patch.
+                    if (!Place(content, random, blockers, x0, z0, k_CellSize, roll, u1, u2, u3))
                     {
-                        var w = 52f + 18f * u1;
-                        var d = 52f + 18f * u2;
-                        content.Fields.Add(new FieldPatch(new TownRect(cx - w * 0.5f, cz - d * 0.5f, cx + w * 0.5f, cz + d * 0.5f), (int)(u3 * 4f) % 4));
-                    }
-                    else
-                    {
-                        var radius = 26f + 8f * u1;
-                        var patch = new ForestPatch(cx, cz, radius);
-                        for (var gx = -radius; gx <= radius; gx += 6.5f)
+                        var half = k_CellSize * 0.5f;
+                        for (var q = 0; q < 4; q++)
                         {
-                            for (var gz = -radius; gz <= radius; gz += 6.5f)
-                            {
-                                var tx = cx + gx + ((float)random.NextDouble() - 0.5f) * 3f;
-                                var tz = cz + gz + ((float)random.NextDouble() - 0.5f) * 3f;
-                                var height = 7f + 6f * (float)random.NextDouble();
-                                if ((tx - cx) * (tx - cx) + (tz - cz) * (tz - cz) <= (radius - 2.5f) * (radius - 2.5f))
-                                {
-                                    patch.Trees.Add(new TownTree(tx, tz, height));
-                                }
-                            }
+                            Place(content, random, blockers, x0 + (q % 2) * half, z0 + (q / 2) * half, half, roll, u1, u2, u3);
                         }
-
-                        content.Forests.Add(patch);
                     }
                 }
             }
 
             return content;
+        }
+
+        // A field (roll < 0.55) or a grove in the square cell at (x0, z0) of the given size, scaled from the 80 m cell; false if it does not fit.
+        static bool Place(CountrysideContent content, Random random, List<TownRect> blockers, float x0, float z0, float size, double roll, float u1, float u2, float u3)
+        {
+            var cell = new TownRect(x0 + 4f, z0 + 4f, x0 + size - 4f, z0 + size - 4f);
+            if (!Inside(Inner, cell) || Hits(blockers, cell))
+            {
+                return false;
+            }
+
+            var scale = size / k_CellSize;
+            var cx = x0 + size * 0.5f;
+            var cz = z0 + size * 0.5f;
+            if (roll < 0.55)
+            {
+                var w = (52f + 18f * u1) * scale;
+                var d = (52f + 18f * u2) * scale;
+                content.Fields.Add(new FieldPatch(new TownRect(cx - w * 0.5f, cz - d * 0.5f, cx + w * 0.5f, cz + d * 0.5f), (int)(u3 * 4f) % 4));
+                return true;
+            }
+
+            var radius = (26f + 8f * u1) * scale;
+            var patch = new ForestPatch(cx, cz, radius);
+            for (var gx = -radius; gx <= radius; gx += 6.5f)
+            {
+                for (var gz = -radius; gz <= radius; gz += 6.5f)
+                {
+                    var tx = cx + gx + ((float)random.NextDouble() - 0.5f) * 3f;
+                    var tz = cz + gz + ((float)random.NextDouble() - 0.5f) * 3f;
+                    var height = 7f + 6f * (float)random.NextDouble();
+                    if ((tx - cx) * (tx - cx) + (tz - cz) * (tz - cz) <= (radius - 2.5f) * (radius - 2.5f))
+                    {
+                        patch.Trees.Add(new TownTree(tx, tz, height));
+                    }
+                }
+            }
+
+            content.Forests.Add(patch);
+            return true;
         }
 
         static bool Inside(TownRect outer, TownRect inner) =>

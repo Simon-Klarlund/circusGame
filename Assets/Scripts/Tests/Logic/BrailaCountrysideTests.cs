@@ -96,7 +96,7 @@ namespace CircusGame.Tests
                 var box = new TownRect(forest.X - forest.Radius, forest.Z - forest.Radius, forest.X + forest.Radius, forest.Z + forest.Radius);
                 Assert.IsTrue(Inside(BrailaCountryside.Inner, box));
                 Assert.IsFalse(blockers.Any(b => box.Overlaps(b)), $"grove at {forest.X},{forest.Z}");
-                Assert.Greater(forest.Trees.Count, 20);
+                Assert.Greater(forest.Trees.Count, forest.Radius >= 20f ? 20 : 6); // quarter-cell copses are half size
                 foreach (var tree in forest.Trees)
                 {
                     Assert.IsTrue(BrailaTownLayout.IsWalkable(tree.X, tree.Z));
