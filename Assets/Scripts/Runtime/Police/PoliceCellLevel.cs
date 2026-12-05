@@ -107,9 +107,8 @@ namespace CircusGame.Police
 
             var front = Facade(station, baseMaterial, width, depth) - 0.03f;
 
-            // The door is painted on, with no collider: nobody walks in, the cell is entered by being caught.
+            // Nobody walks in (the cell is entered by being caught); the facade's own door is the way in, the sign and lamp mark it as the police.
             var doorX = PoliceTuning.StationDoor.X - centre.x;
-            GreyboxShapes.Part(PrimitiveType.Cube, "Door", station.transform, new Vector3(doorX, 1.1f, front), new Vector3(1.6f, 2.2f, 0.05f), blue, keepCollider: false);
             GreyboxShapes.Part(PrimitiveType.Cube, "Sign", station.transform, new Vector3(doorX, 3.3f, front), new Vector3(5f, 0.8f, 0.1f), blue, keepCollider: false);
 
             var lamp = GreyboxShapes.Part(PrimitiveType.Sphere, "Blue lamp", station.transform, new Vector3(doorX + 1.6f, 2.8f, front - 0.2f), new Vector3(0.4f, 0.4f, 0.4f), lampMaterial, keepCollider: false);
@@ -121,7 +120,7 @@ namespace CircusGame.Police
             return station;
         }
 
-        static readonly Color k_FacadeWall = new Color(0.86f, 0.82f, 0.72f);
+        static readonly Color k_FacadeWall = new Color(0.78f, 0.72f, 0.58f);
         static readonly Color k_FacadeRoof = new Color(0.30f, 0.33f, 0.38f);
         static readonly Color k_FacadeTrim = new Color(0.95f, 0.93f, 0.88f);
 
