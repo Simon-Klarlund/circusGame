@@ -197,7 +197,9 @@ namespace CircusGame.World
             SolidShapes.Cone(p.Main, 0f, 0f, 0f, 0.2f, 0.12f, 8, 0.75f);
             SolidShapes.Cylinder(p.Main, 0f, 0.08f, 0f, 0.24f, 0.36f, 8, 0.9f);
             SolidShapes.Cylinder(p.Main, 0f, 0.42f, 0f, 0.27f, 0.06f, 8, 0.95f);
-            SolidShapes.Cone(p.Accent, 0f, 0.44f, 0f, 0.26f, 0.32f, 7, 0.7f);
+            // Green leaves and pink-red heads in the vertex tint (the accent material is white): one accent colour made pot and flowers the same red.
+            SolidShapes.Cone(p.Accent.SetTint(0.36f, 0.58f, 0.26f), 0f, 0.44f, 0f, 0.26f, 0.32f, 7, 0.7f);
+            p.Accent.SetTint(0.95f, 0.28f, 0.42f);
             for (var i = 0; i < 5; i++)
             {
                 var a = i * Math.PI * 2.0 / 5.0;
