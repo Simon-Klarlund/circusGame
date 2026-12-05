@@ -118,6 +118,43 @@ namespace CircusGame.World
             return list;
         }
 
+        /// <summary>
+        /// The panes on the back wall that light up at night, as (x, y, width, height) with x along the back wall's own right (the front's -x):
+        /// the plain back windows <c>BuildingDetail</c> frames on houses, rows, taverns, bakeries and neoclassical blocks. Empty for other kinds.
+        /// </summary>
+        public static List<(float X, float Y, float W, float H)> LitBackWindows(TownBuilding b)
+        {
+            var list = new List<(float, float, float, float)>();
+            if (b.Kind != BuildingKind.Neoclassical)
+            {
+                if (BuildingMeshes.HasDetail(b.Kind))
+                {
+                    foreach (var (x, y) in Windows(b))
+                    {
+                        list.Add((x, y, 0.8f, 1.1f));
+                    }
+                }
+
+                return list;
+            }
+
+            // Mirrors BuildingDetail.Neoclassical's back bays (one per 5.5 m, upper floors) on the quantised mesh, stretched to the exact size.
+            var q = Quantized(b);
+            var floors = NeoBays(b).Floors;
+            var bays = Math.Max(1, (int)(q.Width / 5.5f));
+            float step = q.Width / bays, fh = q.Height / floors, sx = b.Width / q.Width, sy = b.Height / q.Height;
+            for (var i = 0; i < bays; i++)
+            {
+                var u = (i + 0.5f - bays * 0.5f) * step;
+                for (var floor = 1; floor < floors; floor++)
+                {
+                    list.Add((u * sx, (floor * fh + fh * 0.5f) * sy, 1f, 1.7f));
+                }
+            }
+
+            return list;
+        }
+
         /// <summary>How far the roof rises above the walls.</summary>
         public static float RoofRise(TownBuilding b)
         {
