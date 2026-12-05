@@ -29,6 +29,13 @@ namespace CircusGame.World
         };
 
         static readonly Color k_Furrow = new Color(0.34f, 0.26f, 0.18f);
+
+        // Crop rows standing on the fields (#533): the slabs alone read as flat sheets of dirt. Indices after the furrow in BuildFields' groups.
+        const int k_WheatRow = 5, k_Stalk = 6, k_Bloom = 7;
+        static readonly Color k_WheatCrop = new Color(0.86f, 0.72f, 0.36f);
+        static readonly Color k_StalkGreen = new Color(0.36f, 0.48f, 0.22f);
+        static readonly Color k_BloomYellow = new Color(0.96f, 0.78f, 0.18f);
+        static readonly Color k_MeadowHill = new Color(0.46f, 0.58f, 0.30f);
         static readonly Color[] k_Leaves =
         {
             new Color(0.26f, 0.38f, 0.22f),
@@ -177,21 +184,73 @@ namespace CircusGame.World
                 var cx = (r.MinX + r.MaxX) * 0.5f;
                 var cz = (r.MinZ + r.MaxZ) * 0.5f;
                 Add(cx, 0.025f, cz, w, 0.05f, d, field.Kind % k_FieldColours.Length);
-                if (field.Kind > 1)
+                switch (field.Kind % k_FieldColours.Length)
                 {
-                    continue;
-                }
+                    case 0: // wheat: knee-high golden rows
+                        for (var z = r.MinZ + 1.5f; z < r.MaxZ - 1f; z += 2.5f)
+                        {
+                            Add(cx, 0.45f, z, w - 2f, 0.9f, 1.3f, k_WheatRow);
+                        }
 
-                for (var z = r.MinZ + 2.5f; z < r.MaxZ - 1f; z += 5f)
-                {
-                    Add(cx, 0.055f, z, w - 2f, 0.02f, 0.7f, k_FieldColours.Length);
+                        break;
+                    case 1: // ploughed: furrows
+                        for (var z = r.MinZ + 2.5f; z < r.MaxZ - 1f; z += 5f)
+                        {
+                            Add(cx, 0.055f, z, w - 2f, 0.02f, 0.7f, k_FieldColours.Length);
+                        }
+
+                        break;
+                    case 2: // sunflowers: green rows with a yellow band of heads on top
+                        for (var z = r.MinZ + 1.5f; z < r.MaxZ - 1f; z += 2.5f)
+                        {
+                            Add(cx, 0.75f, z, w - 2f, 1.5f, 0.5f, k_Stalk);
+                            Add(cx, 1.6f, z, w - 2f, 0.35f, 0.9f, k_Bloom);
+                        }
+
+                        break;
+                    default: // meadow: a gentle hill and a few hay bales
+                        MeadowExtras(parent, palette, r, i);
+                        break;
                 }
             }
 
             foreach (var pair in groups)
             {
-                var material = pair.Key.Item3 < k_FieldColours.Length ? palette.Get(k_FieldColours[pair.Key.Item3]) : palette.Get(k_Furrow);
+                var kind = pair.Key.Item3;
+                var material = palette.Get(kind < k_FieldColours.Length ? k_FieldColours[kind]
+                    : kind == k_WheatRow ? k_WheatCrop : kind == k_Stalk ? k_StalkGreen : kind == k_Bloom ? k_BloomYellow : k_Furrow);
                 Combined(parent, $"Fields {pair.Key.Item1},{pair.Key.Item2},{pair.Key.Item3}", pair.Value, material, true);
+            }
+        }
+
+        // A walkable mound in the middle of a meadow (the ground round the town was one flat plain) and three hay bales by its foot.
+        static void MeadowExtras(Transform parent, GreyboxLevel.Palette palette, TownRect r, int index)
+        {
+            var cx = (r.MinX + r.MaxX) * 0.5f;
+            var cz = (r.MinZ + r.MaxZ) * 0.5f;
+            var radius = Mathf.Min(r.MaxX - r.MinX, r.MaxZ - r.MinZ) * 0.4f;
+            var hill = new GameObject("Meadow hill", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
+            hill.isStatic = true;
+            hill.transform.SetParent(parent, false);
+            hill.transform.localPosition = new Vector3(cx, 0f, cz);
+            hill.transform.localScale = new Vector3(radius, radius * 0.12f, radius);
+            hill.GetComponent<MeshFilter>().sharedMesh = FarBackdropMeshes.Mound;
+            hill.GetComponent<MeshCollider>().sharedMesh = FarBackdropMeshes.Mound;
+            hill.GetComponent<MeshRenderer>().sharedMaterial = palette.Get(k_MeadowHill);
+
+            var baleMesh = GeneratedMeshes.Get("decor.HayBale.body", () => DecorMeshes.Build(CircusGame.Decor.DecorKind.HayBale).Body);
+            var baleMaterial = GeneratedMeshes.Shaded(palette.Get(Color.white), Color.white, "Meadow hay");
+            for (var b = 0; b < 3; b++)
+            {
+                var angle = (index * 47 + b * 120) * Mathf.Deg2Rad;
+                var bale = new GameObject("Hay bale", typeof(MeshFilter), typeof(MeshRenderer));
+                bale.isStatic = true;
+                bale.transform.SetParent(parent, false);
+                bale.transform.localPosition = new Vector3(cx + Mathf.Cos(angle) * (radius + 3f), 0f, cz + Mathf.Sin(angle) * (radius + 3f));
+                bale.transform.localRotation = Quaternion.Euler(0f, index * 31f + b * 70f, 0f);
+                bale.GetComponent<MeshFilter>().sharedMesh = baleMesh;
+                bale.GetComponent<MeshRenderer>().sharedMaterial = baleMaterial;
+                DistanceCull.Apply(bale, new[] { bale.GetComponent<MeshRenderer>() }, 400f);
             }
         }
 
