@@ -149,7 +149,10 @@ namespace CircusGame.World
             // The gardens' trees too, so they share the parks' faceted look (the asset-pack trees came out mint green).
             foreach (var tree in blocks.Trees)
             {
-                AddTree(patches, tree.X, tree.Z, tree.Height);
+                if (blocks.Buildings.TrueForAll(b => b.DistanceTo(tree.X, tree.Z) > GardenTreeClearance))
+                {
+                    AddTree(patches, tree.X, tree.Z, tree.Height);
+                }
             }
 
             content.Trees.AddRange(patches.Values);
@@ -334,6 +337,12 @@ namespace CircusGame.World
             patch.Trees.Add(new TownTree(x, z, height));
         }
 
+        /// <summary>How far a lane tree's trunk stays from any building, so its crown does not reach into the wall.</summary>
+        public const float TreeCrownClearance = 2.2f;
+
+        /// <summary>A garden tree closer than this to a house or shed is left out: its crown would stand in the wall.</summary>
+        public const float GardenTreeClearance = 1.6f;
+
         static void AddLaneLife(TownBlocks blocks, Dictionary<(int, int), ForestPatch> patches, TownGreenContent content)
         {
             foreach (var street in BrailaTownLayout.AllStreets)
@@ -351,12 +360,16 @@ namespace CircusGame.World
                     var offset = street.Width * 0.5f + 0.7f;
                     var x = p.X + p.TangentZ * offset * side;
                     var z = p.Z - p.TangentX * offset * side;
-                    if (!InTown(new TownRect(x, z, x, z)) || Lot.Contains(x, z) || NearOtherStreet(street, x, z) || !IsClearForProp(x, z, 0.4f, blocks, null))
+                    // A tree keeps its crown out of the walls (0.4 m let it grow through the tavern's, photo tour 7); a bench only needs its own room.
+                    var bench = n % 4 == 3;
+                    if (!InTown(new TownRect(x, z, x, z)) || Lot.Contains(x, z) || NearOtherStreet(street, x, z) ||
+                        !IsClearForProp(x, z, bench ? 0.4f : TreeCrownClearance, blocks, null))
                     {
                         continue;
                     }
 
-                    if (n++ % 4 == 3)
+                    n++;
+                    if (bench)
                     {
                         // Back to the houses, facing the lane.
                         content.Props.Add(new PortProp(PortPropKind.Bench, x, z, (float)(Math.Atan2(p.X - x, p.Z - z) * 180.0 / Math.PI), 1f));
