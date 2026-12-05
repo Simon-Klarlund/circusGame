@@ -114,6 +114,7 @@ namespace CircusGame.Tests
             {
                 Assert.IsTrue(BrailaWater.IsLand(tree.X, tree.Z), $"tree in the water at {tree.X},{tree.Z}");
                 Assert.IsFalse(BrailaTownLayout.IsOnStreet(tree.X, tree.Z), $"tree on a road at {tree.X},{tree.Z}");
+                Assert.IsFalse(tree.X > 150f && tree.Z > BrailaExpansion.CentreBox.MinZ && tree.Z < BrailaExpansion.PortBox.MaxZ, $"willow on the town's quay at {tree.X},{tree.Z}");
             }
         }
 
