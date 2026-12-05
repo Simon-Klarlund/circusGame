@@ -48,6 +48,10 @@ namespace CircusGame.Art
             }
         }
 
+        static readonly Color k_NightSkyFill = new Color(0.16f, 0.20f, 0.32f);
+        static readonly Color k_NightEquatorFill = new Color(0.10f, 0.12f, 0.20f);
+        static readonly Color k_NightGroundFill = new Color(0.05f, 0.05f, 0.07f);
+
         void Apply(bool night)
         {
             m_ShowingNight = night;
@@ -62,6 +66,16 @@ namespace CircusGame.Art
                 RenderSettings.skybox = sky;
                 RenderSettings.ambientMode = AmbientMode.Skybox;
                 DynamicGI.UpdateEnvironment();
+            }
+
+            if (night)
+            {
+                // The night sky's ambient probe comes out black (photo tour log: L0 0.00), so streets away from lamps were pitch dark. A dim
+                // blue moonlit fill instead; DayNightCycle's ambient intensity only scales the skybox mode, so these are the night's values.
+                RenderSettings.ambientMode = AmbientMode.Trilight;
+                RenderSettings.ambientSkyColor = k_NightSkyFill;
+                RenderSettings.ambientEquatorColor = k_NightEquatorFill;
+                RenderSettings.ambientGroundColor = k_NightGroundFill;
             }
 
             RenderSettings.fog = true;
