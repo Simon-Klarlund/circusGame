@@ -822,7 +822,14 @@ namespace CircusGame.World
                 var houseRear = f.Fixed + f.Sign * (f.HalfWidth + setback + depth);
                 var rear = houseRear + f.Sign * k_BackYard;
 
-                TryAddWall(WallKind.Fence, f.Local(t + half, plotEnd - half, frontLine - half, frontLine + half), 1f);
+                // Fronts differ so a lane isn't one long picket fence (#530): a fence, a low garden wall, or an open front yard. Picked from the
+                // plot's position, not m_Random, so every other plot and house stays where it was.
+                var front = (int)Math.Abs(Math.Floor(t * 0.37f + f.Fixed * 0.11f)) % 3;
+                if (front < 2)
+                {
+                    TryAddWall(front == 0 ? WallKind.Fence : WallKind.Wall, f.Local(t + half, plotEnd - half, frontLine - half, frontLine + half), front == 0 ? 1f : 0.8f);
+                }
+
                 TryAddWall(WallKind.Wall, f.Local(t + half, plotEnd - half, rear - half, rear + half), 1.3f);
                 foreach (var boundary in new[] { t, plotEnd })
                 {
