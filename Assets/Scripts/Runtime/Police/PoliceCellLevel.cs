@@ -127,30 +127,9 @@ namespace CircusGame.Police
         // The grey-box shell was a bare white box among the painted houses (photo tour 5). A town building's mesh (two storeys, front to the
         // south) now wraps it a little wider than the solid walls, which stay for the colliders and as the cell's inside. Returns the local z of
         // the facade's front face.
-        static float Facade(GameObject station, Material baseMaterial, float width, float depth)
-        {
-            var outer = new TownBuilding(BuildingKind.Row, 0f, 0f, width + k_Thickness + 0.2f, depth + k_Thickness + 0.2f, 6.4f, RoofKind.Pitched, 180f, 3, false,
-                TownDistrict.OldTown);
-            var q = BuildingFacade.Quantized(outer);
-            var pivot = new GameObject("Station facade").transform;
-            pivot.SetParent(station.transform, false);
-            pivot.localRotation = Quaternion.Euler(0f, outer.Yaw, 0f);
-            pivot.localScale = new Vector3(outer.Width / q.Width, outer.Height / q.Height, outer.Depth / q.Depth);
-            var parts = BuildingMeshes.Build(outer);
-            var key = "police|" + BuildingMeshes.Key(outer);
-            Part(pivot, "Walls", GeneratedMeshes.Get(key + "|walls", () => parts.Walls), GeneratedMeshes.Shaded(baseMaterial, k_FacadeWall, "Station facade wall"));
-            Part(pivot, "Roof", GeneratedMeshes.Get(key + "|roof", () => parts.Roof), GeneratedMeshes.Shaded(baseMaterial, k_FacadeRoof, "Station facade roof"));
-            Part(pivot, "Trim", GeneratedMeshes.Get(key + "|trim", () => parts.Trim), GeneratedMeshes.Shaded(baseMaterial, k_FacadeTrim, "Station facade trim"));
-            return -outer.Depth * 0.5f;
-        }
-
-        static void Part(Transform parent, string name, Mesh mesh, Material material)
-        {
-            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
-            go.transform.SetParent(parent, false);
-            go.GetComponent<MeshFilter>().sharedMesh = mesh;
-            go.GetComponent<MeshRenderer>().sharedMaterial = material;
-        }
+        static float Facade(GameObject station, Material baseMaterial, float width, float depth) =>
+            -TownFacade.Wrap(station.transform, baseMaterial, BuildingKind.Row, width + k_Thickness + 0.2f, depth + k_Thickness + 0.2f, 6.4f, 180f, 3,
+                k_FacadeWall, k_FacadeRoof, k_FacadeTrim);
 
         static void Solid(GameObject root, string name, Vector3 position, Vector3 size, Material material) =>
             GreyboxShapes.Part(PrimitiveType.Cube, name, root.transform, position, size, material, keepCollider: true);
