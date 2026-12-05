@@ -370,17 +370,18 @@ namespace CircusGame.World
             porch.Translate(door, 2.75f, q.Depth * 0.5f + 0.8f);
             p.Roof.Append(porch);
             SolidShapes.ChamferBox(p.Trim, door + 1.9f, 0f, q.Depth * 0.5f + 0.45f, 0.75f, 0.95f, 0.75f, 0.1f, 0.7f);
-            NameBoard(p.Trim, f, door, 3.6f, "TAVERNA");
+            // Hung from the porch's front edge between the posts: above the porch roof it was out of a walker's view (photo tour 27).
+            NameBoard(p.Trim, f, door, 2.55f, "TAVERNA", 0.07f, 1.48f);
         }
 
         // A light board with dark block letters over the door, so the places players look for read from the street (photo tour 26).
-        static void NameBoard(MeshData m, WallFrame f, float u, float v, string name)
+        static void NameBoard(MeshData m, WallFrame f, float u, float v, string name, float px = 0.08f, float w = 0f)
         {
-            const float px = 0.08f;
             var half = CircusGame.Art.BlockFont.WidthInPixels(name) * px * 0.5f + 0.15f;
-            SolidShapes.Box(m, f, u - half, u + half, v - 0.32f, v + 0.32f, 0f, 0.06f, 1f, false, false);
+            var halfHeight = px * 2.5f + 0.12f;
+            SolidShapes.Box(m, f, u - half, u + half, v - halfHeight, v + halfHeight, w, w + 0.06f, 1f, false, false);
             m.SetTint(0.22f, 0.13f, 0.08f);
-            CircusGame.Art.Decals.Text(m, f, name, u, v, px, 0.065f, 1f);
+            CircusGame.Art.Decals.Text(m, f, name, u, v, px, w + 0.065f, 1f);
             m.SetTint(1f, 1f, 1f);
         }
 
