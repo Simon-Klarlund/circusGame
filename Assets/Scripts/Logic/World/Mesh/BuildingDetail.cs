@@ -53,6 +53,21 @@ namespace CircusGame.World
                 FacadeDetail.Window(p.Trim, back, x, y, 0.9f, 1.2f, WindowCap.Plain);
             }
 
+            // Free-standing houses also show their gable sides (photo tour 32, suburb cross west): one plain window per floor on each.
+            // Rows stand wall to wall, so they keep blank sides.
+            if (q.Kind == BuildingKind.House && q.Depth >= 6f)
+            {
+                var floorsDone = new System.Collections.Generic.HashSet<float>();
+                foreach (var (_, y) in BuildingFacade.Windows(q))
+                {
+                    if (floorsDone.Add(y))
+                    {
+                        FacadeDetail.Window(p.Trim, WallFrame.LeftWall(q.Width), 0f, y, 0.9f, 1.2f, WindowCap.Plain);
+                        FacadeDetail.Window(p.Trim, WallFrame.RightWall(q.Width), 0f, y, 0.9f, 1.2f, WindowCap.Plain);
+                    }
+                }
+            }
+
             for (var floor = 1; floor < q.Floors; floor++)
             {
                 SolidShapes.Box(p.Trim, f, -q.Width * 0.5f, q.Width * 0.5f, 3f * floor - 0.07f, 3f * floor + 0.07f, 0f, 0.1f, 0.9f, false, false);
