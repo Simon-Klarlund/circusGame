@@ -132,14 +132,7 @@ namespace CircusGame.World
                     var jz = ((float)random.NextDouble() - 0.5f) * 3f;
                     if (roll < 0.45)
                     {
-                        var key = ((int)Math.Floor(x / 120f), (int)Math.Floor(z / 120f)); // one combined mesh per 120 m, like the avenues
-                        if (!patches.TryGetValue(key, out var patch))
-                        {
-                            patch = new ForestPatch((key.Item1 + 0.5f) * 120f, (key.Item2 + 0.5f) * 120f, 85f);
-                            patches[key] = patch;
-                        }
-
-                        patch.Trees.Add(new TownTree(x + jx, z + jz, 5f + 3f * (float)random.NextDouble()));
+                        AddTree(patches, x + jx, z + jz, 5f + 3f * (float)random.NextDouble());
                     }
                     else if (roll < 0.62)
                     {
@@ -153,6 +146,12 @@ namespace CircusGame.World
             }
 
             AddLaneLife(blocks, patches, content);
+            // The gardens' trees too, so they share the parks' faceted look (the asset-pack trees came out mint green).
+            foreach (var tree in blocks.Trees)
+            {
+                AddTree(patches, tree.X, tree.Z, tree.Height);
+            }
+
             content.Trees.AddRange(patches.Values);
             AddPortSquare(content);
             AddFlowerPots(blocks, content, random);
@@ -322,6 +321,19 @@ namespace CircusGame.World
         /// <summary>Trees stand along the dirt lanes this far apart, every fourth spot a bench instead (#530: the lanes were bare corridors).</summary>
         public const float LaneTreeSpacing = 12f;
 
+        // One combined mesh per 120 m cell, like the avenues.
+        static void AddTree(Dictionary<(int, int), ForestPatch> patches, float x, float z, float height)
+        {
+            var key = ((int)Math.Floor(x / 120f), (int)Math.Floor(z / 120f));
+            if (!patches.TryGetValue(key, out var patch))
+            {
+                patch = new ForestPatch((key.Item1 + 0.5f) * 120f, (key.Item2 + 0.5f) * 120f, 85f);
+                patches[key] = patch;
+            }
+
+            patch.Trees.Add(new TownTree(x, z, height));
+        }
+
         static void AddLaneLife(TownBlocks blocks, Dictionary<(int, int), ForestPatch> patches, TownGreenContent content)
         {
             foreach (var street in BrailaTownLayout.AllStreets)
@@ -351,14 +363,7 @@ namespace CircusGame.World
                         continue;
                     }
 
-                    var key = ((int)Math.Floor(x / 120f), (int)Math.Floor(z / 120f));
-                    if (!patches.TryGetValue(key, out var patch))
-                    {
-                        patch = new ForestPatch((key.Item1 + 0.5f) * 120f, (key.Item2 + 0.5f) * 120f, 85f);
-                        patches[key] = patch;
-                    }
-
-                    patch.Trees.Add(new TownTree(x, z, 5.5f + (n % 3)));
+                    AddTree(patches, x, z, 5.5f + (n % 3));
                 }
             }
         }

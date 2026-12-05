@@ -101,20 +101,6 @@ namespace CircusGame.Art
             // One batch per material instead of a draw call per box.
             StaticBatchingUtility.Combine(root);
 
-            // Trees come from the asset pack, whose meshes aren't readable, so they stay out of the batch.
-            if (art != null && art.Trees != null && art.Trees.Length > 0)
-            {
-                var trees = new GameObject("Braila garden trees").transform;
-                var random = new System.Random(BrailaTownBlocks.Seed);
-                var number = 0;
-                foreach (var tree in blocks.Trees)
-                {
-                    var model = art.Trees[random.Next(art.Trees.Length)];
-                    var placed = ModelPlacer.Place(model, trees, $"Tree {number++}", new Vector3(tree.X, 0f, tree.Z), (float)random.NextDouble() * 360f, tree.Height);
-                    ModelPlacer.Tint(placed, palette.Dust);
-                }
-            }
-
             return root;
         }
 
