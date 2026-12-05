@@ -49,7 +49,7 @@ namespace CircusGame.Show
 
             var wall = GreyboxShapes.Part(PrimitiveType.Cube, "Climb wall", m_Visual, new Vector3(0f, 1.7f, 0.08f),
                 new Vector3(0.8f, 3.4f, 0.1f), null, keepCollider: true);
-            wall.GetComponent<Renderer>().enabled = false;
+            Destroy(wall.GetComponent<MeshRenderer>()); // collider only; a disabled renderer with no material still tripped MaterialGuard
             m_Wall = wall.GetComponent<Collider>();
 
             FirstPersonPlayer.ClimbZoneQuery = IsInClimbZone;

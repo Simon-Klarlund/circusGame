@@ -137,13 +137,14 @@ namespace CircusGame.Night
             // The real light sits above the bulb mesh, not at it, and stays modest, so the bulb does not bloom (#386).
             var bulbMaterial = ParticleFx.MaterialFor(Texture2D.whiteTexture);
             var bulb = bulbMaterial != null ? new Material(bulbMaterial) { name = "Back room bulb", color = k_Lamp * 1.1f } : null;
-            Lamp(root, new Vector3(-3f, 0f, midZ), bulb);
-            Lamp(root, new Vector3(5.2f, 0f, midZ), bulb);
+            var cord = Get(new Color(0.08f, 0.07f, 0.06f)); // the bare primitive's default material has no shader in a build (MaterialGuard's "Lamp cord")
+            Lamp(root, new Vector3(-3f, 0f, midZ), bulb, cord);
+            Lamp(root, new Vector3(5.2f, 0f, midZ), bulb, cord);
 
             return root;
         }
 
-        static void Lamp(GameObject root, Vector3 xz, Material bulb)
+        static void Lamp(GameObject root, Vector3 xz, Material bulb, Material cordMaterial)
         {
             var lamp = new GameObject("Lamp");
             lamp.transform.SetParent(root.transform, false);
@@ -161,6 +162,10 @@ namespace CircusGame.Night
             cord.transform.localPosition = new Vector3(xz.x, 2.7f, xz.z);
             cord.transform.localScale = new Vector3(0.03f, 0.25f, 0.03f);
             Object.Destroy(cord.GetComponent<Collider>());
+            if (cordMaterial != null)
+            {
+                cord.GetComponent<Renderer>().sharedMaterial = cordMaterial;
+            }
 
             var sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             sphere.name = "Lamp bulb";
