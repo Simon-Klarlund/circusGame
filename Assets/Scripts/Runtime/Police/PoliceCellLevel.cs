@@ -1,4 +1,6 @@
+using CircusGame.Art;
 using CircusGame.Show;
+using CircusGame.World;
 using UnityEngine;
 
 namespace CircusGame.Police
@@ -103,9 +105,10 @@ namespace CircusGame.Police
             Solid(station, "Wall East", new Vector3(width * 0.5f, height * 0.5f, 0f), new Vector3(k_Thickness, height, depth), wall);
             Solid(station, "Roof", new Vector3(0f, height + 0.2f, 0f), new Vector3(width + 0.6f, 0.4f, depth + 0.6f), blue);
 
+            var front = Facade(station, baseMaterial, width, depth) - 0.03f;
+
             // The door is painted on, with no collider: nobody walks in, the cell is entered by being caught.
             var doorX = PoliceTuning.StationDoor.X - centre.x;
-            var front = -depth * 0.5f - k_Thickness * 0.5f - 0.02f;
             GreyboxShapes.Part(PrimitiveType.Cube, "Door", station.transform, new Vector3(doorX, 1.1f, front), new Vector3(1.6f, 2.2f, 0.05f), blue, keepCollider: false);
             GreyboxShapes.Part(PrimitiveType.Cube, "Sign", station.transform, new Vector3(doorX, 3.3f, front), new Vector3(5f, 0.8f, 0.1f), blue, keepCollider: false);
 
@@ -116,6 +119,38 @@ namespace CircusGame.Police
             light.range = 10f;
             light.intensity = 1.5f;
             return station;
+        }
+
+        static readonly Color k_FacadeWall = new Color(0.86f, 0.82f, 0.72f);
+        static readonly Color k_FacadeRoof = new Color(0.30f, 0.33f, 0.38f);
+        static readonly Color k_FacadeTrim = new Color(0.95f, 0.93f, 0.88f);
+
+        // The grey-box shell was a bare white box among the painted houses (photo tour 5). A town building's mesh (two storeys, front to the
+        // south) now wraps it a little wider than the solid walls, which stay for the colliders and as the cell's inside. Returns the local z of
+        // the facade's front face.
+        static float Facade(GameObject station, Material baseMaterial, float width, float depth)
+        {
+            var outer = new TownBuilding(BuildingKind.Row, 0f, 0f, width + k_Thickness + 0.2f, depth + k_Thickness + 0.2f, 6.4f, RoofKind.Pitched, 180f, 3, false,
+                TownDistrict.OldTown);
+            var q = BuildingFacade.Quantized(outer);
+            var pivot = new GameObject("Station facade").transform;
+            pivot.SetParent(station.transform, false);
+            pivot.localRotation = Quaternion.Euler(0f, outer.Yaw, 0f);
+            pivot.localScale = new Vector3(outer.Width / q.Width, outer.Height / q.Height, outer.Depth / q.Depth);
+            var parts = BuildingMeshes.Build(outer);
+            var key = "police|" + BuildingMeshes.Key(outer);
+            Part(pivot, "Walls", GeneratedMeshes.Get(key + "|walls", () => parts.Walls), GeneratedMeshes.Shaded(baseMaterial, k_FacadeWall, "Station facade wall"));
+            Part(pivot, "Roof", GeneratedMeshes.Get(key + "|roof", () => parts.Roof), GeneratedMeshes.Shaded(baseMaterial, k_FacadeRoof, "Station facade roof"));
+            Part(pivot, "Trim", GeneratedMeshes.Get(key + "|trim", () => parts.Trim), GeneratedMeshes.Shaded(baseMaterial, k_FacadeTrim, "Station facade trim"));
+            return -outer.Depth * 0.5f;
+        }
+
+        static void Part(Transform parent, string name, Mesh mesh, Material material)
+        {
+            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(parent, false);
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            go.GetComponent<MeshRenderer>().sharedMaterial = material;
         }
 
         static void Solid(GameObject root, string name, Vector3 position, Vector3 size, Material material) =>
