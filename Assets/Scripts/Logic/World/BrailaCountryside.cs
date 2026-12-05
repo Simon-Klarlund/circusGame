@@ -187,6 +187,29 @@ namespace CircusGame.World
             return patches;
         }
 
+        /// <summary>
+        /// A tree line along the open (south) side of the south farm road, every 10 m (#533): the fields beyond lie flat and start 30 m off the
+        /// road, so the stretch looked like an empty meadow from the road.
+        /// </summary>
+        public static ForestPatch RoadsideTrees()
+        {
+            var random = new Random(Seed + 7);
+            const float x0 = BrailaTownLayout.FarmRoadX + 12f;
+            const float x1 = BrailaTownLayout.FanX - 12f;
+            var patch = new ForestPatch((x0 + x1) * 0.5f, BrailaTownLayout.FarmRoadZ - 7f, (x1 - x0) * 0.5f);
+            for (var x = x0; x < x1; x += 10f)
+            {
+                var tx = x + (float)random.NextDouble() * 2f;
+                var tz = BrailaTownLayout.FarmRoadZ - 7f - (float)random.NextDouble(); // outside the street margin
+                if (!BrailaTownLayout.IsOnStreet(tx, tz))
+                {
+                    patch.Trees.Add(new TownTree(tx, tz, 7f + (float)random.NextDouble() * 3f));
+                }
+            }
+
+            return patch;
+        }
+
         // Trees every 9 m along a shore, in chunks of 250 m. alongZ: the line runs along z at x = fixedCoord; otherwise along x at z = fixedCoord.
         static void ShoreLine(List<ForestPatch> patches, Random random, bool alongZ, float fixedCoord, float from, float to)
         {

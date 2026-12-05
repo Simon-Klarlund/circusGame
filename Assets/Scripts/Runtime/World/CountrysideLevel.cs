@@ -74,6 +74,7 @@ namespace CircusGame.World
                 BuildPatch(groves, bank[i], $"Shore willows {i}", willows, false);
             }
 
+            BuildPatch(groves, BrailaCountryside.RoadsideTrees(), "South road trees", leaves[0], true);
             BuildBank(root);
             BrailaWaterLevel.Build(root, palette);
             BrailaExpansionLevel.Build(root, palette);
