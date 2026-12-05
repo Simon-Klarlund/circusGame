@@ -9,10 +9,16 @@ namespace CircusGame.Tests
         public void FiftyWalkableSpotsSpreadOverTheTown()
         {
             var spots = PhotoTourSpots.All();
+            var blocks = BrailaTownBlocks.Generate();
             Assert.AreEqual(PhotoTourSpots.Count, spots.Count);
             for (var i = 0; i < spots.Count; i++)
             {
                 Assert.IsTrue(BrailaTownLayout.IsWalkable(spots[i].X, spots[i].Z), spots[i].Name);
+                foreach (var b in blocks.Buildings)
+                {
+                    Assert.GreaterOrEqual(b.DistanceTo(spots[i].X, spots[i].Z), 1f, spots[i].Name + " is inside a building");
+                }
+
                 for (var j = i + 1; j < spots.Count; j++)
                 {
                     var dx = spots[i].X - spots[j].X;
