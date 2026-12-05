@@ -17,6 +17,9 @@ namespace CircusGame.World
         const float k_WallHeight = 6f;
 
         static readonly Color k_Asphalt = new Color(0.30f, 0.30f, 0.31f);
+
+        /// <summary>Metres per repeat of the asphalt texture (YardDressing and the curved strips' UVs must agree).</summary>
+        public const float AsphaltMetresPerTile = 4f;
         static readonly Color k_Cobble = new Color(0.55f, 0.52f, 0.48f);
         static readonly Color k_Dirt = new Color(0.50f, 0.42f, 0.32f);
         static readonly Color k_Kerb = new Color(0.72f, 0.70f, 0.66f);
@@ -74,7 +77,7 @@ namespace CircusGame.World
             // The last stretch of the circus lane up to the lot's south gate: the fenced lane's walls are gone (#500), so its road is drawn here.
             var laneLength = BrailaTownLayout.LotSouthZ - GreyboxLevel.LaneEndZ;
             Visual(root, "Street asphalt Gate lane", new Vector3(BrailaTownLayout.RoadInX, 0.02f, GreyboxLevel.LaneEndZ + laneLength * 0.5f),
-                new Vector3(8f, 0.04f, laneLength), palette.Get(k_Asphalt));
+                new Vector3(laneLength, 0.04f, 8f), palette.Get(k_Asphalt)).transform.localRotation = Quaternion.Euler(0f, 90f, 0f); // length on x, see above
 
             foreach (var square in BrailaTownLayout.Squares)
             {
@@ -110,7 +113,7 @@ namespace CircusGame.World
         static void CurvedStreet(GameObject root, StreetSegment street, float lift, GreyboxLevel.Palette palette)
         {
             var half = street.Width * 0.5f;
-            var tile = street.Kind == StreetKind.Dirt ? 4f : street.Kind == StreetKind.Asphalt ? 1f : 2f; // the tiles YardDressing uses
+            var tile = street.Kind == StreetKind.Dirt ? 4f : street.Kind == StreetKind.Asphalt ? AsphaltMetresPerTile : 2f; // the tiles YardDressing uses
             Strip(root, $"Street {KindName(street.Kind)} {street.Name}", StreetStrip.Build(street, 0f, half, tile), lift + 0.02f, palette.Get(KindColor(street.Kind)));
             if (street.Kind == StreetKind.Dirt || half < 1f)
             {

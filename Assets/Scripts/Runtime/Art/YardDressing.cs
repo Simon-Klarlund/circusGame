@@ -43,6 +43,8 @@ namespace CircusGame.Art
                 count += LotEarth(yard, art, palette);
                 count += SurfaceSkin.ApplyByName(yard, "Street cobble", art.Cobblestone, new Color(0.9f, 0.88f, 0.84f), 2f, 0.2f);
                 count += SurfaceSkin.ApplyByName(yard, "Street dirt", art.DryMud, palette.Dust, 4f);
+                // No asphalt texture in the library: the worn plaster tinted dark reads as old tarmac (flat grey looked unfinished, photo tour 7).
+                count += SurfaceSkin.ApplyByName(yard, "Street asphalt", art.Plaster, new Color(0.55f, 0.55f, 0.57f), CircusGame.World.BrailaTown.AsphaltMetresPerTile, 0.2f);
                 count += SurfaceSkin.ApplyByName(yard, "Wall", art.CorrugatedIron, k_Fence, 2.5f, 0.3f);
                 count += SurfaceSkin.ApplyByName(yard, "Crate", art.WeatheredPlanks, k_Wood, 1f);
             }
