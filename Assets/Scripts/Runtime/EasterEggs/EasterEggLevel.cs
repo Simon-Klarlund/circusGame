@@ -34,6 +34,7 @@ namespace CircusGame.EasterEggs
         // The grey-box body is 5 x 6 m; the town-house wrap stands 0.15 m outside it, and the door-side decor just outside the wrap.
         const float k_WrapWidth = 6.3f, k_WrapDepth = 5.3f, k_WrapHeight = 3.4f;
         const float k_DoorX = k_WrapDepth * 0.5f + 0.05f;
+        static readonly Color k_WrapWall = new Color(0.78f, 0.52f, 0.32f); // town ochre: the pale grey-box beige read as a white block in the sun
         static readonly Color k_WrapTrim = new Color(0.90f, 0.86f, 0.76f);
 
         public static GameObject Build(Material baseMaterial)
@@ -46,7 +47,7 @@ namespace CircusGame.EasterEggs
                 var house = HouseBody(root, name, center, doorSide, Get);
                 // A grey-box box among the painted houses read as unfinished (photo tour 9): wrap it like a town house, front to the door.
                 TownFacade.Wrap(house.transform, baseMaterial, BuildingKind.House, k_WrapWidth, k_WrapDepth, k_WrapHeight, doorSide > 0f ? 90f : 270f, style,
-                    k_Wall * 1.35f, k_Roof, k_WrapTrim);
+                    k_WrapWall, k_Roof, k_WrapTrim);
                 house.transform.Find("Roof").GetComponent<Renderer>().enabled = false; // its edge stuck out under the wrap's eaves; the collider stays
                 return house;
             }

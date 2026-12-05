@@ -74,9 +74,9 @@ namespace CircusGame.World
 
             CurvedStreet(root, BrailaTownLayout.PortSquare, 0.02f + 0.001f * index, palette); // the old port's square on the quay (#461)
 
-            // The last stretch of the circus lane up to the lot's south gate: the fenced lane's walls are gone (#500), so its road is drawn here.
-            var laneLength = BrailaTownLayout.LotSouthZ - GreyboxLevel.LaneEndZ;
-            Visual(root, "Street asphalt Gate lane", new Vector3(BrailaTownLayout.RoadInX, 0.02f, GreyboxLevel.LaneEndZ + laneLength * 0.5f),
+            // The circus lane stops 1.5 m short of the lot (BrailaTownLayout); this patch closes the gap to the lot's edge.
+            const float laneLength = 2f;
+            Visual(root, "Street asphalt Gate lane", new Vector3(BrailaTownLayout.RoadInX, 0.02f, BrailaTownLayout.LotSouthZ - laneLength * 0.5f),
                 new Vector3(laneLength, 0.04f, 8f), palette.Get(k_Asphalt)).transform.localRotation = Quaternion.Euler(0f, 90f, 0f); // length on x, see above
 
             foreach (var square in BrailaTownLayout.Squares)
