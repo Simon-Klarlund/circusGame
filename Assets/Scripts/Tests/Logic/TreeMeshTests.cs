@@ -47,5 +47,23 @@ namespace CircusGame.Tests
                 Assert.AreEqual(1f, mesh.TintG(mesh.VertexCount - 1), 1e-4f, "leaves take the material colour");
             }
         }
+
+        [Test]
+        public void TheTrunkStandsUpright()
+        {
+            foreach (var build in k_Trees)
+            {
+                var mesh = build();
+                float top = 0f, reach = 0f;
+                for (var i = 0; i < mesh.VertexCount && mesh.TintB(i) < 0.9f; i++)
+                {
+                    top = System.Math.Max(top, mesh.Y(i));
+                    reach = System.Math.Max(reach, System.Math.Abs(mesh.Z(i)));
+                }
+
+                Assert.GreaterOrEqual(top, 0.29f, "the trunk reaches up into the crown");
+                Assert.Less(reach, 0.15f, "the trunk lay flat along z, so the crown floated (#566)");
+            }
+        }
     }
 }
