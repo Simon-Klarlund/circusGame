@@ -30,6 +30,7 @@ namespace CircusGame.Art
 
             var fixedCopies = new Dictionary<Material, Material>();
             var count = 0;
+            var examples = new List<string>();
             foreach (var renderer in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (renderer is ParticleSystemRenderer || renderer is TrailRenderer || renderer is LineRenderer || renderer is SpriteRenderer)
@@ -46,6 +47,11 @@ namespace CircusGame.Art
                         continue;
                     }
 
+                    if (examples.Count < 8)
+                    {
+                        examples.Add($"{renderer.name}: {(materials[i] != null ? materials[i].name + " / " + (materials[i].shader != null ? materials[i].shader.name : "no shader") : "empty slot")}");
+                    }
+
                     materials[i] = Replacement(materials[i], fallback, fixedCopies);
                     changed = true;
                     count++;
@@ -59,7 +65,7 @@ namespace CircusGame.Art
 
             if (count > 0)
             {
-                Debug.LogWarning($"MaterialGuard replaced {count} material slot(s) with an unusable shader.");
+                Debug.LogWarning($"MaterialGuard replaced {count} material slot(s) with an unusable shader, e.g. {string.Join("; ", examples)}");
             }
 
             return count;
