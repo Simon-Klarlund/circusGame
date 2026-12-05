@@ -370,12 +370,25 @@ namespace CircusGame.World
             porch.Translate(door, 2.75f, q.Depth * 0.5f + 0.8f);
             p.Roof.Append(porch);
             SolidShapes.ChamferBox(p.Trim, door + 1.9f, 0f, q.Depth * 0.5f + 0.45f, 0.75f, 0.95f, 0.75f, 0.1f, 0.7f);
+            NameBoard(p.Trim, f, door, 3.6f, "TAVERNA");
+        }
+
+        // A light board with dark block letters over the door, so the places players look for read from the street (photo tour 26).
+        static void NameBoard(MeshData m, WallFrame f, float u, float v, string name)
+        {
+            const float px = 0.08f;
+            var half = CircusGame.Art.BlockFont.WidthInPixels(name) * px * 0.5f + 0.15f;
+            SolidShapes.Box(m, f, u - half, u + half, v - 0.32f, v + 0.32f, 0f, 0.06f, 1f, false, false);
+            m.SetTint(0.22f, 0.13f, 0.08f);
+            CircusGame.Art.Decals.Text(m, f, name, u, v, px, 0.065f, 1f);
+            m.SetTint(1f, 1f, 1f);
         }
 
         // A loaf-shaped sign over the door.
         static void AddBakery(BuildingParts p, TownBuilding q)
         {
             SolidShapes.ChamferBox(p.Trim, BuildingFacade.DoorX(q), 2.5f, q.Depth * 0.5f + 0.3f, 1f, 0.4f, 0.35f, 0.09f, 1f);
+            NameBoard(p.Trim, WallFrame.FrontWall(q.Depth), BuildingFacade.DoorX(q), 3.35f, "BRUTARIE");
         }
 
         // A serving hatch with a counter and a sign board.
