@@ -168,7 +168,7 @@ namespace CircusGame.World
             }
 
             // Side walls face the street at every ring and radial crossing; bare they read as blank slabs (tour 16, radial 150).
-            var sideBays = Math.Max(1, (int)(d / 4.2f));
+            var sideBays = Math.Max(1, (int)(d / 5.5f));
             var sideStep = d / sideBays;
             foreach (var side in new[] { WallFrame.LeftWall(w), WallFrame.RightWall(w) })
             {
@@ -179,6 +179,19 @@ namespace CircusGame.World
                     {
                         FacadeDetail.Window(m, side, u, floor * fh + fh * 0.5f, 1f, 1.7f, WindowCap.Plain);
                     }
+                }
+            }
+
+            // And the back, which faces the parks and the next ring (photo tour 24, park hill 9).
+            var backBays = Math.Max(1, (int)(w / 5.5f));
+            var backStep = w / backBays;
+            var back = WallFrame.BackWall(d);
+            for (var b = 0; b < backBays; b++)
+            {
+                var u = (b + 0.5f - backBays * 0.5f) * backStep;
+                for (var floor = 1; floor < floors; floor++)
+                {
+                    FacadeDetail.Window(m, back, u, floor * fh + fh * 0.5f, 1f, 1.7f, WindowCap.Plain);
                 }
             }
 
