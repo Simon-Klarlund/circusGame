@@ -214,6 +214,9 @@ namespace CircusGame.Vehicles
             return -1;
         }
 
+        /// <summary>True when someone sits behind the wheel. Works on every machine.</summary>
+        public bool HasDriver => IsSpawned && m_SeatOccupants.Count > TruckSeats.DriverSeat && m_SeatOccupants[TruckSeats.DriverSeat] != TruckSeats.Empty;
+
         /// <summary>True if <paramref name="clientId"/> is behind the wheel.</summary>
         public bool IsDriver(ulong clientId) => SeatOf(clientId) == TruckSeats.DriverSeat;
 
