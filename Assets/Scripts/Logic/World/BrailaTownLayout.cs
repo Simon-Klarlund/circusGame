@@ -370,7 +370,7 @@ namespace CircusGame.World
         public static readonly StreetSegment[] FarSuburbStreets =
         {
             new StreetSegment("Circus road", FanX - RingRadii[2], FanZ, -150f, FanZ, 8f, StreetKind.Asphalt),
-            new StreetSegment("Circus lane", RoadInX, FanZ, RoadInX, LotSouthZ - 20f, 8f, StreetKind.Asphalt), // GreyboxLevel's walled lane takes over to the gate
+            new StreetSegment("Circus lane", RoadInX, FanZ, RoadInX, LotSouthZ - 1.5f, 8f, StreetKind.Asphalt), // almost to the lot (the lot's boards must not see it within 15 m); BrailaTown's gate-lane slab was road nothing else knew about, so a flower bed stood on it
             new StreetSegment("South lane A", -150f, -100f, 58f, -100f, 5f, StreetKind.Dirt),
             new StreetSegment("South lane B", -150f, -200f, 58f, -200f, 5f, StreetKind.Dirt),
             new StreetSegment("Suburb cross west", -150f, -230f, -150f, 44f, 5f, StreetKind.Dirt), // up to the west track
