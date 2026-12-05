@@ -101,6 +101,8 @@ namespace CircusGame.Art
             var mesh = new Mesh { name = name };
             mesh.SetVertices(vertices);
             mesh.SetTriangles(indices, 0);
+            // Planar, one unit per radius like SurfaceSkin's scale-based tiling: without UVs a textured park hill showed one flat texel (tour 17).
+            mesh.SetUVs(0, vertices.ConvertAll(v => new Vector2(v.x, v.z)));
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             return mesh;
