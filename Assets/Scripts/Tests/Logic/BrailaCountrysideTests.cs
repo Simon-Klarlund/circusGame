@@ -119,6 +119,20 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void TheSouthFarmRoadIsLinedWithTreesOnLandOffTheRoadsAndClearOfFields()
+        {
+            var trees = BrailaCountryside.RoadsideTrees().Trees;
+            Assert.GreaterOrEqual(trees.Count, 25);
+            var fields = BrailaCountryside.Generate().Fields;
+            foreach (var tree in trees)
+            {
+                Assert.IsTrue(BrailaWater.IsLand(tree.X, tree.Z));
+                Assert.IsFalse(BrailaTownLayout.IsOnStreet(tree.X, tree.Z), $"tree on a road at {tree.X},{tree.Z}");
+                Assert.IsFalse(fields.Any(f => f.Rect.Contains(tree.X, tree.Z)), $"tree in a field at {tree.X},{tree.Z}");
+            }
+        }
+
+        [Test]
         public void TheRoadBlockSitsOnTheMiddleOfTheCausewayAndTheGapIsAsWideAsIt()
         {
             Assert.AreEqual(16f, BrailaCountryside.RoadGapMaxX - BrailaCountryside.RoadGapMinX, 0.001f);
