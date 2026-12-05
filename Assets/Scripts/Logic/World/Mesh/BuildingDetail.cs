@@ -160,6 +160,21 @@ namespace CircusGame.World
                 SolidShapes.Box(m, f, -w * 0.5f, w * 0.5f, floor * fh - 0.06f, floor * fh + 0.06f, 0f, 0.12f, 0.92f, false, false);
             }
 
+            // Side walls face the street at every ring and radial crossing; bare they read as blank slabs (tour 16, radial 150).
+            var sideBays = Math.Max(1, (int)(d / 4.2f));
+            var sideStep = d / sideBays;
+            foreach (var side in new[] { WallFrame.LeftWall(w), WallFrame.RightWall(w) })
+            {
+                for (var b = 0; b < sideBays; b++)
+                {
+                    var u = (b + 0.5f - sideBays * 0.5f) * sideStep;
+                    for (var floor = 1; floor < floors; floor++)
+                    {
+                        FacadeDetail.Window(m, side, u, floor * fh + fh * 0.5f, 1f, 1.7f, WindowCap.Plain);
+                    }
+                }
+            }
+
             Cornice(m, f, w, d, h);
             if (cols >= 3)
             {
