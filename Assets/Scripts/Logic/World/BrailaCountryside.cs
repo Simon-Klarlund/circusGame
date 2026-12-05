@@ -253,14 +253,14 @@ namespace CircusGame.World
                     var u2 = (float)random.NextDouble();
                     var u3 = (float)random.NextDouble();
                     var cell = new TownRect(x0 + 4f, z0 + 4f, x0 + k_CellSize - 4f, z0 + k_CellSize - 4f);
-                    if (roll >= 0.60 || !Inside(Inner, cell) || Hits(blockers, cell))
+                    if (roll >= 0.85 || !Inside(Inner, cell) || Hits(blockers, cell))
                     {
                         continue;
                     }
 
                     var cx = x0 + k_CellSize * 0.5f;
                     var cz = z0 + k_CellSize * 0.5f;
-                    if (roll < 0.40)
+                    if (roll < 0.55)
                     {
                         var w = 52f + 18f * u1;
                         var d = 52f + 18f * u2;
