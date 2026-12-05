@@ -33,7 +33,7 @@ namespace CircusGame.World
             foreach (var spot in BrailaTownLayout.Spots)
             {
                 // Some plan spots (tavern, church) are the building itself: shoot from the nearest street instead of from inside its walls.
-                var (x, z) = Inside(blocks, spot.X, spot.Z) ? NearestStreetPoint(spot.X, spot.Z) : (spot.X, spot.Z);
+                var (x, z) = Inside(blocks, spot.X, spot.Z) ? NearestStreetPoint(spot.X, spot.Z) : StepOff(spot.X, spot.Z);
                 TryAdd(list, spot.Name, x, z, blocks);
             }
 
@@ -53,6 +53,20 @@ namespace CircusGame.World
             }
 
             return list;
+        }
+
+        // A drop-off customer or a townsperson stands on their plan spot, and the camera at the spot shot from inside them (tour 18, drop-off 3):
+        // step 3 m towards the nearest street.
+        static (float X, float Z) StepOff(float x, float z)
+        {
+            var (sx, sz) = NearestStreetPoint(x, z);
+            var distance = (float)System.Math.Sqrt((sx - x) * (sx - x) + (sz - z) * (sz - z));
+            if (distance < 0.01f)
+            {
+                return (x, z - 3f);
+            }
+
+            return (x + (sx - x) * 3f / distance, z + (sz - z) * 3f / distance);
         }
 
         static bool Inside(TownBlocks blocks, float x, float z)
