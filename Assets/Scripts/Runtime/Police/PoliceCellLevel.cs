@@ -110,6 +110,16 @@ namespace CircusGame.Police
             // Nobody walks in (the cell is entered by being caught); the facade's own door is the way in, the sign and lamp mark it as the police.
             var doorX = PoliceTuning.StationDoor.X - centre.x;
             GreyboxShapes.Part(PrimitiveType.Cube, "Sign", station.transform, new Vector3(doorX, 3.3f, front), new Vector3(5f, 0.8f, 0.1f), blue, keepCollider: false);
+            // White block letters on the blue board: a blank board did not say "police" (photo tour 25).
+            var letters = GeneratedMeshes.Get("police sign", () =>
+            {
+                var m = new CircusGame.Character.MeshData();
+                Decals.Text(m, WallFrame.BackWall(0f), "POLITIA", 0f, 0f, 0.11f, 0f, 1f);
+                m.RecalculateNormals();
+                return m;
+            });
+            GeneratedMeshes.Part("Sign lettering", station.transform, letters, GeneratedMeshes.Shaded(baseMaterial, Color.white, "Sign letters"), false)
+                .transform.localPosition = new Vector3(doorX, 3.3f, front - 0.06f);
 
             var lamp = GreyboxShapes.Part(PrimitiveType.Sphere, "Blue lamp", station.transform, new Vector3(doorX + 1.6f, 2.8f, front - 0.2f), new Vector3(0.4f, 0.4f, 0.4f), lampMaterial, keepCollider: false);
             var light = lamp.AddComponent<Light>();
