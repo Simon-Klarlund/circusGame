@@ -47,6 +47,9 @@ namespace CircusGame.Art
                 count += SurfaceSkin.ApplyByName(yard, "Street asphalt", art.Plaster, new Color(0.55f, 0.55f, 0.57f), CircusGame.World.BrailaTown.AsphaltMetresPerTile, 0.2f);
                 count += SurfaceSkin.ApplyByName(yard, "Wall", art.CorrugatedIron, k_Fence, 2.5f, 0.3f);
                 count += SurfaceSkin.ApplyByName(yard, "Crate", art.WeatheredPlanks, k_Wood, 1f);
+                // The boulevard's painted pavement (BrailaExpansionLevel) keeps each strip's colour but gets the cobbles under it, so it reads as
+                // coloured pavers and not as flat candy stripes (photo tour 22, ring 2).
+                count += KeepColour(yard, "Paving ", art.Cobblestone, 1.5f);
             }
 
             var arena = Root("Show Arena");
