@@ -35,6 +35,8 @@ namespace CircusGame.Night
             var materials = new Dictionary<Color, Material>();
             Material Get(Color color) => BackRoomLevel.GetMaterial(baseMaterial, materials, color);
 
+            var bulbBase = ParticleFx.MaterialFor(Texture2D.whiteTexture);
+            var bulb = bulbBase != null ? new Material(bulbBase) { name = "Drop-off bulb", color = k_Lamp * 1.3f } : null;
             for (var i = 0; i < CustomerDefinition.All.Count && i < k_Spots.Length; i++)
             {
                 var customer = CustomerDefinition.All[i];
@@ -68,8 +70,22 @@ namespace CircusGame.Night
                 var light = lamp.AddComponent<Light>();
                 light.type = LightType.Point;
                 light.color = k_Lamp;
-                light.range = 6f;
-                light.intensity = 1.5f;
+                light.range = 9f;
+                light.intensity = 3f;
+
+                // A glowing bulb on the post: the light alone left the dock worker a dark shape under the bridge at night (night tour 21).
+                if (bulb != null)
+                {
+                    var glow = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    glow.name = "Lamp bulb";
+                    Object.Destroy(glow.GetComponent<Collider>());
+                    glow.transform.SetParent(spot.transform, false);
+                    glow.transform.localPosition = new Vector3(1.2f, 2.1f, 0f);
+                    glow.transform.localScale = Vector3.one * 0.25f;
+                    var glowRenderer = glow.GetComponent<Renderer>();
+                    glowRenderer.sharedMaterial = bulb;
+                    glowRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
             }
 
             if (CustomerDefinition.All.Count > 2)
