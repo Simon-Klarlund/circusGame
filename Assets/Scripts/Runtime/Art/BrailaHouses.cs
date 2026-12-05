@@ -196,8 +196,8 @@ namespace CircusGame.Art
                 go.transform.localPosition = new Vector3(prop.X, y, prop.Z);
                 go.transform.localRotation = Quaternion.Euler(0f, prop.Yaw, 0f);
                 go.transform.localScale = Vector3.one * prop.Scale;
-                MeshPart(go.transform, "Main", $"prop|{prop.Kind}|main", parts.Main, PropColour(prop.Kind, false) * palette.Dust);
-                MeshPart(go.transform, "Accent", $"prop|{prop.Kind}|accent", parts.Accent, PropColour(prop.Kind, true) * palette.Dust);
+                MeshPart(go.transform, "Main", $"prop|{prop.Kind}|main", parts.Main, PropColour(prop.Kind, false) * palette.Dust, true);
+                MeshPart(go.transform, "Accent", $"prop|{prop.Kind}|accent", parts.Accent, PropColour(prop.Kind, true) * palette.Dust, true);
                 if (prop.Kind == PortPropKind.Crane)
                 {
                     foreach (var leg in PortMeshes.CraneLegs)
@@ -226,7 +226,7 @@ namespace CircusGame.Art
                 case PortPropKind.Lamp: return accent ? new Color(0.95f, 0.85f, 0.60f) : new Color(0.20f, 0.24f, 0.22f);
                 case PortPropKind.Roundabout:
                 case PortPropKind.FlowerBed: return accent ? new Color(0.86f, 0.34f, 0.42f) : new Color(0.80f, 0.76f, 0.68f);
-                case PortPropKind.FlowerPot: return accent ? new Color(0.90f, 0.45f, 0.30f) : new Color(0.68f, 0.36f, 0.24f);
+                case PortPropKind.FlowerPot: return accent ? Color.white : new Color(0.68f, 0.36f, 0.24f); // leaves and flowers carry their own vertex tint
                 case PortPropKind.Bench: return accent ? new Color(0.18f, 0.20f, 0.19f) : new Color(0.55f, 0.38f, 0.24f);
                 default: return accent ? new Color(0.45f, 0.50f, 0.55f) : new Color(0.62f, 0.66f, 0.70f);
             }
@@ -261,7 +261,7 @@ namespace CircusGame.Art
             Skin(visual, (fence ? k_Wood : k_Plaster) * palette.Dust);
         }
 
-        static MeshRenderer MeshPart(Transform parent, string name, string cacheKey, MeshData data, Color colour)
+        static MeshRenderer MeshPart(Transform parent, string name, string cacheKey, MeshData data, Color colour, bool tinted = false)
         {
             if (data.TriangleCount == 0)
             {
@@ -271,7 +271,8 @@ namespace CircusGame.Art
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(parent, false);
             go.isStatic = true;
-            go.GetComponent<MeshFilter>().sharedMesh = CharacterMeshCache.Get(cacheKey, () => data);
+            // CharacterMeshCache keeps only the shade; props that paint parts in the vertex tint (flower pots) need GeneratedMeshes.
+            go.GetComponent<MeshFilter>().sharedMesh = tinted ? GeneratedMeshes.Get(cacheKey, () => data) : CharacterMeshCache.Get(cacheKey, () => data);
             Skin(go, colour);
             return go.GetComponent<MeshRenderer>();
         }
