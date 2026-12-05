@@ -43,7 +43,9 @@ namespace CircusGame.Art
             var tail = new Material(baseMaterial) { name = "Tail light lens", color = k_Tail };
             m_Beams = new Light[2];
             m_Lenses = new Renderer[6];
-            var haze = new Material(baseMaterial) { name = "Headlight haze", color = k_BeamHaze };
+            // Transparent like the ring spotlight's beam: a copy of the opaque grey-box material drew a solid grey cone at night.
+            var hazeBase = ParticleFx.MaterialFor(Texture2D.whiteTexture);
+            var haze = hazeBase != null ? new Material(hazeBase) { name = "Headlight haze", color = k_BeamHaze } : null;
             var cone = BuildCone();
             for (var i = 0; i < 2; i++)
             {
@@ -66,6 +68,11 @@ namespace CircusGame.Art
                 m_Beams[i] = light;
 
                 // A faint visible cone in the dusty night air, like the ring spotlight's beam.
+                if (haze == null)
+                {
+                    continue;
+                }
+
                 var hazeCone = new GameObject("Headlight haze");
                 hazeCone.transform.SetParent(beam.transform, false);
                 hazeCone.AddComponent<MeshFilter>().sharedMesh = cone;
@@ -151,7 +158,10 @@ namespace CircusGame.Art
 
             foreach (var lens in m_Lenses)
             {
-                lens.enabled = on;
+                if (lens != null)
+                {
+                    lens.enabled = on;
+                }
             }
         }
     }
