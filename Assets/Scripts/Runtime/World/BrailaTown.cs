@@ -23,7 +23,7 @@ namespace CircusGame.World
         static readonly Color k_Cobble = new Color(0.55f, 0.52f, 0.48f);
         static readonly Color k_Dirt = new Color(0.50f, 0.42f, 0.32f);
         static readonly Color k_Kerb = new Color(0.72f, 0.70f, 0.66f);
-        static readonly Color k_Stone = new Color(0.62f, 0.58f, 0.52f);
+        static readonly Color k_Stone = new Color(0.40f, 0.37f, 0.33f); // darker than the mud: lighter stones glared white in the sun (road tour 2)
         static readonly Color k_Marking = new Color(0.85f, 0.80f, 0.55f);
 
         public static void Build(GameObject root, GreyboxLevel.Palette palette)

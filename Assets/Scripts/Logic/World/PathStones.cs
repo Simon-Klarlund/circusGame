@@ -48,13 +48,14 @@ namespace CircusGame.World
                 // Normal to the lane, to step across it.
                 float nx = -p.TangentZ, nz = p.TangentX;
                 var roll = random.NextDouble();
-                if (roll < 0.55)
+                // Two to three pebbles a step: one sparse pebble every few metres read as litter, not as a stony track (road tour 2, west lane).
+                for (var k = roll < 0.5 ? 3 : 2; k > 0; k--)
                 {
                     var offset = ((float)random.NextDouble() * 2f - 1f) * (half - 0.2f);
                     TryAdd(list, p.X + nx * offset, p.Z + nz * offset, Lerp(PebbleMin, PebbleMax, random), random);
                 }
 
-                if (roll > 0.8)
+                if (roll > 0.6)
                 {
                     var side = random.Next(2) == 0 ? -1f : 1f;
                     var offset = side * (half - 0.1f + (float)random.NextDouble() * 0.35f);
