@@ -3,7 +3,8 @@ using UnityEngine;
 namespace CircusGame.Night
 {
     /// <summary>
-    /// Shows the back room expansions the crew has bought (#38, #46): the rolling machine, the secret room's hatch and
+    /// Shows the back room expansions the crew has bought (#38, #46): the back room building itself only stands once the big top room is
+    /// bought (before that the crew rolls in the caravan); the rolling machine, the secret room's hatch and
     /// the cigar bench only exist once bought, and the drying rack gets wider with its extra hooks. Purely visual and local; it reads the
     /// synced factory state. Deactivating a station also unregisters its <see cref="FactoryTargetMarker"/>, so nobody
     /// can look at or use a station the crew doesn't have.
@@ -20,6 +21,10 @@ namespace CircusGame.Night
         GameObject m_RackObject;
         readonly GameObject[] m_Growing = new GameObject[6];
         float m_RackBaseWidth;
+        GameObject[] m_Shell;
+
+        // BackRoomLevel's building itself. Until the big top room is bought the crew rolls in the caravan, so the lot has no back room building.
+        static readonly string[] k_ShellParts = { "Floor", "Wall South", "Wall West", "Wall East (south)", "Wall East (north)", "Door lintel", "Roof", "Lamp" };
 
         void LateUpdate()
         {
@@ -52,6 +57,31 @@ namespace CircusGame.Night
             }
 
             SetActive(m_RackObject, bigTop);
+            if (m_Shell == null)
+            {
+                var room = GameObject.Find("Back room (night factory)");
+                if (room != null)
+                {
+                    var parts = new System.Collections.Generic.List<GameObject>();
+                    foreach (Transform child in room.transform)
+                    {
+                        if (System.Array.IndexOf(k_ShellParts, child.name) >= 0)
+                        {
+                            parts.Add(child.gameObject);
+                        }
+                    }
+
+                    m_Shell = parts.ToArray();
+                }
+            }
+
+            if (m_Shell != null)
+            {
+                foreach (var part in m_Shell)
+                {
+                    SetActive(part, bigTop);
+                }
+            }
 
             SetActive(m_Machine, bigTop && owned.Has(Expansion.RollingMachine));
             SetActive(m_Hatch, bigTop && owned.Has(Expansion.SecretRoom));
