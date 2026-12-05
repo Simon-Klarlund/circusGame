@@ -299,7 +299,9 @@ namespace CircusGame.World
             var list = new System.Collections.Generic.List<StreetSegment>();
             for (var i = 0; i < RingRadii.Length; i++)
             {
-                list.Add(StreetSegment.Arc($"Ring {i + 1}", FanX, FanZ, RingRadii[i], RingStartDeg, RingEndDeg, RingWidths[i], i == 0 ? StreetKind.Cobble : StreetKind.Asphalt));
+                // End each ring at the quay road's west kerb (half of its 8 m), not on its centre line: the asphalt ran 4 m over the cobbles (road tour 1).
+                var trim = (float)(Math.Asin(4f / RingRadii[i]) * 180.0 / Math.PI);
+                list.Add(StreetSegment.Arc($"Ring {i + 1}", FanX, FanZ, RingRadii[i], RingStartDeg + trim, RingEndDeg - trim, RingWidths[i], i == 0 ? StreetKind.Cobble : StreetKind.Asphalt));
             }
 
             var inner = RingRadii[0];
@@ -315,7 +317,9 @@ namespace CircusGame.World
 
                 var c = Math.Cos(angle * Math.PI / 180.0);
                 var s = Math.Sin(angle * Math.PI / 180.0);
-                list.Add(new StreetSegment($"Radial {angle:0}", (float)(FanX + inner * c), (float)(FanZ + inner * s), (float)(FanX + outer * c), (float)(FanZ + outer * s),
+                // Starts at ring 1's outer kerb: drawn above it, a radial from ring 1's centre line paved half its cobbles (road tour 1, ring 1 x radial 150).
+                var start = inner + RingWidths[0] * 0.5f;
+                list.Add(new StreetSegment($"Radial {angle:0}", (float)(FanX + start * c), (float)(FanZ + start * s), (float)(FanX + outer * c), (float)(FanZ + outer * s),
                     RadialWidth, StreetKind.Asphalt));
             }
 
@@ -517,6 +521,24 @@ namespace CircusGame.World
         }
 
         /// <summary>True when the point is on a street (within its half width plus <see cref="StreetMargin"/>) or in a square.</summary>
+        /// <summary>
+        /// How far a grid street's end at (<paramref name="x"/>, <paramref name="z"/>) runs on past its end point: to the far kerb of the street
+        /// it joins (that street's half width), so corners have no notch and the end never pokes out beyond it. 0 for an open end.
+        /// </summary>
+        public static float EndCap(StreetSegment street, float x, float z)
+        {
+            var cap = 0f;
+            foreach (var other in AllStreets)
+            {
+                if (other.Name != street.Name && other.DistanceTo(x, z) <= other.Width * 0.5f + 0.5f)
+                {
+                    cap = Math.Max(cap, other.Width * 0.5f - other.DistanceTo(x, z));
+                }
+            }
+
+            return cap;
+        }
+
         public static bool IsOnStreet(float x, float z)
         {
             if (IsInPortSquare(x, z, StreetMargin))
