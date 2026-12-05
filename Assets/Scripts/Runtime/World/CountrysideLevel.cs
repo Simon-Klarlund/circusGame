@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CircusGame.Art;
+using CircusGame.Character;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -103,6 +104,62 @@ namespace CircusGame.World
                 var r = yards[i];
                 Flat(root, $"Street dirt Farm yard {i}", new Vector3((r.MinX + r.MaxX) * 0.5f, 0.03f, (r.MinZ + r.MaxZ) * 0.5f),
                     new Vector3(r.MaxX - r.MinX, 0.02f, r.MaxZ - r.MinZ), material);
+                FarmYardLife(root.transform, palette, r, i);
+            }
+        }
+
+        static readonly Color k_FarmFence = new Color(0.52f, 0.40f, 0.28f);
+
+        // #533: a farm was a house on a bare dirt square. A rail fence round the yard with a 5 m gap in every side (the road can be on any of
+        // them), and a few hay bales in one corner. The fence has no collider, so it can never shut the truck in or out.
+        static void FarmYardLife(Transform root, GreyboxLevel.Palette palette, TownRect r, int index)
+        {
+            const float gap = 5f;
+            var fence = palette.Get(k_FarmFence);
+            var group = new GameObject($"Farm yard life {index}").transform;
+            group.SetParent(root, false);
+            var w = r.MaxX - r.MinX;
+            var d = r.MaxZ - r.MinZ;
+            foreach (var (along, length, x0, z0, yaw) in new[]
+            {
+                (true, w, r.MinX, r.MinZ, 0f), (true, w, r.MinX, r.MaxZ, 0f), (false, d, r.MinX, r.MinZ, 90f), (false, d, r.MaxX, r.MinZ, 90f),
+            })
+            {
+                var piece = (length - gap) * 0.5f;
+                if (piece < 1f)
+                {
+                    continue;
+                }
+
+                foreach (var start in new[] { 0f, piece + gap })
+                {
+                    var mid = start + piece * 0.5f;
+                    var go = new GameObject("Farm fence", typeof(MeshFilter), typeof(MeshRenderer));
+                    go.isStatic = true;
+                    go.transform.SetParent(group, false);
+                    go.transform.localPosition = along ? new Vector3(x0 + mid, 0f, z0) : new Vector3(x0, 0f, z0 + mid);
+                    go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                    var length10 = Mathf.Round(piece * 2f) * 0.5f;
+                    go.transform.localScale = new Vector3(piece / Mathf.Max(0.5f, length10), 1f, 1f);
+                    go.GetComponent<MeshFilter>().sharedMesh = CharacterMeshCache.Get($"farm.fence.{length10:0.0}", () => StreetMeshes.Fence(length10, 1.1f, 0.1f));
+                    go.GetComponent<MeshRenderer>().sharedMaterial = fence;
+                    DistanceCull.Apply(go, new[] { go.GetComponent<MeshRenderer>() }, 350f);
+                }
+            }
+
+            var baleMesh = GeneratedMeshes.Get("decor.HayBale.body", () => DecorMeshes.Build(CircusGame.Decor.DecorKind.HayBale).Body);
+            var baleMaterial = GeneratedMeshes.Shaded(palette.Get(Color.white), Color.white, "Meadow hay");
+            var corner = new Vector3(index % 2 == 0 ? r.MinX + 2.2f : r.MaxX - 2.2f, 0f, index % 3 == 0 ? r.MinZ + 2.2f : r.MaxZ - 2.2f);
+            for (var b = 0; b < 4; b++)
+            {
+                var bale = new GameObject("Hay bale", typeof(MeshFilter), typeof(MeshRenderer));
+                bale.isStatic = true;
+                bale.transform.SetParent(group, false);
+                bale.transform.localPosition = corner + new Vector3((b % 2) * 1.3f * (index % 2 == 0 ? 1f : -1f), b < 2 ? 0f : 0.8f, (b / 2) * 0.4f);
+                bale.transform.localRotation = Quaternion.Euler(0f, index * 23f + b * 9f, 0f);
+                bale.GetComponent<MeshFilter>().sharedMesh = baleMesh;
+                bale.GetComponent<MeshRenderer>().sharedMaterial = baleMaterial;
+                DistanceCull.Apply(bale, new[] { bale.GetComponent<MeshRenderer>() }, 300f);
             }
         }
 
