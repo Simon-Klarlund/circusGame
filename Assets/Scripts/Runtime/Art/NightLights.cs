@@ -29,13 +29,24 @@ namespace CircusGame.Art
         bool? m_MothsOn;
         Material m_Bulb;
         Light m_Fire;
+        readonly System.Collections.Generic.List<Light> m_TownFires = new System.Collections.Generic.List<Light>();
         float m_FireBase;
 
         public void Initialize(ArtLibrary art)
         {
             m_Art = art;
             BuildFestoon();
-            BuildCampfire(art);
+            m_Fire = BuildCampfire(art, CampfirePosition);
+            m_FireBase = m_Fire.intensity;
+            // The campers' fires in the town's parks (#479).
+            foreach (var prop in BrailaHouses.PlacedProps)
+            {
+                if (prop.Kind == World.PortPropKind.Campfire)
+                {
+                    m_TownFires.Add(BuildCampfire(art, new Vector3(prop.X, 0f, prop.Z)));
+                }
+            }
+
             SetNight(false);
         }
 
@@ -43,6 +54,7 @@ namespace CircusGame.Art
         {
             var cycle = DayNightCycle.Current;
             SetNight(cycle != null && cycle.HasLook && cycle.LookState.IsNight);
+            FlickerTownFires();
 
             // GFX-9: the old generator-fed bulbs waver a little, never quite steady.
             var waver = 0.9f + 0.1f * Mathf.PerlinNoise(Time.time * 2.2f, 4.1f);
@@ -69,6 +81,18 @@ namespace CircusGame.Art
                 if (m_Fire.shadows != shadows)
                 {
                     m_Fire.shadows = shadows;
+                }
+            }
+        }
+
+        // The town fires flicker like the crew's, each on its own noise, and never cast shadows.
+        void FlickerTownFires()
+        {
+            for (var i = 0; i < m_TownFires.Count; i++)
+            {
+                if (m_TownFires[i] != null && m_TownFires[i].enabled)
+                {
+                    m_TownFires[i].intensity = 4f * (0.8f + 0.35f * Mathf.PerlinNoise(Time.time * 6f, 1.7f + i));
                 }
             }
         }
@@ -223,11 +247,11 @@ namespace CircusGame.Art
             }
         }
 
-        void BuildCampfire(ArtLibrary art)
+        Light BuildCampfire(ArtLibrary art, Vector3 position)
         {
             var fire = new GameObject("Campfire fx").transform;
             fire.SetParent(transform, false);
-            fire.position = CampfirePosition;
+            fire.position = position;
 
             ParticleFx.Loop("Flames", fire, new Vector3(0f, 0.25f, 0f), 18f, new ParticleFx.Settings
             {
@@ -282,15 +306,15 @@ namespace CircusGame.Art
             var lightObject = new GameObject("Campfire light");
             lightObject.transform.SetParent(fire, false);
             lightObject.transform.localPosition = new Vector3(0f, 0.8f, 0f);
-            m_Fire = lightObject.AddComponent<Light>();
-            m_Fire.type = LightType.Point;
-            m_Fire.color = k_Fire;
-            m_Fire.range = 9f;
-            m_Fire.intensity = 4f;
-            m_Fire.shadows = LightShadows.None;
-            m_Fire.shadowStrength = 0.75f;
-            m_FireBase = m_Fire.intensity;
-            m_NightOnly.Add(m_Fire);
+            var light = lightObject.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = k_Fire;
+            light.range = 9f;
+            light.intensity = 4f;
+            light.shadows = LightShadows.None;
+            light.shadowStrength = 0.75f;
+            m_NightOnly.Add(light);
+            return light;
         }
     }
 }

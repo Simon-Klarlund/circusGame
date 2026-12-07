@@ -34,7 +34,7 @@ namespace CircusGame.World
     /// becomes a lawn, bigger patches become little parks with a low hill, trees, benches and flower beds; houses get flower pots by the door
     /// and the streets get cast-iron lamps. Engine-free and deterministic, so every client builds the same town.
     /// </summary>
-    public static class TownGreens
+    public static partial class TownGreens
     {
         public const int Seed = 4411;
 
@@ -114,6 +114,8 @@ namespace CircusGame.World
                 }
             }
 
+            AddCamps(open, used, originX, originZ, columns, rows, content);
+
             // The rest of the open cells: a tree, a bench or a flower bed, or just grass.
             var patches = new Dictionary<(int, int), ForestPatch>();
             for (var r = 0; r < rows; r++)
@@ -142,6 +144,10 @@ namespace CircusGame.World
                     {
                         content.Props.Add(new PortProp(PortPropKind.FlowerBed, x + jx, z + jz, random.NextDouble() < 0.5 ? 0f : 90f, 1f));
                     }
+                    else if (roll < 0.86)
+                    {
+                        content.Props.Add(new PortProp(roll < 0.83 ? PortPropKind.Swing : PortPropKind.Seesaw, x, z, FacingStreet(x, z), 1f));
+                    }
                 }
             }
 
@@ -159,6 +165,7 @@ namespace CircusGame.World
             AddPortSquare(content);
             AddFlowerPots(blocks, content, random);
             AddLamps(blocks, content);
+            AddTownLife(blocks, content);
             return content;
         }
 

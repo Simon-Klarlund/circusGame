@@ -19,14 +19,32 @@ namespace CircusGame.World
 
         /// <summary>A wooden park bench on iron legs, facing local +z.</summary>
         Bench,
+
+        // Town life (#479): where they stand is TownGreens.Life.cs, the look TownLifeMeshes.
+        Campfire,
+        Tent,
+        LogBench,
+        Poster,
+        Billboard,
+        PosterColumn,
+        StreetBunting,
+        CafeTable,
+        Laundry,
+        Swing,
+        Seesaw,
+        CrateStack,
+        Cat,
+        Pigeons,
+        HayBale,
     }
 
-    /// <summary>A static prop of the waterfront or the streets: kind, ground position, yaw in degrees and a size factor.</summary>
+    /// <summary>A static prop of the waterfront or the streets: kind, ground position, yaw in degrees, a size factor and a look variant (poster design, tent colour, bunting span).</summary>
     public readonly struct PortProp
     {
-        public PortProp(PortPropKind kind, float x, float z, float yaw, float scale)
+        public PortProp(PortPropKind kind, float x, float z, float yaw, float scale, int variant = 0)
         {
             Kind = kind;
+            Variant = variant;
             X = x;
             Z = z;
             Yaw = yaw;
@@ -38,6 +56,7 @@ namespace CircusGame.World
         public float Z { get; }
         public float Yaw { get; }
         public float Scale { get; }
+        public int Variant { get; }
     }
 
     /// <summary>One flat band of the boulevard's painted pavement. <see cref="Colour"/> indexes the level's palette.</summary>

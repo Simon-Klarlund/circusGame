@@ -77,6 +77,11 @@ namespace CircusGame.Tests
         {
             foreach (var prop in s_Greens.Props)
             {
+                if (prop.Kind == PortPropKind.StreetBunting)
+                {
+                    continue; // it spans the street on purpose; TownLifeTests checks it
+                }
+
                 foreach (var street in BrailaTownLayout.AllStreets)
                 {
                     Assert.Greater(street.DistanceTo(prop.X, prop.Z), street.Width * 0.5f, $"{prop.Kind} on {street.Name} at {prop.X},{prop.Z}");

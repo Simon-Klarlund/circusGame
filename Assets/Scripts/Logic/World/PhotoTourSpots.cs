@@ -23,8 +23,8 @@ namespace CircusGame.World
     /// </summary>
     public static class PhotoTourSpots
     {
-        public const int Count = 50;
-        public const float MinSpacing = 25f;
+        public const int Count = 150;
+        public const float MinSpacing = 20f;
 
         public static List<PhotoSpot> All()
         {
@@ -48,6 +48,16 @@ namespace CircusGame.World
                 foreach (var street in BrailaTownLayout.AllStreets)
                 {
                     var p = street.At(street.Length * along);
+                    TryAdd(list, street.Name, p.X, p.Z, blocks);
+                }
+            }
+
+            // Then every 10 m along every street, to fill the tour up to Count.
+            foreach (var street in BrailaTownLayout.AllStreets)
+            {
+                for (var d = 5f; d < street.Length; d += 10f)
+                {
+                    var p = street.At(d);
                     TryAdd(list, street.Name, p.X, p.Z, blocks);
                 }
             }
