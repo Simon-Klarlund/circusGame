@@ -169,6 +169,11 @@ namespace CircusGame.Night
                     body.SetPositionAndRotation(leaderTransform.TransformPoint(k_FollowOffset) + Vector3.up * HalfHeight(definition.Id),
                         leaderTransform.rotation);
                 }
+                else if (CircusGame.Show.ShowPlanNetwork.TryGetRingSpot(definition.Id, out var ringSpot, out var ringYaw))
+                {
+                    // SP-1: the freaks on the show's paper perform it in the ring.
+                    body.SetPositionAndRotation(ringSpot + Vector3.up * HalfHeight(definition.Id), Quaternion.Euler(0f, ringYaw, 0f));
+                }
                 else if (crew != null && (crew.Post == FactoryTarget.BlendBowl || crew.Post == FactoryTarget.RollingTable || crew.Post == FactoryTarget.RollingMachine))
                 {
                     var bigSpot = crew.Post == FactoryTarget.BlendBowl ? k_BowlSpot : crew.Post == FactoryTarget.RollingMachine ? k_MachineSpot : k_RollingSpot;

@@ -35,6 +35,7 @@ namespace CircusGame.Show
 
             var host = new GameObject("Show Shelf");
             host.AddComponent<ShowShelfNetwork>().Initialize(networkManager);
+            new GameObject("Show Plan").AddComponent<ShowPlanNetwork>().Initialize(networkManager);
         }
     }
 }

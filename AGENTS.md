@@ -235,6 +235,17 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   police car are generated, `ItemModels` builds the held and bench cigarette, pack, cigar, seed packet and leaves from `ItemMeshes`, `StationModels.Dress`
   swaps the back room's jars and bowl for generated models (the cube keeps its collider and marker), `TruckCargoView` draws the HARTIE crate and
   `ThrownProp` throws the Ursul Brun can. The model is looks only. Not compiled in Unity when it was written.
+- The planned show (SP-1 to SP-6, `CircusGame.Show`): players don't perform any more; the hired freaks do. The engine-free rules are in `Logic/Show/`:
+  `ShowMove`/`ShowMoves` (each freak's cards: seconds, energy, hype, family; bow, pose and smoke for all, Stefan's beard moves, one signature move
+  for every other `CrewId`), `ShowPlan` (one lane per freak on the 30 s timeline, `Check`/`TryPlace`/`RemoveAt`, energy per freak), `ShowPlanScore`
+  (repeats 0.7×, duo 1.15×, smoke by pack quality, empty seconds cost hype) and `ShowPlanTuning` (all numbers, `EnergyFor(fatigue)`); dotnet-tested in
+  `ShowPlanTests`. `ShowPlanNetwork` (added by `ShowShelfInstaller`) is the planning bench in the prep room: the host owns the plan, its lanes follow the
+  hired crew and their fatigue, clients send place/remove/clear as named messages (`CircusGame.Show.PlanRequest`, state in `CircusGame.Show.PlanState`)
+  and check the same rules first; `ShowPlanBoard` is the IMGUI paper (E at the bench, `UiMenus.PlanOpen`). The red button (host) starts the show:
+  `ShowDirector.Plan.cs` copies the paper (smoke cards take packs off the show shelf), scores it once, walks Stefan in (Entre) and plays the act for
+  `ShowPlanTuning.ShowSeconds` (`ShowDirector.ActSecond`), each card's hype landing at its start with a crowd reaction and a line; Stefan's pose follows
+  her card and `CrewView` puts the other planned freaks in the ring (`ShowPlanNetwork.TryGetRingSpot`). The performer and judge signs are gone, so
+  nobody gets a role; the old player act (ladder, beats, cigarette and stage tricks, judges, replay, `ShowParticipant` input) is dormant and still to be deleted.
 - Blends on stage (#40, #42, M4-4/M4-5, SC-1–SC-5, `CircusGame.Show`): the engine-free `StageBlendEffects` turns a
   pack's blend and quality into `StageBlendModifiers` (ladder sway, speed, jump height and points, coughs, ring hype, bad
   batch); numbers in `StageBlendTuning`, shelf rules in `ShowShelf`, English text in `StageBlendTexts` (all dotnet-tested).

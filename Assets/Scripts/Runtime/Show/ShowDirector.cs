@@ -268,7 +268,7 @@ namespace CircusGame.Show
                     UpdateEntre();
                     break;
                 case ShowPhase.Act:
-                    UpdateAct(deltaTime);
+                    UpdatePlannedAct();
                     break;
                 case ShowPhase.Finale:
                     if (Now >= m_PhaseEndsAt.Value)
@@ -286,11 +286,6 @@ namespace CircusGame.Show
                     }
 
                     break;
-            }
-
-            if (ShowRules.ShouldAbort(m_Phase.Value, CountRole(PerformerRole.Performer)))
-            {
-                EndShow("Show stopped: no performers left.");
             }
 
             m_HypeSyncTimer -= deltaTime;
@@ -335,52 +330,23 @@ namespace CircusGame.Show
         void StartShow()
         {
             ResetShowState();
+            if (!TrySnapshotPlan())
+            {
+                return;
+            }
+
             ClearResultsRpc();
             BeginTownAudience();
             BeginCrewTalents();
             BeginFreakshowArtists();
-
-            var all = ShowParticipant.All;
-            var current = new PerformerRole[all.Count];
-            for (var i = 0; i < current.Length; i++)
-            {
-                current[i] = all[i].Role;
-            }
-
-            var roles = ShowRules.AssignStartRoles(current, k_MaxPerformers);
-            for (var i = 0; i < roles.Length; i++)
-            {
-                // PB-6: someone in the police cell is not in the show (M4-9).
-                if (CircusGame.Police.PoliceJail.IsJailed(all[i].OwnerClientId)) { roles[i] = PerformerRole.None; }
-
-                if (all[i].Role != roles[i])
-                {
-                    all[i].SetRoleServer(roles[i]);
-                }
-            }
-
-            int performerIndex = 0, judgeIndex = 0;
-            foreach (var participant in ShowParticipant.All)
-            {
-                participant.ResetForShowServer(k_TomatoesPerShow);
-                if (participant.Role == PerformerRole.Performer)
-                {
-                    var spawn = ShowArena.PrepRoomSpawns[performerIndex++ % ShowArena.PrepRoomSpawns.Length];
-                    participant.TeleportRpc(spawn, 90f);
-                }
-                else if (participant.Role == PerformerRole.Judge)
-                {
-                    var seat = ShowArena.JudgeSeat(judgeIndex++);
-                    participant.TeleportRpc(seat, ShowArena.YawTowardsRing(seat));
-                }
-            }
-
-            m_StefanPose.Value = StefanPose.Idle;
+            m_ActHasLadder.Value = false;
+            m_ActHasCigarettes.Value = false;
+            m_ActHasStage.Value = false;
+            m_StefanPose.Value = StefanPose.Walk;
             m_StefanPosition.Value = ShowArena.StefanBackstage;
-            m_StefanYaw.Value = 90f;
-            m_PrepStartedAt = Now;
-            SetPhase(ShowPhase.PrepRoom, k_PrepRoomSeconds);
-            AnnounceRpc("The show begins! Performers: pick your tools in the prep room. Judges: take your seats at the table.");
+            SetPhase(ShowPhase.Entre, k_EntreSeconds);
+            ReactionRpc(CrowdReaction.DrumRoll);
+            AnnounceRpc("Lights down! The freaks take the ring.");
         }
 
         void UpdatePrepRoom()
@@ -445,9 +411,8 @@ namespace CircusGame.Show
             {
                 m_StefanPose.Value = StefanPose.Idle;
                 FaceStefan(ShowArena.AudienceCenter - m_StefanPosition.Value);
-                m_Phase.Value = ShowPhase.Act;
+                SetPhase(ShowPhase.Act, ShowPlanTuning.ShowSeconds);
                 ReactionRpc(CrowdReaction.Applause);
-                StartBeat(0);
             }
         }
 
@@ -487,12 +452,11 @@ namespace CircusGame.Show
                 judges.AppendLine($"{participant.DisplayName}: {card} · {participant.Beers} beers · {participant.Throws} throws");
             }
 
-            var best = m_Model.BestTrick.HasValue ? ShowTexts.Trick(m_Model.BestTrick.Value) : "none";
-            var fail = m_Model.FirstFail.HasValue ? ShowTexts.Fail(m_Model.FirstFail.Value) : "none";
+            var best = BestCard();
+            var fail = "none";
 
             // Playtest 2: a show with tricks ended on score 0 with no clue why. The board now shows where the hype went.
-            var breakdown = ShowTexts.HypeBreakdown(s_Tuning.StartHype, m_Model.FromTricks, m_Model.FromFails, m_Model.FailCount,
-                m_Model.FromIdle, m_Model.FromOther, m_Model.FromCigaretteTricks);
+            var breakdown = PlanBreakdown();
             var townNote = EndTownAudience();
             if (!string.IsNullOrEmpty(townNote))
             {

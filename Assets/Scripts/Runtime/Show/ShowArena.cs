@@ -324,8 +324,6 @@ namespace CircusGame.Show
             GreyboxLevel.Cylinder(root, "Start pedestal", StartButton + new Vector3(0f, 0.5f, 0f), new Vector3(0.6f, 0.5f, 0.6f), palette.Get(k_Pole));
             GreyboxLevel.Cylinder(root, "Start button", StartButton + new Vector3(0f, 1.05f, 0f), new Vector3(0.45f, 0.06f, 0.45f), palette.Get(k_Button));
 
-            Pad(root, palette, "Performer sign", PerformerSign, k_PerformerPad, "PERFORMER");
-            Pad(root, palette, "Judge sign", JudgeSign, k_JudgePad, "JUDGE");
         }
 
         static void Pad(GameObject root, GreyboxLevel.Palette palette, string name, Vector3 position, Color color, string text)
