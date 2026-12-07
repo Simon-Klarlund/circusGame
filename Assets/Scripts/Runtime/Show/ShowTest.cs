@@ -73,7 +73,14 @@ namespace CircusGame.Show
             Shot("board-early");
             yield return new WaitForSeconds(2f);
             Shot("board");
+            Cursor.lockState = CursorLockMode.Locked;
+            yield return new WaitForSeconds(0.5f);
+            Shot("board-cursor-locked");
             board.SetOpen(false);
+            UiMenus.FreeCursor();
+            yield return new WaitForSeconds(0.5f);
+            Shot("cursor-free-no-board");
+            UiMenus.RelockCursor();
 
             Debug.Log($"Show test: start lock '{ShowDirector.StartLock}'");
             ShowDirector.SetupLockedReason = null;
