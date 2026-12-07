@@ -109,9 +109,6 @@ namespace CircusGame.World
         public const float BridgeZ = 1450f;
         public const float BridgeX = 234f;
 
-        /// <summary>The boulevard's roundabouts (#449) sit on its crossings with the rings after the first (x = fan centre - ring radius).</summary>
-        public static readonly float[] RoundaboutX = { BrailaTownLayout.FanX - BrailaTownLayout.RingRadii[1], BrailaTownLayout.FanX - BrailaTownLayout.RingRadii[2] };
-
         /// <summary>The mill's brick chimney stands here; the tallest thing in Braila after the clock tower.</summary>
         public const float ChimneyX = 136f;
         public const float ChimneyZ = 201f;
@@ -194,11 +191,6 @@ namespace CircusGame.World
                 {
                     list.Add(new PortProp(PortPropKind.FlowerBed, x, BoulevardZ + side * 5.2f, 0f, 1f));
                 }
-            }
-
-            foreach (var x in RoundaboutX)
-            {
-                list.Add(new PortProp(PortPropKind.Roundabout, x, BoulevardZ, 0f, 1f));
             }
 
             list.Add(new PortProp(PortPropKind.SuspensionBridge, BridgeX, BridgeZ, 0f, 1f));

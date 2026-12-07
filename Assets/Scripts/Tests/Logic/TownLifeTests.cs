@@ -93,6 +93,28 @@ namespace CircusGame.Tests
         }
 
         [Test]
+        public void FlagsSpanTheWholeArrivalRouteWithNoLongGaps()
+        {
+            var along = new List<float>();
+            foreach (var bunting in Of(PortPropKind.StreetBunting))
+            {
+                if (BrailaTownLayout.TryMeasureArrival(bunting.X, bunting.Z, 0.5f, out var meters))
+                {
+                    along.Add(meters);
+                }
+            }
+
+            along.Sort();
+            TestContext.Progress.WriteLine("TRAIL " + string.Join(" ", along.ConvertAll(m => m.ToString("0"))));
+            Assert.GreaterOrEqual(along.Count, 8);
+            Assert.Less(along[0], 3f * TownGreens.TrailSpacing, "the trail starts near the port square");
+            for (var i = 1; i < along.Count; i++)
+            {
+                Assert.LessOrEqual(along[i] - along[i - 1], 3f * TownGreens.TrailSpacing, $"gap in the trail after {along[i - 1]:0} m");
+            }
+        }
+
+        [Test]
         public void EveryPosterDesignStaysInBudget()
         {
             for (var variant = 0; variant < TownLifeMeshes.PosterDesigns; variant++)

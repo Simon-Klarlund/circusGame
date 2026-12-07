@@ -45,23 +45,13 @@ namespace CircusGame.Tests
         }
 
         [Test]
-        public void RoundaboutsAndFlowerBedsStayOnTheBoulevardAndOffTheTreesAndLamps()
+        public void TheBoulevardsDrivingLaneIsClearAndItsFlowerBedsStayOffTheTrees()
         {
             var props = BrailaExpansion.Props();
-            var roundabouts = props.Where(p => p.Kind == PortPropKind.Roundabout).ToList();
-            Assert.AreEqual(BrailaExpansion.RoundaboutX.Length, roundabouts.Count);
-            foreach (var r in roundabouts)
+            // The arrival drive follows the centre line: nothing may stand in the middle 7 m (the old roundabouts did).
+            foreach (var prop in props.Where(p => p.X > BrailaExpansion.BoulevardMinX && p.X < BrailaExpansion.BoulevardMaxX))
             {
-                Assert.AreEqual(BrailaExpansion.BoulevardZ, r.Z);
-                Assert.IsTrue(BrailaExpansion.CentreBox.Contains(r.X, r.Z));
-                var fromFan = BrailaTownLayout.FanX - r.X;
-                Assert.IsTrue(BrailaTownLayout.RingRadii.Any(radius => System.Math.Abs(radius - fromFan) < 0.01f), "on a crossing of the boulevard and a ring");
-                foreach (var tree in BrailaExpansion.TreeLines().SelectMany(l => l.Trees))
-                {
-                    var dx = tree.X - r.X;
-                    var dz = tree.Z - r.Z;
-                    Assert.Greater(dx * dx + dz * dz, PortMeshes.RoundaboutRadius * PortMeshes.RoundaboutRadius, $"tree at {tree.X},{tree.Z} inside a roundabout");
-                }
+                Assert.Greater(System.Math.Abs(prop.Z - BrailaExpansion.BoulevardZ), 3.5f, $"{prop.Kind} at {prop.X},{prop.Z} in the driving lane");
             }
 
             var beds = props.Where(p => p.Kind == PortPropKind.FlowerBed).ToList();
@@ -69,13 +59,6 @@ namespace CircusGame.Tests
             foreach (var bed in beds)
             {
                 Assert.That(bed.Z, Is.InRange(BrailaExpansion.BoulevardZ - 6f, BrailaExpansion.BoulevardZ + 6f));
-                foreach (var r in roundabouts)
-                {
-                    var dx = bed.X - r.X;
-                    var dz = bed.Z - r.Z;
-                    Assert.Greater(dx * dx + dz * dz, (PortMeshes.RoundaboutRadius + 2f) * (PortMeshes.RoundaboutRadius + 2f), $"bed at {bed.X},{bed.Z} touches a roundabout");
-                }
-
                 foreach (var tree in BrailaExpansion.TreeLines().SelectMany(l => l.Trees))
                 {
                     Assert.Greater((tree.X - bed.X) * (tree.X - bed.X) + (tree.Z - bed.Z) * (tree.Z - bed.Z), 2.2f * 2.2f, $"bed at {bed.X},{bed.Z} on a tree");
