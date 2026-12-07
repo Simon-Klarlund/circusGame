@@ -180,14 +180,14 @@ namespace CircusGame.Art
         {
             var group = new GameObject("Port and street props").transform;
             group.SetParent(parent, false);
-            var built = new Dictionary<PortPropKind, PortPropParts>();
+            var built = new Dictionary<(PortPropKind, int), PortPropParts>();
             for (var i = 0; i < props.Count; i++)
             {
                 var prop = props[i];
-                if (!built.TryGetValue(prop.Kind, out var parts))
+                if (!built.TryGetValue((prop.Kind, prop.Variant), out var parts))
                 {
-                    parts = PortMeshes.Build(prop.Kind);
-                    built[prop.Kind] = parts;
+                    parts = PortMeshes.Build(prop.Kind, prop.Variant);
+                    built[(prop.Kind, prop.Variant)] = parts;
                 }
 
                 var go = new GameObject($"{prop.Kind} {i}");
@@ -196,8 +196,16 @@ namespace CircusGame.Art
                 go.transform.localPosition = new Vector3(prop.X, y, prop.Z);
                 go.transform.localRotation = Quaternion.Euler(0f, prop.Yaw, 0f);
                 go.transform.localScale = Vector3.one * prop.Scale;
-                MeshPart(go.transform, "Main", $"prop|{prop.Kind}|main", parts.Main, PropColour(prop.Kind, false) * palette.Dust, true);
-                MeshPart(go.transform, "Accent", $"prop|{prop.Kind}|accent", parts.Accent, PropColour(prop.Kind, true) * palette.Dust, true);
+                MeshPart(go.transform, "Main", $"prop|{prop.Kind}|{prop.Variant}|main", parts.Main, PropColour(prop.Kind, false) * palette.Dust, true);
+                MeshPart(go.transform, "Accent", $"prop|{prop.Kind}|{prop.Variant}|accent", parts.Accent, PropColour(prop.Kind, true) * palette.Dust, true);
+                var solid = TownLifeMeshes.ColliderSize(prop.Kind);
+                if (solid.Y > 0f)
+                {
+                    var box = go.AddComponent<BoxCollider>();
+                    box.center = new Vector3(0f, solid.Y * 0.5f, 0f);
+                    box.size = new Vector3(solid.X, solid.Y, solid.Z);
+                }
+
                 if (prop.Kind == PortPropKind.Crane)
                 {
                     foreach (var leg in PortMeshes.CraneLegs)
@@ -211,7 +219,8 @@ namespace CircusGame.Art
                 // The roundabout's obelisk has no collider: it stands on the boulevard's centre line, which the drive in follows (#509).
 
                 DistanceCull.Apply(go, go.GetComponentsInChildren<MeshRenderer>(), prop.Kind == PortPropKind.SuspensionBridge ? 2000f : prop.Kind == PortPropKind.Lamp ? 400f
-                    : prop.Kind == PortPropKind.FlowerPot || prop.Kind == PortPropKind.Bench ? 150f
+                    : prop.Kind == PortPropKind.FlowerPot || prop.Kind == PortPropKind.Bench || prop.Kind == PortPropKind.Cat || prop.Kind == PortPropKind.Pigeons ? 150f
+                    : prop.Kind >= PortPropKind.Campfire && prop.Kind != PortPropKind.Billboard && prop.Kind != PortPropKind.StreetBunting ? 250f
                     : prop.Kind == PortPropKind.FlowerBed || prop.Kind == PortPropKind.Roundabout ? 450f : k_HouseCullDistance);
             }
         }
@@ -228,7 +237,8 @@ namespace CircusGame.Art
                 case PortPropKind.FlowerBed: return accent ? new Color(0.86f, 0.34f, 0.42f) : new Color(0.80f, 0.76f, 0.68f);
                 case PortPropKind.FlowerPot: return accent ? Color.white : new Color(0.68f, 0.36f, 0.24f); // leaves and flowers carry their own vertex tint
                 case PortPropKind.Bench: return accent ? new Color(0.18f, 0.20f, 0.19f) : new Color(0.55f, 0.38f, 0.24f);
-                default: return accent ? new Color(0.45f, 0.50f, 0.55f) : new Color(0.62f, 0.66f, 0.70f);
+                case PortPropKind.SuspensionBridge: return accent ? new Color(0.45f, 0.50f, 0.55f) : new Color(0.62f, 0.66f, 0.70f);
+                default: return Color.white; // town-life props carry their colours in the vertex tint (TownLifeMeshes)
             }
         }
 

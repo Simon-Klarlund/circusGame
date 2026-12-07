@@ -26,7 +26,7 @@ namespace CircusGame.World
         public const float BridgeTowerTop = 45f;
         public const float BridgeDeckTop = 20.8f;
 
-        public static PortPropParts Build(PortPropKind kind)
+        public static PortPropParts Build(PortPropKind kind, int variant = 0)
         {
             switch (kind)
             {
@@ -38,7 +38,8 @@ namespace CircusGame.World
                 case PortPropKind.FlowerBed: return FlowerBed();
                 case PortPropKind.FlowerPot: return FlowerPot();
                 case PortPropKind.Bench: return Bench();
-                default: return Bridge();
+                case PortPropKind.SuspensionBridge: return Bridge();
+                default: return TownLifeMeshes.Build(kind, variant);
             }
         }
 
