@@ -83,6 +83,7 @@ namespace CircusGame.World
             AddWallPosters(blocks, content, ref designs);
             AddBillboards(blocks, content, ref designs);
             AddPosterColumns(blocks, content, ref designs);
+            AddArrivalTrail(blocks, content);
             AddBunting(blocks, content);
             AddFrontLife(blocks, content);
             AddPigeons(content);
@@ -234,6 +235,77 @@ namespace CircusGame.World
             }
         }
 
+        /// <summary>The arrival drive's trail of flags spans the road this often, closer than the town's own bunting so it reads as a path.</summary>
+        public const float TrailSpacing = 18f;
+
+        // Flags and bulbs over the road all along BrailaTownLayout.ArrivalRoute, so the way to the lot is the one that is dressed up and turns
+        // where the trail turns: a guide with no arrows and nothing in the lane (the boulevard's roundabouts stood in it).
+        static void AddArrivalTrail(TownBlocks blocks, TownGreenContent content)
+        {
+            var route = BrailaTownLayout.ArrivalRoute;
+            var n = 0;
+            for (var i = 0; i + 1 < route.Length; i++)
+            {
+                var (ax, az) = route[i];
+                var (bx, bz) = route[i + 1];
+                var length = (float)Math.Sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az));
+                var tx = (bx - ax) / length;
+                var tz = (bz - az) / length;
+                for (var d = TrailSpacing * 0.5f; d < length - 4f; d += TrailSpacing)
+                {
+                    // A blocked spot (a crossing, a garden wall, a lamp) tries a little further along before it gives up.
+                    foreach (var shift in new[] { 0f, 4f, -4f })
+                    {
+                        var x = ax + tx * (d + shift);
+                        var z = az + tz * (d + shift);
+                        var street = NearestStreet(x, z);
+                        if (street.DistanceTo(x, z) > street.Width * 0.5f || Lot.Contains(x, z))
+                        {
+                            break;
+                        }
+
+                        // Poles stand right on the kerb line like the lamps, so the garden walls along the lanes leave room for them.
+                        var span = (int)Math.Ceiling(street.Width + 0.6f);
+                        if ((span % 2 == 1) != (n % 2 == 1))
+                        {
+                            span++; // odd spans carry bulbs: alternate flags and bulbs
+                        }
+
+                        var ok = true;
+                        foreach (var s in new[] { -0.5f, 0.5f })
+                        {
+                            ok &= PoleFits(street, x + tz * span * s, z - tx * span * s, blocks, content);
+                        }
+
+                        if (ok)
+                        {
+                            n++;
+                            content.Props.Add(new PortProp(PortPropKind.StreetBunting, x, z, (float)(Math.Atan2(tx, tz) * 180.0 / Math.PI), 1f, span));
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Garden fences and walls line the lanes right at the kerb, so a pole may stand in one, like a post set into it.
+        static bool PoleFits(StreetSegment street, float x, float z, TownBlocks blocks, TownGreenContent content) =>
+            BrailaWater.IsLand(x, z) && !NearOtherStreet(street, x, z) && !Near(content.Props, x, z, 1f) && blocks.Buildings.TrueForAll(b => b.DistanceTo(x, z) > 0.3f);
+
+        static StreetSegment NearestStreet(float x, float z)
+        {
+            var best = BrailaTownLayout.AllStreets[0];
+            foreach (var street in BrailaTownLayout.AllStreets)
+            {
+                if (street.DistanceTo(x, z) - street.Width * 0.5f < best.DistanceTo(x, z) - best.Width * 0.5f)
+                {
+                    best = street;
+                }
+            }
+
+            return best;
+        }
+
         /// <summary>Strings of flags or bulbs cross the cobbled and asphalt town streets this far apart.</summary>
         public const float BuntingSpacing = 22f;
 
@@ -258,7 +330,7 @@ namespace CircusGame.World
                     }
 
                     var half = span * 0.5f;
-                    var ok = InTown(new TownRect(p.X, p.Z, p.X, p.Z)) && !Lot.Contains(p.X, p.Z);
+                    var ok = InTown(new TownRect(p.X, p.Z, p.X, p.Z)) && !Lot.Contains(p.X, p.Z) && !Near(content.Props.FindAll(q => q.Kind == PortPropKind.StreetBunting), p.X, p.Z, 12f);
                     foreach (var s in new[] { -1f, 1f })
                     {
                         var x = p.X + p.TangentZ * half * s;
