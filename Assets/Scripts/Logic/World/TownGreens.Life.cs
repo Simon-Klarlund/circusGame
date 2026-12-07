@@ -163,7 +163,8 @@ namespace CircusGame.World
                         var (x, z) = Local(b, side * b.Width * 0.36f, b.Depth * 0.5f);
                         if (WallIsOpen(blocks, b, x, z, forward.X, forward.Z))
                         {
-                            content.Props.Add(new PortProp(PortPropKind.Poster, x + forward.X * 0.03f, z + forward.Z * 0.03f, b.Yaw, 1.8f, designs++));
+                            // Out past the warehouse's wall ribs, which cut through a poster pasted flat (photo tour 59).
+                            content.Props.Add(new PortProp(PortPropKind.Poster, x + forward.X * 0.2f, z + forward.Z * 0.2f, b.Yaw, 1.8f, designs++));
                         }
                     }
                 }

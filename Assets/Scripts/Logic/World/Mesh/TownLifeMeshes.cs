@@ -235,14 +235,12 @@ namespace CircusGame.World
             SolidShapes.Face(m, f.At(u, v, w + 1f), false, 1f, pts);
         }
 
-        // A paper poster pasted on a wall: 1.0 x 1.4 m, its foot 1.1 m up, a curled corner.
+        // A paper poster pasted on a wall: 1.0 x 1.4 m, its foot 1.1 m up.
         static void Poster(PortPropParts p, int variant)
         {
             var f = Frames.FrontAt(0.02f);
             Decals.Quad(T(p.Main, k_Paper), f, -0.52f, 0.52f, 1.08f, 2.52f, 0f, 0.9f);
             DrawDesign(p.Accent, f, -0.5f, 0.5f, 1.1f, 2.5f, 0.004f, variant);
-            T(p.Accent, k_Paper.Scaled(0.8f));
-            SolidShapes.Face(p.Accent, new Pt(0.4f, 2.4f, 1f), false, 0.8f, new Pt(0.5f, 2.32f, 0.02f), new Pt(0.5f, 2.5f, 0.02f), new Pt(0.36f, 2.5f, 0.06f));
         }
 
         // A roadside billboard: a 4 x 2.6 m board on two posts, its foot 1.8 m up, the poster on the front and plain planks behind.
