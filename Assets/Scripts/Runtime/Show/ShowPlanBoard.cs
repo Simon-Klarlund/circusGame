@@ -70,7 +70,7 @@ namespace CircusGame.Show
             }
         }
 
-        void SetOpen(bool open)
+        internal void SetOpen(bool open)
         {
             m_Open = open;
             UiMenus.PlanOpen = open;
