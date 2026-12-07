@@ -251,10 +251,11 @@ jobs:
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-windows-mono-${{ env.GAMECI_IMAGE_VERSION }}
           containerRegistryImageVersion: ${{ env.GAMECI_IMAGE_VERSION }}
 
-      # Only pushes to main (and manual runs) save a Library cache. PR caches would
-      # fill the repo's 10 GB cache limit and evict main's cache, which every PR restores.
+      # Only main saves a Library cache (pushes and manual runs there). A branch can only read its own
+      # caches and main's, so ~925 MB saves from manual runs on other branches were never reused; they
+      # filled the repo's 10 GB cache limit and evicted main's cache, and every build started cold.
       - name: Save Library cache
-        if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        if: success() && github.ref == 'refs/heads/main'
         uses: actions/cache/save@v4
         with:
           path: Library
