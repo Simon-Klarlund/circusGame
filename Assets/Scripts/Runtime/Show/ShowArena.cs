@@ -40,7 +40,7 @@ namespace CircusGame.Show
         public static readonly Vector3 StefanRingSpot = RingCenter + new Vector3(-1.4f, 0f, 1.2f);
 
         /// <summary>The crew table by the ring (SP-8), where the judges' table stood.</summary>
-        public static readonly Vector3 CrewTable = new Vector3(8.5f, 0f, 7.5f);
+        public static readonly Vector3 CrewTable = new Vector3(6f, 0f, 8.5f); // close to the ring, so seated players see the acts (show test)
 
         /// <summary>The middle of the audience benches; performers bow towards it.</summary>
         public static readonly Vector3 AudienceCenter = RingCenter + new Vector3(0f, 0f, 6.5f);
@@ -242,9 +242,10 @@ namespace CircusGame.Show
             GreyboxLevel.Box(table, "Top", new Vector3(0f, 0.85f, 0f), new Vector3(4f, 0.1f, 1f), palette.Get(k_Table));
             GreyboxLevel.Box(table, "Front", new Vector3(0f, 0.4f, 0.45f), new Vector3(4f, 0.8f, 0.08f), palette.Get(k_Table));
 
-            for (var i = 0; i < 6; i++)
+            // Only at the ends: bottles in the middle stood right in the sitters' line of sight (show test).
+            for (var i = 0; i < 2; i++)
             {
-                GreyboxLevel.Cylinder(table, $"Beer {i}", new Vector3(-1.6f + i * 0.6f, 1.05f, -0.2f), new Vector3(0.08f, 0.15f, 0.08f),
+                GreyboxLevel.Cylinder(table, $"Beer {i}", new Vector3(i == 0 ? -1.85f : 1.85f, 1.05f, -0.2f), new Vector3(0.08f, 0.15f, 0.08f),
                     palette.Get(k_Beer));
             }
 
@@ -258,7 +259,6 @@ namespace CircusGame.Show
                 GreyboxLevel.Box(table, $"Chair back {i}", new Vector3(x, 0.75f, -1.45f), new Vector3(0.45f, 0.55f, 0.05f), palette.Get(k_Table));
             }
 
-            Label(table, "CREW TABLE", new Vector3(0f, 2.2f, 0.5f), 0.08f, Quaternion.Euler(0f, 180f, 0f));
         }
 
         static void BuildPrepRoom(GameObject root, GreyboxLevel.Palette palette)

@@ -19,7 +19,7 @@ namespace CircusGame.Show
         const float k_Reach = 1.6f;
 
         // The feet go under the floor so the eyes are at sitting height; the table top hides the rest.
-        const float k_SitDepth = 0.45f;
+        const float k_SitDepth = 0.25f;
 
         static readonly Transform[] s_Seats = new Transform[SeatCount];
 
