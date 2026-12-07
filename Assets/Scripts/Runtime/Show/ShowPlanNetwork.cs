@@ -27,8 +27,8 @@ namespace CircusGame.Show
         const byte k_Remove = 1;
         const byte k_Clear = 2;
 
-        /// <summary>Where the bench stands: the middle of the prep room, where the performers used to pick their tools.</summary>
-        public static readonly Vector3 Spot = ShowArena.PrepRoomCenter + new Vector3(0.4f, 0f, 0.6f);
+        /// <summary>Where the bench stands: the prep room's old cigarette table against the north wall (<see cref="ShowArena"/> builds it).</summary>
+        public static readonly Vector3 Spot = ShowArena.CigaretteRack;
 
         public const float Reach = 1.8f;
 
@@ -66,7 +66,6 @@ namespace CircusGame.Show
             }
 
             m_Interact.Enable();
-            BuildBench();
             gameObject.AddComponent<ShowPlanBoard>();
         }
 
@@ -445,29 +444,15 @@ namespace CircusGame.Show
             var angle = (200f + index * 35f) * Mathf.Deg2Rad;
             var radius = performing ? 1.6f : ShowArena.RingRadius - 0.6f;
             position = ShowArena.RingCenter + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
+            if (performing)
+            {
+                // shortcut: a hop stands in for each move's own animation, until the freaks get real acts.
+                position.y += Mathf.Abs(Mathf.Sin(Time.time * 7f)) * 0.35f;
+            }
+
             var toAudience = ShowArena.AudienceCenter - position;
             yaw = Mathf.Atan2(toAudience.x, toAudience.z) * Mathf.Rad2Deg;
             return true;
-        }
-
-        // ---------------------------------------------------------------- Looks
-
-        void BuildBench()
-        {
-            var table = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            table.name = "Planning bench";
-            table.transform.SetParent(transform, false);
-            table.transform.position = Spot + new Vector3(0f, 0.4f, 0f);
-            table.transform.localScale = new Vector3(1.4f, 0.8f, 0.8f);
-            table.GetComponent<Renderer>().material.color = new Color(0.45f, 0.30f, 0.18f);
-
-            var paper = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            paper.name = "Show plan paper";
-            Destroy(paper.GetComponent<Collider>());
-            paper.transform.SetParent(transform, false);
-            paper.transform.position = Spot + new Vector3(0f, 0.81f, 0f);
-            paper.transform.localScale = new Vector3(0.9f, 0.01f, 0.6f);
-            paper.GetComponent<Renderer>().material.color = new Color(0.95f, 0.91f, 0.82f);
         }
     }
 }

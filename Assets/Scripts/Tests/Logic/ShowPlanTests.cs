@@ -92,10 +92,10 @@ namespace CircusGame.Tests
             plan.TryPlace(CrewId.SnakeMan, "smoke", 0, out _, packQuality: 5);
             var result = ShowPlanScore.Run(plan);
             var combs = result.Moves.Where(m => m.Move.Move.Id == "comb");
-            Assert.AreEqual(7f * ShowPlanTuning.DuoFactor, combs[0].Hype, 0.001f, "the first comb runs beside the snake man");
-            Assert.AreEqual(7f * ShowPlanTuning.RepeatFactor * ShowPlanTuning.DuoFactor, combs[1].Hype, 0.001f, "the second is a repeat (still beside him)");
+            Assert.AreEqual(3.5f * ShowPlanTuning.DuoFactor, combs[0].Hype, 0.001f, "the first comb runs beside the snake man");
+            Assert.AreEqual(3.5f * ShowPlanTuning.RepeatFactor * ShowPlanTuning.DuoFactor, combs[1].Hype, 0.001f, "the second is a repeat (still beside him)");
             var smoke = result.Moves.Where(m => m.Move.Move.IsSmoke)[0];
-            Assert.AreEqual(10f * ShowPlanTuning.DuoFactor * ShowPlanTuning.BadBatchFactor, smoke.Hype, 0.001f, "a bad batch");
+            Assert.AreEqual(5f * ShowPlanTuning.DuoFactor * ShowPlanTuning.BadBatchFactor, smoke.Hype, 0.001f, "a bad batch");
         }
     }
 

@@ -5,6 +5,7 @@ using CircusGame.Art;
 using CircusGame.DayNight;
 using CircusGame.Night;
 using CircusGame.Player;
+using CircusGame.UI;
 using UnityEngine;
 
 namespace CircusGame.Show
@@ -66,7 +67,11 @@ namespace CircusGame.Show
 
             var board = bench.GetComponent<ShowPlanBoard>();
             board.SetOpen(true);
-            yield return new WaitForSeconds(1f);
+            yield return null;
+            yield return null;
+            Debug.Log($"Show test: board open {UiMenus.PlanOpen}, cursor {Cursor.lockState}, in reach {bench.LocalInReach}");
+            Shot("board-early");
+            yield return new WaitForSeconds(2f);
             Shot("board");
             board.SetOpen(false);
 
@@ -74,7 +79,7 @@ namespace CircusGame.Show
             ShowDirector.SetupLockedReason = null;
             ShowDirector.PreShowLockedReason = null;
             ShowDirector.StartLockedReason = null;
-            player.TeleportTo(ShowArena.RingCenter + new Vector3(0f, 0.1f, -7f), 0f);
+            player.TeleportTo(ShowArena.RingCenter + new Vector3(0f, 0.1f, 5.2f), 180f); // in front of the benches, facing the freaks
             yield return new WaitForSeconds(1.5f);
             Shot("ring-before");
 

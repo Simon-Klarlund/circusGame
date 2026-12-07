@@ -193,7 +193,7 @@ namespace CircusGame.Show
             var newline = text.IndexOf('\n');
             var heading = newline >= 0 ? text.Substring(0, newline) : text;
             var body = newline >= 0 ? text.Substring(newline + 1).TrimEnd() : string.Empty;
-            var headingStyle = UiTheme.Heading;
+            var headingStyle = UiTheme.HudStyle(15, UiTheme.PrintYellow, TextAnchor.MiddleLeft, true); // UiTheme.Heading drew nothing here in builds (show test)
             var size = m_Small.CalcHeight(new GUIContent(body), UiTheme.Hud.Notices.Width - 24f);
             // #349: the heading font's line is taller than a fixed 26 px row and clipped its top; size the row from the font.
             var headingHeight = Mathf.Max(30f, headingStyle.CalcHeight(new GUIContent(heading), UiTheme.Hud.Notices.Width - 24f) + 4f);

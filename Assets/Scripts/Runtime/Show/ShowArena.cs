@@ -300,16 +300,12 @@ namespace CircusGame.Show
             GreyboxLevel.Box(room, "Ladder rack", rackLocal + new Vector3(0.3f, 0.1f, 0f), new Vector3(0.4f, 0.2f, 1.4f), palette.Get(k_Table));
             Label(room, "LADDER", rackLocal + new Vector3(0.25f, 2.6f, 0f), 0.07f, Quaternion.Euler(0f, -90f, 0f));
 
-            // Cigarette table against the north wall.
+            // The planning bench against the north wall (SP-2): the show's paper on the old cigarette table.
             var cigLocal = CigaretteRack - PrepRoomCenter;
             GreyboxLevel.Box(room, "Cigarette table", cigLocal + new Vector3(0f, 0.45f, 0f), new Vector3(1.2f, 0.9f, 0.6f), palette.Get(k_Table));
-            for (var i = 0; i < 4; i++)
-            {
-                GreyboxLevel.Box(room, $"Cigarette pack {i}", cigLocal + new Vector3(-0.4f + i * 0.27f, 0.97f, 0f),
-                    new Vector3(0.12f, 0.14f, 0.06f), palette.Get(k_Pack));
-            }
+            GreyboxLevel.Box(room, "Show plan paper", cigLocal + new Vector3(0f, 0.905f, 0f), new Vector3(0.8f, 0.01f, 0.45f), palette.Get(new Color(0.95f, 0.91f, 0.82f)));
 
-            Label(room, "CIGARETTES", cigLocal + new Vector3(0f, 1.7f, 0.15f), 0.07f, Quaternion.identity);
+            Label(room, "SHOW PLAN", cigLocal + new Vector3(0f, 1.7f, 0.15f), 0.07f, Quaternion.identity);
 
             // Changing room corner (Q29): a rug, a mirror on the south wall and a sign.
             var mirrorLocal = ChangingMirror - PrepRoomCenter;

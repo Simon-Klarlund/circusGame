@@ -46,7 +46,17 @@ namespace CircusGame.Show
                 return 1f;
             }
 
-            var family = TrickFamilies.Of(trick);
+            return Multiplier(TrickFamilies.Of(trick), tuning);
+        }
+
+        /// <summary>The taste's multiplier for a whole trick family (a planned move, SP-4).</summary>
+        public float Multiplier(TrickFamily family, AudienceTuning tuning)
+        {
+            if (IsNeutral)
+            {
+                return 1f;
+            }
+
             return family == Loves ? tuning.LovedMultiplier : family == Dull ? tuning.DullMultiplier : 1f;
         }
 

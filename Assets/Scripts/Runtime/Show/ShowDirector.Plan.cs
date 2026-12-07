@@ -107,9 +107,13 @@ namespace CircusGame.Show
 
         void PlayCard(PlannedMove card, float hype)
         {
+            hype *= m_Audience.InShow ? TownTaste.For(m_Audience.ShowTown).Multiplier(card.Move.Family, m_Audience.Tuning) : 1f;
             m_Model.ApplyBonus(hype);
-            AnnounceRpc($"{CrewDefinition.Get(card.Freak).Name}: {card.Move.Name} (+{hype:0} hype)");
-            ReactionRpc(hype >= 20f ? CrowdReaction.Cheer : hype >= 8f ? CrowdReaction.Applause : CrowdReaction.Ooh);
+            if (hype >= 1f) // the show test: a feed full of "+0 hype" bows buried the real moves
+            {
+                AnnounceRpc($"{CrewDefinition.Get(card.Freak).Name}: {card.Move.Name} (+{hype:0} hype)");
+                ReactionRpc(hype >= 12f ? CrowdReaction.Cheer : hype >= 4f ? CrowdReaction.Applause : CrowdReaction.Ooh);
+            }
             if (!card.Move.IsSmoke)
             {
                 return;
