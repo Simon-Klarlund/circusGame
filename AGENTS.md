@@ -687,9 +687,11 @@ on a default GitHub runner disk (the job dies with "No space left on device").
 The `Library/` folder is cached between runs with `actions/cache`, one cache per job
 (`Library-tests-*`, `Library-StandaloneWindows64-*`), keyed on a hash of `Assets/`,
 `Packages/` and `ProjectSettings/`. A changed hash falls back to the newest cache with the
-same prefix, so only changed assets reimport. **Only pushes to `main` save a
-cache**; PRs only restore, so PR caches don't fill the 10 GB repo limit and
-evict `main`'s cache. The first run on a new key is slow (15 to
+same prefix, so only changed assets reimport. **Only `main` saves a cache** (pushes,
+and manual runs on `main`); PRs and manual runs on other branches only restore. A branch
+can only read its own caches and `main`'s, so saves from other branches were never reused:
+until 2026-12-07 manual builds saved about 925 MB each, filled the 10 GB repo limit,
+evicted `main`'s cache and made every build cold (about 17 min). The first run on a new key is slow (15 to
 30 min); later runs are much faster. Caches made on `main` are visible to every branch.
 Each Unity job spends about 1.5 min freeing disk space and about 2 min pulling the Unity
 Docker image; those can't be cached on GitHub-hosted runners.
