@@ -59,7 +59,7 @@ namespace CircusGame.Show
 
             if (!isPerformer)
             {
-                if (Role == PerformerRole.Judge && Near(position, ShowArena.JudgeTable, 3f))
+                if (Role == PerformerRole.Judge && Near(position, ShowArena.CrewTable, 3f))
                 {
                     Prompt = k_JudgeControls;
                 }

@@ -91,7 +91,7 @@ namespace CircusGame.Vehicles
         static bool LocalSeated(out FirstPersonPlayer local)
         {
             local = FirstPersonPlayer.Local;
-            return local != null && local.IsSeated && SeatOf(local.OwnerClientId) >= 0;
+            return local != null && local.IsSeated && (SeatOf(local.OwnerClientId) >= 0 || CircusGame.Show.CrewTable.IsAtSeat(local.transform.position));
         }
 
         void Update()
@@ -188,7 +188,7 @@ namespace CircusGame.Vehicles
         void ServerApply(ulong clientId, byte kind, Vector3 origin, Vector3 velocity)
         {
             var player = FirstPersonPlayer.ForClient(clientId);
-            if (player == null || SeatOf(clientId) < 0)
+            if (player == null || (SeatOf(clientId) < 0 && !CircusGame.Show.CrewTable.IsAtSeat(player.transform.position)))
             {
                 return;
             }

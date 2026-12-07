@@ -60,6 +60,9 @@ namespace CircusGame.Character
             m_Rig.SetArmAngles(leftDegrees, rightDegrees);
         }
 
+        /// <summary>Lets the arms swing on their own again after <see cref="SetArms"/>.</summary>
+        public void ReleaseArms() => m_Rig?.ReleaseArms();
+
         /// <summary>Shows a look. Does nothing when it hasn't changed.</summary>
         public void Show(CharacterAppearance appearance, SicknessState sickness)
         {

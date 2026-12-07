@@ -90,7 +90,7 @@ namespace CircusGame.Art
                     var c = ColourOf(renderer, new Rgb(0.85f, 0.15f, 0.15f));
                     build = s => ArenaMeshes.Button(s.x, s.y, c);
                 }
-                else if (parent == "Judges' table" && (name == "Top" || name == "Front"))
+                else if (parent == "Crew table" && (name == "Top" || name == "Front"))
                 {
                     build = s => ArenaMeshes.Planked(s.x, s.y, s.z, k_TableWood);
                 }

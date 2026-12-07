@@ -109,7 +109,7 @@ namespace CircusGame.Art
         static void JudgesTable(ArtLibrary art, Color dust)
         {
             var arena = GameObject.Find("Show Arena");
-            var table = arena != null ? arena.transform.Find("Judges' table") : null;
+            var table = arena != null ? arena.transform.Find("Crew table") : null;
             if (table == null)
             {
                 return;

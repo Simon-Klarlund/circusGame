@@ -62,7 +62,7 @@ namespace CircusGame.Art
                 count += SurfaceSkin.ApplyByName(arena, "Bench", art.WeatheredPlanks, k_Wood, 1.2f);
                 count += SurfaceSkin.ApplyByName(arena, "Start pedestal", art.RustyMetal, Color.white, 1f, 0.3f);
 
-                var table = arena.Find("Judges' table");
+                var table = arena.Find("Crew table");
                 if (table != null)
                 {
                     count += SurfaceSkin.ApplyByName(table, "Top", art.Planks, k_Wood, 1.5f);

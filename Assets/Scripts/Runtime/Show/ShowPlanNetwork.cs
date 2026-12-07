@@ -444,14 +444,26 @@ namespace CircusGame.Show
             var angle = (200f + index * 35f) * Mathf.Deg2Rad;
             var radius = performing ? 1.6f : ShowArena.RingRadius - 0.6f;
             position = ShowArena.RingCenter + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
-            if (performing)
-            {
-                // shortcut: a hop stands in for each move's own animation, until the freaks get real acts.
-                position.y += Mathf.Abs(Mathf.Sin(Time.time * 7f)) * 0.35f;
-            }
-
             var toAudience = ShowArena.AudienceCenter - position;
             yaw = Mathf.Atan2(toAudience.x, toAudience.z) * Mathf.Rad2Deg;
+            return true;
+        }
+
+        /// <summary>The card <paramref name="freak"/> is acting out right now and their pose in it (SP-7), on every machine from the synced plan and act clock.</summary>
+        public static bool TryGetMotion(CrewId freak, out MoveMotion motion, out MotionPose pose)
+        {
+            motion = MoveMotion.Bow;
+            pose = MotionPose.Rest;
+            var director = ShowDirector.Instance;
+            var plan = Current != null ? Current.Plan : null;
+            if (director == null || plan == null || director.Phase != ShowPhase.Act || !plan.TryGetAt(freak, director.ActSecond, out var card))
+            {
+                return false;
+            }
+
+            var second = director.ActSecond;
+            motion = ActMotion.For(freak, card.Move.Id);
+            pose = ActMotion.Evaluate(motion, (second - card.Start) / Mathf.Max(1f, card.End - card.Start), second);
             return true;
         }
     }

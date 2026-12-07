@@ -30,6 +30,8 @@ namespace CircusGame.Show
 
             gameObject.AddComponent<LadderView>().Initialize(baseMaterial);
             gameObject.AddComponent<StefanView>().Initialize(baseMaterial);
+            gameObject.AddComponent<ActProps>().Initialize(baseMaterial);
+            gameObject.AddComponent<CrewTable>();
             gameObject.AddComponent<CigarettePackView>().Initialize(baseMaterial);
             gameObject.AddComponent<ShowShelfView>().Initialize(baseMaterial);
             m_Crowd = gameObject.AddComponent<AudienceCrowd>();

@@ -191,7 +191,7 @@ namespace CircusGame.Show
             // The first line (phase and timer) is the panel's heading; the rest is body text.
             var text = lines.ToString();
             var newline = text.IndexOf('\n');
-            var heading = (newline >= 0 ? text.Substring(0, newline) : text).ToUpperInvariant(); // the heading font has capitals only (show test)
+            var heading = (newline >= 0 ? text.Substring(0, newline) : text).TrimEnd(); // AppendLine ends lines with a carriage return too on Windows; it broke the label
             var body = newline >= 0 ? text.Substring(newline + 1).TrimEnd() : string.Empty;
             var headingStyle = UiTheme.Heading;
             var size = m_Small.CalcHeight(new GUIContent(body), UiTheme.Hud.Notices.Width - 24f);

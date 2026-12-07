@@ -28,6 +28,7 @@ namespace CircusGame.Show
 
         const float k_HopSeconds = 0.8f;
         const float k_HopHeight = 1.1f;
+        const float k_HalfHeight = 0.9f;
 
         void OnEnable() => ShowDirector.StefanHopped += OnStefanHopped;
 
@@ -90,7 +91,11 @@ namespace CircusGame.Show
             m_ShownYaw = Mathf.LerpAngle(m_ShownYaw, yaw, 1f - Mathf.Exp(-8f * Time.deltaTime));
             var hop = Mathf.Clamp01((Time.time - m_HopStartedAt) / k_HopSeconds);
             var hopHeight = hop > 0f && hop < 1f ? 4f * k_HopHeight * hop * (1f - hop) : 0f;
-            m_Root.SetPositionAndRotation(m_ShownPosition + Vector3.up * hopHeight, Quaternion.Euler(0f, m_ShownYaw, 0f));
+            // SP-7: on a card of her own she acts it out (the ladder climb, the twirl, the tug).
+            var acting = ShowPlanNetwork.TryGetMotion(CircusGame.Night.CrewId.Stefan, out var motion, out var pose);
+            var facing = Quaternion.Euler(0f, m_ShownYaw, 0f);
+            m_Root.SetPositionAndRotation(m_ShownPosition + Vector3.up * hopHeight + facing * new Vector3(pose.Right, pose.Up, pose.Forward),
+                facing * Quaternion.Euler(0f, pose.Yaw, 0f));
 
             // Labels face the local camera.
             var camera = Camera.main;
@@ -99,10 +104,15 @@ namespace CircusGame.Show
                 m_Label.transform.rotation = Quaternion.LookRotation(m_Label.transform.position - camera.transform.position);
             }
 
-            Animate(director.StefanPose, Time.time);
+            Animate(director.StefanPose, Time.time, acting ? pose : (MotionPose?)null);
+            if (acting)
+            {
+                ActProps.Draw(CircusGame.Night.CrewId.Stefan, motion, pose, m_ShownPosition, m_ShownYaw, m_Root.position + Vector3.up * k_HalfHeight,
+                    m_Body.rotation, k_HalfHeight);
+            }
         }
 
-        void Animate(StefanPose pose, float time)
+        void Animate(StefanPose pose, float time, MotionPose? motion)
         {
             var bodyTilt = 0f;
             var bodyShake = 0f;
@@ -152,7 +162,16 @@ namespace CircusGame.Show
                     break;
             }
 
-            m_Body.localRotation = Quaternion.Euler(bodyTilt, bodyShake, 0f);
+            var roll = 0f;
+            if (motion.HasValue)
+            {
+                bodyTilt = motion.Value.Pitch;
+                roll = motion.Value.Roll;
+                armLeft = motion.Value.ArmLeft;
+                armRight = motion.Value.ArmRight;
+            }
+
+            m_Body.localRotation = Quaternion.Euler(bodyTilt, bodyShake, roll);
             // #477: the tilt pivots at the feet, so the boots (about 0.25 m long) would dip under the floor in a deep bow.
             m_Body.localPosition = Vector3.up * (0.25f * Mathf.Sin(bodyTilt * Mathf.Deg2Rad));
             // Positive angles raise the arms forwards and up; the rig bends the elbows.

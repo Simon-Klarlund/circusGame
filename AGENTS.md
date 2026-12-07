@@ -235,7 +235,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   police car are generated, `ItemModels` builds the held and bench cigarette, pack, cigar, seed packet and leaves from `ItemMeshes`, `StationModels.Dress`
   swaps the back room's jars and bowl for generated models (the cube keeps its collider and marker), `TruckCargoView` draws the HARTIE crate and
   `ThrownProp` throws the Ursul Brun can. The model is looks only. Not compiled in Unity when it was written.
-- The planned show (SP-1 to SP-6, `CircusGame.Show`): players don't perform any more; the hired freaks do. The engine-free rules are in `Logic/Show/`:
+- The planned show (SP-1 to SP-8, `CircusGame.Show`): players don't perform any more; the hired freaks do. The engine-free rules are in `Logic/Show/`:
   `ShowMove`/`ShowMoves` (each freak's cards: seconds, energy, hype, family; bow, pose and smoke for all, Stefan's beard moves, one signature move
   for every other `CrewId`), `ShowPlan` (one lane per freak on the 30 s timeline, `Check`/`TryPlace`/`RemoveAt`, energy per freak), `ShowPlanScore`
   (repeats 0.7×, duo 1.15×, smoke by pack quality, empty seconds cost hype) and `ShowPlanTuning` (all numbers, `EnergyFor(fatigue)`); dotnet-tested in
@@ -246,6 +246,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
   `ShowPlanTuning.ShowSeconds` (`ShowDirector.ActSecond`), each card's hype landing at its start with a crowd reaction and a line; Stefan's pose follows
   her card and `CrewView` puts the other planned freaks in the ring (`ShowPlanNetwork.TryGetRingSpot`). The performer and judge signs are gone, so
   nobody gets a role; the old player act (ladder, beats, cigarette and stage tricks, judges, replay, `ShowParticipant` input) is dormant and still to be deleted.
+  The freaks act each card out (SP-7): `ActMotion.For(freak, moveId)` picks a `MoveMotion` and `ActMotion.Evaluate` gives the `MotionPose` (offsets, turns, stretch, arm angles, prop progress; engine-free, `ActMotionTests`); `ShowPlanNetwork.TryGetMotion` reads it from the synced plan and `ShowDirector.ActSecond`, `CrewView` and `StefanView` apply it, and `ActProps` (added by `ShowWorld`) draws the hoop, bicycle, ladder, crate, stilts, juggling balls, knife board, cannon, fire, nail bed, barbell and pocket watch. The crew table (SP-8) replaced the judges' table at `ShowArena.CrewTable`: `CrewTable` (added by `ShowWorld`) sits the local player in one of four seats with E (feet sunk 0.45 m so the eyes are at sitting height), and `TruckRideNetwork` accepts beer and smoke from a table seat as from a truck seat.
 - Blends on stage (#40, #42, M4-4/M4-5, SC-1–SC-5, `CircusGame.Show`): the engine-free `StageBlendEffects` turns a
   pack's blend and quality into `StageBlendModifiers` (ladder sway, speed, jump height and points, coughs, ring hype, bad
   batch); numbers in `StageBlendTuning`, shelf rules in `ShowShelf`, English text in `StageBlendTexts` (all dotnet-tested).

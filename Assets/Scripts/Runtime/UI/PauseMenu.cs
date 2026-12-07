@@ -42,7 +42,7 @@ namespace CircusGame.UI
             new[] { "Tips: dismiss / turn off", "F1 / F2" }, new[] { "FPS counter", "F3 or `" },
             new[] { "Truck" },
             new[] { "Drive", "W A S D, Space brakes" }, new[] { "Horn", "V" }, new[] { "Get out", "Hold E" },
-            new[] { "Cab radio / windows (passenger)", "R / T" }, new[] { "Beer / smoke while riding", "B / C" },
+            new[] { "Cab radio / windows (passenger)", "R / T" }, new[] { "Beer / smoke (truck or crew table)", "B / C" },
             new[] { "Cargo at the bed, hidden crate at the tailgate", "Y / E" },
             new[] { "Show" },
             new[] { "Hype meter", "H" }, new[] { "Smoke ring / use", "Left click" }, new[] { "Throw", "Right click" },

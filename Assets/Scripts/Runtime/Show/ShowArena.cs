@@ -39,7 +39,8 @@ namespace CircusGame.Show
         public static readonly Vector3 StefanBackstage = new Vector3(-10.5f, 0f, 10f);
         public static readonly Vector3 StefanRingSpot = RingCenter + new Vector3(-1.4f, 0f, 1.2f);
 
-        public static readonly Vector3 JudgeTable = new Vector3(8.5f, 0f, 7.5f);
+        /// <summary>The crew table by the ring (SP-8), where the judges' table stood.</summary>
+        public static readonly Vector3 CrewTable = new Vector3(8.5f, 0f, 7.5f);
 
         /// <summary>The middle of the audience benches; performers bow towards it.</summary>
         public static readonly Vector3 AudienceCenter = RingCenter + new Vector3(0f, 0f, 6.5f);
@@ -50,14 +51,14 @@ namespace CircusGame.Show
             new Vector3(-11f, 0.05f, 13f),
         };
 
-        /// <summary>A seat behind the judges' table (0 to 3), facing the ring.</summary>
-        public static Vector3 JudgeSeat(int index)
+        /// <summary>A seat behind the crew table (0 to 3), facing the ring.</summary>
+        public static Vector3 CrewSeat(int index)
         {
-            var forward = RingCenter - JudgeTable;
+            var forward = RingCenter - CrewTable;
             forward.y = 0f;
             forward.Normalize();
             var right = new Vector3(forward.z, 0f, -forward.x);
-            return JudgeTable - forward * 1.1f + right * (-1.5f + (index % 4) * 1.0f) + Vector3.up * 0.05f;
+            return CrewTable - forward * 1.1f + right * (-1.5f + (index % 4) * 1.0f) + Vector3.up * 0.05f;
         }
 
         /// <summary>Yaw in degrees that looks from a point towards the ring centre.</summary>
@@ -94,7 +95,7 @@ namespace CircusGame.Show
             BuildRing(root, palette);
             BuildBigTop(root, palette);
             BuildBenches(root, palette);
-            BuildJudgeTable(root, palette);
+            BuildCrewTable(root, palette);
             BuildPrepRoom(root, palette);
             BuildLobbyProps(root, palette);
             BuildTicketBooth(root, palette);
@@ -230,12 +231,12 @@ namespace CircusGame.Show
             }
         }
 
-        static void BuildJudgeTable(GameObject root, GreyboxLevel.Palette palette)
+        static void BuildCrewTable(GameObject root, GreyboxLevel.Palette palette)
         {
-            var table = new GameObject("Judges' table");
+            var table = new GameObject("Crew table");
             table.transform.SetParent(root.transform, false);
-            table.transform.localPosition = JudgeTable;
-            var toRing = RingCenter - JudgeTable;
+            table.transform.localPosition = CrewTable;
+            var toRing = RingCenter - CrewTable;
             table.transform.localRotation = Quaternion.LookRotation(new Vector3(toRing.x, 0f, toRing.z));
 
             GreyboxLevel.Box(table, "Top", new Vector3(0f, 0.85f, 0f), new Vector3(4f, 0.1f, 1f), palette.Get(k_Table));
@@ -243,30 +244,21 @@ namespace CircusGame.Show
 
             for (var i = 0; i < 6; i++)
             {
-                GreyboxLevel.Cylinder(table, $"Beer {i}", new Vector3(-1.6f + i * 0.18f, 1.05f, -0.2f), new Vector3(0.08f, 0.15f, 0.08f),
+                GreyboxLevel.Cylinder(table, $"Beer {i}", new Vector3(-1.6f + i * 0.6f, 1.05f, -0.2f), new Vector3(0.08f, 0.15f, 0.08f),
                     palette.Get(k_Beer));
             }
 
-            for (var i = 0; i < 3; i++)
+            GreyboxLevel.Cylinder(table, "Ashtray", new Vector3(0.3f, 0.92f, 0f), new Vector3(0.2f, 0.03f, 0.2f), palette.Get(k_Beer));
+
+            // One chair per seat, a little behind where the sitter's feet are pinned (CrewTable sinks them so the eyes are at sitting height).
+            for (var i = 0; i < 4; i++)
             {
-                GreyboxLevel.Box(table, $"Tomato basket {i}", new Vector3(-0.4f + i * 0.9f, 0.98f, -0.1f), new Vector3(0.35f, 0.18f, 0.3f),
-                    palette.Get(k_Table));
-                var tomato = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                Object.DestroyImmediate(tomato.GetComponent<Collider>());
-                tomato.name = $"Tomatoes {i}";
-                tomato.transform.SetParent(table.transform, false);
-                tomato.transform.localPosition = new Vector3(-0.4f + i * 0.9f, 1.1f, -0.1f);
-                tomato.transform.localScale = new Vector3(0.28f, 0.14f, 0.24f);
-                tomato.GetComponent<Renderer>().sharedMaterial = palette.Get(k_Tomato);
+                var x = -1.5f + i * 1.0f;
+                GreyboxLevel.Box(table, $"Chair seat {i}", new Vector3(x, 0.45f, -1.2f), new Vector3(0.45f, 0.06f, 0.45f), palette.Get(k_Table));
+                GreyboxLevel.Box(table, $"Chair back {i}", new Vector3(x, 0.75f, -1.45f), new Vector3(0.45f, 0.55f, 0.05f), palette.Get(k_Table));
             }
 
-            // High on the front like a banner: the big letters are ~0.6 m tall and used to cover the small hint labels below (#456).
-            Label(table, "JUDGE'S TABLE", new Vector3(0f, 2.5f, 0.5f), 0.12f, Quaternion.Euler(0f, 180f, 0f));
-
-            // Playtest 2: the red tomato baskets read as buttons. Name the props, and say when they work.
-            Label(table, "TOMATOES (right click)", new Vector3(0.5f, 1.32f, -0.1f), 0.035f, Quaternion.Euler(0f, 180f, 0f));
-            Label(table, "BEER (hold R)", new Vector3(-1.0f, 1.32f, -0.2f), 0.035f, Quaternion.Euler(0f, 180f, 0f));
-            Label(table, "only works during the show", new Vector3(0f, 1.45f, 0.5f), 0.04f, Quaternion.Euler(0f, 180f, 0f));
+            Label(table, "CREW TABLE", new Vector3(0f, 2.2f, 0.5f), 0.08f, Quaternion.Euler(0f, 180f, 0f));
         }
 
         static void BuildPrepRoom(GameObject root, GreyboxLevel.Palette palette)

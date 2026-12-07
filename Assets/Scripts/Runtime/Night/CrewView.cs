@@ -73,6 +73,7 @@ namespace CircusGame.Night
         }
 
         readonly List<Transform> m_Bodies = new List<Transform>();
+        readonly Dictionary<int, CharacterAvatar> m_Avatars = new Dictionary<int, CharacterAvatar>();
         readonly List<Collider> m_Colliders = new List<Collider>();
         readonly List<CharacterController> m_IgnoredFor = new List<CharacterController>();
         readonly List<bool> m_HasFigure = new List<bool>();
@@ -123,6 +124,7 @@ namespace CircusGame.Night
             m_HasFigure[index] = true;
             var id = CrewDefinition.All[index].Id;
             var figure = NpcFigure.Spawn(m_Bodies[index], "Figure", CrewLooks.For(id));
+            m_Avatars[index] = figure;
             figure.transform.localPosition = new Vector3(0f, -HalfHeight(id), 0f);
             DecorateHuman(figure.transform, id);
         }
@@ -156,6 +158,7 @@ namespace CircusGame.Night
                 }
 
                 EnsureFigure(i);
+                body.localScale = Vector3.one; // a show move may have stretched it (SP-7)
 
                 // The hired crew take the bunks in id order (#67): at most six are hired, so two rows of four do.
                 var slot = bunk++;
@@ -171,8 +174,20 @@ namespace CircusGame.Night
                 }
                 else if (CircusGame.Show.ShowPlanNetwork.TryGetRingSpot(definition.Id, out var ringSpot, out var ringYaw))
                 {
-                    // SP-1: the freaks on the show's paper perform it in the ring.
-                    body.SetPositionAndRotation(ringSpot + Vector3.up * HalfHeight(definition.Id), Quaternion.Euler(0f, ringYaw, 0f));
+                    // SP-1, SP-7: the freaks on the show's paper act their cards out in the ring.
+                    var half = HalfHeight(definition.Id);
+                    var acting = CircusGame.Show.ShowPlanNetwork.TryGetMotion(definition.Id, out var motion, out var pose);
+                    CircusGame.Show.ActProps.Apply(body, ringSpot + Vector3.up * half, ringYaw, pose);
+                    m_Avatars.TryGetValue(i, out var avatar);
+                    if (acting)
+                    {
+                        CircusGame.Show.ActProps.Draw(definition.Id, motion, pose, ringSpot, ringYaw, body.position, body.rotation, half);
+                        avatar?.SetArms(pose.ArmLeft, pose.ArmRight);
+                    }
+                    else
+                    {
+                        avatar?.ReleaseArms();
+                    }
                 }
                 else if (crew != null && (crew.Post == FactoryTarget.BlendBowl || crew.Post == FactoryTarget.RollingTable || crew.Post == FactoryTarget.RollingMachine))
                 {

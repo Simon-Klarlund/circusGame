@@ -44,7 +44,10 @@ namespace CircusGame.Show
             DayNightCycle.Current?.JumpToDayOne(0.35);
 
             var factory = BackRoomNetwork.Current.Factory;
-            Debug.Log($"Show test: hire snake man {factory.HireCrew(CrewId.SnakeMan)}, bear {factory.HireCrew(CrewId.Bear)}");
+            foreach (var freak in new[] { CrewId.SnakeMan, CrewId.Bear, CrewId.CannonballMan, CrewId.FireEater })
+            {
+                Debug.Log($"Show test: hire {freak} {factory.HireCrew(freak)}");
+            }
             var player = FirstPersonPlayer.Local;
             player.TeleportTo(ShowPlanNetwork.Spot + new Vector3(0f, 0.1f, -1.2f), 0f);
             yield return new WaitForSeconds(2f);
@@ -59,10 +62,12 @@ namespace CircusGame.Show
                 Place(bench, CrewId.Stefan, "bow", s);
             }
 
-            Place(bench, CrewId.SnakeMan, "signature", 4);
+            Place(bench, CrewId.SnakeMan, "signature", 2);
             Place(bench, CrewId.SnakeMan, "pose", 12);
             Place(bench, CrewId.SnakeMan, "smoke", 18); // should fail without packs on the shelf
-            Place(bench, CrewId.Bear, "signature", 20);
+            Place(bench, CrewId.Bear, "signature", 9);
+            Place(bench, CrewId.CannonballMan, "signature", 18);
+            Place(bench, CrewId.FireEater, "signature", 23);
             yield return new WaitForSeconds(1f);
 
             var board = bench.GetComponent<ShowPlanBoard>();
@@ -73,37 +78,34 @@ namespace CircusGame.Show
             yield return Shot("board-early");
             yield return new WaitForSeconds(2f);
             yield return Shot("board");
-            Cursor.lockState = CursorLockMode.Locked;
-            yield return new WaitForSeconds(0.5f);
-            yield return Shot("board-cursor-locked");
             board.SetOpen(false);
-            UiMenus.FreeCursor();
-            yield return new WaitForSeconds(0.5f);
-            yield return Shot("cursor-free-no-board");
-            UiMenus.RelockCursor();
 
             Debug.Log($"Show test: start lock '{ShowDirector.StartLock}'");
             ShowDirector.SetupLockedReason = null;
             ShowDirector.PreShowLockedReason = null;
             ShowDirector.StartLockedReason = null;
-            player.TeleportTo(ShowArena.RingCenter + new Vector3(0f, 0.1f, 5.2f), 180f); // in front of the benches, facing the freaks
+            // SP-8: watch the first show from the crew table.
+            player.TeleportTo(ShowArena.CrewSeat(1) + new Vector3(0f, 0.1f, -1f), 0f);
+            yield return new WaitForSeconds(1f);
+            CrewTable.SitLocal(1);
             yield return new WaitForSeconds(1.5f);
-            yield return Shot("ring-before");
+            Debug.Log($"Show test: seated {player.IsSeated} at the table {CrewTable.IsAtSeat(player.transform.position)}");
+            yield return Shot("crew-table");
 
             var participant = ShowParticipant.Local;
             ShowDirector.Instance.HandleInteraction(participant, ShowInteraction.StartShow);
-            for (var t = 0; t < 70 && ShowDirector.Instance.InShow; t += 3)
+            for (var t = 0f; t < 70f && ShowDirector.Instance.InShow; t += 1.5f)
             {
-                yield return new WaitForSeconds(3f);
+                yield return new WaitForSeconds(1.5f);
                 var d = ShowDirector.Instance;
                 Debug.Log($"Show test: t {t} phase {d.Phase} act {d.ActSecond:0.0} hype {d.Hype:0.0} stefan {d.StefanPose}");
-                yield return Shot($"{d.Phase}-{t:00}");
+                yield return Shot($"{d.Phase}-{d.ActSecond:00.0}");
             }
 
             Debug.Log($"Show test: first show score {ShowDirector.LastResults?.Score}");
 
             // Day 1 has only Stefan: can a good Stefan-only paper succeed?
-            player.TeleportTo(ShowPlanNetwork.Spot + new Vector3(0f, 0.1f, -1.2f), 0f);
+            player.StandUp(ShowPlanNetwork.Spot + new Vector3(0f, 0.1f, -1.2f), Quaternion.identity);
             yield return new WaitForSeconds(1.5f);
             bench.RequestClear();
             Place(bench, CrewId.Stefan, "tug", 0);
@@ -116,10 +118,15 @@ namespace CircusGame.Show
             }
 
             ShowDirector.StartLockedReason = null;
+            player.TeleportTo(ShowArena.RingCenter + new Vector3(0f, 0.1f, 5.2f), 180f); // in front of the benches, facing Stefan
             ShowDirector.Instance.HandleInteraction(participant, ShowInteraction.StartShow);
             while (ShowDirector.Instance.InShow && ShowDirector.Instance.Phase != ShowPhase.Results)
             {
-                yield return null;
+                yield return new WaitForSeconds(2f);
+                if (ShowDirector.Instance.Phase == ShowPhase.Act)
+                {
+                    yield return Shot($"stefan-{ShowDirector.Instance.ActSecond:00.0}");
+                }
             }
 
             yield return new WaitForSeconds(1f);
