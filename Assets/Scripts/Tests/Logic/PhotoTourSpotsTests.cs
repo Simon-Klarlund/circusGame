@@ -6,7 +6,7 @@ namespace CircusGame.Tests
     public sealed class PhotoTourSpotsTests
     {
         [Test]
-        public void FiftyWalkableSpotsSpreadOverTheTown()
+        public void AHundredAndFiftyWalkableSpotsSpreadOverTheTown()
         {
             var spots = PhotoTourSpots.All();
             var blocks = BrailaTownBlocks.Generate();

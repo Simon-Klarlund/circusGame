@@ -87,7 +87,7 @@ When adding content, use folders under `Assets/` like `Scripts/`, `Prefabs/`,
 - `NetworkPlayer.prefab` = `NetworkObject` + `OwnerNetworkTransform` (owner-authoritative,
   position + yaw) + `FirstPersonPlayer` (CharacterController movement, camera, body). Input
   comes from the project-wide actions in `InputSystem_Actions.inputactions`.
-- Command-line switches for testing: `-host`, `-join <ip[:port]>`, `-port <n>`, `-skipintro`, `-finale` (start the host in the finale), `-phototour` (`PhotoTour`: renders 9 shots at each of the 50 `PhotoTourSpots` into `PhotoTour/` next to the build, then quits; use with `-host -skipintro`).
+- Command-line switches for testing: `-host`, `-join <ip[:port]>`, `-port <n>`, `-skipintro`, `-finale` (start the host in the finale), `-phototour` (`PhotoTour`: renders 9 shots at each of the 150 `PhotoTourSpots` into `PhotoTour/` next to the build, then quits; use with `-host -skipintro`).
 - Testing with 3 to 4 players (#96): the manual checklist is [docs/multiplayer-testing.md](docs/multiplayer-testing.md); the engine-free rules with a full crew of four are in `FourPlayerTests`.
 - `DayNightCycle` (added by `GameBootstrap`, namespace `CircusGame.DayNight`) runs the shared
   20 min day / 20 min night (Q35). Time of day = Netcode server time + an offset that only the
