@@ -48,7 +48,7 @@ namespace CircusGame.Show
             var player = FirstPersonPlayer.Local;
             player.TeleportTo(ShowPlanNetwork.Spot + new Vector3(0f, 0.1f, -1.2f), 0f);
             yield return new WaitForSeconds(2f);
-            Shot("bench");
+            yield return Shot("bench");
 
             var bench = ShowPlanNetwork.Current;
             Place(bench, CrewId.Stefan, "tug", 0);
@@ -70,16 +70,16 @@ namespace CircusGame.Show
             yield return null;
             yield return null;
             Debug.Log($"Show test: board open {UiMenus.PlanOpen}, cursor {Cursor.lockState}, in reach {bench.LocalInReach}");
-            Shot("board-early");
+            yield return Shot("board-early");
             yield return new WaitForSeconds(2f);
-            Shot("board");
+            yield return Shot("board");
             Cursor.lockState = CursorLockMode.Locked;
             yield return new WaitForSeconds(0.5f);
-            Shot("board-cursor-locked");
+            yield return Shot("board-cursor-locked");
             board.SetOpen(false);
             UiMenus.FreeCursor();
             yield return new WaitForSeconds(0.5f);
-            Shot("cursor-free-no-board");
+            yield return Shot("cursor-free-no-board");
             UiMenus.RelockCursor();
 
             Debug.Log($"Show test: start lock '{ShowDirector.StartLock}'");
@@ -88,7 +88,7 @@ namespace CircusGame.Show
             ShowDirector.StartLockedReason = null;
             player.TeleportTo(ShowArena.RingCenter + new Vector3(0f, 0.1f, 5.2f), 180f); // in front of the benches, facing the freaks
             yield return new WaitForSeconds(1.5f);
-            Shot("ring-before");
+            yield return Shot("ring-before");
 
             var participant = ShowParticipant.Local;
             ShowDirector.Instance.HandleInteraction(participant, ShowInteraction.StartShow);
@@ -97,9 +97,34 @@ namespace CircusGame.Show
                 yield return new WaitForSeconds(3f);
                 var d = ShowDirector.Instance;
                 Debug.Log($"Show test: t {t} phase {d.Phase} act {d.ActSecond:0.0} hype {d.Hype:0.0} stefan {d.StefanPose}");
-                Shot($"{d.Phase}-{t:00}");
+                yield return Shot($"{d.Phase}-{t:00}");
             }
 
+            Debug.Log($"Show test: first show score {ShowDirector.LastResults?.Score}");
+
+            // Day 1 has only Stefan: can a good Stefan-only paper succeed?
+            player.TeleportTo(ShowPlanNetwork.Spot + new Vector3(0f, 0.1f, -1.2f), 0f);
+            yield return new WaitForSeconds(1.5f);
+            bench.RequestClear();
+            Place(bench, CrewId.Stefan, "tug", 0);
+            Place(bench, CrewId.Stefan, "ladder", 8);
+            Place(bench, CrewId.Stefan, "comb", 16);
+            Place(bench, CrewId.Stefan, "pose", 19);
+            for (var s = 22; s + 2 <= ShowPlanTuning.ShowSeconds; s += 2)
+            {
+                Place(bench, CrewId.Stefan, "bow", s);
+            }
+
+            ShowDirector.StartLockedReason = null;
+            ShowDirector.Instance.HandleInteraction(participant, ShowInteraction.StartShow);
+            while (ShowDirector.Instance.InShow && ShowDirector.Instance.Phase != ShowPhase.Results)
+            {
+                yield return null;
+            }
+
+            yield return new WaitForSeconds(1f);
+            Debug.Log($"Show test: Stefan-only score {ShowDirector.LastResults?.Score} (success at {ShowDirector.Tuning.SuccessScore})");
+            yield return Shot("stefan-only-results");
             Debug.Log($"Show test: done, in show {ShowDirector.Instance.InShow}");
             yield return new WaitForSeconds(1f);
             Application.Quit();
@@ -112,10 +137,14 @@ namespace CircusGame.Show
             bench.RequestPlace(freak, move, start);
         }
 
-        void Shot(string name)
+        // At the end of the frame, so the image is this frame as drawn (CaptureScreenshot saved it after the code that followed it).
+        IEnumerator Shot(string name)
         {
+            yield return new WaitForEndOfFrame();
             var path = Path.Combine(m_Folder, $"{++m_Shot:00}-{name}.png");
-            ScreenCapture.CaptureScreenshot(path);
+            var image = ScreenCapture.CaptureScreenshotAsTexture();
+            File.WriteAllBytes(path, image.EncodeToPNG());
+            Destroy(image);
             Debug.Log($"Show test: shot {path}");
         }
     }
