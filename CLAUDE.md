@@ -21,9 +21,10 @@ two developers (Peter and Simown) and aimed at Steam, with no deadline.
 - **Demo = Braila (Romania) only**, about a 4-hour chapter. You arrive broke and meet the
   bearded lady **Stefan Lazar** (the first artist) next to her rusty truck. You leave Braila when
   the truck is level 2, the crew is level 3 and the first debt payment is made.
-- **Day:** each performer picks tools in their own prep room, then performs alone, in pairs or
-  with the crew. Friends judge in co-op; the audience always rates. Solo is rated by the audience
-  only. Cigarettes are one ingredient in a show, not the whole mechanic.
+- **Day:** the players don't perform; the freaks they hire (Stefan first) do. At the planning
+  bench the players fill a 30-second timeline with each freak's moves; every move costs time and
+  energy and tired freaks have less, so the best moves alone can't fill the show (SP-1 to SP-6).
+  The audience rates it. Cigarettes are one card in a show, not the whole mechanic.
 - **Night:** crew members staff stations (dry, blend, roll, pack) and get tired; the truck sells
   at drop-off points in town. Blends have effects on the smoker. Tobacco only: cigarettes and
   maybe cigars, no snus, no real or invented drugs.

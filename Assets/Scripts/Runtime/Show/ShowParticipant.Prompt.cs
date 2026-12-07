@@ -42,19 +42,6 @@ namespace CircusGame.Show
                         Prompt = "Only the host can start the show";
                     }
                 }
-                else if (Near(position, ShowArena.PerformerSign, k_SignReach))
-                {
-                    Set(isPerformer ? "E: Stop being a performer" : "E: Become a performer (max 2)", ShowInteraction.ChoosePerformer);
-                }
-                else if (Near(position, ShowArena.JudgeSign, k_SignReach))
-                {
-                    Set(Role == PerformerRole.Judge ? "E: Stop being a judge" : "E: Become a judge", ShowInteraction.ChooseJudge);
-                }
-                else
-                {
-                    // Playtest feedback: the props said "(E)" but nothing happened before the show, with no hint why.
-                    Prompt = LobbyHint(position);
-                }
 
                 return;
             }
@@ -167,25 +154,6 @@ namespace CircusGame.Show
         const string k_SmokeHelp = "You have cigarettes. Hold left click to drag, release to blow a smoke ring";
 
         const string k_JudgeControls = "Judge: scroll picks score · left click: show card · C: clap · B: boo · hold R: drink · right click: throw";
-
-        string LobbyHint(Vector3 position)
-        {
-            if (Near(position, ShowArena.CigaretteRack, k_Reach) || Near(position, ShowArena.LadderRack, k_Reach + 0.4f))
-            {
-                return Role == PerformerRole.Performer
-                    ? "Ladder and cigarettes are in the prep room once the host starts the show"
-                    : "Become a performer at the sign, then wait for the host to start the show";
-            }
-
-            if (Near(position, ShowArena.JudgeTable, 3f))
-            {
-                return Role == PerformerRole.Judge
-                    ? "The judge's table works while the show is on. " + k_JudgeControls
-                    : "Become a judge at the sign to use the judge's table during the show";
-            }
-
-            return null;
-        }
 
         void Set(string prompt, ShowInteraction action)
         {

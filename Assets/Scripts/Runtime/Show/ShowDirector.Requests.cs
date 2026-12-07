@@ -30,16 +30,9 @@ namespace CircusGame.Show
                 case ShowInteraction.StartShow:
                     if (AllJailed()) { AnnounceRpc("Everyone is in jail. No show today."); break; }
 
-                    var rider = SeatedParticipant();
                     if (!string.IsNullOrEmpty(StartLock))
                     {
                         AnnounceRpc(StartLock);
-                    }
-                    else if (rider != null)
-                    {
-                        // The truck pins seated players to their seat every frame, so the show's teleport into
-                        // the prep room or onto a judge seat would not stick (PT-9).
-                        AnnounceRpc($"{rider.DisplayName} is riding in the truck. Get off first, then the show can start.");
                     }
                     else
                     {
@@ -47,25 +40,6 @@ namespace CircusGame.Show
                     }
 
                     break;
-
-                case ShowInteraction.ChoosePerformer:
-                case ShowInteraction.ChooseJudge:
-                {
-                    if (CircusGame.Police.PoliceJail.IsJailed(sender.OwnerClientId)) { AnnounceRpc($"{sender.DisplayName} is in jail and can't join the show."); break; }
-
-                    var wanted = interaction == ShowInteraction.ChoosePerformer ? PerformerRole.Performer : PerformerRole.Judge;
-                    var role = ShowRules.ToggleRole(sender.Role, wanted, CountRole(PerformerRole.Performer), out var full, k_MaxPerformers);
-                    if (full)
-                    {
-                        AnnounceRpc($"There are already {k_MaxPerformers} performers. {sender.DisplayName} has to judge.");
-                    }
-                    else if (role != sender.Role)
-                    {
-                        sender.SetRoleServer(role);
-                    }
-
-                    break;
-                }
 
                 case ShowInteraction.TakeLadder:
                     if (ShowRules.CanTakeLadderFromRack(m_LadderMode.Value) &&
